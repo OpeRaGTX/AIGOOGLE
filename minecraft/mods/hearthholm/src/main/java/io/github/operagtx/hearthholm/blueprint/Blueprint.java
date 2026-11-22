@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.ItemStack;
@@ -92,7 +93,8 @@ public final class Blueprint {
         return b instanceof TorchBlock || b instanceof LanternBlock || b instanceof DoorBlock || b instanceof BedBlock
                 || b instanceof LadderBlock || b instanceof CarpetBlock || b instanceof SignBlock || b instanceof BannerBlock
                 || b instanceof WallBannerBlock || b instanceof FlowerPotBlock || b instanceof ButtonBlock
-                || b instanceof LeverBlock || b instanceof TrapDoorBlock || b instanceof TownHallDeskBlock;
+                || b instanceof LeverBlock || b instanceof TrapDoorBlock || b instanceof TownHallDeskBlock
+                || s.is(BlockTags.SMALL_FLOWERS);
     }
 
     private static boolean companionHalf(BlockState s) {
@@ -162,12 +164,20 @@ public final class Blueprint {
 
     // ---- wave I1: material groups (any bed colour, any wool, any wood type as a fallback) ----------------
 
-    /** Groups where the colour does not matter: shown as "any bed" and accepted without preference. */
+    /** True if {@code item} places a 1-block-tall small flower (dandelion, poppy, cornflower, tulips, etc.). */
+    public static boolean isSmallFlower(Item item) {
+        if (item == Items.AIR) return false;
+        Block b = Block.byItem(item);
+        return b != Blocks.AIR && b.defaultBlockState().is(BlockTags.SMALL_FLOWERS);
+    }
+
+    /** Groups where the colour/species does not matter: shown as "any bed" / "any flower" and accepted without preference. */
     public static @Nullable String anyKey(Item item) {
         ItemStack st = new ItemStack(item);
         if (st.is(ItemTags.BEDS)) return "bed";
         if (st.is(ItemTags.WOOL_CARPETS)) return "carpet";
         if (st.is(ItemTags.WOOL)) return "wool";
+        if (isSmallFlower(item)) return "flower";
         return null;
     }
 
@@ -201,6 +211,7 @@ public final class Blueprint {
     public static boolean accepts(Item need, ItemStack have) {
         if (have.isEmpty()) return false;
         if (have.is(need)) return true;
+        if (isSmallFlower(need) && isSmallFlower(have.getItem())) return true;
         TagKey<Item> g = group(need);
         return g != null && have.is(g);
     }
@@ -208,6 +219,10 @@ public final class Blueprint {
     /** Whether the block already standing in the world satisfies the blueprint's block (same block or same group). */
     public static boolean sameKind(Block built, Block wanted) {
         if (built == wanted) return true;
+        if (built.defaultBlockState().is(BlockTags.SMALL_FLOWERS)
+                && wanted.defaultBlockState().is(BlockTags.SMALL_FLOWERS)) {
+            return true;
+        }
         Item a = built.asItem(), b = wanted.asItem();
         if (a == Items.AIR || b == Items.AIR) return false;
         TagKey<Item> g = group(b);

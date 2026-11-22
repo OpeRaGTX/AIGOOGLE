@@ -1,23 +1,5 @@
 [
   {
-    "id": "foreman_hardhat",
-    "count": 1,
-    "kind": "shaped",
-    "w": 3,
-    "h": 3,
-    "grid": [
-      "minecraft:iron_ingot",
-      "minecraft:bricks",
-      "minecraft:iron_ingot",
-      "minecraft:iron_ingot",
-      "minecraft:bricks",
-      "minecraft:iron_ingot",
-      "minecraft:iron_ingot",
-      "minecraft:bricks",
-      "minecraft:iron_ingot"
-    ]
-  },
-  {
     "id": "alarm_bell",
     "count": 1,
     "kind": "shaped",
@@ -46,6 +28,24 @@
       "minecraft:wheat",
       "minecraft:wheat",
       "minecraft:sugar",
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "id": "apiary_marker",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:stick",
+      "minecraft:stick",
+      "#minecraft:planks",
+      "minecraft:honeycomb",
       null,
       null,
       null,
@@ -268,6 +268,24 @@
     ]
   },
   {
+    "id": "construction_hammer",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:string",
+      "minecraft:iron_ingot",
+      null,
+      "minecraft:stick",
+      null,
+      null,
+      "minecraft:stick",
+      null
+    ]
+  },
+  {
     "id": "construction_stake",
     "count": 1,
     "kind": "shapeless",
@@ -361,11 +379,11 @@
     "w": 3,
     "h": 2,
     "grid": [
-      "minecraft:oak_log",
-      "minecraft:oak_log",
-      "minecraft:oak_log",
+      "#minecraft:logs",
+      "#minecraft:logs",
+      "#minecraft:logs",
       null,
-      "minecraft:oak_log",
+      "#minecraft:logs",
       null
     ]
   },
@@ -436,6 +454,33 @@
       "#minecraft:planks",
       "#minecraft:planks",
       "#minecraft:planks"
+    ]
+  },
+  {
+    "id": "foreman_hardhat",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_ingot",
+      [
+        "minecraft:bricks",
+        "minecraft:brick"
+      ],
+      "minecraft:iron_ingot",
+      "minecraft:iron_ingot",
+      [
+        "minecraft:bricks",
+        "minecraft:brick"
+      ],
+      "minecraft:iron_ingot",
+      "minecraft:iron_ingot",
+      [
+        "minecraft:bricks",
+        "minecraft:brick"
+      ],
+      "minecraft:iron_ingot"
     ]
   },
   {
@@ -609,6 +654,24 @@
     ]
   },
   {
+    "id": "honey_pie",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:honeycomb",
+      "minecraft:wheat",
+      "minecraft:egg",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
     "id": "lamp_post",
     "count": 1,
     "kind": "shaped",
@@ -753,6 +816,24 @@
       "minecraft:brick",
       "minecraft:brick",
       "minecraft:brick"
+    ]
+  },
+  {
+    "id": "obsidian_pickaxe",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:lava_bucket",
+      "minecraft:iron_ingot",
+      null,
+      "minecraft:stick",
+      null,
+      null,
+      "minecraft:stick",
+      null
     ]
   },
   {
@@ -1148,6 +1229,18 @@
       "minecraft:stick",
       null,
       "minecraft:stick"
+    ]
+  },
+  {
+    "id": "storage_tag",
+    "count": 4,
+    "kind": "shaped",
+    "w": 1,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_nugget",
+      "minecraft:leather",
+      "minecraft:paper"
     ]
   },
   {

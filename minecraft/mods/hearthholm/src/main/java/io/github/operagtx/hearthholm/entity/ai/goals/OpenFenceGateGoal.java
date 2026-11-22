@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.entity.ai.goals;
 
+import io.github.operagtx.hearthholm.block.PalisadeGateBlock;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -7,26 +8,39 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Lets settlers open closed fence gates when actively walking through them, and close them behind
- * once clear (without slamming them on another settler passing through).
+ * Unified proactive door &amp; gate opener for settlers.
+ *
+ * <p>Handles vanilla {@link FenceGateBlock}, Hearthholm {@link PalisadeGateBlock}, and all
+ * hand-openable wooden {@link DoorBlock}s — including double doors and double palisade gates.
+ * Unlike vanilla {@code OpenDoorGoal}, this opens barriers proactively as soon as the settler
+ * approaches them along its path or presses into them, opens the paired leaf on double doors/gates
+ * so shoulders never snag, and cleanly closes every leaf behind the settler once clear (without
+ * slamming it on another settler right behind).
  */
 public class OpenFenceGateGoal extends Goal {
     private final SettlerEntity mob;
     private final boolean shouldClose;
-    private @Nullable BlockPos gatePos;
-    private boolean reachedGate;
+    private final List<BlockPos> openedPositions = new ArrayList<>(2);
+    private @Nullable BlockPos anchorPos;
+    private boolean reachedBarrier;
     private int timer;
 
     public OpenFenceGateGoal(SettlerEntity mob, boolean shouldClose) {
@@ -38,9 +52,9 @@ public class OpenFenceGateGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!mob.isAlive() || mob.isSleeping()) return false;
-        BlockPos pos = findGate();
+        BlockPos pos = findClosedBarrier();
         if (pos != null) {
-            this.gatePos = pos;
+            this.anchorPos = pos;
             return true;
         }
         return false;
@@ -49,53 +63,111 @@ public class OpenFenceGateGoal extends Goal {
     private boolean isActivelyMoving() {
         Path path = mob.getNavigation().getPath();
         if (path != null && !path.isDone()) return true;
-        return mob.getDeltaMovement().horizontalDistanceSqr() > 0.002 || mob.horizontalCollision;
+        return mob.getDeltaMovement().horizontalDistanceSqr() > 0.0015 || mob.horizontalCollision;
     }
 
-    private @Nullable BlockPos findGate() {
+    /** Finds a closed wooden door, palisade gate, or fence gate immediately along the settler's path or ahead. */
+    private @Nullable BlockPos findClosedBarrier() {
+        Level level = mob.level();
         Path path = mob.getNavigation().getPath();
         if (path != null && !path.isDone()) {
             int nextIdx = path.getNextNodeIndex();
-            for (int i = Math.max(0, nextIdx - 1); i < Math.min(path.getNodeCount(), nextIdx + 3); i++) {
-                BlockPos p = path.getNode(i).asBlockPos();
-                BlockState st = mob.level().getBlockState(p);
-                if (isFenceGate(st) && !isOpen(st)) {
-                    if (mob.position().distanceToSqr(Vec3.atCenterOf(p)) <= 5.5) return p;
-                }
+            int end = Math.min(path.getNodeCount(), nextIdx + 3);
+            for (int i = Math.max(0, nextIdx - 1); i < end; i++) {
+                BlockPos nodePos = path.getNode(i).asBlockPos();
+                BlockPos found = checkBarrierAt(level, nodePos, 6.25);
+                if (found != null) return found;
+                BlockPos foundAbove = checkBarrierAt(level, nodePos.above(), 6.25);
+                if (foundAbove != null) return foundAbove;
             }
         }
-        // Only check facing block if the settler is actually moving (prevents idle gate-clacking spam!)
+
+        // Only probe around facing/body if the settler is actually trying to move (prevents idle clacking spam)
         if (!isActivelyMoving()) return null;
 
         BlockPos mobPos = mob.blockPosition();
-        Direction dir = mob.getDirection();
+        Direction facing = mob.getDirection();
+        Direction left = facing.getCounterClockWise();
+        Direction right = facing.getClockWise();
         BlockPos[] checks = {
-                mobPos.relative(dir), mobPos.relative(dir).above(),
-                mobPos, mobPos.above()
+                mobPos.relative(facing),
+                mobPos.relative(facing).above(),
+                mobPos,
+                mobPos.above(),
+                mobPos.relative(facing).relative(left),
+                mobPos.relative(facing).relative(right)
         };
         for (BlockPos p : checks) {
-            BlockState st = mob.level().getBlockState(p);
-            if (isFenceGate(st) && !isOpen(st)) {
-                if (mob.position().distanceToSqr(Vec3.atCenterOf(p)) <= 4.0) return p;
-            }
+            BlockPos found = checkBarrierAt(level, p, 4.5);
+            if (found != null) return found;
         }
         return null;
     }
 
-    private static boolean isFenceGate(BlockState st) {
-        return st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES);
+    private @Nullable BlockPos checkBarrierAt(Level level, BlockPos pos, double maxDistSqr) {
+        BlockState st = level.getBlockState(pos);
+        if (!isSupportedBarrier(st) || isBarrierOpen(st)) return null;
+        BlockPos normalized = normalizeBarrierPos(pos, st);
+        if (mob.position().distanceToSqr(Vec3.atBottomCenterOf(normalized)) <= maxDistSqr) {
+            return normalized;
+        }
+        return null;
     }
 
-    private static boolean isOpen(BlockState st) {
-        return st.hasProperty(FenceGateBlock.OPEN) && st.getValue(FenceGateBlock.OPEN);
+    public static boolean isSupportedBarrier(BlockState st) {
+        if (st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES)) return true;
+        if (st.getBlock() instanceof PalisadeGateBlock) return true;
+        return DoorBlock.isWoodenDoor(st);
+    }
+
+    private static boolean isBarrierOpen(BlockState st) {
+        if (st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES)) {
+            return st.hasProperty(FenceGateBlock.OPEN) && st.getValue(FenceGateBlock.OPEN);
+        }
+        if (st.getBlock() instanceof DoorBlock) {
+            return st.hasProperty(DoorBlock.OPEN) && st.getValue(DoorBlock.OPEN);
+        }
+        return false;
+    }
+
+    private static BlockPos normalizeBarrierPos(BlockPos pos, BlockState st) {
+        if (st.getBlock() instanceof DoorBlock
+                && st.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                && st.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
+            return pos.below().immutable();
+        }
+        return pos.immutable();
+    }
+
+    /** If {@code pos} is one leaf of a double door or double palisade gate, returns the paired leaf's lower position. */
+    private static @Nullable BlockPos findPairedDoorLeaf(Level level, BlockPos lowerPos, BlockState lowerState) {
+        if (!(lowerState.getBlock() instanceof DoorBlock)
+                || !lowerState.hasProperty(DoorBlock.FACING)
+                || !lowerState.hasProperty(DoorBlock.HINGE)) {
+            return null;
+        }
+        Direction facing = lowerState.getValue(DoorBlock.FACING);
+        DoorHingeSide hinge = lowerState.getValue(DoorBlock.HINGE);
+        // Right-hinge leaf pairs with the leaf to its counter-clockwise side; left-hinge pairs clockwise
+        Direction pairDir = (hinge == DoorHingeSide.LEFT) ? facing.getClockWise() : facing.getCounterClockWise();
+        BlockPos neighbor = lowerPos.relative(pairDir);
+        BlockState ns = level.getBlockState(neighbor);
+        if (ns.getBlock() == lowerState.getBlock()
+                && ns.hasProperty(DoorBlock.FACING) && ns.getValue(DoorBlock.FACING) == facing
+                && ns.hasProperty(DoorBlock.HINGE) && ns.getValue(DoorBlock.HINGE) != hinge
+                && (!ns.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                        || ns.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER)) {
+            return neighbor.immutable();
+        }
+        return null;
     }
 
     @Override
     public boolean canContinueToUse() {
-        if (gatePos == null || timer >= 60) return false;
-        if (reachedGate) {
-            double distSq = mob.position().distanceToSqr(Vec3.atCenterOf(gatePos));
-            if (distSq > 3.5) return false;
+        if (anchorPos == null || timer >= 70) return false;
+        if (reachedBarrier) {
+            double distSq = mob.position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
+            if (distSq > 4.0) return false;
         }
         return true;
     }
@@ -103,60 +175,84 @@ public class OpenFenceGateGoal extends Goal {
     @Override
     public void start() {
         timer = 0;
-        reachedGate = false;
-        if (gatePos == null) {
-            BlockPos mobPos = mob.blockPosition();
-            for (BlockPos p : BlockPos.betweenClosed(mobPos.offset(-2, 0, -2), mobPos.offset(2, 1, 2))) {
-                BlockState st = mob.level().getBlockState(p);
-                if (isFenceGate(st) && !isOpen(st)) {
-                    gatePos = p.immutable();
-                    break;
-                }
-            }
+        reachedBarrier = false;
+        openedPositions.clear();
+        if (anchorPos != null) {
+            openWithPair(anchorPos);
         }
-        if (gatePos != null) {
-            setGate(gatePos, true);
+    }
+
+    private void openWithPair(BlockPos pos) {
+        Level level = mob.level();
+        BlockState st = level.getBlockState(pos);
+        if (setBarrier(pos, true)) {
+            openedPositions.add(pos);
+        }
+        BlockPos pair = findPairedDoorLeaf(level, pos, st);
+        if (pair != null && !isBarrierOpen(level.getBlockState(pair))) {
+            if (setBarrier(pair, true)) {
+                openedPositions.add(pair);
+            }
         }
     }
 
     @Override
     public void tick() {
         timer++;
-        if (gatePos != null) {
-            double distSq = mob.position().distanceToSqr(Vec3.atCenterOf(gatePos));
-            if (distSq <= 1.8) {
-                reachedGate = true;
+        if (anchorPos != null) {
+            double distSq = mob.position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
+            if (distSq <= 2.25) {
+                reachedBarrier = true;
             }
         }
     }
 
     @Override
     public void stop() {
-        if (shouldClose && gatePos != null && !anotherSettlerInGate(gatePos)) {
-            setGate(gatePos, false);
+        if (shouldClose && !openedPositions.isEmpty()) {
+            for (BlockPos pos : openedPositions) {
+                if (!anotherSettlerInBarrier(pos)) {
+                    setBarrier(pos, false);
+                }
+            }
         }
-        gatePos = null;
-        reachedGate = false;
+        openedPositions.clear();
+        anchorPos = null;
+        reachedBarrier = false;
         timer = 0;
     }
 
-    private boolean anotherSettlerInGate(BlockPos pos) {
-        AABB box = new AABB(pos).inflate(1.2, 0.5, 1.2);
+    private boolean anotherSettlerInBarrier(BlockPos pos) {
+        AABB box = new AABB(pos).inflate(1.3, 1.0, 1.3);
         List<SettlerEntity> nearby = mob.level().getEntitiesOfClass(SettlerEntity.class, box,
                 other -> other != mob && other.isAlive());
         return !nearby.isEmpty();
     }
 
-    private void setGate(BlockPos pos, boolean open) {
-        BlockState st = mob.level().getBlockState(pos);
-        if (isFenceGate(st) && isOpen(st) != open) {
+    private boolean setBarrier(BlockPos pos, boolean open) {
+        Level level = mob.level();
+        BlockState st = level.getBlockState(pos);
+        if (!isSupportedBarrier(st) || isBarrierOpen(st) == open) return false;
+
+        if (st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES)) {
             if (open && st.hasProperty(FenceGateBlock.FACING)) {
                 st = st.setValue(FenceGateBlock.FACING, mob.getDirection());
             }
-            mob.level().setBlock(pos, st.setValue(FenceGateBlock.OPEN, open), 10);
-            mob.level().playSound(null, pos, open ? SoundEvents.FENCE_GATE_OPEN : SoundEvents.FENCE_GATE_CLOSE,
-                    SoundSource.BLOCKS, 1.0f, mob.level().getRandom().nextFloat() * 0.1f + 0.9f);
-            mob.level().gameEvent(mob, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+            level.setBlock(pos, st.setValue(FenceGateBlock.OPEN, open), 10);
+            level.playSound(null, pos, open ? SoundEvents.FENCE_GATE_OPEN : SoundEvents.FENCE_GATE_CLOSE,
+                    SoundSource.BLOCKS, 1.0f, level.getRandom().nextFloat() * 0.1f + 0.9f);
+            level.gameEvent(mob, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
+            return true;
         }
+
+        if (st.getBlock() instanceof DoorBlock door) {
+            BlockPos lower = normalizeBarrierPos(pos, st);
+            BlockState lowerState = level.getBlockState(lower);
+            if (lowerState.getBlock() instanceof DoorBlock) {
+                door.setOpen(mob, level, lowerState, lower, open);
+                return true;
+            }
+        }
+        return false;
     }
 }

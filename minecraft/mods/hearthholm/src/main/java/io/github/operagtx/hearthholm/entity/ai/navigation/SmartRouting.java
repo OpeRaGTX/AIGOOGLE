@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.entity.ai.navigation;
 
+import io.github.operagtx.hearthholm.block.PalisadeGateBlock;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,29 +10,41 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 
 /**
- * Reusable detour and alternative-approach routing helpers for settlers.
+ * Modular, non-oscillating navigation &amp; obstacle-recovery helpers for settlers.
  *
- * <p>When a direct A* path fails, stops short, or gets wedged against a corner / U-shaped wall /
- * furniture piece, {@code SmartRouting} finds either:
+ * <p>Provides three targeted recovery tools used by {@link io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo}
+ * ONLY when direct A* pathfinding cannot make progress:
  * <ol>
- *   <li>An unobstructed adjacent approach tile around the target ({@link #findReachableApproach}); or</li>
- *   <li>A reachable flanking / step-back detour waypoint ({@link #findDetourWaypoint}) that escapes the
- *       dead-end or obstacle before resuming toward the true destination.</li>
+ *   <li>{@link #findReachableApproach}: finds a clean, reachable stand tile beside a solid target
+ *       block (chair, chest, bed, barrel, workbench);</li>
+ *   <li>{@link #findBuildingDoorway}: finds a reachable door, palisade gate, or fence gate between
+ *       the settler and a target behind a wall so settlers walk cleanly around buildings instead of
+ *       staring at exterior walls;</li>
+ *   <li>{@link #findWallFollowWaypoint}: computes a committed one-sided wall-following waypoint
+ *       that avoids previously visited tiles and never traps settlers under roof eaves.</li>
  * </ol>
  */
 public final class SmartRouting {
     private SmartRouting() {}
 
-    /** True if a settler can safely stand at {@code pos} (solid floor, 2 clear head/feet blocks, no hazards). */
+    /** True if a settler can safely stand at {@code pos} (solid floor, 2 clear feet/head blocks, no hazards). */
+    public static boolean isSafeStandPos(Level level, BlockPos pos) {
+        return isSafeStandPos(level, pos, false);
+    }
+
+    /** True if a settler can safely stand at {@code pos}; optionally requires a roof overhead. */
     public static boolean isSafeStandPos(Level level, BlockPos pos, boolean requireIndoors) {
         if (!level.isLoaded(pos)) return false;
         if (requireIndoors && level.canSeeSky(pos)) return false;
@@ -41,7 +54,7 @@ public final class SmartRouting {
         BlockState floor = level.getBlockState(pos.below());
 
         if (!isPassableForFeet(level, pos, feet)) return false;
-        if (!head.getCollisionShape(level, pos.above()).isEmpty()) return false;
+        if (!isPassableForHead(level, pos.above(), head)) return false;
         if (!level.getFluidState(pos).isEmpty() || !level.getFluidState(pos.above()).isEmpty()) return false;
         if (isHazard(feet) || isHazard(floor)) return false;
 
@@ -50,7 +63,18 @@ public final class SmartRouting {
 
     private static boolean isPassableForFeet(Level level, BlockPos pos, BlockState state) {
         if (state.getCollisionShape(level, pos).isEmpty()) return true;
-        return state.getBlock() instanceof DoorBlock || state.getBlock() instanceof FenceGateBlock;
+        return isPassableDoorOrGate(state);
+    }
+
+    private static boolean isPassableForHead(Level level, BlockPos pos, BlockState state) {
+        if (state.getCollisionShape(level, pos).isEmpty()) return true;
+        return state.getBlock() instanceof DoorBlock;
+    }
+
+    public static boolean isPassableDoorOrGate(BlockState state) {
+        if (state.getBlock() instanceof FenceGateBlock || state.is(BlockTags.FENCE_GATES)) return true;
+        if (state.getBlock() instanceof PalisadeGateBlock) return true;
+        return DoorBlock.isWoodenDoor(state);
     }
 
     private static boolean isHazard(BlockState state) {
@@ -73,32 +97,34 @@ public final class SmartRouting {
     }
 
     /**
-     * Tries to find a reachable path to an unobstructed stand tile around {@code target} within
-     * {@code maxOffset} blocks — useful when the exact target block is occupied (e.g. chest in a corner,
-     * chair against a wall, or crowded work block).
+     * Finds a reachable path to an unobstructed stand tile around {@code target} within
+     * {@code maxOffset} blocks — used when the exact target block is solid (chest, chair, bed, keg).
      */
     public static @Nullable Path findReachableApproach(SettlerEntity s, Vec3 target, int maxOffset) {
         Level level = s.level();
         BlockPos center = BlockPos.containing(target);
-        boolean targetIndoors = !level.canSeeSky(center.above());
+        int clamped = Math.max(1, Math.min(maxOffset, 4));
 
         List<BlockPos> candidates = new ArrayList<>();
-        for (int dx = -maxOffset; dx <= maxOffset; dx++) {
-            for (int dz = -maxOffset; dz <= maxOffset; dz++) {
+        for (int dx = -clamped; dx <= clamped; dx++) {
+            for (int dz = -clamped; dz <= clamped; dz++) {
                 if (dx == 0 && dz == 0) continue;
-                BlockPos snapped = snapToSafeGround(level, center.offset(dx, 0, dz), targetIndoors);
-                if (snapped != null) candidates.add(snapped);
+                BlockPos snapped = snapToSafeGround(level, center.offset(dx, 0, dz), false);
+                if (snapped != null && Math.abs(snapped.getY() - center.getY()) <= 2) {
+                    candidates.add(snapped);
+                }
             }
         }
-        // Prefer approach tiles closest to target, then closest to the settler
+        // Prefer approach tiles closest to target (same Y first), then closest to settler
         candidates.sort(Comparator
-                .comparingDouble((BlockPos p) -> p.distToCenterSqr(target))
+                .comparingInt((BlockPos p) -> Math.abs(p.getY() - center.getY()))
+                .thenComparingDouble(p -> p.distToCenterSqr(target))
                 .thenComparingDouble(p -> p.distSqr(s.blockPosition())));
 
         int checked = 0;
         for (BlockPos cand : candidates) {
-            if (++checked > 10) break;
-            Path path = s.getNavigation().createPath(cand, 1);
+            if (++checked > 14) break;
+            Path path = s.getNavigation().createPath(cand, 0);
             if (path != null && path.canReach()) {
                 return path;
             }
@@ -107,10 +133,95 @@ public final class SmartRouting {
     }
 
     /**
-     * Computes a reachable flanking / step-back detour waypoint to get around a wall, corner, or U-shaped trap.
-     * Alternates left/right preference on each {@code attempt} so settlers systematically explore both sides.
+     * When a settler is blocked by a building wall or palisade fence, searches for the nearest
+     * reachable wooden door, palisade gate, or fence gate near the target so the settler walks
+     * cleanly around the wall to the actual entrance instead of staring at the wall.
+     */
+    public static @Nullable BlockPos findBuildingDoorway(
+            SettlerEntity s,
+            Vec3 target,
+            Collection<BlockPos> excluded
+    ) {
+        Level level = s.level();
+        BlockPos targetPos = BlockPos.containing(target);
+        BlockPos settlerPos = s.blockPosition();
+
+        // Search around the target (and if far, around the settler too) at roughly matching elevation
+        int radius = 12;
+        List<BlockPos> doors = new ArrayList<>();
+        collectDoorwaysAround(level, targetPos, radius, settlerPos.getY(), doors);
+        if (doors.isEmpty() && settlerPos.distSqr(targetPos) > 100) {
+            collectDoorwaysAround(level, settlerPos, 10, settlerPos.getY(), doors);
+        }
+        if (doors.isEmpty()) return null;
+
+        // Sort by total detour cost (distance from settler + distance from doorway to target)
+        doors.sort(Comparator.comparingDouble(
+                d -> Math.sqrt(d.distSqr(settlerPos)) + Math.sqrt(d.distToCenterSqr(target))));
+
+        int checked = 0;
+        for (BlockPos door : doors) {
+            if (isNearAny(door, excluded, 4.0)) continue;
+            if (door.distSqr(settlerPos) < 2.25) continue;
+            if (++checked > 8) break;
+
+            // Check that the settler can actually path to the doorway itself
+            Path toDoor = s.getNavigation().createPath(door, 1);
+            if (toDoor != null && toDoor.canReach()) {
+                return door;
+            }
+        }
+        return null;
+    }
+
+    private static void collectDoorwaysAround(
+            Level level,
+            BlockPos center,
+            int radius,
+            int refY,
+            List<BlockPos> out
+    ) {
+        for (int dy = -2; dy <= 2; dy++) {
+            int y = center.getY() + dy;
+            if (Math.abs(y - refY) > 4) continue;
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    BlockPos p = new BlockPos(center.getX() + dx, y, center.getZ() + dz);
+                    if (!level.isLoaded(p)) continue;
+                    BlockState st = level.getBlockState(p);
+                    if (!isPassableDoorOrGate(st)) continue;
+                    if (st.getBlock() instanceof DoorBlock
+                            && st.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                            && st.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
+                        continue;
+                    }
+                    out.add(p.immutable());
+                }
+            }
+        }
+    }
+
+    /**
+     * Legacy overload retained for compatibility; delegates to one-sided wall-following without
+     * the indoor/overhang trap.
      */
     public static @Nullable BlockPos findDetourWaypoint(SettlerEntity s, Vec3 target, int attempt) {
+        int side = (attempt % 2 == 0) ? 1 : -1;
+        return findWallFollowWaypoint(s, target, side, attempt / 2, List.of());
+    }
+
+    /**
+     * Computes a committed one-sided wall-following waypoint (LEFT {@code side=+1} or RIGHT {@code side=-1})
+     * to get around a corner, flower box, fence, or U-shaped obstacle. Never enforces {@code requireIndoors}
+     * (so roof overhangs never trap settlers) and skips positions near {@code visited} to prevent oscillation.
+     */
+    public static @Nullable BlockPos findWallFollowWaypoint(
+            SettlerEntity s,
+            Vec3 target,
+            int preferredSide,
+            int stage,
+            Collection<BlockPos> visited
+    ) {
         Level level = s.level();
         Vec3 pos = s.position();
         double dx = target.x - pos.x;
@@ -125,46 +236,49 @@ public final class SmartRouting {
             fx = -Math.sin(yaw);
             fz = Math.cos(yaw);
         }
-        // Perpendicular vector (flanking left/right)
-        double side = (attempt % 2 == 0) ? 1.0 : -1.0;
+
+        double side = preferredSide >= 0 ? 1.0 : -1.0;
         double px = -fz * side;
         double pz = fx * side;
 
-        boolean indoors = !level.canSeeSky(s.blockPosition().above());
-
-        // Candidate offsets in (forward, side) coordinates:
-        // early attempts try forward-flanking & side-steps; later attempts try wider flanks & stepping back out of U-traps
-        double[][] patterns = (attempt < 2)
+        // Stage 0: modest flank around an obstacle; Stage 1+: wider flank or step back out of a U-corner
+        double[][] patterns = (stage == 0)
                 ? new double[][]{
-                        {2.0, 3.0}, {0.0, 3.0}, {3.0, 5.0}, {0.0, 5.0},
-                        {-2.0, 3.0}, {2.0, -3.0}, {0.0, -3.0}, {-2.0, -3.0}
+                        {2.0, 3.5}, {0.0, 4.0}, {4.0, 5.0}, {-2.0, 3.5}
                 }
                 : new double[][]{
-                        {-2.5, 4.0}, {0.0, 6.0}, {3.0, 7.0}, {-3.0, 6.0},
-                        {-2.5, -4.0}, {0.0, -6.0}, {3.0, -7.0}, {-4.0, 0.0}
+                        {0.0, 6.5}, {-2.5, 5.0}, {3.5, 7.5}, {-4.0, 2.5}, {-4.5, 0.0}
                 };
 
+        BlockPos startBlock = s.blockPosition();
         BlockPos bestWp = null;
         double bestScore = Double.MAX_VALUE;
-        BlockPos startBlock = s.blockPosition();
 
         for (double[] pat : patterns) {
             int cx = (int) Math.round(pos.x + fx * pat[0] + px * pat[1]);
             int cz = (int) Math.round(pos.z + fz * pat[0] + pz * pat[1]);
-            BlockPos snapped = snapToSafeGround(level, new BlockPos(cx, startBlock.getY(), cz), indoors);
-            if (snapped == null || snapped.distSqr(startBlock) < 2.25) continue;
+            // Never requireIndoors: settlers under roof eaves must be free to step out into the yard!
+            BlockPos snapped = snapToSafeGround(level, new BlockPos(cx, startBlock.getY(), cz), false);
+            if (snapped == null || snapped.distSqr(startBlock) < 4.0) continue;
+            if (isNearAny(snapped, visited, 6.25)) continue;
 
-            Path path = s.getNavigation().createPath(snapped, 1);
+            Path path = s.getNavigation().createPath(snapped, 0);
             if (path == null || !path.canReach()) continue;
 
-            // Score: lower is better (prefer points closer to target, while escaping dead-ends on later attempts)
             double distToTarget = snapped.distToCenterSqr(target);
-            double score = (attempt >= 2) ? distToTarget * 0.5 - snapped.distSqr(startBlock) : distToTarget;
+            double score = (stage > 0) ? distToTarget * 0.6 - snapped.distSqr(startBlock) * 0.5 : distToTarget;
             if (score < bestScore) {
                 bestScore = score;
                 bestWp = snapped;
             }
         }
         return bestWp;
+    }
+
+    private static boolean isNearAny(BlockPos p, Collection<BlockPos> list, double distSqrThreshold) {
+        for (BlockPos o : list) {
+            if (p.distSqr(o) <= distSqrThreshold) return true;
+        }
+        return false;
     }
 }

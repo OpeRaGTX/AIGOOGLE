@@ -13,11 +13,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /** Evening: off-duty settlers meet at the tavern, sit down on chairs/stools; the innkeeper pours. */
 public final class TavernActivity implements Activity {
     private final SettlerEntity s;
     private MoveTo walk;
     private BlockPos targetSeat;
+    private final Map<BlockPos, Long> failedSeats = new HashMap<>();
     private int wander, serve;
 
     public TavernActivity(SettlerEntity s) { this.s = s; }
@@ -91,7 +95,9 @@ public final class TavernActivity implements Activity {
         }
 
         if (targetSeat == null) {
-            targetSeat = Tavern.findAvailableSeat(sl, keg, s);
+            long now = sl.getGameTime();
+            failedSeats.entrySet().removeIf(e -> e.getValue() < now);
+            targetSeat = Tavern.findAvailableSeat(sl, keg, s, failedSeats.keySet());
         }
 
         if (targetSeat != null) {
@@ -107,16 +113,18 @@ public final class TavernActivity implements Activity {
                     return true;
                 } else {
                     Tavern.releaseReservation(targetSeat);
+                    failedSeats.put(targetSeat, sl.getGameTime() + 240);
                     targetSeat = null;
                     if (walk != null) { walk.stop(s); walk = null; }
                 }
             } else {
-                if (walk == null) walk = MoveTo.block(targetSeat, 1.0).noHop();
+                if (walk == null) walk = MoveTo.block(targetSeat, 1.35).noHop();
                 s.setStatus("going_tavern");
                 if (walk.tick(s) != Task.Status.RUNNING) {
                     walk = null;
                     if (s.distanceToSqr(Vec3.atBottomCenterOf(targetSeat)) > 2.25) {
                         Tavern.releaseReservation(targetSeat);
+                        failedSeats.put(targetSeat, sl.getGameTime() + 240);
                         targetSeat = null;
                     }
                 }

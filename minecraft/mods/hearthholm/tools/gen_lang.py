@@ -701,6 +701,7 @@ T.update({
  "gui.hearthholm.any.bed": ("Any bed", "Любая кровать"),
  "gui.hearthholm.any.carpet": ("Any carpet", "Любой ковёр"),
  "gui.hearthholm.any.wool": ("Any wool", "Любая шерсть"),
+ "gui.hearthholm.any.flower": ("Any flower", "Любой цветок"),
  "gui.hearthholm.or_wood": (" (or another wood type)", " (или другая древесина)"),
  "tool.hearthholm.pickaxe": ("pickaxe", "кирка"),
  "tool.hearthholm.axe": ("axe", "топор"),

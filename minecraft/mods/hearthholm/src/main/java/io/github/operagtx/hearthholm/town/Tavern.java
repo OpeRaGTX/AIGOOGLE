@@ -17,6 +17,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
@@ -82,10 +83,14 @@ public final class Tavern {
 
     public static boolean isSeat(Level level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        boolean isSeatBlock = state.getBlock() instanceof SeatBlock || state.getBlock() instanceof StairBlock;
-        if (!isSeatBlock) return false;
         BlockPos above = pos.above();
-        return level.getBlockState(above).getCollisionShape(level, above).isEmpty();
+        if (!level.getBlockState(above).getCollisionShape(level, above).isEmpty()) return false;
+        if (state.getBlock() instanceof SeatBlock) return true;
+        if (state.getBlock() instanceof StairBlock) {
+            // Only upright indoor stairs count as benches — never roof stairs or outdoor porch steps!
+            return state.getValue(StairBlock.HALF) == Half.BOTTOM && !level.canSeeSky(above);
+        }
+        return false;
     }
 
     public static double seatSurface(BlockState state) {
@@ -94,26 +99,38 @@ public final class Tavern {
     }
 
     public static @Nullable BlockPos findAvailableSeat(ServerLevel level, BlockPos keg, SettlerEntity s) {
+        return findAvailableSeat(level, keg, s, Set.of());
+    }
+
+    public static @Nullable BlockPos findAvailableSeat(ServerLevel level, BlockPos keg, SettlerEntity s, Collection<BlockPos> excluded) {
         long now = level.getGameTime();
         RESERVED_SEATS.entrySet().removeIf(e -> e.getValue() < now);
 
         BlockPos best = null;
-        double bestDist = Double.MAX_VALUE;
-        int r = 10;
-        for (BlockPos p : BlockPos.betweenClosed(keg.offset(-r, -2, -r), keg.offset(r, 3, r))) {
+        boolean bestIsProperSeat = false;
+        double bestScore = Double.MAX_VALUE;
+        int r = 8;
+        // Restrict vertical search to the tavern floor ([-1, +1] around the keg) so roof/attic stairs are never picked
+        for (BlockPos p : BlockPos.betweenClosed(keg.offset(-r, -1, -r), keg.offset(r, 1, r))) {
             if (!isSeat(level, p)) continue;
+            if (excluded.contains(p)) continue;
             if (SeatEntity.isOccupied(level, p)) continue;
             Long until = RESERVED_SEATS.get(p);
             if (until != null && until >= now) continue;
 
-            double d = p.distSqr(s.blockPosition());
-            if (d < bestDist) {
-                bestDist = d;
+            boolean properSeat = level.getBlockState(p).getBlock() instanceof SeatBlock;
+            // Prioritize proper chairs/stools/benches inside the tavern over fallback stair benches
+            double score = p.distSqr(keg) + p.distSqr(s.blockPosition()) * 0.25;
+            if (best == null
+                    || (properSeat && !bestIsProperSeat)
+                    || (properSeat == bestIsProperSeat && score < bestScore)) {
+                bestIsProperSeat = properSeat;
+                bestScore = score;
                 best = p.immutable();
             }
         }
         if (best != null) {
-            RESERVED_SEATS.put(best, now + 120);
+            RESERVED_SEATS.put(best, now + 160);
         }
         return best;
     }

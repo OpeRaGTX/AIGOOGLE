@@ -126,7 +126,7 @@ public class SettlerEntity extends PathfinderMob {
                 .add(Attributes.ATTACK_DAMAGE, 1.5)
                 .add(Attributes.ATTACK_SPEED, 4.0)
                 .add(Attributes.STEP_HEIGHT, 1.0)
-                .add(Attributes.FOLLOW_RANGE, 48);
+                .add(Attributes.FOLLOW_RANGE, 64);
     }
 
     @Override
@@ -500,7 +500,7 @@ public class SettlerEntity extends PathfinderMob {
         // wave I2: movement attribute = chasing speed of a sprinting player; walking is derived in setSpeed
         Objects.requireNonNull(getAttribute(Attributes.MOVEMENT_SPEED)).setBaseValue(isCombatant()
                 ? Math.sqrt(io.github.operagtx.hearthholm.core.Balance.COMBAT_SPRINT_BPS_X10 * role.speedPercent() / 100.0 / 10.0 / io.github.operagtx.hearthholm.core.Balance.COMBAT_BPS_PER_ATTR_SQ) : 0.5);   // wave L1: guard 80%, warrior and archer 100%
-        Objects.requireNonNull(getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(Math.max(32, role.distressRadius() + 8));   // wave L1: a guard can path to a call for help across the settlement
+        Objects.requireNonNull(getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(Math.max(64, role.distressRadius() + 8));   // full-settlement A* pathing without premature cutoffs
         Objects.requireNonNull(getAttribute(Attributes.ARMOR)).setBaseValue(armor);
         Objects.requireNonNull(getAttribute(Attributes.ARMOR_TOUGHNESS)).setBaseValue(toughness);
     }
@@ -639,12 +639,12 @@ public class SettlerEntity extends PathfinderMob {
     /** Wave L1: sits on a horse as a cavalryman. */
     public boolean isCavalryMounted() { return io.github.operagtx.hearthholm.combat.Cavalry.mountOf(this) != null; }
 
-    /** Combatants only fight inside the settlement or close to themselves. */
+    /** Combatants defend inside the settlement, their territory, or a perimeter just outside walls/gates. */
     public boolean canDefend(LivingEntity target) {
         Settlement s = settlement();
         if (s != null && s.contains(level().dimension(), target.blockPosition())) return true;
         if (brain.job().defends(this, target)) return true;
-        return distanceToSqr(target) < 14 * 14;
+        return distanceToSqr(target) < 22 * 22 && Math.abs(target.getY() - getY()) <= 6.0;
     }
 
     public Component status() { return entityData.get(DATA_STATUS); }

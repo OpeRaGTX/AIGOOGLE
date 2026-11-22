@@ -213,7 +213,7 @@ public final class BuilderJob extends SiteJob {
             if (c.desk()) { sel = j; break; }
             if (!supported(level, c)) continue;
             Item cc = Blueprint.cost(c.state());
-            if (cc != null && (pick(cc) == null || (!settler.has(cc) && exactInStock.computeIfAbsent(cc, it -> findWith(dropOffs(), st -> st.is(it)) != null)))) {
+            if (cc != null && (pick(cc) == null || (Blueprint.anyKey(cc) == null && !settler.has(cc) && exactInStock.computeIfAbsent(cc, it -> findWith(dropOffs(), st -> st.is(it)) != null)))) {
                 if (firstMissing < 0) firstMissing = j;
                 continue;
             }
@@ -231,8 +231,19 @@ public final class BuilderJob extends SiteJob {
                 Task fetch = fetchMaterials(ops, i);
                 if (fetch != null) return fetch;
                 ItemStack shown = new ItemStack(cost);
-                int count = needed(ops, i).getOrDefault(cost, 1);
-                Component name = Blueprint.anyKey(cost) != null ? Component.translatable("gui.hearthholm.any." + Blueprint.anyKey(cost)) : shown.getHoverName();
+                String any = Blueprint.anyKey(cost);
+                Map<Item, Integer> rem = needed(ops, i);
+                int count;
+                if (any != null) {
+                    count = 0;
+                    for (Map.Entry<Item, Integer> e : rem.entrySet()) {
+                        if (any.equals(Blueprint.anyKey(e.getKey()))) count += e.getValue();
+                    }
+                    count = Math.max(1, count);
+                } else {
+                    count = rem.getOrDefault(cost, 1);
+                }
+                Component name = any != null ? Component.translatable("gui.hearthholm.any." + any) : shown.getHoverName();
                 s.setStatus("need_material", count, name);
             } else {
                 s.setStatus("waiting_support");

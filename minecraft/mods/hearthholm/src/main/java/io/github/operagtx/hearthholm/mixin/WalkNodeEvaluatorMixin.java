@@ -1,7 +1,9 @@
 package io.github.operagtx.hearthholm.mixin;
 
+import io.github.operagtx.hearthholm.block.PalisadeGateBlock;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
@@ -41,8 +43,17 @@ public abstract class WalkNodeEvaluatorMixin extends NodeEvaluator {
             int z,
             CallbackInfoReturnable<PathType> cir
     ) {
-        if (!(this.mob instanceof SettlerEntity)) return;
         BlockState state = context.getBlockState(this.hearthholm$gateCheckPos.set(x, y, z));
+        if (state.getBlock() instanceof PalisadeGateBlock
+                && state.hasProperty(DoorBlock.OPEN)
+                && !state.getValue(DoorBlock.OPEN)) {
+            // Settlers walk cleanly through palisade gates; zombies, raiders and animals stay strictly blocked
+            cir.setReturnValue(this.mob instanceof SettlerEntity
+                    ? PathType.DOOR_WOOD_CLOSED
+                    : PathType.DOOR_IRON_CLOSED);
+            return;
+        }
+        if (!(this.mob instanceof SettlerEntity)) return;
         if (state.getBlock() instanceof FenceGateBlock
                 && state.hasProperty(FenceGateBlock.OPEN)
                 && !state.getValue(FenceGateBlock.OPEN)) {

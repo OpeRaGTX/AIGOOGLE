@@ -4,7 +4,7 @@
   "ingredients": [
     "minecraft:stick",
     "minecraft:stick",
-    "minecraft:oak_planks",
+    "#minecraft:planks",
     "minecraft:honeycomb"
   ],
   "result": {

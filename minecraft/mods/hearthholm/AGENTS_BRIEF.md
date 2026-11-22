@@ -53,6 +53,9 @@ bash /home/user/AIGOOGLE/minecraft/tools/run-client-test.sh /home/user/AIGOOGLE/
 - Keep UI panels ≤ 230 px tall (test screen is 854x480 at GUI scale 2). Draw panel content BEFORE widgets.
 - Performance: scans are throttled; no per-tick world scans of large areas.
 - Don't reproduce other games' names, characters or art; take mechanics only.
+- **Recipes & Chronicle**: Always use tags (`#minecraft:planks`, `#minecraft:logs`, etc.) instead of hardcoding `minecraft:oak_planks`/`minecraft:oak_log`. After adding/editing any recipe in `data/hearthholm/recipe/`, ALWAYS update `assets/hearthholm/recipe_book.json` so the Founder's Chronicle stays 100% in sync.
+- **Blueprints**: Never require Silk-Touch-only blocks (`minecraft:grass_block`) — use `minecraft:dirt`. Rely on `Blueprint.anyKey` groups (`bed`, `wool`, `carpet`, `flower`) for interchangeable decorative blocks.
+- **Navigation, Doors & Gates**: Settler navigation must handle `FenceGateBlock`, `PalisadeGateBlock`, and `DoorBlock` (including double doors/gates) while keeping hostile mobs/animals blocked. Never interrupt a working advancing A* path on a timer, never ping-pong left/right detours, never use `requireIndoors` on detour points (traps settlers under roof eaves), and never treat outdoor/roof `StairBlock`s as tavern seats.
 
 ## Finish
 1. `./gradlew build` passes, client test passes with your new checks, screenshots reviewed.

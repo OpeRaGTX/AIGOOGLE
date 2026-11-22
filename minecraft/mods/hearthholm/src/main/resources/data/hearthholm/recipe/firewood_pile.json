@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "L": "minecraft:oak_log"
+    "L": "#minecraft:logs"
   },
   "pattern": [
     "LLL",
