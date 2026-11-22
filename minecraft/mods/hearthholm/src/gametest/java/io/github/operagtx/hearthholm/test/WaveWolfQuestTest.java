@@ -214,6 +214,14 @@ final class WaveWolfQuestTest {
             }
         });
 
+        // Verify waypoint beacon is cleared on client after wolf defeat
+        ctx.waitTicks(10);
+        ctx.runOnClient(mc -> {
+            check(io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer.currentWaypoint() == null,
+                    "Quest waypoint must be cleared after wolves are defeated!");
+        });
+        ctx.takeScreenshot("hh_wolf_quest_beacon_cleared");
+
         // Show dialogue screen on client
         ctx.runOnClient(mc -> {
             io.github.operagtx.hearthholm.client.screen.QuestDialogScreen.show(

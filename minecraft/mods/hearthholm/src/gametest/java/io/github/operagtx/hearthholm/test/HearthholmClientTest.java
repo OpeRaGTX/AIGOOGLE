@@ -180,8 +180,9 @@ public final class HearthholmClientTest implements FabricClientGameTest {
                     onlyQuest = System.getenv("HH_ONLY_QUEST") != null,
                     onlyChestRole = System.getenv("HH_ONLY_CHEST_ROLE") != null,
                     onlyWolfQuest = System.getenv("HH_ONLY_WOLF_QUEST") != null,
-                    onlyChieftain = System.getenv("HH_ONLY_CHIEFTAIN") != null;
-            boolean standalone = onlyK1 || onlyK2 || onlyL0 || onlyM1 || onlyM2 || onlyL1 || onlyL2 || onlyL3 || onlyHerder || onlyForeman || onlyQuest || onlyChestRole || onlyWolfQuest || onlyChieftain,
+                    onlyChieftain = System.getenv("HH_ONLY_CHIEFTAIN") != null,
+                    onlyFenceTavern = System.getenv("HH_ONLY_FENCE_TAVERN") != null;
+            boolean standalone = onlyK1 || onlyK2 || onlyL0 || onlyM1 || onlyM2 || onlyL1 || onlyL2 || onlyL3 || onlyHerder || onlyForeman || onlyQuest || onlyChestRole || onlyWolfQuest || onlyChieftain || onlyFenceTavern,
                     legacyOnly = onlyD || onlyE || onlyF || onlyG || onlyH || onlyH2 || onlyH3 || onlyI1 || onlyI2 || onlyJ1 || onlyJ2 || onlyJ3,
                     anyOnly = standalone || legacyOnly;
             if (!anyOnly) {
@@ -216,6 +217,7 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             if (onlyChestRole || !anyOnly) standalone(failedWaves, "CHEST_ROLE", () -> WaveChestRoleTest.run(ctx, sp));
             if (onlyWolfQuest || !anyOnly) standalone(failedWaves, "WOLF_QUEST", () -> WaveWolfQuestTest.run(ctx, sp));
             if (onlyChieftain || !anyOnly) standalone(failedWaves, "CHIEFTAIN", () -> WaveChieftainTest.run(ctx, sp));
+            if (onlyFenceTavern || !anyOnly) standalone(failedWaves, "FENCE_TAVERN", () -> WaveFenceAndTavernTest.run(ctx, sp));
             log("DONE");
             if (!failedWaves.isEmpty()) throw new AssertionError("failed waves: " + failedWaves);
         }
