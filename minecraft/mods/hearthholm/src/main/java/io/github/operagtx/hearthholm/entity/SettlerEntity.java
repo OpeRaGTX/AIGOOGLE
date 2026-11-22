@@ -1080,14 +1080,29 @@ public class SettlerEntity extends PathfinderMob {
         Level level = level();
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
-        for (BlockPos p : BlockPos.betweenClosed(target.offset(-2, -2, -2), target.offset(2, 2, 2))) {
+        boolean targetIndoors = !level.canSeeSky(target.above());
+
+        // Stay strictly on the same vertical level (-1 to +1).
+        // Never hop onto roofs (+2 or +3) or below sub-floors!
+        for (BlockPos p : BlockPos.betweenClosed(target.offset(-2, -1, -2), target.offset(2, 1, 2))) {
+            // If target is indoors, candidate must NOT be on an outdoor roof!
+            if (targetIndoors && level.canSeeSky(p)) continue;
+
             if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) continue;
             if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
             if (!level.getFluidState(p).isEmpty()) continue;
+
             BlockPos below = p.below();
             if (!level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) continue;
+
+            // Ensure bounding box fits without colliding
+            if (!level.noCollision(this, getBoundingBox().move(p.getX() + 0.5 - getX(), p.getY() - getY(), p.getZ() + 0.5 - getZ()))) continue;
+
             double d = p.distSqr(target);
-            if (d < bestDist) { bestDist = d; best = p.immutable(); }
+            if (d < bestDist) {
+                bestDist = d;
+                best = p.immutable();
+            }
         }
         if (best == null) return false;
         if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.5, getZ(), 6, 0.2, 0.3, 0.2, 0.02);

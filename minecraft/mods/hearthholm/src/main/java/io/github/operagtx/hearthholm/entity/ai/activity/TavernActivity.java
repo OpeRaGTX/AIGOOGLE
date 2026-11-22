@@ -50,7 +50,7 @@ public final class TavernActivity implements Activity {
         if (keeper) {
             if (s.getVehicle() instanceof SeatEntity) s.stopRiding();
             if (s.blockPosition().distSqr(keg) > 9 && walk == null) {
-                walk = MoveTo.block(keg, 1.8);
+                walk = MoveTo.block(keg, 1.8).noHop();
             }
             if (walk != null) {
                 s.setStatus("going_tavern");
@@ -113,14 +113,20 @@ public final class TavernActivity implements Activity {
             } else {
                 if (walk == null) walk = MoveTo.block(targetSeat, 1.0);
                 s.setStatus("going_tavern");
-                if (walk.tick(s) != Task.Status.RUNNING) walk = null;
+                if (walk.tick(s) != Task.Status.RUNNING) {
+                    walk = null;
+                    if (s.distanceToSqr(Vec3.atBottomCenterOf(targetSeat)) > 2.25) {
+                        Tavern.releaseReservation(targetSeat);
+                        targetSeat = null;
+                    }
+                }
                 return true;
             }
         }
 
         // 3. Fallback when all seats are full (or no seats): stand around the tavern
         if (s.blockPosition().distSqr(keg) > 25 && walk == null) {
-            walk = MoveTo.block(keg, 3.5);
+            walk = MoveTo.block(keg, 3.5).noHop();
         }
         if (walk != null) {
             s.setStatus("going_tavern");
