@@ -9,6 +9,7 @@ import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.Storage;
+import io.github.operagtx.hearthholm.settlement.StoragePlanner;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -108,7 +109,7 @@ public abstract class BaseJob implements Job {
         return settler.freeSlots() <= 2;
     }
 
-    /** Unloads everything except what {@code keep} wants to carry. */
+    /** Unloads everything except what {@code keep} wants to carry, stacking into matching chests first. */
     protected @Nullable Task depositTrip(Predicate<ItemStack> keep) {
         ItemStack sample = ItemStack.EMPTY;
         for (int i = 0; i < settler.inventory().getContainerSize(); i++) {
@@ -116,24 +117,30 @@ public abstract class BaseJob implements Job {
             if (!st.isEmpty() && !keep.test(st)) { sample = st; break; }
         }
         Settlement set = settler.settlement();
-        List<BlockPos> targets = (set != null && !sample.isEmpty()) ? set.storagePositionsFor(sample) : dropOffs();
-        BlockPos target = findSpaceFor(targets, sample);
+        BlockPos target = null;
+        if (set != null && !sample.isEmpty() && settler.level() instanceof ServerLevel sl) {
+            target = StoragePlanner.findBestDepositTarget(sl, set, sample);
+        }
+        if (target == null) {
+            target = findSpaceFor(dropOffs(), sample);
+        }
         if (target == null) {
             settler.setStatus("storage_full");
             return null;
         }
+        final ItemStack primarySample = sample.copy();
+        final BlockPos chosenTarget = target;
         settler.setStatus("depositing");
-        return new ContainerTrip(target, (s, c) -> {
-            String roleId = set != null ? set.chestRole(target) : "all";
-            io.github.operagtx.hearthholm.settlement.ChestRole targetRole = io.github.operagtx.hearthholm.settlement.ChestRole.byId(roleId);
+        return new ContainerTrip(chosenTarget, (s, c) -> {
+            ServerLevel sl = s.level() instanceof ServerLevel lv ? lv : null;
             for (int i = 0; i < s.inventory().getContainerSize(); i++) {
                 ItemStack st = s.inventory().getItem(i);
                 if (st.isEmpty() || keep.test(st)) continue;
-                if (targetRole != io.github.operagtx.hearthholm.settlement.ChestRole.ALL && !targetRole.accepts(st)) {
-                    List<BlockPos> properTargets = set != null ? set.storagePositionsFor(st) : List.of();
-                    if (properTargets.indexOf(target) > 0) {
-                        continue;
-                    }
+                boolean isPrimary = !primarySample.isEmpty() && ItemStack.isSameItemSameComponents(st, primarySample);
+                if (!isPrimary && set != null && sl != null
+                        && !StoragePlanner.isAcceptableDepositTarget(sl, set, chosenTarget, st)) {
+                    // Leave stacks that belong in another chest (better role or existing matching stack) for the next trip
+                    continue;
                 }
                 s.inventory().setItem(i, Storage.insert(c, st));
             }
@@ -153,8 +160,13 @@ public abstract class BaseJob implements Job {
             if (it.getCount() > plan[i]) { sample = it; break; }
         }
         Settlement set = s.settlement();
-        List<BlockPos> targets = (set != null && !sample.isEmpty()) ? set.storagePositionsFor(sample) : dropOffs();
-        BlockPos target = findSpace(targets);   // the chest by the work site first, then the warehouse
+        BlockPos target = null;
+        if (set != null && !sample.isEmpty() && s.level() instanceof ServerLevel sl) {
+            target = StoragePlanner.findBestDepositTarget(sl, set, sample);
+        }
+        if (target == null) {
+            target = findSpaceFor(dropOffs(), sample);
+        }
         if (target == null) {
             s.setStatus("storage_full");
             return null;
