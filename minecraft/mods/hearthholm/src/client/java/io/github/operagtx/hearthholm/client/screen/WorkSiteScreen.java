@@ -99,6 +99,10 @@ public final class WorkSiteScreen extends HhScreen {
             button(Component.translatable("gui.hearthholm.reset_progress"), left + 8, top + panelH - 22, 150, 16,
                     b -> send(Payloads.WorkSiteAction.RESET, 0));
         }
+        if (type.id().equals(WorkSiteTypes.CONSTRUCTION_ID)) {
+            button(Component.translatable("gui.hearthholm.open_queue_btn"), left + panelW - 96, top + 6, 88, 14,
+                    b -> ClientPlayNetworking.send(new Payloads.OpenConstructionRequest(true, view.pos())));
+        }
         if (type.id().equals(WorkSiteTypes.CONSTRUCTION_ID) && missingCount() > 0) {   // wave M2: the missing materials go to the workshops' orders
             button(fitLabel(Component.translatable("gui.hearthholm.order_missing"), 164), left + 162, top + panelH - 22, 170, 16,
                     b -> send(Payloads.WorkSiteAction.ORDER_MISSING, 0)).setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.order_missing.tip")));

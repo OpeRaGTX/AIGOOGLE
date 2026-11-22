@@ -46,6 +46,10 @@ public final class HearthholmClient implements ClientModInitializer {
                 (p, ctx) -> ctx.client().execute(() -> OrdersScreen.show(p.view())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenTavern.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.TavernScreen.show(p.view())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenConstructionMenu.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.ConstructionScreen.show(p.view())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.BuildQueueSync.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> HammerPlacement.updateQueuedGhosts(p.ghosts())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenQuestDialog.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.QuestDialogScreen.show(p)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.QuestWaypointSync.TYPE,
@@ -57,11 +61,16 @@ public final class HearthholmClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(Payloads.ChestRolesSync.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer.update(p.roles())));
         io.github.operagtx.hearthholm.item.ChronicleItem.OPENER = io.github.operagtx.hearthholm.client.screen.ChronicleScreen::open;
+        io.github.operagtx.hearthholm.item.ConstructionHammerItem.CLIENT_RIGHT_CLICK = HammerPlacement::onRightClick;
         io.github.operagtx.hearthholm.client.particle.HearthParticles.register();   // wave L3
         ClientTickEvents.END_CLIENT_TICK.register(ZonePreview::tick);
-        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
-                (handler, client) -> io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer.update(null, null, net.minecraft.network.chat.Component.empty()));
+        ClientTickEvents.END_CLIENT_TICK.register(HammerPlacement::tick);
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
+            io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer.update(null, null, net.minecraft.network.chat.Component.empty());
+            HammerPlacement.reset();
+        });
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ForemanPreview::render);
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(HammerPlacement::render);
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer::render);
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer::render);
     }

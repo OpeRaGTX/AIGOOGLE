@@ -35,8 +35,14 @@ public final class GhostPreview {
     public static List<Blueprint.BuildOp> pending(ClientLevel level, LocalPlayer player, WorkSiteBlockEntity w) {
         Blueprint bp = BlueprintLibrary.byIndex(w.option("blueprint"));
         if (bp == null) return List.of();
+        return pendingForBlueprint(level, player, bp, w.getBlockPos(), w.facing());
+    }
+
+    /** Pending non-built blueprint cells for any blueprint anchor + facing (used by Hammer preview, Build Queue, and stakes). */
+    public static List<Blueprint.BuildOp> pendingForBlueprint(ClientLevel level, LocalPlayer player, Blueprint bp,
+                                                            BlockPos anchor, net.minecraft.core.Direction facing) {
         List<Blueprint.BuildOp> out = new ArrayList<>();
-        for (Blueprint.BuildOp op : bp.ops(w.getBlockPos(), w.facing())) {
+        for (Blueprint.BuildOp op : bp.ops(anchor, facing)) {
             if (op.clear() || op.state().isAir()) continue;
             BlockState now = level.getBlockState(op.pos());
             if (now.getBlock() == op.state().getBlock()) continue;   // built (the exact state may differ in shape or colour: the block is what counts)
@@ -49,10 +55,17 @@ public final class GhostPreview {
         return out;
     }
 
-    /** Shows one round of ghosts (called every 10 ticks by {@link ZonePreview}). Returns how many were shown. */
+    /** Shows one round of ghosts for a legacy stake (called every 10 ticks by {@link ZonePreview}). */
     public static int show(ClientLevel level, LocalPlayer player, WorkSiteBlockEntity w) {
+        Blueprint bp = BlueprintLibrary.byIndex(w.option("blueprint"));
+        if (bp == null) return 0;
+        return showBlueprint(level, player, bp, w.getBlockPos(), w.facing());
+    }
+
+    /** Shows one round of translucent ghost blocks for any blueprint placement. */
+    public static int showBlueprint(ClientLevel level, LocalPlayer player, Blueprint bp, BlockPos anchor, net.minecraft.core.Direction facing) {
         int n = 0;
-        for (Blueprint.BuildOp op : pending(level, player, w)) {
+        for (Blueprint.BuildOp op : pendingForBlueprint(level, player, bp, anchor, facing)) {
             BlockPos p = op.pos();
             level.addParticle(new BlockParticleOption(ModParticles.GHOST_BLOCK, op.state()), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 0, 0, 0);
             n++;
