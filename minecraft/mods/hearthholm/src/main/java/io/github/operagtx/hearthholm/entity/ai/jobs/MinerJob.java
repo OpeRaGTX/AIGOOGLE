@@ -50,6 +50,7 @@ public final class MinerJob extends SiteJob {
     private boolean ladderPhase;
     private long nextRecheck;
     private long nextShovelCheck = -1000;
+    private final long[] nextToolTryByKind = new long[ToolKit.Kind.values().length];
     private final java.util.ArrayDeque<BlockPos> vein = new java.util.ArrayDeque<>();
     private final java.util.Map<BlockPos, Integer> veinTries = new java.util.HashMap<>();
     private final java.util.Map<BlockPos, Integer> foremanTries = new java.util.HashMap<>();
@@ -140,6 +141,7 @@ public final class MinerJob extends SiteJob {
     /** Wave M1: his work supplies stay in his pockets through the night: torches, ladders and a stack of filler blocks (pickaxes are gear, kept anyway). */
     @Override
     public int shiftEndKeep(SettlerEntity s, ItemStack st, int keptSoFar) {
+        if (ToolKit.Kind.PICKAXE.matches(st) || ToolKit.Kind.SHOVEL.matches(st) || ToolKit.Kind.AXE.matches(st)) return st.getCount();
         if (st.is(Items.TORCH) || st.is(Items.LADDER)) return st.getCount();
         if (isFiller(st)) return Math.max(0, Balance.SHIFT_END_KEEP_FILLER_MINER - keptSoFar);
         return 0;
@@ -234,6 +236,8 @@ public final class MinerJob extends SiteJob {
         if (settlement != null && settlement.hasForemanTasks()) {
             BlockPos foremanCell = settlement.nextForemanTask(s.blockPosition(), level);
             if (foremanCell != null) {
+                Task toolTrip = ToolKit.ensureToolForBlock(s, level.getBlockState(foremanCell), this, nextToolTryByKind);
+                if (toolTrip != null) return surface(plan, toolTrip, w);
                 s.setStatus("foreman_clearing", settlement.foremanTasks().size());
                 Task breakTask = new Task() {
                     private final BreakBlock inner = new BreakBlock(foremanCell, drops -> {
@@ -270,6 +274,8 @@ public final class MinerJob extends SiteJob {
         BlockPos veinCell = nextVeinCell(level);
         if (veinCell != null) {
             if (!seal(level, plan, veinCell)) return needFiller(plan, w);
+            Task toolTrip = ToolKit.ensureToolForBlock(s, level.getBlockState(veinCell), this, nextToolTryByKind);
+            if (toolTrip != null) return surface(plan, toolTrip, w);
             s.setStatus("mining_vein", vein.size());
             return wrap(plan, new BreakBlock(veinCell, drops -> { vein.remove(veinCell); onMined(drops); }), veinCell, w);
         }
@@ -298,6 +304,8 @@ public final class MinerJob extends SiteJob {
         return switch (step.kind()) {
             case DIG -> {
                 if (!seal(level, plan, step.pos())) yield needFiller(plan, w);
+                Task toolTrip = ToolKit.ensureToolForBlock(s, level.getBlockState(step.pos()), this, nextToolTryByKind);
+                if (toolTrip != null) yield surface(plan, toolTrip, w);
                 Task dig = wrap(plan, new BreakBlock(step.pos(), drops -> { onMined(drops); findVein(level, step.pos()); }), step.pos(), w);
                 // wave J3: sand or gravel right above falls into the hole: give it a moment to land, it is dug again by the next check
                 if (drawn && level.getBlockState(step.pos().above()).getBlock() instanceof net.minecraft.world.level.block.Fallable) yield new Sequence(dig, new Wait(30));

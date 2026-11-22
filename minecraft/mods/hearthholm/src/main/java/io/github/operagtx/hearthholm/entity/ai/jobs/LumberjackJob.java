@@ -40,23 +40,27 @@ public final class LumberjackJob extends SiteJob {
     /** Wave J2: trees found in the drawn zone (base logs), rescanned every few seconds - the zone is too big to scan per task. */
     private List<BlockPos> zoneTrees = List.of();
     private long nextZoneScan;
+    private final long[] nextToolTryByKind = new long[ToolKit.Kind.values().length];
 
     public LumberjackJob(SettlerEntity settler) {
         super(settler, WorkSiteTypes.FOREST_ID);
     }
 
     @Override
-    protected boolean requiresTool() { return true; }
+    protected boolean requiresTool() { return false; }
 
     @Override
     protected String toolKey() { return "axe"; }
 
     @Override
+    public int shiftEndKeep(SettlerEntity s, ItemStack st, int keptSoFar) {
+        return ToolKit.Kind.AXE.matches(st) ? st.getCount() : 0;
+    }
+
+    @Override
     public @Nullable Task next(SettlerEntity s) {
         WorkSiteBlockEntity w = claim();
         if (w == null) return new Wait(100);
-        Task tool = toolTrip();
-        if (tool != null) return tool;
         if (pocketsFull()) {
             int[] kept = {0};
             Task dep = depositTrip(st -> Storage.isFood(st) || (st.is(ItemTags.SAPLINGS) && kept[0]++ == 0));
@@ -80,6 +84,8 @@ public final class LumberjackJob extends SiteJob {
             s.setStatus("no_trees");
             return new Wait(200, Vec3.atCenterOf(c));
         }
+        Task tool = ToolKit.ensureToolForBlock(s, s.level().getBlockState(tree), this, nextToolTryByKind);
+        if (tool != null) return tool;
         s.setStatus("chopping");
         return new Fell(tree, w.flag("replant"));
     }
@@ -309,13 +315,15 @@ public final class LumberjackJob extends SiteJob {
         }
 
         private void fell(SettlerEntity s, ServerLevel level, BlockState baseState) {
+            ToolKit.equipForBlockOrHand(s, baseState);
             ItemStack tool = s.getMainHandItem();
+            boolean hasAxe = ToolKit.Kind.AXE.matches(tool);
             Block saplingHint = null;
             int n = 0;
             Set<BlockPos> leaves = leavesAround(level, logs);
             for (BlockPos p : logs) {
                 BlockState st = level.getBlockState(p);
-                s.store(Block.getDrops(st, level, p, null, s, tool));
+                s.store(Block.getDrops(st, level, p, null, s, hasAxe ? tool : ItemStack.EMPTY));
                 if (n++ % 3 == 0) level.destroyBlock(p, false, s); else level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
             }
             for (BlockPos p : leaves) {
@@ -327,7 +335,7 @@ public final class LumberjackJob extends SiteJob {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
             }
             level.playSound(null, base, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 0.5f, 0.7f);
-            if (!tool.isEmpty() && tool.isDamageableItem()) tool.hurtAndBreak(Math.max(1, logs.size() / 2), s, EquipmentSlot.MAINHAND);
+            if (hasAxe && tool.isDamageableItem()) tool.hurtAndBreak(Math.max(1, logs.size() / 2), s, EquipmentSlot.MAINHAND);
             if (replant && level.getBlockState(base).isAir() && isTreeGround(level.getBlockState(base.below()))) {
                 ItemStack sap = ItemStack.EMPTY;
                 for (ItemStack st : s.inventory().getItems()) {

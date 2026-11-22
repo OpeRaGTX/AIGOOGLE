@@ -51,23 +51,13 @@ public final class BuilderJob extends SiteJob {
      * anywhere he digs with what he holds (slowly), and asks again after {@code BUILDER_TOOL_RETRY_TICKS}. Returns the trip, or null.
      */
     private @Nullable Task toolFor(BlockState state) {
-        ToolKit.Kind kind = ToolKit.kindFor(state);
-        if (kind == null || settler.equipFromPockets(kind.asPredicate())) return null;
-        long now = settler.level().getGameTime();
-        if (now < nextToolTryByKind[kind.ordinal()]) return null;
-        nextToolTryByKind[kind.ordinal()] = now + Balance.BUILDER_TOOL_RETRY_TICKS;
-        BlockPos p = findWith(dropOffs(), kind.asPredicate());
-        if (p == null) return null;
-        settler.setStatus("fetching_tool");
-        return new ContainerTrip(p, (s, c) -> {
-            if (ToolKit.takeBest(s, c, kind.asPredicate())) s.equipFromPockets(kind.asPredicate());
-        });
+        return ToolKit.ensureToolForBlock(settler, state, this, nextToolTryByKind);
     }
 
-    /** Wave M1: shovel and pickaxes stay with him at shift end (see {@code BaseJob.keepPlan}); they are also gear, so this is belt and braces. */
+    /** Wave M1+: pickaxes, shovels and axes stay with the builder at shift end. */
     @Override
     public int shiftEndKeep(SettlerEntity s, ItemStack st, int keptSoFar) {
-        return ToolKit.Kind.PICKAXE.matches(st) || ToolKit.Kind.SHOVEL.matches(st) ? st.getCount() : 0;
+        return ToolKit.Kind.PICKAXE.matches(st) || ToolKit.Kind.SHOVEL.matches(st) || ToolKit.Kind.AXE.matches(st) ? st.getCount() : 0;
     }
 
     @Override
@@ -163,7 +153,11 @@ public final class BuilderJob extends SiteJob {
         }
         op = ops.get(sel);
         BlockState current = level.getBlockState(op.pos());
-        if (!current.isAir() && !current.canBeReplaced()) return new BreakBlock(op.pos(), null);
+        if (!current.isAir() && !current.canBeReplaced()) {
+            Task tool = toolFor(current);
+            if (tool != null) return tool;
+            return new BreakBlock(op.pos(), null);
+        }
         if (op.desk()) {
             SettlementService.relocateDesk(level, s, op.pos(), op.state());
             if (sel == i) w.setProgress(i + 1);

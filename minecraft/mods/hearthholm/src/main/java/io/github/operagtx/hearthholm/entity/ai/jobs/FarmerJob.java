@@ -60,7 +60,7 @@ public final class FarmerJob extends SiteJob {
             Task f = fetch(st -> crop == 0 ? SEED_SET.contains(st.getItem()) : st.is(SEEDS.get(crop - 1)), 32, "fetching_seeds");
             if (f != null) return f;
         }
-        boolean hoe = s.profession().isTool(s.getMainHandItem());
+        boolean hoe = ToolKit.hasTool(s, ToolKit.Kind.HOE);
         BlockPos center = w.getBlockPos();
         int r = w.option("radius");
         BlockPos bestPos = null;
@@ -165,6 +165,7 @@ public final class FarmerJob extends SiteJob {
             BlockPos above = ground.above();
             switch (action) {
                 case HARVEST -> {
+                    ToolKit.stowToolToHand(s);
                     BlockState crop = level.getBlockState(above);
                     if (!(crop.getBlock() instanceof CropBlock cb) || !cb.isMaxAge(crop)) return Status.DONE;
                     List<ItemStack> drops = Block.getDrops(crop, level, above, null, s, s.getMainHandItem());
@@ -194,12 +195,13 @@ public final class FarmerJob extends SiteJob {
                     level.playSound(null, above, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.8f, 1f);
                 }
                 case TILL -> {
+                    ToolKit.equipBestFromPockets(s, ToolKit.Kind.HOE);
                     BlockState top = level.getBlockState(above);
                     if (!top.isAir()) level.destroyBlock(above, true, s);
                     level.setBlock(ground, Blocks.FARMLAND.defaultBlockState(), 3);
                     level.playSound(null, ground, SoundEvents.HOE_TILL.value(), SoundSource.BLOCKS, 0.9f, 1f);
                     ItemStack hoe = s.getMainHandItem();
-                    if (!hoe.isEmpty() && hoe.isDamageableItem()) hoe.hurtAndBreak(1, s, EquipmentSlot.MAINHAND);
+                    if (ToolKit.Kind.HOE.matches(hoe) && hoe.isDamageableItem()) hoe.hurtAndBreak(1, s, EquipmentSlot.MAINHAND);
                 }
             }
             return Status.DONE;

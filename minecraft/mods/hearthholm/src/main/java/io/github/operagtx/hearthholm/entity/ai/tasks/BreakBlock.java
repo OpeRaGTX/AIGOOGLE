@@ -47,12 +47,8 @@ public final class BreakBlock implements Task {
             return Status.FAILED;
         }
 
-        // Tool switching: equip shovel for soft blocks, pickaxe for hard blocks (if available in pockets)
-        if (state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL)) {
-            s.equipFromPockets(st -> st.is(net.minecraft.tags.ItemTags.SHOVELS));
-        } else if (state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE) || s.professionId().getPath().equals("miner")) {
-            s.equipFromPockets(st -> st.is(net.minecraft.tags.ItemTags.PICKAXES));
-        }
+        // Universal smart tool switching: equip best matching tool from pockets, or switch to bare hand!
+        io.github.operagtx.hearthholm.entity.ai.jobs.ToolKit.equipForBlockOrHand(s, state);
 
         if (!s.canReach(pos)) {
             if (approach == null) approach = MoveTo.block(pos, 2.0);
@@ -75,10 +71,13 @@ public final class BreakBlock implements Task {
         if (ticks < needed) return Status.RUNNING;
 
         ItemStack tool = s.getMainHandItem();
-        List<ItemStack> drops = Block.getDrops(state, level, pos, level.getBlockEntity(pos), s, tool);
+        io.github.operagtx.hearthholm.entity.ai.jobs.ToolKit.Kind neededTool =
+                io.github.operagtx.hearthholm.entity.ai.jobs.ToolKit.requiredFor(state);
+        boolean matchedTool = neededTool != null && neededTool.matches(tool);
+        List<ItemStack> drops = Block.getDrops(state, level, pos, level.getBlockEntity(pos), s, matchedTool ? tool : ItemStack.EMPTY);
         level.destroyBlock(pos, false, s);
         level.destroyBlockProgress(s.getId(), pos, -1);
-        if (!tool.isEmpty() && tool.isDamageableItem()) tool.hurtAndBreak(1, s, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        if (matchedTool && tool.isDamageableItem()) tool.hurtAndBreak(1, s, net.minecraft.world.entity.EquipmentSlot.MAINHAND);
         s.store(drops);
         if (onBroken != null) onBroken.accept(drops);
         return Status.DONE;
