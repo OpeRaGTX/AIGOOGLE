@@ -45,7 +45,13 @@ public class SeatEntity extends Entity {
         seat.anchor = pos.immutable();
         seat.setPos(pos.getX() + 0.5, pos.getY() + surface + RIDE_OFFSET, pos.getZ() + 0.5);
         BlockState st = level.getBlockState(pos);
-        if (st.hasProperty(HorizontalBlock.FACING)) rider.setYRot(st.getValue(HorizontalBlock.FACING).toYRot());
+        if (st.hasProperty(HorizontalBlock.FACING)) {
+            rider.setYRot(st.getValue(HorizontalBlock.FACING).toYRot());
+        } else if (st.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)) {
+            rider.setYRot(st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING).toYRot());
+        }
+        rider.setYHeadRot(rider.getYRot());
+        rider.setYBodyRot(rider.getYRot());
         level.addFreshEntity(seat);
         boolean ok = rider.startRiding(seat, true, true);
         if (!ok) {
@@ -55,17 +61,32 @@ public class SeatEntity extends Entity {
         return true;
     }
 
+    public static boolean isOccupied(Level level, BlockPos pos) {
+        List<SeatEntity> there = level.getEntitiesOfClass(SeatEntity.class, new AABB(pos).inflate(0.4));
+        for (SeatEntity s : there) if (s.anchor.equals(pos) && !s.getPassengers().isEmpty()) return true;
+        return false;
+    }
+
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide() && (getPassengers().isEmpty() || !(level().getBlockState(anchor).getBlock() instanceof SeatBlock))) discard();
+        if (!level().isClientSide()) {
+            boolean validBlock = level().getBlockState(anchor).getBlock() instanceof SeatBlock
+                    || level().getBlockState(anchor).getBlock() instanceof net.minecraft.world.level.block.StairBlock;
+            if (getPassengers().isEmpty() || !validBlock) discard();
+        }
     }
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
         BlockState st = level().getBlockState(anchor);
-        if (st.getBlock() instanceof SeatBlock && st.hasProperty(HorizontalBlock.FACING)) {
-            Direction f = st.getValue(HorizontalBlock.FACING);
+        Direction f = null;
+        if (st.hasProperty(HorizontalBlock.FACING)) {
+            f = st.getValue(HorizontalBlock.FACING);
+        } else if (st.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)) {
+            f = st.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+        }
+        if (f != null) {
             BlockPos fp = anchor.relative(f);
             if (level().getBlockState(fp).getCollisionShape(level(), fp).isEmpty()) return Vec3.atBottomCenterOf(fp);
         }

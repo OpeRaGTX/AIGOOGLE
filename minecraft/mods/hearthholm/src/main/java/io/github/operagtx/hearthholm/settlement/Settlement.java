@@ -11,6 +11,7 @@ import io.github.operagtx.hearthholm.threat.RaidState;
 import io.github.operagtx.hearthholm.threat.RiftState;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
@@ -53,9 +54,18 @@ public final class Settlement {
         }
     }
 
+    private static final Codec<BlockPos> BLOCK_POS_STRING_CODEC = Codec.STRING.xmap(
+            str -> {
+                String[] p = str.split(",");
+                return new BlockPos(Integer.parseInt(p[0].trim()), Integer.parseInt(p[1].trim()), Integer.parseInt(p[2].trim()));
+            },
+            pos -> pos.getX() + "," + pos.getY() + "," + pos.getZ()
+    );
+
     /** Fields added after the first release (kept in a second map codec: a record codec holds 16 fields). */
     private record Extra(List<BlockPos> workshops, List<Order> orders, int marksMinted, long lastFestival, long festivalStart, long festivalEnd,
-                         RaidState raid, RiftState rift, boolean alarm, List<BlockPos> bells, List<BlockPos> gates, List<BlockPos> trophies, Civic civic) {
+                         RaidState raid, RiftState rift, boolean alarm, List<BlockPos> bells, List<BlockPos> gates, List<BlockPos> trophies, Civic civic,
+                         List<BlockPos> foremanTasks, Map<String, String> quests, Map<BlockPos, String> chestRoles) {
         static final MapCodec<Extra> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 BlockPos.CODEC.listOf().optionalFieldOf("workshops", List.of()).forGetter(Extra::workshops),
                 Order.CODEC.listOf().optionalFieldOf("orders", List.of()).forGetter(Extra::orders),
@@ -69,10 +79,13 @@ public final class Settlement {
                 BlockPos.CODEC.listOf().optionalFieldOf("bells", List.of()).forGetter(Extra::bells),
                 BlockPos.CODEC.listOf().optionalFieldOf("gates", List.of()).forGetter(Extra::gates),
                 BlockPos.CODEC.listOf().optionalFieldOf("trophies", List.of()).forGetter(Extra::trophies),
-                Civic.CODEC.optionalFieldOf("civic").forGetter(e -> java.util.Optional.of(e.civic()))
-        ).apply(i, (w, o, m, lf, fs, fe, raid, rift, alarm, bells, gates, trophies, civic) -> new Extra(w, o, m, lf, fs, fe,
+                Civic.CODEC.optionalFieldOf("civic").forGetter(e -> java.util.Optional.of(e.civic())),
+                BlockPos.CODEC.listOf().optionalFieldOf("foreman_tasks", List.of()).forGetter(Extra::foremanTasks),
+                Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("quests", Map.of()).forGetter(Extra::quests),
+                Codec.unboundedMap(BLOCK_POS_STRING_CODEC, Codec.STRING).optionalFieldOf("chest_roles", Map.of()).forGetter(Extra::chestRoles)
+        ).apply(i, (w, o, m, lf, fs, fe, raid, rift, alarm, bells, gates, trophies, civic, foremanTasks, quests, chestRoles) -> new Extra(w, o, m, lf, fs, fe,
                 raid.orElseGet(RaidState::new), rift.orElseGet(RiftState::new), alarm, bells, gates, trophies,
-                civic.orElseGet(Civic::new))));
+                civic.orElseGet(Civic::new), foremanTasks, quests, chestRoles)));
     }
 
     private static final MapCodec<Settlement> BASE_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
@@ -125,10 +138,13 @@ public final class Settlement {
         s.gates.addAll(p.getSecond().gates());
         s.trophies.addAll(p.getSecond().trophies());
         s.civic = p.getSecond().civic();
+        s.foremanTasks.addAll(p.getSecond().foremanTasks());
+        s.quests.putAll(p.getSecond().quests());
+        s.chestRoles.putAll(p.getSecond().chestRoles());
         return s;
     }, s -> Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
-            List.copyOf(s.gates), List.copyOf(s.trophies), s.civic))).codec();
+            List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -160,6 +176,99 @@ public final class Settlement {
     public final List<BlockPos> trophies = new ArrayList<>();
     /** Wave E: decor, market, quests, caravan, fire markers. */
     public Civic civic = new Civic();
+    /** Foreman's Hardhat clearing tasks for miners. */
+    public final Set<BlockPos> foremanTasks = new LinkedHashSet<>();
+    /** Quest tracking: quest id -> state ("dialog_pending", "active", "completed"). */
+    public final Map<String, String> quests = new HashMap<>();
+    /** Role assigned to chest positions: BlockPos -> roleId ("mining", "wood", "food", etc.). */
+    public final Map<BlockPos, String> chestRoles = new HashMap<>();
+
+    public String chestRole(BlockPos pos) {
+        return chestRoles.getOrDefault(pos, "all");
+    }
+
+    public void setChestRole(BlockPos pos, String role) {
+        if (role == null || role.isEmpty() || "all".equalsIgnoreCase(role)) {
+            chestRoles.remove(pos);
+        } else {
+            chestRoles.put(pos, role.toLowerCase());
+        }
+    }
+
+    public Map<BlockPos, String> chestRoles() {
+        return Collections.unmodifiableMap(chestRoles);
+    }
+
+    /**
+     * Warehouse container positions ordered by priority for inserting the given item stack:
+     * 1. Containers explicitly tagged for a matching role (e.g. food in food chest, ores in mining chest)
+     * 2. General unassigned containers ("all")
+     * 3. Fallback: all other containers (so items are never lost or dropped when a chest fills up)
+     */
+    public List<BlockPos> storagePositionsFor(ItemStack stack) {
+        List<BlockPos> all = storagePositions();
+        if (all.isEmpty() || stack.isEmpty()) return all;
+        List<BlockPos> matching = new ArrayList<>();
+        List<BlockPos> general = new ArrayList<>();
+        List<BlockPos> fallback = new ArrayList<>();
+        for (BlockPos p : all) {
+            String roleId = chestRole(p);
+            ChestRole r = ChestRole.byId(roleId);
+            if (r != ChestRole.ALL && r.accepts(stack)) {
+                matching.add(p);
+            } else if (r == ChestRole.ALL) {
+                general.add(p);
+            } else {
+                fallback.add(p);
+            }
+        }
+        List<BlockPos> result = new ArrayList<>(all.size());
+        result.addAll(matching);
+        result.addAll(general);
+        result.addAll(fallback);
+        return result;
+    }
+
+    public String questState(String id) {
+        return quests.getOrDefault(id, "");
+    }
+
+    public void setQuestState(String id, String state) {
+        if (state == null || state.isEmpty()) quests.remove(id);
+        else quests.put(id, state);
+    }
+
+    public boolean isQuestActive(String id) {
+        String st = quests.get(id);
+        return "active".equals(st) || "dialog_pending".equals(st);
+    }
+
+    public boolean isQuestCompleted(String id) {
+        return "completed".equals(quests.get(id));
+    }
+
+    public Set<BlockPos> foremanTasks() { return foremanTasks; }
+    public boolean hasForemanTasks() { return !foremanTasks.isEmpty(); }
+    public void addForemanTasks(Collection<BlockPos> positions) { foremanTasks.addAll(positions); }
+    public boolean removeForemanTask(BlockPos pos) { return foremanTasks.remove(pos); }
+    public void clearForemanTasks() { foremanTasks.clear(); }
+
+    public @Nullable BlockPos nextForemanTask(BlockPos near, Level level) {
+        if (foremanTasks.isEmpty()) return null;
+        foremanTasks.removeIf(p -> level.getBlockState(p).isAir() || (level.getBlockState(p).getCollisionShape(level, p).isEmpty() && !level.getBlockState(p).getFluidState().isEmpty()));
+        if (foremanTasks.isEmpty()) return null;
+
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos p : foremanTasks) {
+            double d = p.distSqr(near);
+            if (d < bestDist) {
+                bestDist = d;
+                best = p;
+            }
+        }
+        return best;
+    }
     /** Not saved: a chieftain's banner stands inside the town hall (checked on every room scan). */
     public boolean trophyInHall;
     /** Not saved: the open spot by the town hall where the festival is held. */

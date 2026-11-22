@@ -40,7 +40,7 @@ import java.util.UUID;
 public class AshChieftainEntity extends AshbornEntity {
     public static final int TELEGRAPH = 40, BURN = 60;
     public static final double RING_RADIUS = 3.5;
-    private static final AttributeModifier RAGE = new AttributeModifier(Hearthholm.id("chieftain_rage"), 0.3, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    private static final AttributeModifier RAGE = new AttributeModifier(Hearthholm.id("chieftain_rage"), 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
 
     /** A fire ring on the ground: armed (deals damage) from {@code armAt} until {@code endAt}. */
     public record Ring(Vec3 center, long armAt, long endAt) {}
@@ -59,12 +59,12 @@ public class AshChieftainEntity extends AshbornEntity {
 
     public static AttributeSupplier.Builder createAttributes() {
         return AshbornEntity.createAttributes()
-                .add(Attributes.MAX_HEALTH, 220)
-                .add(Attributes.MOVEMENT_SPEED, 0.26)
-                .add(Attributes.ATTACK_DAMAGE, 11)
-                .add(Attributes.ATTACK_KNOCKBACK, 1.2)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
-                .add(Attributes.ARMOR, 10)
+                .add(Attributes.MAX_HEALTH, 75)
+                .add(Attributes.MOVEMENT_SPEED, 0.23)
+                .add(Attributes.ATTACK_DAMAGE, 4.0)
+                .add(Attributes.ATTACK_KNOCKBACK, 0.4)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.4)
+                .add(Attributes.ARMOR, 3)
                 .add(Attributes.FOLLOW_RANGE, 40)
                 .add(Attributes.SCALE, 1.6);
     }
@@ -77,7 +77,7 @@ public class AshChieftainEntity extends AshbornEntity {
         goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, true) {
             @Override
             protected int getAttackInterval() {
-                return phase >= 2 ? 10 : 20;
+                return phase >= 2 ? 18 : 25;
             }
         });
     }
@@ -102,12 +102,12 @@ public class AshChieftainEntity extends AshbornEntity {
         tickRings(level);
         if (phase >= 3 && getTarget() != null) {
             if (--ringCooldown <= 0) {
-                ringCooldown = 140;
+                ringCooldown = 220;
                 castRing(getTarget().position());
             }
             if (--summonCooldown <= 0) {
-                summonCooldown = 600;
-                summon(level, 2);
+                summonCooldown = 800;
+                summon(level, 1);
             }
         }
     }
@@ -124,9 +124,9 @@ public class AshChieftainEntity extends AshbornEntity {
         }
         if (p >= 3) {
             bossEvent.setColor(BossEvent.BossBarColor.PURPLE);
-            summon(level, 3);
-            summonCooldown = 600;
-            ringCooldown = 30;
+            summon(level, 1);
+            summonCooldown = 800;
+            ringCooldown = 60;
         }
         bossEvent.setName(Component.translatable("entity.hearthholm.ash_chieftain").append(" — ")
                 .append(Component.translatable("boss.hearthholm.phase." + p)));
@@ -156,8 +156,8 @@ public class AshChieftainEntity extends AshbornEntity {
                 AABB box = new AABB(r.center(), r.center()).inflate(RING_RADIUS, 1.5, RING_RADIUS).move(0, 1, 0);
                 for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, box, e -> !(e instanceof AshbornEntity) && e.isAlive())) {
                     if (e.position().distanceToSqr(r.center().x, e.getY(), r.center().z) > RING_RADIUS * RING_RADIUS) continue;
-                    e.hurtServer(level, level.damageSources().inFire(), 3f);
-                    e.igniteForSeconds(2);
+                    e.hurtServer(level, level.damageSources().inFire(), 1.0f);
+                    e.igniteForSeconds(1);
                 }
             }
         }

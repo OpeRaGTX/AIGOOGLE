@@ -32,13 +32,28 @@ public final class BreakBlock implements Task {
     public Status tick(SettlerEntity s) {
         ServerLevel level = (ServerLevel) s.level();
         BlockState state = level.getBlockState(pos);
-        if (state.isAir()) return Status.DONE;
+        if (state.isAir()) {
+            if (onBroken != null) onBroken.accept(List.of());
+            return Status.DONE;
+        }
         if (state.getCollisionShape(level, pos).isEmpty() && !state.getFluidState().isEmpty()) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+            if (onBroken != null) onBroken.accept(List.of());
             return Status.DONE;
         }
         float hardness = state.getDestroySpeed(level, pos);
-        if (hardness < 0) return Status.FAILED;
+        if (hardness < 0) {
+            if (onBroken != null) onBroken.accept(List.of());
+            return Status.FAILED;
+        }
+
+        // Tool switching: equip shovel for soft blocks, pickaxe for hard blocks (if available in pockets)
+        if (state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_SHOVEL)) {
+            s.equipFromPockets(st -> st.is(net.minecraft.tags.ItemTags.SHOVELS));
+        } else if (state.is(net.minecraft.tags.BlockTags.MINEABLE_WITH_PICKAXE) || s.professionId().getPath().equals("miner")) {
+            s.equipFromPockets(st -> st.is(net.minecraft.tags.ItemTags.PICKAXES));
+        }
+
         if (!s.canReach(pos)) {
             if (approach == null) approach = MoveTo.block(pos, 2.0);
             Status st = approach.tick(s);

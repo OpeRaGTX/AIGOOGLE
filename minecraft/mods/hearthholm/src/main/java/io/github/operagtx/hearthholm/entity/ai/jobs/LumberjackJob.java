@@ -97,16 +97,19 @@ public final class LumberjackJob extends SiteJob {
         s.level().playSound(null, s.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3f, 1.4f);
     }
 
+    static boolean isTreeGround(BlockState state) {
+        return state.is(BlockTags.DIRT) || state.is(Blocks.MOSS_BLOCK) || state.is(Blocks.PALE_MOSS_BLOCK)
+                || state.is(Blocks.MUD) || state.is(Blocks.MUDDY_MANGROVE_ROOTS) || state.is(Blocks.FARMLAND);
+    }
+
     private @Nullable BlockPos findTree(ServerLevel level, BlockPos c, int r) {
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
         long now = level.getGameTime();
-        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -3, -r), c.offset(r, 8, r))) {
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -12, -r), c.offset(r, 24, r))) {
             BlockState st = level.getBlockState(p);
             if (!st.is(BlockTags.LOGS) || ignored.contains(p) || resting(p, now)) continue;
-            if (!level.getBlockState(p.below()).is(BlockTags.DIRT)) continue;
-            BlockState up = level.getBlockState(p.above());
-            if (!up.is(BlockTags.LOGS) && !(up.getBlock() instanceof LeavesBlock)) continue;
+            if (!isTreeGround(level.getBlockState(p.below()))) continue;
             double d = p.distSqr(settler.blockPosition());
             if (d < bestDist) { bestDist = d; best = p.immutable(); }
         }
@@ -142,9 +145,7 @@ public final class LumberjackJob extends SiteJob {
                     int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) - 1;
                     if (!level.getBlockState(m.set(x, y, z)).is(BlockTags.LOGS)) continue;
                     while (y > level.getMinY() && level.getBlockState(m.set(x, y - 1, z)).is(BlockTags.LOGS)) y--;
-                    if (!level.getBlockState(m.set(x, y - 1, z)).is(BlockTags.DIRT)) continue;
-                    BlockState up = level.getBlockState(m.set(x, y + 1, z));
-                    if (!up.is(BlockTags.LOGS) && !(up.getBlock() instanceof LeavesBlock)) continue;
+                    if (!isTreeGround(level.getBlockState(m.set(x, y - 1, z)))) continue;
                     out.add(new BlockPos(x, y, z));
                 }
             }
@@ -283,12 +284,16 @@ public final class LumberjackJob extends SiteJob {
             if (!s.canReach(base, chopReach(), CHOP_DY) && !s.hopNear(base)) return Status.FAILED;
             if (logs == null) {
                 logs = connectedLogs(level, base);
-                if (countLeaves(level, logs) < 3) {
+                if (countLeaves(level, logs) < 2 && !isPillar(level, logs, base)) {
                     ignored.add(base);
                     return Status.FAILED;
                 }
                 float tool = Math.max(1f, s.getMainHandItem().getDestroySpeed(baseState));
-                needed = (int) ((40 + logs.size() * 10) / (s.workSpeed() * (0.6f + tool * 0.25f)));
+                int lvl = s.level(s.professionId());
+                // Level 1: 4.0x slower (4x needed ticks).
+                // Level 5: 2.0x slower (2x needed ticks).
+                float slowFactor = Math.max(1.5f, 4.0f - 0.5f * (lvl - 1));
+                needed = (int) (((40 + logs.size() * 10) * slowFactor) / (s.workSpeed() * (0.6f + tool * 0.25f)));
             }
             s.getNavigation().stop();
             s.getLookControl().setLookAt(Vec3.atCenterOf(base));
@@ -323,7 +328,7 @@ public final class LumberjackJob extends SiteJob {
             }
             level.playSound(null, base, SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, SoundSource.BLOCKS, 0.5f, 0.7f);
             if (!tool.isEmpty() && tool.isDamageableItem()) tool.hurtAndBreak(Math.max(1, logs.size() / 2), s, EquipmentSlot.MAINHAND);
-            if (replant && level.getBlockState(base).isAir() && level.getBlockState(base.below()).is(BlockTags.DIRT)) {
+            if (replant && level.getBlockState(base).isAir() && isTreeGround(level.getBlockState(base.below()))) {
                 ItemStack sap = ItemStack.EMPTY;
                 for (ItemStack st : s.inventory().getItems()) {
                     if (st.is(ItemTags.SAPLINGS) && (saplingHint == null || (st.getItem() instanceof BlockItem bi && bi.getBlock() == saplingHint))) { sap = st; break; }
@@ -345,6 +350,29 @@ public final class LumberjackJob extends SiteJob {
         }
     }
 
+    static boolean isPillar(ServerLevel level, List<BlockPos> logs, BlockPos base) {
+        if (logs.isEmpty() || logs.size() > 32) return false;
+        if (!isTreeGround(level.getBlockState(base.below()))) return false;
+        int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
+        int minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE;
+        for (BlockPos p : logs) {
+            minX = Math.min(minX, p.getX());
+            maxX = Math.max(maxX, p.getX());
+            minZ = Math.min(minZ, p.getZ());
+            maxZ = Math.max(maxZ, p.getZ());
+        }
+        if (maxX - minX > 4 || maxZ - minZ > 4) return false;
+        for (BlockPos p : logs) {
+            for (BlockPos adj : BlockPos.betweenClosed(p.offset(-1, 0, -1), p.offset(1, 0, 1))) {
+                BlockState st = level.getBlockState(adj);
+                if (st.is(BlockTags.BEDS) || st.is(BlockTags.DOORS) || st.is(BlockTags.WALLS) || st.is(Blocks.CHEST) || st.is(Blocks.BARREL)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+    }
+
     static List<BlockPos> connectedLogs(ServerLevel level, BlockPos base) {
         List<BlockPos> out = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
@@ -355,10 +383,10 @@ public final class LumberjackJob extends SiteJob {
             BlockPos p = q.poll();
             out.add(p);
             for (int dx = -1; dx <= 1; dx++)
-                for (int dy = 0; dy <= 1; dy++)
+                for (int dy = -1; dy <= 1; dy++)
                     for (int dz = -1; dz <= 1; dz++) {
                         BlockPos n = p.offset(dx, dy, dz);
-                        if (Math.abs(n.getX() - base.getX()) > 8 || Math.abs(n.getZ() - base.getZ()) > 8 || n.getY() - base.getY() > 32) continue;
+                        if (Math.abs(n.getX() - base.getX()) > 8 || Math.abs(n.getZ() - base.getZ()) > 8 || n.getY() < base.getY() - 2 || n.getY() - base.getY() > 32) continue;
                         if (seen.add(n) && level.getBlockState(n).is(BlockTags.LOGS)) q.add(n);
                     }
         }
@@ -376,12 +404,22 @@ public final class LumberjackJob extends SiteJob {
     }
 
     static Set<BlockPos> leavesAround(ServerLevel level, List<BlockPos> logs) {
+        Set<BlockPos> logSet = new HashSet<>(logs);
         Set<BlockPos> out = new HashSet<>();
         for (BlockPos p : logs)
             for (BlockPos q : BlockPos.betweenClosed(p.offset(-3, -2, -3), p.offset(3, 3, 3))) {
                 if (out.size() > 800) return out;
                 BlockState st = level.getBlockState(q);
-                if (st.getBlock() instanceof LeavesBlock && !st.getValue(LeavesBlock.PERSISTENT)) out.add(q.immutable());
+                if (st.getBlock() instanceof LeavesBlock && !st.getValue(LeavesBlock.PERSISTENT)) {
+                    boolean belongsToOther = false;
+                    for (BlockPos adj : BlockPos.betweenClosed(q.offset(-2, -2, -2), q.offset(2, 2, 2))) {
+                        if (!logSet.contains(adj) && level.getBlockState(adj).is(BlockTags.LOGS)) {
+                            belongsToOther = true;
+                            break;
+                        }
+                    }
+                    if (!belongsToOther) out.add(q.immutable());
+                }
             }
         return out;
     }

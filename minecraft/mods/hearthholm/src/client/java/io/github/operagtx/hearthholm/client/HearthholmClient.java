@@ -44,8 +44,21 @@ public final class HearthholmClient implements ClientModInitializer {
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.ZoneMapScreen.show(p)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenOrders.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> OrdersScreen.show(p.view())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenQuestDialog.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.QuestDialogScreen.show(p)));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.QuestWaypointSync.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer.update(p.questId(), p.pos(), p.label())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.ForemanSync.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> ForemanPreview.update(p.mode(), p.firstCorner(), p.tasks())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenChestRole.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.ChestRoleScreen.show(p.pos(), p.role())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.ChestRolesSync.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer.update(p.roles())));
         io.github.operagtx.hearthholm.item.ChronicleItem.OPENER = io.github.operagtx.hearthholm.client.screen.ChronicleScreen::open;
         io.github.operagtx.hearthholm.client.particle.HearthParticles.register();   // wave L3
         ClientTickEvents.END_CLIENT_TICK.register(ZonePreview::tick);
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ForemanPreview::render);
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer::render);
+        net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer::render);
     }
 }

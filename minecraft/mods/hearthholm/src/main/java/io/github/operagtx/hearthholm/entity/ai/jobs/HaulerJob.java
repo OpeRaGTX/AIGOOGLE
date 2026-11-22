@@ -8,6 +8,7 @@ import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
+import io.github.operagtx.hearthholm.settlement.ChestRole;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.Storage;
@@ -64,13 +65,22 @@ public final class HaulerJob extends BaseJob {
         }
         long now = level.getGameTime();
         if (now < nextScan) return new Wait(40);
-        nextScan = now + 160;
         Set<BlockPos> warehouse = new HashSet<>(st.storagePositions());
-        Task t = supply(level, st, warehouse);
+        Task t = resortMismatched(level, st, warehouse);
+        if (t == null) t = supply(level, st, warehouse);
         if (t == null) t = collect(level, st, warehouse);
-        if (t != null) return t;
+        if (t == null) t = resortGeneral(level, st, warehouse);
+        if (t != null) {
+            nextScan = now + 20;
+            return t;
+        }
+        nextScan = now + 160;
         s.setStatus("hauler_idle");
         return new Wait(100);
+    }
+
+    public void resetScan() {
+        this.nextScan = 0;
     }
 
     /** One stack of the next needed material into the chest beside an active construction stake. */
@@ -147,6 +157,120 @@ public final class HaulerJob extends BaseJob {
         return null;
     }
 
+    /**
+     * Pass 1: Tagged chests containing rejected items (e.g. bread in mining chest, cobblestone in food chest).
+     * High priority so haulers immediately fix mismatched chest contents when tags are assigned.
+     */
+    public @Nullable Task resortMismatched(ServerLevel level, Settlement st, Set<BlockPos> warehouse) {
+        if (warehouse.size() < 2) return null;
+        if (settler.freeSlots() <= 1) return null;
+
+        for (BlockPos fromPos : warehouse) {
+            if (!level.isLoaded(fromPos) || !(level.getBlockEntity(fromPos) instanceof Container fromContainer)) continue;
+            String fromRoleId = st.chestRole(fromPos);
+            ChestRole fromRole = ChestRole.byId(fromRoleId);
+            if (fromRole == ChestRole.ALL) continue;
+
+            for (int i = 0; i < fromContainer.getContainerSize(); i++) {
+                ItemStack stack = fromContainer.getItem(i);
+                if (stack.isEmpty() || fromRole.accepts(stack)) continue;
+
+                // Stack does NOT belong in fromRole! Find a destination chest with space.
+                List<BlockPos> targets = st.storagePositionsFor(stack);
+                BlockPos destPos = null;
+                for (BlockPos p : targets) {
+                    if (p.equals(fromPos)) continue;
+                    if (level.getBlockEntity(p) instanceof Container tc && Storage.hasSpaceFor(tc, stack)) {
+                        String dRoleId = st.chestRole(p);
+                        ChestRole dRole = ChestRole.byId(dRoleId);
+                        if (dRole == ChestRole.ALL || dRole.accepts(stack)) {
+                            destPos = p;
+                            break;
+                        }
+                    }
+                }
+                if (destPos == null) continue;
+
+                settler.setStatus("sorting", stack.getHoverName());
+                final int slot = i;
+                final Item itemToMove = stack.getItem();
+                return new ContainerTrip(fromPos, (who, box) -> {
+                    ItemStack it = box.getItem(slot);
+                    if (it.isEmpty() || !it.is(itemToMove)) return;
+                    ItemStack taken = it.split(Math.min(it.getCount(), it.getMaxStackSize()));
+                    who.store(taken);
+                    box.setChanged();
+                    Settlement set = who.settlement();
+                    if (set != null) {
+                        set.count("hauled", taken.getCount());
+                        who.gainXp(1);
+                        SettlementService.markDirty(who);
+                    }
+                });
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Pass 2: General/unassigned chests containing items that have a specialized chest with space.
+     * Runs when hauler is idle.
+     */
+    public @Nullable Task resortGeneral(ServerLevel level, Settlement st, Set<BlockPos> warehouse) {
+        if (warehouse.size() < 2) return null;
+        if (settler.freeSlots() <= 1) return null;
+
+        for (BlockPos fromPos : warehouse) {
+            if (!level.isLoaded(fromPos) || !(level.getBlockEntity(fromPos) instanceof Container fromContainer)) continue;
+            String fromRoleId = st.chestRole(fromPos);
+            ChestRole fromRole = ChestRole.byId(fromRoleId);
+            if (fromRole != ChestRole.ALL) continue;
+
+            for (int i = 0; i < fromContainer.getContainerSize(); i++) {
+                ItemStack stack = fromContainer.getItem(i);
+                if (stack.isEmpty()) continue;
+
+                List<BlockPos> targets = st.storagePositionsFor(stack);
+                BlockPos specializedDest = null;
+                for (BlockPos p : targets) {
+                    if (p.equals(fromPos)) break; // reached general chests in priority list
+                    String dRoleId = st.chestRole(p);
+                    ChestRole dRole = ChestRole.byId(dRoleId);
+                    if (dRole != ChestRole.ALL && dRole.accepts(stack)) {
+                        if (level.getBlockEntity(p) instanceof Container tc && Storage.hasSpaceFor(tc, stack)) {
+                            specializedDest = p;
+                            break;
+                        }
+                    }
+                }
+                if (specializedDest == null) continue;
+
+                settler.setStatus("sorting", stack.getHoverName());
+                final int slot = i;
+                final Item itemToMove = stack.getItem();
+                return new ContainerTrip(fromPos, (who, box) -> {
+                    ItemStack it = box.getItem(slot);
+                    if (it.isEmpty() || !it.is(itemToMove)) return;
+                    ItemStack taken = it.split(Math.min(it.getCount(), it.getMaxStackSize()));
+                    who.store(taken);
+                    box.setChanged();
+                    Settlement set = who.settlement();
+                    if (set != null) {
+                        set.count("hauled", taken.getCount());
+                        who.gainXp(1);
+                        SettlementService.markDirty(who);
+                    }
+                });
+            }
+        }
+        return null;
+    }
+
+    public @Nullable Task resort(ServerLevel level, Settlement st, Set<BlockPos> warehouse) {
+        Task t = resortMismatched(level, st, warehouse);
+        return t != null ? t : resortGeneral(level, st, warehouse);
+    }
+
     /** How many of each item may be taken from a work-site chest. */
     private static Map<Item, Integer> spare(Container c, net.minecraft.resources.Identifier siteType, Set<Item> blueprint) {
         Map<Item, Integer> have = new HashMap<>();
@@ -166,6 +290,7 @@ public final class HaulerJob extends BaseJob {
             if (it == Items.TORCH || it == Items.LADDER) keep = Integer.MAX_VALUE;
             else if (siteType.equals(WorkSiteTypes.FARM_ID) && (it == Items.WHEAT_SEEDS || it == Items.BEETROOT_SEEDS
                     || it == Items.CARROT || it == Items.POTATO)) keep = 32;
+            else if (siteType.equals(WorkSiteTypes.HERD_ID) && HerderJob.isAnyFeed(it.getDefaultInstance())) keep = 32;
             else if (siteType.equals(WorkSiteTypes.FOREST_ID) && it.getDefaultInstance().is(ItemTags.SAPLINGS)) keep = 16;
             int n = e.getValue() - keep;
             if (n > 0) out.put(it, n);

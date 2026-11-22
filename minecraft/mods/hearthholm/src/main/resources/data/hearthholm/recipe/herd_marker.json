@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:stick",
+    "minecraft:hay_block"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:herd_marker"
+  }
+}

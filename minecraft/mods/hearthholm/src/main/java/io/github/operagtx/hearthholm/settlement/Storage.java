@@ -101,6 +101,17 @@ public final class Storage {
         return rest;
     }
 
+    /** Checks whether container {@code c} can accept at least one item from {@code stack}. */
+    public static boolean hasSpaceFor(Container c, ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        for (int i = 0; i < c.getContainerSize(); i++) {
+            ItemStack s = c.getItem(i);
+            if (s.isEmpty() && c.canPlaceItem(i, stack)) return true;
+            if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, stack) && s.getCount() < s.getMaxStackSize()) return true;
+        }
+        return false;
+    }
+
     /** Removes food worth at least {@code points} nutrition, cheapest items first is not attempted: simple order. */
     public static int consumeNutrition(List<Container> containers, int points) {
         int paid = 0;

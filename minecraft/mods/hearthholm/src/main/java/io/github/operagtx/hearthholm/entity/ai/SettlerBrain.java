@@ -23,6 +23,7 @@ public final class SettlerBrain {
         this.activities = List.of(
                 new LeaveActivity(settler),
                 new ArriveActivity(settler),
+                new QuestActivity(settler),
                 new PartyActivity(settler),
                 new AlarmActivity(settler),
                 new ShiftEndActivity(settler),

@@ -18,6 +18,10 @@ public class SeatBlock extends FacingShapeBlock {
         this.surface = surfacePx / 16.0;
     }
 
+    public double surface() {
+        return surface;
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (player.isSecondaryUseActive() || player.isPassenger()) {

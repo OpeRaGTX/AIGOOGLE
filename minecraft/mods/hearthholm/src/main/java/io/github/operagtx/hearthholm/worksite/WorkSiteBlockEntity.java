@@ -52,10 +52,26 @@ public class WorkSiteBlockEntity extends BlockEntity {
     }
 
     public int option(String key) {
-        Integer v = config.get(key);
+        Integer v = config.get(optionStorageKey(key));
         if (v != null) return v;
         SiteOption o = type().option(key);
         return o == null ? 0 : o.def();
+    }
+
+    /** Per-animal adult limits are stored separately while the map exposes one selected limit control. */
+    public int herdLimit(String animal) {
+        if (!type().id().equals(WorkSiteTypes.HERD_ID) || !WorkSiteTypes.HERD_ANIMALS.contains(animal)) return 0;
+        SiteOption opt = type().option("herd_limit");
+        return config.getOrDefault("herd_limit_" + animal, opt == null ? 4 : opt.def());
+    }
+
+    private String optionStorageKey(String key) {
+        if (key.equals("herd_limit") && type().id().equals(WorkSiteTypes.HERD_ID)) {
+            int selected = option("animal");
+            String animal = WorkSiteTypes.HERD_ANIMALS.get(Math.max(0, Math.min(WorkSiteTypes.HERD_ANIMALS.size() - 1, selected)));
+            return "herd_limit_" + animal;
+        }
+        return key;
     }
 
     public boolean flag(String key) {
@@ -65,7 +81,7 @@ public class WorkSiteBlockEntity extends BlockEntity {
     public void setOption(String key, int value) {
         SiteOption o = type().option(key);
         if (o == null) return;
-        config.put(key, o.clamp(value));
+        config.put(optionStorageKey(key), o.clamp(value));
         // Plans are recomputed from options; restarting the cursor is safe because jobs skip finished steps.
         progress = 0;
         sync();

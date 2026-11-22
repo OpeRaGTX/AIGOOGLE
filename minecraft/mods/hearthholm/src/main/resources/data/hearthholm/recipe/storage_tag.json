@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "L": "minecraft:leather",
+    "P": "minecraft:paper"
+  },
+  "pattern": [
+    "N",
+    "L",
+    "P"
+  ],
+  "result": {
+    "count": 4,
+    "id": "hearthholm:storage_tag"
+  }
+}

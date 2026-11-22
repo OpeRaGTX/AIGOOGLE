@@ -824,6 +824,52 @@ T.update({
  "status.hearthholm.mine_drawn_blocked": ("Skipping cells under the marker or a building", "Пропускает клетки под камнем или зданием"),
 })
 
+# Herder / Pasture
+T.update({
+ "block.hearthholm.herd_marker": ("Hay Bundle", "Сноп сена"),
+ "profession.hearthholm.herder": ("Herder", "Скотовод"),
+ "profession.hearthholm.herder.desc": ("Breeds and manages livestock, shears sheep, and culls excess animals in the pen.", "Разводит скот, стрижет овец и регулирует поголовье в загоне."),
+ "worksite.hearthholm.herd": ("Pasture", "Пастбище"),
+ "worksite.hearthholm.herd.hint": ("Right-click the hay bundle to draw the animal pen on the map. The herder breeds livestock, shears sheep, and culls excess stock above your quota.",
+                                   "ПКМ по снопу сена открывает карту: нарисуйте загон для животных. Скотовод кормит скот, стрижет овец и забивает лишних сверх нормы."),
+ "status.hearthholm.herding": ("Tending herd", "Ухаживает за скотом"),
+ "status.hearthholm.shearing": ("Shearing sheep", "Стрижёт овец"),
+ "status.hearthholm.culling": ("Culling excess", "Контролирует поголовье"),
+ "status.hearthholm.breeding": ("Breeding animals", "Разводит скот"),
+ "status.hearthholm.fetching_feed": ("Fetching animal feed", "Берёт корм со склада"),
+ "status.hearthholm.need_feed": ("Needs animal feed", "Нужен корм для скота"),
+ "status.hearthholm.need_shears": ("Needs shears", "Нужны ножницы"),
+ "status.hearthholm.need_zone": ("Draw pen on map", "Отметьте загон на карте"),
+ "tool.hearthholm.shears": ("Shears", "Ножницы"),
+ "option.hearthholm.animal": ("Animal", "Животное"),
+ "option.hearthholm.animal.tip": ("Select which animal species to configure limits for", "Выберите вид животного для настройки нормы"),
+ "option.hearthholm.herd_limit": ("Quota", "Норма"),
+ "option.hearthholm.herd_limit.tip": ("Number of adult animals to keep in the pen", "Сколько взрослых особей оставлять в загоне"),
+ "gui.hearthholm.zone.herd_limit": ("Quota: %s", "Норма: %s"),
+ "option.hearthholm.animal.cow": ("Cow", "Корова"),
+ "option.hearthholm.animal.sheep": ("Sheep", "Овца"),
+ "option.hearthholm.animal.pig": ("Pig", "Свинья"),
+ "option.hearthholm.animal.chicken": ("Chicken", "Курица"),
+ "option.hearthholm.animal.rabbit": ("Rabbit", "Кролик"),
+ "option.hearthholm.animal.horse": ("Horse", "Лошадь"),
+ "option.hearthholm.animal.donkey": ("Donkey", "Осёл"),
+ "option.hearthholm.animal.llama": ("Llama", "Лама"),
+ "option.hearthholm.animal.goat": ("Goat", "Коза"),
+ "option.hearthholm.animal.bee": ("Bee", "Пчела"),
+ "option.hearthholm.animal.turtle": ("Turtle", "Черепаха"),
+ "option.hearthholm.animal.fox": ("Fox", "Лиса"),
+ "option.hearthholm.animal.panda": ("Panda", "Панда"),
+ "option.hearthholm.animal.wolf": ("Wolf", "Волк"),
+ "option.hearthholm.animal.cat": ("Cat", "Кошка"),
+ "option.hearthholm.animal.strider": ("Strider", "Лавомерка"),
+ "option.hearthholm.animal.hoglin": ("Hoglin", "Хоглин"),
+ "option.hearthholm.animal.sniffer": ("Sniffer", "Нюхач"),
+ "option.hearthholm.animal.armadillo": ("Armadillo", "Броненосец"),
+ "option.hearthholm.animal.frog": ("Frog", "Лягушка"),
+ "option.hearthholm.animal.camel": ("Camel", "Верблюд"),
+ "option.hearthholm.animal.axolotl": ("Axolotl", "Аксолотль"),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))

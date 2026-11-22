@@ -5,6 +5,7 @@ import io.github.operagtx.hearthholm.mixin.MobAccessor;
 import io.github.operagtx.hearthholm.social.Social;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -22,7 +23,40 @@ public final class SettlementEvents {
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(SettlementEvents::tick);
         // wave K1: every mod recipe is in the recipe book from the first login
-        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> unlockRecipes(handler.getPlayer()));
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            unlockRecipes(handler.getPlayer());
+            net.minecraft.server.level.ServerPlayer sp = handler.getPlayer();
+            ServerLevel sl = (ServerLevel) sp.level();
+            Settlement s = SettlementService.manager(sl).at(sl.dimension(), sp.blockPosition());
+            if (s != null) SettlementService.syncChestRoles(sl, s);
+        });
+        // Shift+Right-click with empty hand on container to configure chest role
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+            if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || level.isClientSide()) return net.minecraft.world.InteractionResult.PASS;
+            if (player.isCrouching() && player.getItemInHand(hand).isEmpty()) {
+                BlockPos pos = hitResult.getBlockPos();
+                if (level.getBlockEntity(pos) instanceof net.minecraft.world.Container && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                    Settlement s = SettlementService.manager((ServerLevel) level).at(level.dimension(), pos);
+                    if (s != null) {
+                        String role = s.chestRole(pos);
+                        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(sp, new io.github.operagtx.hearthholm.network.Payloads.OpenChestRole(pos, role));
+                        return net.minecraft.world.InteractionResult.SUCCESS;
+                    }
+                }
+            }
+            return net.minecraft.world.InteractionResult.PASS;
+        });
+        // Clear chest role when chest block is broken
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
+            if (level instanceof ServerLevel sl && be instanceof net.minecraft.world.Container) {
+                Settlement s = SettlementService.manager(sl).at(sl.dimension(), pos);
+                if (s != null && s.chestRoles.containsKey(pos)) {
+                    s.chestRoles.remove(pos);
+                    SettlementService.manager(sl).setDirty();
+                    SettlementService.syncChestRoles(sl, s);
+                }
+            }
+        });
         // wave K1: only the founder breaks the town hall
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
             if (!(state.getBlock() instanceof io.github.operagtx.hearthholm.block.TownHallDeskBlock) || !(level instanceof ServerLevel sl)
@@ -55,6 +89,7 @@ public final class SettlementEvents {
 
     private static void tick(MinecraftServer server) {
         io.github.operagtx.hearthholm.party.Party.tick(server);
+        io.github.operagtx.hearthholm.quest.WolfMadnessQuest.tick(server);
         if (server.getTickCount() % 20 != 0) return;
         io.github.operagtx.hearthholm.threat.Threats.serverTick(server);
         SettlementManager m = SettlementManager.get(server);

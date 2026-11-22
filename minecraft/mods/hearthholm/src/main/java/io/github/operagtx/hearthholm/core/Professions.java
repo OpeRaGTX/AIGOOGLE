@@ -20,6 +20,7 @@ public final class Professions {
     public static Profession LUMBERJACK;
     public static Profession FARMER;
     public static Profession FISHER;
+    public static Profession HERDER;
     public static Profession GUARD;
     public static Profession WARRIOR;
     public static Profession CARPENTER;
@@ -59,7 +60,7 @@ public final class Professions {
                 .job(BuilderJob::new).build());
         MINER = reg(Profession.builder(Hearthholm.id("miner"))
                 .weight(Stat.STRENGTH, 3).weight(Stat.ENDURANCE, 2).weight(Stat.PERCEPTION, 1)
-                .tool(s -> s.is(ItemTags.PICKAXES)).site(WorkSiteTypes.MINE_ID)
+                .tool(s -> s.is(ItemTags.PICKAXES) || s.is(ItemTags.SHOVELS)).site(WorkSiteTypes.MINE_ID)
                 .color(0x9AA3AD).icon(() -> new ItemStack(Items.IRON_PICKAXE))
                 .job(MinerJob::new).build());
         LUMBERJACK = reg(Profession.builder(Hearthholm.id("lumberjack"))
@@ -77,6 +78,11 @@ public final class Professions {
                 .tool(s -> s.is(Items.FISHING_ROD)).site(WorkSiteTypes.FISHING_ID)
                 .color(0x4FA3C7).icon(() -> new ItemStack(Items.FISHING_ROD))
                 .job(FisherJob::new).build());
+        HERDER = reg(Profession.builder(Hearthholm.id("herder"))
+                .weight(Stat.ENDURANCE, 2).weight(Stat.WITS, 2).weight(Stat.PERCEPTION, 1)
+                .tool(s -> s.is(Items.SHEARS) || s.is(ItemTags.SWORDS)).site(WorkSiteTypes.HERD_ID)
+                .color(0xB89A43).icon(() -> new ItemStack(Items.HAY_BLOCK))
+                .job(HerderJob::new).build());
         GUARD = reg(Profession.builder(Hearthholm.id("guard"))
                 .weight(Stat.PERCEPTION, 3).weight(Stat.DEXTERITY, 2).weight(Stat.ENDURANCE, 1)
                 .tool(s -> s.is(ItemTags.SWORDS) || s.is(ItemTags.AXES)).site(WorkSiteTypes.PATROL_ID)

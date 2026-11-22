@@ -47,7 +47,7 @@ public final class Views {
                              int residents, int cap, int beds, int freeBeds, int food, int hireCost, int radius,
                              boolean hall, boolean warehouse, List<Resident> people, List<Building> buildings,
                              List<SettlerProfile> candidates, List<Component> hints, Map<String, Integer> stats,
-                             int marks, Component mintInfo, int festivalDays, int festivalCost) {
+                             int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settlement> CODEC = StreamCodec.of(Settlement::write, Settlement::read);
 
         static void write(RegistryFriendlyByteBuf b, Settlement v) {
@@ -88,6 +88,8 @@ public final class Views {
             COMP.encode(b, v.mintInfo);
             b.writeVarInt(v.festivalDays + 1);
             b.writeVarInt(v.festivalCost);
+            b.writeVarInt(v.quests.size());
+            v.quests.forEach((k, s) -> { b.writeUtf(k); b.writeUtf(s); });
         }
 
         static Settlement read(RegistryFriendlyByteBuf b) {
@@ -113,8 +115,10 @@ public final class Views {
             int marks = b.readVarInt();
             Component mint = COMP.decode(b);
             int festDays = b.readVarInt() - 1, festCost = b.readVarInt();
+            Map<String, String> quests = new LinkedHashMap<>();
+            for (int i = b.readVarInt(); i > 0; i--) quests.put(b.readUtf(), b.readUtf());
             return new Settlement(desk, name, tier, renown, next, nextTier, residents, cap, beds, free, food, cost, radius,
-                    hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost);
+                    hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests);
         }
     }
 

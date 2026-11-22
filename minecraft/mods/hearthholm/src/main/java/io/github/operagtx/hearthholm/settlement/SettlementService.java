@@ -117,6 +117,18 @@ public final class SettlementService {
         if (st != null && s.level() instanceof ServerLevel sl) notify(sl, st, msg);
     }
 
+    public static void syncForemanTasks(ServerLevel level, Settlement s) {
+        if (s == null) return;
+        List<BlockPos> tasks = List.copyOf(s.foremanTasks());
+        for (ServerPlayer player : level.players()) {
+            if (player.distanceToSqr(s.center.getX() + 0.5, s.center.getY(), s.center.getZ() + 0.5) <= 160 * 160
+                    || player.getMainHandItem().is(ModItems.FOREMAN_HARDHAT) || player.getOffhandItem().is(ModItems.FOREMAN_HARDHAT)) {
+                var state = io.github.operagtx.hearthholm.item.ForemanHardhatItem.getState(player);
+                ServerPlayNetworking.send(player, new Payloads.ForemanSync(state.mode, state.firstCorner, tasks));
+            }
+        }
+    }
+
     /** Wave M1: every message meant for the founder also reaches each co-owner who is online. */
     public static void notify(ServerLevel level, Settlement st, Component msg) {
         Component line = Component.empty().append(Component.literal("[").withStyle(ChatFormatting.DARK_GRAY))
@@ -259,7 +271,7 @@ public final class SettlementService {
                 Storage.totalNutrition(storage), s.hireCost(), s.radius(), s.hallValid(), s.warehouseValid(),
                 people, buildings, List.copyOf(s.candidates), hints(s, storage), defenseStats(level, s),
                 Storage.count(storage, st -> st.is(ModItems.HEARTH_MARK)), Mint.describe(),
-                Festival.daysUntil(level, s), Festival.cost(s));
+                Festival.daysUntil(level, s), Festival.cost(s), Map.copyOf(s.quests));
     }
 
     /** Saved stats plus the wave C defence figures the town hall shows (not saved). */
@@ -321,7 +333,11 @@ public final class SettlementService {
         if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(a.desk())) > 100) return;
         Settlement s = deskSettlement(level, a.desk());
         if (s == null || !canManage(player, s)) return;
-        if (a.action() >= Payloads.TownHallAction.OWNERS) { handleOwners(player, level, s, a); return; }
+        if (a.action() >= Payloads.TownHallAction.OWNERS && a.action() <= Payloads.TownHallAction.REMOVE_OWNER) { handleOwners(player, level, s, a); return; }
+        if (a.action() == Payloads.TownHallAction.START_QUEST) {
+            startStoryQuest(player, level, s, a.text());
+            return;
+        }
         switch (a.action()) {
             case Payloads.TownHallAction.HIRE -> hire(player, level, s, a.arg());
             case Payloads.TownHallAction.REROLL -> {
@@ -776,7 +792,125 @@ public final class SettlementService {
             openInventory(player, e);
             return;
         }
+        if ("dialog_pending".equals(s.questState("masters_pickaxe")) && e.professionId().equals(Professions.MINER.id())) {
+            Component title = Component.translatable("quest.hearthholm.masters_pickaxe.title");
+            Component speaker = Component.translatable("quest.hearthholm.speaker.miner", e.getName());
+            ServerPlayNetworking.send(player, new Payloads.OpenQuestDialog(
+                    e.getId(), "masters_pickaxe", 0, title, speaker, e.profile().appearance(), e.professionId()
+            ));
+            return;
+        }
         openSettler(player, e);
+    }
+
+    public static void startStoryQuest(ServerPlayer player, ServerLevel level, Settlement s, String questId) {
+        var q = io.github.operagtx.hearthholm.quest.StoryQuests.get(questId);
+        if (q == null) return;
+        if (!q.isServerEligible(s.residents)) {
+            player.sendSystemMessage(Component.translatable("quest.hearthholm.requirements_not_met").withStyle(ChatFormatting.RED));
+            return;
+        }
+        if (io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID.equals(questId)) {
+            io.github.operagtx.hearthholm.quest.WolfMadnessQuest.start(level, s, player);
+            return;
+        }
+        s.setQuestState(questId, "dialog_pending");
+        manager(level).setDirty();
+
+        SettlerEntity miner = null;
+        int maxLvl = -1;
+        for (ResidentRecord r : s.residents) {
+            if (r.profession.equals(Professions.MINER.id()) && r.level >= 3) {
+                if (level.getEntity(r.uuid) instanceof SettlerEntity se && se.isAlive()) {
+                    if (r.level > maxLvl) {
+                        maxLvl = r.level;
+                        miner = se;
+                    }
+                }
+            }
+        }
+        if (miner != null) {
+            miner.approachPlayerForQuest(player, questId);
+            notify(level, s, Component.translatable("message.hearthholm.miner_approaching", miner.getName()).withStyle(ChatFormatting.GOLD));
+        } else {
+            Component title = Component.translatable("quest.hearthholm." + questId + ".title");
+            Component speaker = Component.translatable("quest.hearthholm.speaker.foreman");
+            ServerPlayNetworking.send(player, new Payloads.OpenQuestDialog(0, questId, 0, title, speaker, 0, Professions.MINER.id()));
+        }
+    }
+
+    public static void handleQuestAction(ServerPlayer player, Payloads.QuestAction a) {
+        ServerLevel level = player.level();
+        SettlerEntity settler = level.getEntity(a.entityId()) instanceof SettlerEntity se ? se : null;
+        Settlement s = settler != null ? settler.settlement() : null;
+        if (s == null) {
+            for (Settlement candidate : manager(level).all()) {
+                if (candidate.contains(level.dimension(), BlockPos.containing(player.position()))
+                        || candidate.isQuestActive(a.questId())
+                        || (settler != null && settler.getUUID().toString().equals(candidate.quests.get("wolf_madness:wanderer")))) {
+                    s = candidate;
+                    break;
+                }
+            }
+        }
+        if (s == null) return;
+
+        if (a.action() == Payloads.QuestAction.ACCEPT) {
+            if (io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID.equals(a.questId())) {
+                io.github.operagtx.hearthholm.quest.WolfMadnessQuest.onDialogAccept(player, s, settler);
+                return;
+            }
+            s.setQuestState(a.questId(), "active");
+            if (settler != null) {
+                settler.clearQuestApproach();
+                settler.showBubble(Component.translatable("quest.hearthholm.masters_pickaxe.miner_waiting"), 160);
+            }
+            Identifier pickaxeId = BuiltInRegistries.ITEM.getKey(ModItems.OBSIDIAN_PICKAXE);
+            if (s.orders.stream().noneMatch(o -> o.id().equals(pickaxeId))) {
+                s.orders.add(new Settlement.Order(ModItems.OBSIDIAN_PICKAXE, 1));
+            }
+            notify(level, s, Component.translatable("message.hearthholm.quest_accepted",
+                    Component.translatable("quest.hearthholm." + a.questId() + ".title")).withStyle(ChatFormatting.GREEN));
+            player.playSound(SoundEvents.PLAYER_LEVELUP, 0.7f, 1.2f);
+            manager(level).setDirty();
+        } else if (a.action() == Payloads.QuestAction.DETAILS) {
+            if (settler != null) {
+                Component title = Component.translatable("quest.hearthholm." + a.questId() + ".title");
+                Component speaker = Component.translatable("quest.hearthholm.speaker.miner", settler.getName());
+                ServerPlayNetworking.send(player, new Payloads.OpenQuestDialog(
+                        settler.getId(), a.questId(), 1, title, speaker, settler.profile().appearance(), settler.professionId()
+                ));
+            }
+        } else if (a.action() == Payloads.QuestAction.CANCEL) {
+            if (settler != null) {
+                settler.clearQuestApproach();
+                settler.showBubble(Component.literal("..."), 6000);
+            }
+        }
+    }
+
+    public static void completeMastersPickaxeQuest(ServerLevel level, Settlement s, SettlerEntity miner) {
+        if (!s.isQuestActive("masters_pickaxe")) return;
+        s.setQuestState("masters_pickaxe", "completed");
+        s.addRenown(30);
+        miner.addThought("masters_tool", 30, 72000L);
+
+        if (!miner.getMainHandItem().is(ModItems.OBSIDIAN_PICKAXE)) {
+            for (int i = 0; i < miner.inventory().getContainerSize(); i++) {
+                ItemStack st = miner.inventory().getItem(i);
+                if (st.is(ModItems.OBSIDIAN_PICKAXE)) {
+                    ItemStack old = miner.getMainHandItem();
+                    miner.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, st);
+                    miner.inventory().setItem(i, old);
+                    break;
+                }
+            }
+        }
+
+        miner.showBubble(Component.translatable("quest.hearthholm.masters_pickaxe.miner_complete"), 200);
+        notify(level, s, Component.translatable("message.hearthholm.quest_masters_pickaxe_done").withStyle(ChatFormatting.GOLD));
+        level.playSound(null, miner.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
+        manager(level).setDirty();
     }
 
     /** Wave J1: opens the settler inventory menu; refused for strangers and from afar. */
@@ -904,5 +1038,24 @@ public final class SettlementService {
     /** A settler was attacked: nearby combatants take on the attacker. */
     public static void callGuards(SettlerEntity victim, LivingEntity attacker) {
         io.github.operagtx.hearthholm.combat.Distress.raise(victim, attacker);   // wave L1: who answers, and from how far, is decided per role
+    }
+
+    public static void handleSetChestRole(ServerPlayer player, Payloads.SetChestRole p) {
+        ServerLevel level = (ServerLevel) player.level();
+        Settlement s = manager(level).at(level.dimension(), p.pos());
+        if (s == null) return;
+        s.setChestRole(p.pos(), p.role());
+        manager(level).setDirty();
+        syncChestRoles(level, s);
+        level.playSound(null, p.pos(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8f, 1.2f);
+    }
+
+    public static void syncChestRoles(ServerLevel level, Settlement s) {
+        Payloads.ChestRolesSync sync = new Payloads.ChestRolesSync(Map.copyOf(s.chestRoles));
+        for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
+            if (sp.level().dimension().equals(level.dimension())) {
+                ServerPlayNetworking.send(sp, sync);
+            }
+        }
     }
 }

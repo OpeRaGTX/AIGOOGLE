@@ -3,11 +3,14 @@ package io.github.operagtx.hearthholm.network;
 import io.github.operagtx.hearthholm.Hearthholm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 
 import java.util.List;
+import java.util.Map;
 
 /** All Hearthholm packets. Server → client open/refresh screens; client → server actions. */
 public final class Payloads {
@@ -37,7 +40,7 @@ public final class Payloads {
     /** Town hall actions; see constants. */
     public record TownHallAction(BlockPos desk, int action, int arg, String text) implements CustomPacketPayload {
         public static final int REFRESH = 0, HIRE = 1, REROLL = 2, RESCAN = 3, RENAME = 4, OPEN_RESIDENT = 5, MINT = 6, FESTIVAL = 7, ALARM = 8,
-                OWNERS = 9, ADD_OWNER = 10, REMOVE_OWNER = 11;   // wave K1: co-owners (text = player uuid)
+                OWNERS = 9, ADD_OWNER = 10, REMOVE_OWNER = 11, START_QUEST = 12;   // wave K1: co-owners (text = player uuid)
         public static final Type<TownHallAction> TYPE = new Type<>(Hearthholm.id("town_hall_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TownHallAction> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, TownHallAction::desk,
@@ -250,6 +253,125 @@ public final class Payloads {
             List<Rect> rects = new java.util.ArrayList<>();
             for (int i = 0; i < n; i++) rects.add(new Rect(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
             return new ZoneEdit(pos, layer, op, rects, b.readVarInt());
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Syncs foreman hardhat state and active clearing tasks to client. */
+    public record ForemanSync(int mode, @org.jetbrains.annotations.Nullable BlockPos firstCorner, List<BlockPos> tasks) implements CustomPacketPayload {
+        public static final Type<ForemanSync> TYPE = new Type<>(Hearthholm.id("foreman_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ForemanSync> CODEC = StreamCodec.of(ForemanSync::write, ForemanSync::read);
+
+        static void write(RegistryFriendlyByteBuf b, ForemanSync p) {
+            b.writeVarInt(p.mode);
+            b.writeBoolean(p.firstCorner != null);
+            if (p.firstCorner != null) b.writeBlockPos(p.firstCorner);
+            b.writeVarInt(p.tasks.size());
+            for (BlockPos pos : p.tasks) b.writeBlockPos(pos);
+        }
+
+        static ForemanSync read(RegistryFriendlyByteBuf b) {
+            int mode = b.readVarInt();
+            BlockPos corner = b.readBoolean() ? b.readBlockPos() : null;
+            int n = b.readVarInt();
+            List<BlockPos> tasks = new java.util.ArrayList<>(n);
+            for (int i = 0; i < n; i++) tasks.add(b.readBlockPos());
+            return new ForemanSync(mode, corner, tasks);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Quest dialogue window: opens RPG dialogue with NPC. */
+    public record OpenQuestDialog(int entityId, String questId, int stage, Component title, Component speakerName, int look, Identifier profession) implements CustomPacketPayload {
+        public static final Type<OpenQuestDialog> TYPE = new Type<>(Hearthholm.id("open_quest_dialog"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenQuestDialog> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, OpenQuestDialog::entityId,
+                ByteBufCodecs.stringUtf8(64), OpenQuestDialog::questId,
+                ByteBufCodecs.VAR_INT, OpenQuestDialog::stage,
+                net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC, OpenQuestDialog::title,
+                net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC, OpenQuestDialog::speakerName,
+                ByteBufCodecs.VAR_INT, OpenQuestDialog::look,
+                Identifier.STREAM_CODEC, OpenQuestDialog::profession,
+                OpenQuestDialog::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Action taken by player in the quest dialogue. */
+    public record QuestAction(int entityId, String questId, int action) implements CustomPacketPayload {
+        public static final int ACCEPT = 0, DETAILS = 1, CANCEL = 2;
+        public static final Type<QuestAction> TYPE = new Type<>(Hearthholm.id("quest_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, QuestAction> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, QuestAction::entityId,
+                ByteBufCodecs.stringUtf8(64), QuestAction::questId,
+                ByteBufCodecs.VAR_INT, QuestAction::action,
+                QuestAction::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Opens chest role configuration screen for a specific container pos. */
+    public record OpenChestRole(BlockPos pos, String role) implements CustomPacketPayload {
+        public static final Type<OpenChestRole> TYPE = new Type<>(Hearthholm.id("open_chest_role"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenChestRole> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, OpenChestRole::pos,
+                ByteBufCodecs.stringUtf8(32), OpenChestRole::role,
+                OpenChestRole::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Client requests to set role for a chest. */
+    public record SetChestRole(BlockPos pos, String role) implements CustomPacketPayload {
+        public static final Type<SetChestRole> TYPE = new Type<>(Hearthholm.id("set_chest_role"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SetChestRole> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, SetChestRole::pos,
+                ByteBufCodecs.stringUtf8(32), SetChestRole::role,
+                SetChestRole::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Broadcasts all active chest roles in the settlement to client. */
+    public record ChestRolesSync(Map<BlockPos, String> roles) implements CustomPacketPayload {
+        public static final Type<ChestRolesSync> TYPE = new Type<>(Hearthholm.id("chest_roles_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ChestRolesSync> CODEC = StreamCodec.of(ChestRolesSync::write, ChestRolesSync::read);
+
+        static void write(RegistryFriendlyByteBuf b, ChestRolesSync p) {
+            b.writeVarInt(p.roles.size());
+            for (var entry : p.roles.entrySet()) {
+                b.writeBlockPos(entry.getKey());
+                b.writeUtf(entry.getValue(), 32);
+            }
+        }
+
+        static ChestRolesSync read(RegistryFriendlyByteBuf b) {
+            int n = b.readVarInt();
+            Map<BlockPos, String> map = new java.util.HashMap<>(n);
+            for (int i = 0; i < n; i++) {
+                map.put(b.readBlockPos(), b.readUtf(32));
+            }
+            return new ChestRolesSync(map);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Broadcasts quest waypoint marker location to client. */
+    public record QuestWaypointSync(String questId, @org.jetbrains.annotations.Nullable BlockPos pos, Component label) implements CustomPacketPayload {
+        public static final Type<QuestWaypointSync> TYPE = new Type<>(Hearthholm.id("quest_waypoint_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, QuestWaypointSync> CODEC = StreamCodec.of(QuestWaypointSync::write, QuestWaypointSync::read);
+
+        static void write(RegistryFriendlyByteBuf b, QuestWaypointSync p) {
+            b.writeUtf(p.questId, 64);
+            b.writeBoolean(p.pos != null);
+            if (p.pos != null) b.writeBlockPos(p.pos);
+            net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, p.label);
+        }
+
+        static QuestWaypointSync read(RegistryFriendlyByteBuf b) {
+            String qId = b.readUtf(64);
+            BlockPos pos = b.readBoolean() ? b.readBlockPos() : null;
+            Component label = net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
+            return new QuestWaypointSync(qId, pos, label);
         }
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }

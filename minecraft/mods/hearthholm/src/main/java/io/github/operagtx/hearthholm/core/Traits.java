@@ -19,6 +19,8 @@ public final class Traits {
                 new Trait(Hearthholm.id(path), group, work, hunger, mood, combat, move, luck, fearless, hp));
     }
 
+    public static final Identifier LIFELONG_GRATITUDE_ID = Hearthholm.id("lifelong_gratitude");
+
     public static void bootstrap() {
         //   id            group      work  hunger mood combat move  luck fearless hp
         add("hardworking", "effort", 1.15f, 1.1f, 0, 1f, 1f, 0, false, 0);
@@ -33,6 +35,7 @@ public final class Traits {
         add("sturdy", "body", 1f, 1.1f, 0, 1.1f, 0.95f, 0, false, 6);
         add("lucky", "", 1f, 1f, 3, 1f, 1f, 2, false, 0);
         add("night_owl", "", 1f, 1f, 0, 1f, 1f, 0, false, 0);
+        add("lifelong_gratitude", "gratitude", 1.15f, 0.9f, 20, 1.1f, 1.05f, 2, false, 4);
     }
 
     /** Rolls 1-2 non-conflicting traits. */
@@ -43,6 +46,7 @@ public final class Traits {
     /** Rolls exactly {@code count} non-conflicting traits (as far as the pool allows). */
     public static List<Identifier> roll(RandomSource random, int count) {
         List<Trait> pool = new ArrayList<>(REGISTRY.values());
+        pool.removeIf(t -> LIFELONG_GRATITUDE_ID.equals(t.id()));
         List<Identifier> picked = new ArrayList<>();
         List<String> groups = new ArrayList<>();
         for (int i = 0; i < 80 && picked.size() < count && !pool.isEmpty(); i++) {

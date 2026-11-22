@@ -88,10 +88,18 @@ public abstract class BaseJob implements Job {
     }
 
     protected @Nullable BlockPos findSpace(List<BlockPos> positions) {
+        return findSpaceFor(positions, ItemStack.EMPTY);
+    }
+
+    protected @Nullable BlockPos findSpaceFor(List<BlockPos> positions, ItemStack sample) {
         if (!(settler.level() instanceof ServerLevel sl)) return null;
         for (BlockPos p : positions) {
             if (!(sl.getBlockEntity(p) instanceof Container c)) continue;
-            for (int i = 0; i < c.getContainerSize(); i++) if (c.getItem(i).isEmpty()) return p;
+            if (sample.isEmpty()) {
+                for (int i = 0; i < c.getContainerSize(); i++) if (c.getItem(i).isEmpty()) return p;
+            } else {
+                if (Storage.hasSpaceFor(c, sample)) return p;
+            }
         }
         return null;
     }
@@ -102,16 +110,31 @@ public abstract class BaseJob implements Job {
 
     /** Unloads everything except what {@code keep} wants to carry. */
     protected @Nullable Task depositTrip(Predicate<ItemStack> keep) {
-        BlockPos target = findSpace(dropOffs());
+        ItemStack sample = ItemStack.EMPTY;
+        for (int i = 0; i < settler.inventory().getContainerSize(); i++) {
+            ItemStack st = settler.inventory().getItem(i);
+            if (!st.isEmpty() && !keep.test(st)) { sample = st; break; }
+        }
+        Settlement set = settler.settlement();
+        List<BlockPos> targets = (set != null && !sample.isEmpty()) ? set.storagePositionsFor(sample) : dropOffs();
+        BlockPos target = findSpaceFor(targets, sample);
         if (target == null) {
             settler.setStatus("storage_full");
             return null;
         }
         settler.setStatus("depositing");
         return new ContainerTrip(target, (s, c) -> {
+            String roleId = set != null ? set.chestRole(target) : "all";
+            io.github.operagtx.hearthholm.settlement.ChestRole targetRole = io.github.operagtx.hearthholm.settlement.ChestRole.byId(roleId);
             for (int i = 0; i < s.inventory().getContainerSize(); i++) {
                 ItemStack st = s.inventory().getItem(i);
                 if (st.isEmpty() || keep.test(st)) continue;
+                if (targetRole != io.github.operagtx.hearthholm.settlement.ChestRole.ALL && !targetRole.accepts(st)) {
+                    List<BlockPos> properTargets = set != null ? set.storagePositionsFor(st) : List.of();
+                    if (properTargets.indexOf(target) > 0) {
+                        continue;
+                    }
+                }
                 s.inventory().setItem(i, Storage.insert(c, st));
             }
             s.inventory().setChanged();
@@ -123,7 +146,15 @@ public abstract class BaseJob implements Job {
     @Override
     public @Nullable Task endOfShift(SettlerEntity s) {
         if (!hasUnloadable(s, this)) return null;
-        BlockPos target = findSpace(dropOffs());   // the chest by the work site first, then the warehouse
+        ItemStack sample = ItemStack.EMPTY;
+        int[] plan = keepPlan(s, this);
+        for (int i = 0; i < plan.length; i++) {
+            ItemStack it = s.inventory().getItem(i);
+            if (it.getCount() > plan[i]) { sample = it; break; }
+        }
+        Settlement set = s.settlement();
+        List<BlockPos> targets = (set != null && !sample.isEmpty()) ? set.storagePositionsFor(sample) : dropOffs();
+        BlockPos target = findSpace(targets);   // the chest by the work site first, then the warehouse
         if (target == null) {
             s.setStatus("storage_full");
             return null;

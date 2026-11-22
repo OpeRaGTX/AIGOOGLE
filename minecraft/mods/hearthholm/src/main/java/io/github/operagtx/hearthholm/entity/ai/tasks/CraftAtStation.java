@@ -87,7 +87,12 @@ public final class CraftAtStation implements Task {
             s.setStatus("no_fuel");
             return false;
         }
-        used.forEach((item, n) -> s.takeItem(item, n));
+        used.forEach((item, n) -> {
+            s.takeItem(item, n);
+            if (item == net.minecraft.world.item.Items.LAVA_BUCKET) {
+                s.store(new ItemStack(net.minecraft.world.item.Items.BUCKET, n));
+            }
+        });
         ItemStack out = option.output().copy();
         s.store(out);
         s.gainXp(2);

@@ -104,6 +104,8 @@ public class SettlerEntity extends PathfinderMob {
     private int shift;
     private int postShift;
     private long postShiftAt = -1000;
+    private @Nullable net.minecraft.server.level.ServerPlayer questPlayerTarget;
+    private @Nullable String questApproachingId;
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -127,6 +129,7 @@ public class SettlerEntity extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new io.github.operagtx.hearthholm.entity.ai.goals.OpenFenceGateGoal(this, true));
         goalSelector.addGoal(1, new SettlerRetreatGoal(this));
         goalSelector.addGoal(2, new SettlerFleeGoal(this));
         goalSelector.addGoal(2, new SettlerRangedGoal(this));
@@ -206,6 +209,20 @@ public class SettlerEntity extends PathfinderMob {
     public void showBubble(Component line, int ticks) {
         entityData.set(DATA_BUBBLE, line);
         bubbleTicks = ticks;
+    }
+
+    public void approachPlayerForQuest(net.minecraft.server.level.ServerPlayer player, String questId) {
+        this.questPlayerTarget = player;
+        this.questApproachingId = questId;
+        this.showBubble(Component.literal("..."), 6000);
+        this.brain.pause();
+    }
+
+    public @Nullable net.minecraft.server.level.ServerPlayer questPlayerTarget() { return questPlayerTarget; }
+    public @Nullable String questApproachingId() { return questApproachingId; }
+    public void clearQuestApproach() {
+        this.questPlayerTarget = null;
+        this.questApproachingId = null;
     }
 
     public int sayCooldown() { return sayCooldown; }
@@ -956,9 +973,28 @@ public class SettlerEntity extends PathfinderMob {
         food = Math.max(0f, food - hungerPerTick());
         if (tickCount % 600 == 0) updateMood(true);
         else if (moodDirty && tickCount % 20 == 0) updateMood(false);
+        if (tickCount % 20 == 0) checkQuestProgress();
         if (bubbleTicks > 0 && --bubbleTicks == 0) entityData.set(DATA_BUBBLE, Component.empty());
         if (tickCount % 40 == 0) Social.ambient(this);
         if ((tickCount + getId()) % 200 == 0) Social.relations(this);
+    }
+
+    public boolean hasItem(net.minecraft.world.item.Item item) {
+        if (getMainHandItem().is(item) || getOffhandItem().is(item)) return true;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).is(item)) return true;
+        }
+        return false;
+    }
+
+    private void checkQuestProgress() {
+        if (!(level() instanceof net.minecraft.server.level.ServerLevel sl)) return;
+        Settlement s = settlement();
+        if (s != null && s.isQuestActive("masters_pickaxe") && professionId().equals(io.github.operagtx.hearthholm.core.Professions.MINER.id())) {
+            if (hasItem(io.github.operagtx.hearthholm.registry.ModItems.OBSIDIAN_PICKAXE)) {
+                SettlementService.completeMastersPickaxeQuest(sl, s, this);
+            }
+        }
     }
 
     private void updateMood(boolean regular) {

@@ -1,6 +1,8 @@
 package io.github.operagtx.hearthholm.town;
 
+import io.github.operagtx.hearthholm.block.SeatBlock;
 import io.github.operagtx.hearthholm.crafting.Workshop;
+import io.github.operagtx.hearthholm.entity.SeatEntity;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.settlement.BuildingRecord;
 import io.github.operagtx.hearthholm.settlement.Settlement;
@@ -12,9 +14,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
+import java.util.*;
 
 /** The tavern: a valid room with a keg. In the evening off-duty settlers gather there; the innkeeper serves food from storage. */
 public final class Tavern {
@@ -71,5 +76,49 @@ public final class Tavern {
         st.count("tavern_served", 1);
         keeper.gainXp(2);
         return true;
+    }
+
+    private static final Map<BlockPos, Long> RESERVED_SEATS = new HashMap<>();
+
+    public static boolean isSeat(Level level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        boolean isSeatBlock = state.getBlock() instanceof SeatBlock || state.getBlock() instanceof StairBlock;
+        if (!isSeatBlock) return false;
+        BlockPos above = pos.above();
+        return level.getBlockState(above).getCollisionShape(level, above).isEmpty();
+    }
+
+    public static double seatSurface(BlockState state) {
+        if (state.getBlock() instanceof SeatBlock sb) return sb.surface();
+        return 0.5;
+    }
+
+    public static @Nullable BlockPos findAvailableSeat(ServerLevel level, BlockPos keg, SettlerEntity s) {
+        long now = level.getGameTime();
+        RESERVED_SEATS.entrySet().removeIf(e -> e.getValue() < now);
+
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        int r = 10;
+        for (BlockPos p : BlockPos.betweenClosed(keg.offset(-r, -2, -r), keg.offset(r, 3, r))) {
+            if (!isSeat(level, p)) continue;
+            if (SeatEntity.isOccupied(level, p)) continue;
+            Long until = RESERVED_SEATS.get(p);
+            if (until != null && until >= now) continue;
+
+            double d = p.distSqr(s.blockPosition());
+            if (d < bestDist) {
+                bestDist = d;
+                best = p.immutable();
+            }
+        }
+        if (best != null) {
+            RESERVED_SEATS.put(best, now + 120);
+        }
+        return best;
+    }
+
+    public static void releaseReservation(BlockPos pos) {
+        RESERVED_SEATS.remove(pos);
     }
 }

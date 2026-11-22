@@ -1,5 +1,23 @@
 [
   {
+    "id": "foreman_hardhat",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:bricks",
+      "minecraft:iron_ingot",
+      "minecraft:iron_ingot",
+      "minecraft:bricks",
+      "minecraft:iron_ingot",
+      "minecraft:iron_ingot",
+      "minecraft:bricks",
+      "minecraft:iron_ingot"
+    ]
+  },
+  {
     "id": "alarm_bell",
     "count": 1,
     "kind": "shaped",
@@ -546,6 +564,24 @@
       "minecraft:crafting_table",
       "minecraft:sweet_berries",
       "minecraft:glass_bottle",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "id": "herd_marker",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:stick",
+      "minecraft:stick",
+      "minecraft:hay_block",
       null,
       null,
       null,

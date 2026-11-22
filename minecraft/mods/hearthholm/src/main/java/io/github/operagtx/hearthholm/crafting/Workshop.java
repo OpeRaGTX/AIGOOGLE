@@ -43,7 +43,7 @@ public enum Workshop {
             () -> List.of(Items.IRON_INGOT, Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE, Items.IRON_SWORD,
                     Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.SHEARS,
                     Items.BUCKET, Items.LANTERN, Items.IRON_BARS, Items.SHIELD, Items.CROSSBOW, deco(ModBlocks.LAMP_POST), deco(ModBlocks.SIGNS.get(2)),
-                    deco(ModBlocks.CANDLESTICK), deco(ModBlocks.HANGING_LANTERN))),
+                    deco(ModBlocks.CANDLESTICK), deco(ModBlocks.HANGING_LANTERN), io.github.operagtx.hearthholm.registry.ModItems.OBSIDIAN_PICKAXE)),
     KITCHEN("kitchen", 64, "cook", true, List.of(RecipeType.CRAFTING, RecipeType.SMOKING, RecipeType.SMELTING, RecipeType.CAMPFIRE_COOKING),
             () -> {
                 List<Item> l = new ArrayList<>(List.of(Items.BREAD, Items.BAKED_POTATO, Items.COOKED_BEEF, Items.COOKED_PORKCHOP, Items.COOKED_CHICKEN,

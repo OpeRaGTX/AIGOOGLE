@@ -108,4 +108,18 @@ public record SettlerProfile(int nameIndex, boolean female, int appearance, List
     public boolean hasTrait(Identifier id) {
         return traits.contains(id);
     }
+
+    public SettlerProfile withTrait(Identifier trait) {
+        List<Identifier> copy = new ArrayList<>(traits);
+        if (!copy.contains(trait)) copy.add(trait);
+        return new SettlerProfile(nameIndex, female, appearance, stats, copy, legendary, title);
+    }
+
+    public SettlerProfile withStats(List<Integer> newStats) {
+        return new SettlerProfile(nameIndex, female, appearance, newStats, traits, legendary, title);
+    }
+
+    public SettlerProfile withLegendary(boolean leg, int newTitle) {
+        return new SettlerProfile(nameIndex, female, appearance, stats, traits, leg, newTitle);
+    }
 }

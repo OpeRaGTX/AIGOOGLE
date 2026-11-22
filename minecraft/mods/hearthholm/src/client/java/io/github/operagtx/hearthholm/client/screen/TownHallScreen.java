@@ -21,7 +21,7 @@ import java.util.List;
 
 /** The town hall: overview with next steps, residents, hiring and buildings. */
 public final class TownHallScreen extends HhScreen {
-    private static final int OVERVIEW = 0, PEOPLE = 1, HIRE = 2, BUILDINGS = 3, DEFENSE = 4, OWNERS = 5;
+    private static final int OVERVIEW = 0, PEOPLE = 1, HIRE = 2, BUILDINGS = 3, DEFENSE = 4, OWNERS = 5, QUESTS = 6;
     private static int lastTab = OVERVIEW;
     private Views.Settlement view;
     private int tab = lastTab;
@@ -59,10 +59,10 @@ public final class TownHallScreen extends HhScreen {
     @Override
     protected void init() {
         super.init();
-        String[] tabs = {"overview", "people", "hire", "buildings", "defense", "owners"};
+        String[] tabs = {"overview", "people", "hire", "buildings", "defense", "owners", "quests"};
         for (int i = 0; i < tabs.length; i++) {
             int t = i;
-            Button b = button(fitLabel(Component.translatable("gui.hearthholm.tab." + tabs[i]), 50), left + 8 + i * 54, top + 30, 53, 16, x -> {
+            Button b = button(Component.translatable("gui.hearthholm.tab." + tabs[i]), left + 8 + i * 46, top + 30, 45, 16, x -> {
                 tab = t;
                 lastTab = t;
                 scroll = 0;
@@ -134,6 +134,21 @@ public final class TownHallScreen extends HhScreen {
                             b -> send(Payloads.TownHallAction.ADD_OWNER, 0, e.id().toString()));
                 }
             }
+            case QUESTS -> {
+                int y = top + 46;
+                for (io.github.operagtx.hearthholm.quest.Quest q : io.github.operagtx.hearthholm.quest.StoryQuests.all()) {
+                    String state = view.quests().getOrDefault(q.id(), "");
+                    boolean eligible = q.isClientEligible(view.people());
+                    if (state.isEmpty() || state.equals("available")) {
+                        Button take = button(Component.translatable("gui.hearthholm.quest.start"), left + panelW - 100, y + 54, 88, 18, b -> {
+                            send(Payloads.TownHallAction.START_QUEST, 0, q.id());
+                            onClose();
+                        });
+                        take.active = eligible;
+                    }
+                    y += 92;
+                }
+            }
             default -> {}
         }
     }
@@ -176,7 +191,54 @@ public final class TownHallScreen extends HhScreen {
             case BUILDINGS -> buildings(g);
             case DEFENSE -> defense(g);
             case OWNERS -> owners(g, mx, my);
+            case QUESTS -> quests(g, mx, my);
             default -> {}
+        }
+    }
+
+    private void quests(GuiGraphicsExtractor g, int mx, int my) {
+        int y = top + 46;
+        for (io.github.operagtx.hearthholm.quest.Quest q : io.github.operagtx.hearthholm.quest.StoryQuests.all()) {
+            int cardH = 86;
+            inset(g, left + 8, y, panelW - 16, cardH);
+
+            // Title
+            g.text(font, q.title(), left + 14, y + 5, 0xFFFFD35A, false);
+
+            // Status badge on right
+            String state = view.quests().getOrDefault(q.id(), "");
+            Component status;
+            int statusColor;
+            if ("completed".equals(state)) {
+                status = Component.translatable("gui.hearthholm.quest.completed");
+                statusColor = GOOD;
+            } else if ("active".equals(state) || "dialog_pending".equals(state)) {
+                status = Component.translatable("gui.hearthholm.quest.active");
+                statusColor = WARN;
+            } else {
+                status = Component.translatable("gui.hearthholm.quest.available");
+                statusColor = DIM;
+            }
+            g.text(font, status, left + panelW - 14 - font.width(status), y + 5, statusColor, false);
+
+            // Description
+            int descEnd = g.textWithWordWrap(font, q.description(), left + 14, y + 16, panelW - 28, TEXT);
+
+            // Requirements
+            int ry = Math.max(y + 36, descEnd + 2);
+            text(g, Component.translatable("gui.hearthholm.quest.requirements").append(":"), left + 14, ry, DIM);
+            ry += 9;
+            for (var req : q.checkClient(view.people())) {
+                int c = req.met() ? GOOD : BAD;
+                String mark = req.met() ? "✔ " : "✖ ";
+                g.text(font, Component.literal(mark).append(req.label()), left + 20, ry, c, false);
+                ry += 9;
+            }
+
+            // Reward
+            text(g, Component.translatable("gui.hearthholm.quest.reward", q.reward()), left + 14, y + cardH - 11, 0xFFC9A04A);
+
+            y += cardH + 6;
         }
     }
 

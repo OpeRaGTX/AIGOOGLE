@@ -55,7 +55,7 @@ w(f"assets/{NS}/models/block/marker_template.json", {
         {"from": [1, 6, 7.5], "to": [15, 15, 8.5], "faces": {"north": face("#sign", [0, 2, 16, 14]), "south": face("#sign", [0, 2, 16, 14]),
             "east": face("#post", [0, 0, 1, 9]), "west": face("#post", [0, 0, 1, 9]), "up": face("#post", [0, 0, 16, 1]), "down": face("#post", [0, 0, 16, 1])}}]})
 MARKERS = {"construction_stake": "construction", "mine_marker": "mine", "forest_marker": "forest", "farm_marker": "farm",
-           "fishing_marker": "fishing", "patrol_post": "patrol", "territory_banner": "territory"}
+           "fishing_marker": "fishing", "patrol_post": "patrol", "territory_banner": "territory", "herd_marker": "herd"}
 for name, sign in MARKERS.items():
     w(f"assets/{NS}/models/block/{name}.json", {"parent": f"{NS}:block/marker_template",
         "textures": {"post": f"{NS}:block/marker_post", "sign": f"{NS}:block/{sign}_sign"}})
@@ -127,7 +127,7 @@ shaped("town_hall_desk", ["PRP", "LCL", "L L"], {"P": "#minecraft:planks", "R": 
 shapeless("warehouse_ledger", ["minecraft:chest", "minecraft:paper", "minecraft:stick"])
 for name, extra in {"mine_marker": "minecraft:cobblestone", "forest_marker": "#minecraft:saplings", "farm_marker": "minecraft:wheat_seeds",
                     "fishing_marker": "minecraft:string", "patrol_post": "minecraft:iron_ingot", "territory_banner": "#minecraft:wool",
-                    "construction_stake": "minecraft:paper"}.items():
+                    "construction_stake": "minecraft:paper", "herd_marker": "minecraft:hay_block"}.items():
     shapeless(name, ["minecraft:stick", "minecraft:stick", extra])
 shapeless("carpenter_bench", ["minecraft:crafting_table", "#minecraft:logs", "minecraft:stick"])
 shapeless("mason_table", ["minecraft:crafting_table", "minecraft:cobblestone", "minecraft:cobblestone", "minecraft:stone"])
@@ -159,10 +159,13 @@ for part in ("bottom_left", "bottom_left_open", "bottom_right", "bottom_right_op
     w(f"assets/{NS}/models/block/palisade_gate_{part}.json", {"parent": f"minecraft:block/door_{part}",
         "textures": {"bottom": f"{NS}:block/palisade_gate_bottom", "top": f"{NS}:block/palisade_gate_top"}})
 _jar = _glob.glob(os.path.join(os.path.dirname(__file__), "..", ".gradle/loom-cache/minecraftMaven/net/minecraft/minecraft-clientOnly-*/26.3/*.jar"))
-_oak = json.loads(_zf.ZipFile(_jar[0]).read("assets/minecraft/blockstates/oak_door.json"))
-for v in _oak["variants"].values():
-    v["model"] = v["model"].replace("minecraft:block/oak_door_", f"{NS}:block/palisade_gate_")
-w(f"assets/{NS}/blockstates/palisade_gate.json", _oak)
+if _jar:
+    _oak = json.loads(_zf.ZipFile(_jar[0]).read("assets/minecraft/blockstates/oak_door.json"))
+    for v in _oak["variants"].values():
+        v["model"] = v["model"].replace("minecraft:block/oak_door_", f"{NS}:block/palisade_gate_")
+    w(f"assets/{NS}/blockstates/palisade_gate.json", _oak)
+elif not os.path.exists(os.path.join(R, "assets", NS, "blockstates", "palisade_gate.json")):
+    pass
 gen_item("palisade_gate")
 w(f"data/{NS}/loot_table/blocks/palisade_gate.json", {"type": "minecraft:block", "pools": [{"condition": {"type": "minecraft:survives_explosion"}, "rolls": 1,
     "entries": [{"type": "minecraft:item", "name": f"{NS}:palisade_gate", "condition": {"type": "minecraft:match_block", "blocks": f"{NS}:palisade_gate",
@@ -764,6 +767,32 @@ w(f"assets/{NS}/models/block/territory_banner.json", {"parent": "block/block", "
         _rot_w({"from": [4.8, 21, 7.1], "to": [11.2, 22.6, 8.9], "faces": {d: face("#iron", [0, 4, 6, 6]) for d in ("north", "south", "east", "west", "up", "down")}}),
         _rot_w({"from": [7.4, 22.6, 7.4], "to": [8.6, 26.4, 8.6], "faces": {d: face("#wood", [0, 0, 1, 4]) for d in ("north", "south", "east", "west")} | {"up": face("#wood", [0, 0, 1, 1])}}),
         _rot_w({"from": [6.9, 26.4, 6.9], "to": [9.1, 27.8, 9.1], "faces": {d: face("#iron", [0, 0, 2, 1]) for d in ("north", "south", "east", "west", "up", "down")}}),
+    ]})
+
+# herd_marker: neat, beautiful hay bundle (сноп сена) with a rope tie and shepherd's crook
+w(f"assets/{NS}/models/block/herd_marker.json", {"parent": "block/block", "display": DISPLAY,
+    "textures": {
+        "particle": "minecraft:block/hay_block_side",
+        "side": "minecraft:block/hay_block_side",
+        "top": "minecraft:block/hay_block_top",
+        "rope": f"{NS}:block/marker_post",
+        "crook": "minecraft:block/oak_planks"
+    },
+    "elements": [
+        _box([3, 0, 3], [13, 5, 13], "#side", "#top"),
+        _box([4, 5, 4], [12, 10, 12], "#side", "#top"),
+        _box([3.7, 7, 3.7], [12.3, 8.5, 12.3], "#rope"),
+        _box([3, 10, 3], [13, 14.5, 13], "#side", "#top"),
+        _box([4.5, 14.5, 4.5], [11.5, 15.5, 11.5], "#top", "#top"),
+        {"from": [12.2, 0, 7.5], "to": [13.2, 16.5, 8.5],
+         "rotation": {"origin": [12.7, 0, 8], "axis": "z", "angle": -8},
+         "faces": {d: face("#crook", [0, 0, 1, 16]) for d in ("north", "south", "east", "west")} | {"up": face("#crook", [0, 0, 1, 1])}},
+        {"from": [10.2, 15.5, 7.5], "to": [13.2, 16.5, 8.5],
+         "rotation": {"origin": [12.7, 0, 8], "axis": "z", "angle": -8},
+         "faces": {d: face("#crook", [0, 0, 3, 1]) for d in ("north", "south", "east", "west", "up", "down")}},
+        {"from": [10.2, 13.5, 7.5], "to": [11.2, 15.5, 8.5],
+         "rotation": {"origin": [12.7, 0, 8], "axis": "z", "angle": -8},
+         "faces": {d: face("#crook", [0, 0, 1, 2]) for d in ("north", "south", "east", "west", "down")}}
     ]})
 
 # ---- wave K1: picture list of all crafting recipes for the Founder's Chronicle (client asset; the server data stays the source)

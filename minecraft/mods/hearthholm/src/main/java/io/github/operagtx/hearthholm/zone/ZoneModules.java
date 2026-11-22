@@ -9,6 +9,7 @@ import io.github.operagtx.hearthholm.entity.ai.Job;
 import io.github.operagtx.hearthholm.entity.ai.jobs.FarmerJob;
 import io.github.operagtx.hearthholm.entity.ai.jobs.FisherJob;
 import io.github.operagtx.hearthholm.entity.ai.jobs.WarriorJob;
+import io.github.operagtx.hearthholm.entity.ai.jobs.HerderJob;
 import io.github.operagtx.hearthholm.worksite.WorkSiteType;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
 import net.minecraft.resources.Identifier;
@@ -28,6 +29,7 @@ public final class ZoneModules {
         add(Professions.FARMER, WorkSiteTypes.FARM_ID, FarmerJob::new);
         add(Professions.FISHER, WorkSiteTypes.FISHING_ID, FisherJob::new);
         add(Professions.WARRIOR, WorkSiteTypes.TERRITORY_ID, WarriorJob::new);
+        add(Professions.HERDER, WorkSiteTypes.HERD_ID, HerderJob::new);
     }
 
     private static void add(Profession profession, Identifier siteType, Function<SettlerEntity, Job> job) {

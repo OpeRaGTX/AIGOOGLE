@@ -49,8 +49,26 @@ public final class MinerJob extends SiteJob {
     private long guardAt = -1000;
     private boolean ladderPhase;
     private long nextRecheck;
+    private long nextShovelCheck = -1000;
     private final java.util.ArrayDeque<BlockPos> vein = new java.util.ArrayDeque<>();
     private final java.util.Map<BlockPos, Integer> veinTries = new java.util.HashMap<>();
+    private final java.util.Map<BlockPos, Integer> foremanTries = new java.util.HashMap<>();
+
+    private boolean hasPickaxe(SettlerEntity s) {
+        if (s.getMainHandItem().is(net.minecraft.tags.ItemTags.PICKAXES)) return true;
+        for (int i = 0; i < s.inventory().getContainerSize(); i++) {
+            if (s.inventory().getItem(i).is(net.minecraft.tags.ItemTags.PICKAXES)) return true;
+        }
+        return false;
+    }
+
+    private boolean hasShovel(SettlerEntity s) {
+        if (s.getMainHandItem().is(net.minecraft.tags.ItemTags.SHOVELS)) return true;
+        for (int i = 0; i < s.inventory().getContainerSize(); i++) {
+            if (s.inventory().getItem(i).is(net.minecraft.tags.ItemTags.SHOVELS)) return true;
+        }
+        return false;
+    }
 
     private static final java.util.List<net.minecraft.tags.TagKey<Block>> ORE_TAGS = java.util.stream.Stream.of(
             "c:ores", "minecraft:coal_ores", "minecraft:iron_ores", "minecraft:copper_ores", "minecraft:gold_ores",
@@ -146,8 +164,62 @@ public final class MinerJob extends SiteJob {
             guard = io.github.operagtx.hearthholm.zone.MineGuard.of(lvl, w, s.settlement());
         } else if (!drawn) guard = io.github.operagtx.hearthholm.zone.MineGuard.none();
         ladderPhase = plan.ladderAt(w.progress());
-        Task tool = toolTrip();
-        if (tool != null) return surface(plan, tool, w);
+
+        // Miner must always have a pickaxe
+        if (!hasPickaxe(s)) {
+            BlockPos pickaxeChest = findWith(dropOffs(), st -> st.is(net.minecraft.tags.ItemTags.PICKAXES));
+            if (pickaxeChest != null) {
+                s.setStatus("fetching_tool");
+                Task fetchPickaxe = new ContainerTrip(pickaxeChest, (st, c) -> {
+                    ItemStack tool = Storage.take(List.of(c), it -> it.is(net.minecraft.tags.ItemTags.PICKAXES), 1);
+                    if (!tool.isEmpty()) {
+                        ItemStack old = st.getMainHandItem();
+                        st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, tool);
+                        if (!old.isEmpty()) st.store(old);
+                    }
+                });
+                return surface(plan, fetchPickaxe, w);
+            } else {
+                complainNoTool();
+                return new Wait(100);
+            }
+        }
+
+        // Shovel: miner always wants to take a shovel with him if one is in storage (no free shovels at start)
+        if (s.settlement() != null && s.settlement().isQuestActive("masters_pickaxe") && !s.hasItem(io.github.operagtx.hearthholm.registry.ModItems.OBSIDIAN_PICKAXE)) {
+            BlockPos obsChest = findWith(dropOffs(), st -> st.is(io.github.operagtx.hearthholm.registry.ModItems.OBSIDIAN_PICKAXE));
+            if (obsChest != null) {
+                s.setStatus("fetching_tool");
+                Task fetchObsidian = new ContainerTrip(obsChest, (st, c) -> {
+                    ItemStack tool = Storage.take(List.of(c), it -> it.is(io.github.operagtx.hearthholm.registry.ModItems.OBSIDIAN_PICKAXE), 1);
+                    if (!tool.isEmpty()) {
+                        ItemStack old = st.getMainHandItem();
+                        st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, tool);
+                        if (!old.isEmpty()) st.store(old);
+                        Settlement set = st.settlement();
+                        if (set != null && set.isQuestActive("masters_pickaxe")) {
+                            SettlementService.completeMastersPickaxeQuest((ServerLevel) st.level(), set, st);
+                        }
+                    }
+                });
+                return surface(plan, fetchObsidian, w);
+            }
+        }
+        if (!hasShovel(s) && lvl.getGameTime() - nextShovelCheck > 120) {
+            nextShovelCheck = lvl.getGameTime();
+            BlockPos shovelChest = findWith(dropOffs(), st -> st.is(net.minecraft.tags.ItemTags.SHOVELS));
+            if (shovelChest != null) {
+                s.setStatus("fetching_tool");
+                Task fetchShovel = new ContainerTrip(shovelChest, (st, c) -> {
+                    ItemStack shovel = Storage.take(List.of(c), it -> it.is(net.minecraft.tags.ItemTags.SHOVELS), 1);
+                    if (!shovel.isEmpty()) {
+                        st.store(shovel);
+                    }
+                });
+                return surface(plan, fetchShovel, w);
+            }
+        }
+
         if (pocketsFull()) {
             int[] keptFiller = {0};
             Predicate<ItemStack> keep = st -> Storage.isFood(st) || st.is(Items.TORCH) || st.is(Items.LADDER)
@@ -157,6 +229,43 @@ public final class MinerJob extends SiteJob {
         }
 
         ServerLevel level = (ServerLevel) s.level();
+        // Priority: clearing designated blocks from the Foreman's Hardhat (Каска прораба)
+        Settlement settlement = s.settlement();
+        if (settlement != null && settlement.hasForemanTasks()) {
+            BlockPos foremanCell = settlement.nextForemanTask(s.blockPosition(), level);
+            if (foremanCell != null) {
+                s.setStatus("foreman_clearing", settlement.foremanTasks().size());
+                Task breakTask = new Task() {
+                    private final BreakBlock inner = new BreakBlock(foremanCell, drops -> {
+                        settlement.removeForemanTask(foremanCell);
+                        foremanTries.remove(foremanCell);
+                        onMined(drops);
+                        SettlementService.syncForemanTasks(level, settlement);
+                    });
+
+                    @Override
+                    public Status tick(SettlerEntity settler) {
+                        Status st = inner.tick(settler);
+                        if (st == Status.FAILED) {
+                            int tries = foremanTries.merge(foremanCell, 1, Integer::sum);
+                            if (tries >= 3) {
+                                settlement.removeForemanTask(foremanCell);
+                                foremanTries.remove(foremanCell);
+                                SettlementService.syncForemanTasks(level, settlement);
+                            }
+                        }
+                        return st;
+                    }
+
+                    @Override
+                    public void stop(SettlerEntity settler) {
+                        inner.stop(settler);
+                    }
+                };
+                return surface(plan, breakTask, w);
+            }
+        }
+
         // wave I1: an ore was found, so mine the whole connected vein before going on with the plan
         BlockPos veinCell = nextVeinCell(level);
         if (veinCell != null) {

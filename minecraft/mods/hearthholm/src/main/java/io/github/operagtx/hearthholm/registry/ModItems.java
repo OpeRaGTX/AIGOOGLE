@@ -29,6 +29,20 @@ public final class ModItems {
     public static Item HEALING_SALVE;
     /** Wave F: the in-game guide book, given once when a settlement is founded. */
     public static Item FOUNDERS_CHRONICLE;
+    /** Foreman's hardhat for designating excavation zones for village miners. */
+    public static Item FOREMAN_HARDHAT;
+    /** Master's mythical tool forged in fire and steel. */
+    public static Item OBSIDIAN_PICKAXE;
+    /** Storage tag for assigning sorting roles to settlement chests. */
+    public static Item STORAGE_TAG;
+    public static final net.minecraft.world.item.ToolMaterial OBSIDIAN_TOOL_MATERIAL = new net.minecraft.world.item.ToolMaterial(
+            net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
+            3122,
+            7.0f,
+            2.0f,
+            15,
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.withDefaultNamespace("obsidian"))
+    );
     public static final List<Item> SPAWN_EGGS = new ArrayList<>();
     /** Wave H1: new foods by id path (fried_fish, ale, ...), in creative-tab order. */
     public static final java.util.Map<String, Item> FOODS = new java.util.LinkedHashMap<>();
@@ -98,6 +112,9 @@ public final class ModItems {
         WAR_HORN = reg("war_horn", io.github.operagtx.hearthholm.item.WarHornItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
         HEALING_SALVE = reg("healing_salve", io.github.operagtx.hearthholm.item.HealingSalveItem::new, new Item.Properties().stacksTo(16));
         FOUNDERS_CHRONICLE = reg("founders_chronicle", io.github.operagtx.hearthholm.item.ChronicleItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+        FOREMAN_HARDHAT = reg("foreman_hardhat", io.github.operagtx.hearthholm.item.ForemanHardhatItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+        OBSIDIAN_PICKAXE = reg("obsidian_pickaxe", io.github.operagtx.hearthholm.item.ObsidianPickaxeItem::new, new Item.Properties().pickaxe(OBSIDIAN_TOOL_MATERIAL, 1.0f, -2.8f).rarity(Rarity.RARE));
+        STORAGE_TAG = reg("storage_tag", io.github.operagtx.hearthholm.item.StorageTagItem::new, new Item.Properties().stacksTo(64));
         egg("ash_raider", ModEntities.ASH_RAIDER);
         egg("ash_arsonist", ModEntities.ASH_ARSONIST);
         egg("ash_archer", ModEntities.ASH_ARCHER);

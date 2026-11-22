@@ -42,6 +42,7 @@ public final class ModBlocks {
     public static WorkSiteBlock FOREST_MARKER;
     public static WorkSiteBlock FARM_MARKER;
     public static WorkSiteBlock FISHING_MARKER;
+    public static WorkSiteBlock HERD_MARKER;
     public static WorkSiteBlock PATROL_POST;
     public static WorkSiteBlock TERRITORY_BANNER;
     public static WorkshopBlock HERBALIST_TABLE, WEAPON_RACK;
@@ -94,6 +95,7 @@ public final class ModBlocks {
         FOREST_MARKER = workSite("forest_marker", WorkSiteTypes.FOREST_ID, MapColor.PLANT);
         FARM_MARKER = workSite("farm_marker", WorkSiteTypes.FARM_ID, MapColor.COLOR_YELLOW);
         FISHING_MARKER = workSite("fishing_marker", WorkSiteTypes.FISHING_ID, MapColor.WATER);
+        HERD_MARKER = workSite("herd_marker", WorkSiteTypes.HERD_ID, MapColor.COLOR_YELLOW);
         PATROL_POST = workSite("patrol_post", WorkSiteTypes.PATROL_ID, MapColor.COLOR_BLUE);
         TERRITORY_BANNER = workSite("territory_banner", WorkSiteTypes.TERRITORY_ID, MapColor.COLOR_RED);
         // wave C: defence and threats

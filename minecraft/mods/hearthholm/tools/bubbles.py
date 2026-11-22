@@ -173,12 +173,15 @@ B["need_pickaxe"] = [("I need a pickaxe!", "Мне нужна кирка!"), ("C
 B["need_arrows"] = [("I'm out of arrows!", "У меня кончились стрелы!"), ("Someone fetch me arrows.", "Принесите мне стрел."), ("A bow without arrows is just a stick.", "Лук без стрел - просто палка.")]
 B["need_axe"] = [("I need an axe!", "Мне нужен топор!"), ("Can't fell trees with my bare hands.", "Голыми руками дерево не свалишь."), ("Somebody bring me an axe.", "Принесите кто-нибудь топор.")]
 B["need_hoe"] = [("I need a hoe!", "Мне нужна мотыга!"), ("Can't till without a hoe.", "Без мотыги землю не вспашешь."), ("Somebody bring me a hoe.", "Принесите кто-нибудь мотыгу.")]
+B["need_shears"] = [("I need shears!", "Мне нужны ножницы!"), ("Can't shear sheep without shears.", "Без ножниц овец не подстрижёшь."), ("Somebody bring me shears.", "Принесите кто-нибудь ножницы.")]
+B["need_feed"] = [("We need animal feed!", "Нужен корм для скота!"), ("The animals are hungry.", "Животные голодны."), ("Bring some feed to the pasture.", "Принесите корма на пастбище.")]
 
 # work lines per profession path
 W = {
  "miner": [("Another vein of iron!", "Ещё одна жила железа!"), ("Watch your head down here.", "Береги голову внизу."), ("Stone, stone and more stone.", "Камень, камень и ещё раз камень."), ("My pickaxe sings today.", "Кирка сегодня поёт.")],
  "lumberjack": [("Timber!", "Поберегись, падает!"), ("This oak is a giant.", "Этот дуб просто великан."), ("Plant a sapling, take a log.", "Сорвал бревно, посади саженец."), ("My axe is sharp today.", "Топор сегодня остёр.")],
  "farmer": [("The wheat looks golden.", "Пшеница так и золотится."), ("Water, sun and patience.", "Вода, солнце и терпение."), ("Good soil makes good bread.", "Хорошая земля даёт хороший хлеб."), ("The crops are growing well.", "Урожай растёт отлично.")],
+ "herder": [("Good sheep, nice fleece.", "Хорошие овечки, добрая шерсть."), ("All the beasts are accounted for.", "Вся скотина накормлена и посчитана."), ("The pasture is in good order.", "В загоне порядок."), ("Quiet now, little ones.", "Тише, тише, милые.")],
  "fisher": [("Something is biting!", "Клюёт!"), ("Patience catches fish.", "Терпение рыбу ловит."), ("The water is calm today.", "Вода сегодня спокойная."), ("Fresh fish for supper!", "Свежая рыба на ужин!")],
  "builder": [("Measure twice, build once.", "Семь раз отмерь, один раз построй."), ("A strong house for %1$s!", "Крепкий дом для %1$s!"), ("Another block in the wall.", "Ещё один блок в стене."), ("I need more planks.", "Мне бы ещё досок.")],
  "guard": [("All quiet on my watch.", "На посту всё тихо."), ("Nothing gets past me.", "Мимо меня и мышь не проскочит."), ("Eyes open, spear ready.", "Глаза открыты, копьё наготове."), ("I keep %1$s safe.", "Я охраняю %1$s.")],
