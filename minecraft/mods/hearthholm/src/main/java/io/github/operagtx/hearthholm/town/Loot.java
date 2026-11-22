@@ -5,6 +5,8 @@ import io.github.operagtx.hearthholm.settlement.SettlementService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -26,15 +28,23 @@ public final class Loot {
 
     public static void init() {
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-            if (!(entity.level() instanceof ServerLevel sl) || !(entity instanceof Enemy)) return;
-            boolean town = source.getEntity() instanceof SettlerEntity || SettlementService.manager(sl).at(sl.dimension(), entity.blockPosition()) != null;
-            if (town) tagDrops(sl, entity.position());
+            if (!(entity.level() instanceof ServerLevel sl)) return;
+            boolean hostile = entity instanceof Enemy
+                    || (entity instanceof NeutralMob nm && nm.isAngry())
+                    || (entity instanceof Mob m && m.getTarget() instanceof SettlerEntity);
+            if (!hostile) return;
+            boolean killedBySettler = source.getEntity() instanceof SettlerEntity
+                    || entity.getLastHurtByMob() instanceof SettlerEntity;
+            boolean inTown = SettlementService.manager(sl).at(sl.dimension(), entity.blockPosition()) != null;
+            if (killedBySettler || inTown) tagDrops(sl, entity.position());
         });
     }
 
     /** Marks fresh item drops around a point as town loot. */
     public static void tagDrops(ServerLevel level, Vec3 at) {
-        for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(3, 2, 3), e -> e.tickCount < 40)) i.addTag(TAG);
+        for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(4, 3, 4), e -> e.tickCount < 40)) {
+            i.addTag(TAG);
+        }
     }
 
     /** The closest claimable drop or loose own arrow within {@code radius} of {@code centre}. */

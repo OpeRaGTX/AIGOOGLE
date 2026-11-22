@@ -61,17 +61,30 @@ public class WarriorJob extends SiteJob {
         if (stance == FOLLOW) {
             ServerPlayer owner = owner(s);
             if (owner != null) {
+                // While escorting, quickly pick up mob drops right beside the warrior when not in combat
+                if (!pocketsFull() && s.getTarget() == null && s.distanceToSqr(owner) < 12 * 12) {
+                    net.minecraft.world.entity.Entity drop = io.github.operagtx.hearthholm.town.Loot.nearest(s, s.position(), 8);
+                    if (drop != null && drop.distanceToSqr(owner) < 14 * 14) {
+                        s.setStatus("collecting_loot");
+                        return new io.github.operagtx.hearthholm.entity.ai.tasks.Fetch(drop);
+                    }
+                }
                 s.setStatus("escorting", owner.getName());
                 if (s.distanceToSqr(owner) < 9) return new Wait(20, owner.getEyePosition());
                 return new MoveTo(owner.position(), 3, 0.95);
             }
         }
         Vec3 center = Vec3.atBottomCenterOf(w != null ? w.getBlockPos() : st.center);
+        int r = w != null ? w.option("radius") : Math.max(10, st.radius());   // wave L1: without a marker he patrols the whole settlement, with one the marked territory
+
+        // Collect mob loot inside defended territory / around warrior and hand into warehouse when full or shift ends
+        Task loot = CombatLoot.nextTask(this, s, java.util.List.of(new CombatLoot.SearchZone(center, r)));
+        if (loot != null) return loot;
+
         if (stance == HOLD && w != null) {
             s.setStatus("holding");
             return new Sequence(MoveTo.block(w.getBlockPos(), 1.8), new Wait(100));
         }
-        int r = w != null ? w.option("radius") : Math.max(10, st.radius());   // wave L1: without a marker he patrols the whole settlement, with one the marked territory
         s.setStatus(w != null ? "guarding_territory" : "patrolling_hall");
         Vec3 t = center.add(s.getRandom().nextInt(2 * r + 1) - r, 0, s.getRandom().nextInt(2 * r + 1) - r);
         if (w != null && w.hasZone()) {   // wave L2: the patrol goes to random cells of the drawn zone
@@ -79,5 +92,13 @@ public class WarriorJob extends SiteJob {
             if (col != null) t = Vec3.atBottomCenterOf(col);
         }
         return new Sequence(new MoveTo(t, 2.5, 0.6).noHop(), new Wait(40 + s.getRandom().nextInt(80)));
+    }
+
+    @Override
+    public int shiftEndKeep(SettlerEntity settler, net.minecraft.world.item.ItemStack stack, int keptSoFar) {
+        if (stack.is(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE)) return Math.max(0, 4 - keptSoFar);
+        if (settler.professionId().equals(io.github.operagtx.hearthholm.core.Professions.CAVALRYMAN_ID)
+                && stack.is(net.minecraft.world.item.Items.SADDLE)) return Math.max(0, 1 - keptSoFar);
+        return 0;
     }
 }

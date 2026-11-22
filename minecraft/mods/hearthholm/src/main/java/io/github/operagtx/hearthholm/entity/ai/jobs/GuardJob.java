@@ -13,9 +13,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import io.github.operagtx.hearthholm.core.Balance;
-import io.github.operagtx.hearthholm.entity.ai.tasks.Fetch;
-import io.github.operagtx.hearthholm.town.Loot;
-import net.minecraft.world.entity.Entity;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -59,27 +56,23 @@ public class GuardJob extends SiteJob {
 
     /** Loot of the fallen: walk to a claimable drop inside the patrol radius, and carry the haul home when pockets fill or the shift ends. */
     private @Nullable Task lootTask(SettlerEntity s, Settlement st, List<Settlement.SiteRecord> posts) {
-        boolean carrying = s.inventory().getItems().stream().anyMatch(x -> !x.isEmpty() && !CombatGear.keep(s, x));
-        if (carrying && (pocketsFull() || s.shiftEndsWithin(900))) {
-            Task t = depositTrip(x -> CombatGear.keep(s, x));
-            if (t != null) return t;
-        }
-        if (pocketsFull() || s.getTarget() != null) return null;
-        Entity best = null;
-        double bestD = Double.MAX_VALUE;
+        List<CombatLoot.SearchZone> zones = new ArrayList<>();
         if (posts.isEmpty()) {
-            best = Loot.nearest(s, Vec3.atBottomCenterOf(st.center), 12 + Balance.LOOT_EXTRA_RADIUS);
+            zones.add(new CombatLoot.SearchZone(Vec3.atBottomCenterOf(st.center), 12));
         } else {
             for (Settlement.SiteRecord r : posts) {
                 if (!s.level().isLoaded(r.pos())) continue;
                 int radius = s.level().getBlockEntity(r.pos()) instanceof WorkSiteBlockEntity w ? w.option("radius") : 8;
-                Entity e = Loot.nearest(s, Vec3.atBottomCenterOf(r.pos()), radius + Balance.LOOT_EXTRA_RADIUS);
-                if (e != null && s.distanceToSqr(e) < bestD) { best = e; bestD = s.distanceToSqr(e); }
+                zones.add(new CombatLoot.SearchZone(Vec3.atBottomCenterOf(r.pos()), radius));
             }
         }
-        if (best == null) return null;
-        s.setStatus("collecting_loot");
-        return new Fetch(best);
+        return CombatLoot.nextTask(this, s, zones);
+    }
+
+    @Override
+    public int shiftEndKeep(SettlerEntity settler, net.minecraft.world.item.ItemStack stack, int keptSoFar) {
+        if (stack.is(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE)) return Math.max(0, 4 - keptSoFar);
+        return 0;
     }
 
     @Override

@@ -51,10 +51,23 @@ final class CombatGear {
         return null;
     }
 
-    /** What a fighter keeps in the pockets when carrying loot home: weapons, arrows, armour, food, salves. */
+    /** Monster food drops that should always be handed into the warehouse rather than kept as rations. */
+    public static boolean isMobFoodDrop(ItemStack st) {
+        return st.is(Items.ROTTEN_FLESH)
+                || st.is(Items.SPIDER_EYE)
+                || st.is(Items.POISONOUS_POTATO)
+                || st.is(Items.PUFFERFISH);
+    }
+
+    /** What a fighter keeps in the pockets when carrying loot home: weapons, armour, shield, arrows (for shooters), real food, salves, saddle (for cavalry). */
     static boolean keep(SettlerEntity s, ItemStack st) {
-        return st.is(net.minecraft.world.item.Items.ARROW) || s.profession().isTool(st) || st.has(DataComponents.EQUIPPABLE)
-                || st.has(DataComponents.FOOD) || st.is(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE);
+        return (io.github.operagtx.hearthholm.core.Professions.isShooter(s.professionId()) && st.is(Items.ARROW))
+                || s.profession().isTool(st)
+                || st.is(Items.SHIELD)
+                || (s.professionId().equals(io.github.operagtx.hearthholm.core.Professions.CAVALRYMAN_ID) && st.is(Items.SADDLE))
+                || st.has(DataComponents.EQUIPPABLE)
+                || (st.has(DataComponents.FOOD) && !isMobFoodDrop(st))
+                || st.is(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE);
     }
 
     /** The roles that fight in melee and so use a shield (archers and crossbowmen need a free hand for the string). */

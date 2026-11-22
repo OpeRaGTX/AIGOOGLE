@@ -171,8 +171,10 @@ public abstract class BaseJob implements Job {
             s.setStatus("storage_full");
             return null;
         }
+        final ItemStack primarySample = sample.copy();
+        final BlockPos chosenTarget = target;
         s.setStatus("depositing");
-        return new ContainerTrip(target, (st, c) -> unloadInto(st, this, c));
+        return new ContainerTrip(chosenTarget, (st, c) -> unloadInto(st, this, c, set, chosenTarget, primarySample));
     }
 
     /** What a settler always keeps for the night: tools of the profession, weapons, armour, the shield and (archers) arrows. */
@@ -196,7 +198,7 @@ public abstract class BaseJob implements Job {
             if (st.isEmpty()) continue;
             int k = 0;
             if (keptGear(s, st)) k = st.getCount();
-            else if (Storage.isFood(st)) { k = Math.min(food, st.getCount()); food -= k; }
+            else if (Storage.isFood(st) && !CombatGear.isMobFoodDrop(st)) { k = Math.min(food, st.getCount()); food -= k; }
             int supply = job.shiftEndKeep(s, st, keptByItem.getOrDefault(st.getItem(), 0));
             k = Math.max(k, Math.min(st.getCount(), Math.max(0, supply)));
             keep[i] = k;
@@ -212,12 +214,22 @@ public abstract class BaseJob implements Job {
         return false;
     }
 
-    /** Moves everything the {@link #keepPlan} does not keep into {@code c}; what does not fit stays in the pockets. */
+    /** Moves everything the {@link #keepPlan} does not keep into {@code c}; stacks belonging in another warehouse chest wait for the next trip. */
     static void unloadInto(SettlerEntity s, Job job, Container c) {
+        unloadInto(s, job, c, null, null, ItemStack.EMPTY);
+    }
+
+    static void unloadInto(SettlerEntity s, Job job, Container c, @Nullable Settlement set, @Nullable BlockPos chosenTarget, ItemStack primarySample) {
         int[] keep = keepPlan(s, job);
+        ServerLevel sl = s.level() instanceof ServerLevel lv ? lv : null;
         for (int i = 0; i < keep.length; i++) {
             ItemStack st = s.inventory().getItem(i);
             if (st.isEmpty() || st.getCount() <= keep[i]) continue;
+            boolean isPrimary = !primarySample.isEmpty() && ItemStack.isSameItemSameComponents(st, primarySample);
+            if (!isPrimary && set != null && sl != null && chosenTarget != null
+                    && !StoragePlanner.isAcceptableDepositTarget(sl, set, chosenTarget, st)) {
+                continue;
+            }
             if (keep[i] == 0) { s.inventory().setItem(i, Storage.insert(c, st)); continue; }
             ItemStack rest = Storage.insert(c, st.copyWithCount(st.getCount() - keep[i]));
             st.setCount(keep[i] + rest.getCount());
