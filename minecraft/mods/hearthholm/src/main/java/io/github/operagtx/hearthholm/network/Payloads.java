@@ -395,4 +395,96 @@ public final class Payloads {
                 TavernOrderAction::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    // ---- Construction Hammer & Build Queue -----------------------------------------------------
+
+    public record OpenConstructionMenu(Views.ConstructionMenu view) implements CustomPacketPayload {
+        public static final Type<OpenConstructionMenu> TYPE = new Type<>(Hearthholm.id("open_construction_menu"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenConstructionMenu> CODEC =
+                Views.ConstructionMenu.CODEC.map(OpenConstructionMenu::new, OpenConstructionMenu::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Lightweight ghost descriptor synced to nearby players so queued buildings render in 3D. */
+    public record QueuedGhost(Identifier blueprintId, BlockPos origin, int facing, boolean active) {}
+
+    public record BuildQueueSync(List<QueuedGhost> ghosts) implements CustomPacketPayload {
+        public static final Type<BuildQueueSync> TYPE = new Type<>(Hearthholm.id("build_queue_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, BuildQueueSync> CODEC = StreamCodec.of(BuildQueueSync::write, BuildQueueSync::read);
+
+        static void write(RegistryFriendlyByteBuf b, BuildQueueSync p) {
+            b.writeVarInt(p.ghosts.size());
+            for (QueuedGhost g : p.ghosts) {
+                Identifier.STREAM_CODEC.encode(b, g.blueprintId);
+                b.writeBlockPos(g.origin);
+                b.writeVarInt(g.facing);
+                b.writeBoolean(g.active);
+            }
+        }
+
+        static BuildQueueSync read(RegistryFriendlyByteBuf b) {
+            int n = b.readVarInt();
+            List<QueuedGhost> list = new java.util.ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                list.add(new QueuedGhost(Identifier.STREAM_CODEC.decode(b), b.readBlockPos(), b.readVarInt(), b.readBoolean()));
+            }
+            return new BuildQueueSync(list);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Client confirms a Construction Hammer placement to enqueue a new building (max 3). */
+    public record EnqueueBuild(Identifier blueprintId, BlockPos origin, int facing) implements CustomPacketPayload {
+        public static final Type<EnqueueBuild> TYPE = new Type<>(Hearthholm.id("enqueue_build"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, EnqueueBuild> CODEC = StreamCodec.composite(
+                Identifier.STREAM_CODEC, EnqueueBuild::blueprintId,
+                BlockPos.STREAM_CODEC, EnqueueBuild::origin,
+                ByteBufCodecs.VAR_INT, EnqueueBuild::facing,
+                EnqueueBuild::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Client modifies an existing queued building (toggle active, move up/down, cancel, order missing, refresh). */
+    public record BuildQueueAction(java.util.UUID projectId, int action, @org.jetbrains.annotations.Nullable BlockPos stakePos) implements CustomPacketPayload {
+        public static final int TOGGLE_ACTIVE = 0, MOVE_UP = 1, MOVE_DOWN = 2, CANCEL = 3, ORDER_MISSING = 4, REFRESH = 5;
+        public static final Type<BuildQueueAction> TYPE = new Type<>(Hearthholm.id("build_queue_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, BuildQueueAction> CODEC = StreamCodec.of(BuildQueueAction::write, BuildQueueAction::read);
+
+        static void write(RegistryFriendlyByteBuf b, BuildQueueAction a) {
+            b.writeUUID(a.projectId);
+            b.writeVarInt(a.action);
+            b.writeBoolean(a.stakePos != null);
+            if (a.stakePos != null) b.writeBlockPos(a.stakePos);
+        }
+
+        static BuildQueueAction read(RegistryFriendlyByteBuf b) {
+            java.util.UUID id = b.readUUID();
+            int act = b.readVarInt();
+            BlockPos stake = b.readBoolean() ? b.readBlockPos() : null;
+            return new BuildQueueAction(id, act, stake);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Client asks server to open the Construction Menu (e.g. clicking Queue button on stake or empty hammer click). */
+    public record OpenConstructionRequest(boolean queueTab, @org.jetbrains.annotations.Nullable BlockPos stakePos) implements CustomPacketPayload {
+        public static final Type<OpenConstructionRequest> TYPE = new Type<>(Hearthholm.id("open_construction_request"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenConstructionRequest> CODEC = StreamCodec.of(OpenConstructionRequest::write, OpenConstructionRequest::read);
+
+        static void write(RegistryFriendlyByteBuf b, OpenConstructionRequest r) {
+            b.writeBoolean(r.queueTab);
+            b.writeBoolean(r.stakePos != null);
+            if (r.stakePos != null) b.writeBlockPos(r.stakePos);
+        }
+
+        static OpenConstructionRequest read(RegistryFriendlyByteBuf b) {
+            boolean q = b.readBoolean();
+            BlockPos stake = b.readBoolean() ? b.readBlockPos() : null;
+            return new OpenConstructionRequest(q, stake);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

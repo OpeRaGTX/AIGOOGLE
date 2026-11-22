@@ -23,6 +23,7 @@ public final class ModTab {
                     output.accept(ModItems.HEARTH_MARK);
                     output.accept(ModItems.RIFT_SHARD);
                     output.accept(ModItems.FOREMAN_HARDHAT);
+                    output.accept(ModItems.CONSTRUCTION_HAMMER);
                     output.accept(ModItems.OBSIDIAN_PICKAXE);
                     output.accept(ModItems.STORAGE_TAG);
                     output.accept(ModItems.WAR_HORN);

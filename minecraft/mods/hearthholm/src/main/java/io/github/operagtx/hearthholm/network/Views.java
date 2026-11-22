@@ -315,4 +315,76 @@ public final class Views {
             return new Board(pos, name, out);
         }
     }
+
+    /** One project in the settlement's Build Queue (max 3). */
+    public record QueuedBuild(UUID id, Identifier blueprintId, BlockPos origin, int facing,
+                              int progress, int total, boolean active,
+                              Component worker, Component status, int[] stock) {}
+
+    /** Construction Hammer / Construction Stake unified menu: Blueprints catalog + Build Queue (max 3). */
+    public record ConstructionMenu(Component settlementName, int tierIndex, List<String> unlocked,
+                                   List<int[]> blueprintStocks, List<QueuedBuild> queue,
+                                   boolean openQueueTab, @org.jetbrains.annotations.Nullable BlockPos stakePos) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, ConstructionMenu> CODEC =
+                StreamCodec.of(ConstructionMenu::write, ConstructionMenu::read);
+
+        static void write(RegistryFriendlyByteBuf b, ConstructionMenu v) {
+            COMP.encode(b, v.settlementName);
+            b.writeVarInt(v.tierIndex);
+            b.writeVarInt(v.unlocked.size());
+            for (String u : v.unlocked) b.writeUtf(u, 64);
+            b.writeVarInt(v.blueprintStocks.size());
+            for (int[] arr : v.blueprintStocks) {
+                b.writeVarInt(arr.length);
+                for (int x : arr) b.writeVarInt(x);
+            }
+            b.writeVarInt(v.queue.size());
+            for (QueuedBuild q : v.queue) {
+                b.writeUUID(q.id);
+                Identifier.STREAM_CODEC.encode(b, q.blueprintId);
+                b.writeBlockPos(q.origin);
+                b.writeVarInt(q.facing);
+                b.writeVarInt(q.progress);
+                b.writeVarInt(q.total);
+                b.writeBoolean(q.active);
+                COMP.encode(b, q.worker);
+                COMP.encode(b, q.status);
+                b.writeVarInt(q.stock.length);
+                for (int x : q.stock) b.writeVarInt(x);
+            }
+            b.writeBoolean(v.openQueueTab);
+            b.writeBoolean(v.stakePos != null);
+            if (v.stakePos != null) b.writeBlockPos(v.stakePos);
+        }
+
+        static ConstructionMenu read(RegistryFriendlyByteBuf b) {
+            Component name = COMP.decode(b);
+            int tier = b.readVarInt();
+            List<String> unlocked = new ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) unlocked.add(b.readUtf(64));
+            List<int[]> bpStocks = new ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) {
+                int len = b.readVarInt();
+                int[] arr = new int[len];
+                for (int k = 0; k < len; k++) arr[k] = b.readVarInt();
+                bpStocks.add(arr);
+            }
+            List<QueuedBuild> queue = new ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) {
+                UUID id = b.readUUID();
+                Identifier bpId = Identifier.STREAM_CODEC.decode(b);
+                BlockPos orig = b.readBlockPos();
+                int facing = b.readVarInt(), prog = b.readVarInt(), tot = b.readVarInt();
+                boolean act = b.readBoolean();
+                Component worker = COMP.decode(b), status = COMP.decode(b);
+                int slen = b.readVarInt();
+                int[] st = new int[slen];
+                for (int k = 0; k < slen; k++) st[k] = b.readVarInt();
+                queue.add(new QueuedBuild(id, bpId, orig, facing, prog, tot, act, worker, status, st));
+            }
+            boolean openQ = b.readBoolean();
+            BlockPos stake = b.readBoolean() ? b.readBlockPos() : null;
+            return new ConstructionMenu(name, tier, unlocked, bpStocks, queue, openQ, stake);
+        }
+    }
 }

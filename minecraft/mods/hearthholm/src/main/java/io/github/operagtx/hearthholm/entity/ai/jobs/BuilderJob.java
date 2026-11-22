@@ -3,16 +3,19 @@ package io.github.operagtx.hearthholm.entity.ai.jobs;
 import io.github.operagtx.hearthholm.blueprint.Blueprint;
 import io.github.operagtx.hearthholm.blueprint.Blueprint.BuildOp;
 import io.github.operagtx.hearthholm.blueprint.BlueprintLibrary;
+import io.github.operagtx.hearthholm.blueprint.BuildProject;
 import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.tasks.*;
+import io.github.operagtx.hearthholm.settlement.ResidentRecord;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.Storage;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -22,15 +25,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.function.IntConsumer;
 
 /**
- * Builds the blueprint chosen on a construction stake: clears the plot, then places blocks
- * layer by layer with materials fetched from the warehouse. Missing materials show up as a
- * request in the settler's status and the town hall.
+ * Builds blueprints either from the settlement's ordered Construction Queue ({@link BuildProject},
+ * placed with the Construction Hammer) or from a legacy Construction Stake.
+ * Clears terrain with the exact required tool (or bare hand if unavailable), fetches materials from
+ * warehouse/chests, places layer by layer, and automatically advances to the next queued building.
  */
 public final class BuilderJob extends SiteJob {
     private static final int LOOKAHEAD = 160;
     private static final int SCAN = 600;   // how far ahead the builder looks for a block it can place now
+
+    private @Nullable UUID activeProjectId;
+    private final long[] nextToolTryByKind = new long[ToolKit.Kind.values().length];
 
     public BuilderJob(SettlerEntity settler) {
         super(settler, WorkSiteTypes.CONSTRUCTION_ID);
@@ -42,14 +50,6 @@ public final class BuilderJob extends SiteJob {
         return w.flag("build") && bp != null && BlueprintLibrary.isUnlocked(bp.id(), st.tier().index(), st.civic.unlocked) && super.available(st, w);
     }
 
-    // ---- wave M1: the right tool for the block being cleared ----------------------------------------
-    private final long[] nextToolTryByKind = new long[ToolKit.Kind.values().length];
-
-    /**
-     * Makes sure the main hand holds the tool that suits {@code state}: a matching one from the pockets, else a trip to a chest or the warehouse
-     * for the best one (kept in the pockets, so the shovel and the pickaxe both stay with him). Never blocks the work: when no such tool exists
-     * anywhere he digs with what he holds (slowly), and asks again after {@code BUILDER_TOOL_RETRY_TICKS}. Returns the trip, or null.
-     */
     private @Nullable Task toolFor(BlockState state) {
         return ToolKit.ensureToolForBlock(settler, state, this, nextToolTryByKind);
     }
@@ -61,14 +61,95 @@ public final class BuilderJob extends SiteJob {
     }
 
     @Override
+    protected List<BlockPos> dropOffs() {
+        List<BlockPos> out = new ArrayList<>();
+        Settlement st = settler.settlement();
+        if (st != null && activeProjectId != null) {
+            BuildProject proj = st.projectById(activeProjectId);
+            if (proj != null) out.addAll(chestsNear(proj.origin, 6));
+        }
+        WorkSiteBlockEntity w = site();
+        if (w != null) out.addAll(chestsNear(w.getBlockPos()));
+        for (BlockPos p : storage()) if (!out.contains(p)) out.add(p);
+        return out;
+    }
+
+    private @Nullable BuildProject claimQueuedProject(Settlement st) {
+        // Pick the highest-priority active project in queue order (0 -> 1 -> 2)
+        for (BuildProject p : st.buildQueue) {
+            if (!p.active) continue;
+            Blueprint bp = p.blueprint();
+            if (bp == null || !BlueprintLibrary.isUnlocked(bp.id(), st.tier().index(), st.civic.unlocked)) continue;
+            if (p.workerId != null && !p.workerId.equals(settler.getUUID())) {
+                ResidentRecord other = st.resident(p.workerId);
+                if (other != null && other.profession.equals(settler.professionId())) continue;
+            }
+            // Release any previously claimed different project
+            if (activeProjectId != null && !activeProjectId.equals(p.id)) {
+                BuildProject old = st.projectById(activeProjectId);
+                if (old != null && settler.getUUID().equals(old.workerId)) old.workerId = null;
+            }
+            p.workerId = settler.getUUID();
+            activeProjectId = p.id;
+            return p;
+        }
+        releaseProject(st);
+        return null;
+    }
+
+    private void releaseProject(@Nullable Settlement st) {
+        if (activeProjectId != null && st != null) {
+            BuildProject old = st.projectById(activeProjectId);
+            if (old != null && settler.getUUID().equals(old.workerId)) old.workerId = null;
+        }
+        activeProjectId = null;
+    }
+
+    @Override
+    public void release(SettlerEntity s) {
+        releaseProject(s.settlement());
+        super.release(s);
+    }
+
+    @Override
     public @Nullable Task next(SettlerEntity s) {
+        ServerLevel level = (ServerLevel) s.level();
+        Settlement st = s.settlement();
+
+        // 1. Priority: build from the settlement's Construction Queue (placed via Construction Hammer)
+        if (st != null && !st.buildQueue.isEmpty()) {
+            BuildProject proj = claimQueuedProject(st);
+            if (proj != null) {
+                Blueprint bp = proj.blueprint();
+                if (bp != null) {
+                    return buildStep(s, level, bp, proj.origin, proj.facing, proj.progress,
+                            p -> {
+                                if (proj.progress != p) {
+                                    proj.progress = p;
+                                    SettlementService.markDirty(s);
+                                }
+                            },
+                            () -> {
+                                releaseProject(st);
+                                SettlementService.finishQueuedConstruction(level, st, proj, bp, s);
+                            });
+                }
+            }
+        } else {
+            releaseProject(st);
+        }
+
+        // 2. Fallback: legacy Construction Stake work site (backwards-compatible with old saves & tests)
         WorkSiteBlockEntity w = claim();
         if (w == null) {
             // wave K1: the stake carried away after a finished build goes to the warehouse chest
             Item stake = io.github.operagtx.hearthholm.registry.ModBlocks.CONSTRUCTION_STAKE.asItem();
             if (s.has(stake)) {
-                Task dep = depositTrip(st -> !st.is(stake));
+                Task dep = depositTrip(stack -> !stack.is(stake));
                 if (dep != null) return dep;
+            }
+            if (st != null && !st.buildQueue.isEmpty()) {
+                s.setStatus("waiting_start");
             }
             return new Wait(100);
         }
@@ -78,22 +159,26 @@ public final class BuilderJob extends SiteJob {
             release(s);
             return new Wait(100);
         }
-        List<BuildOp> ops = bp.ops(w.getBlockPos(), w.facing());
-        ServerLevel level = (ServerLevel) s.level();
+        return buildStep(s, level, bp, w.getBlockPos(), w.facing(), w.progress(),
+                w::setProgress,
+                () -> SettlementService.finishConstruction(level, w, bp, s));
+    }
 
-        int i = w.progress();
+    /** Shared layer-by-layer build engine used for both queued Construction Hammer projects and legacy stakes. */
+    private Task buildStep(SettlerEntity s, ServerLevel level, Blueprint bp, BlockPos origin, Direction facing,
+                           int startProgress, IntConsumer setProgress, Runnable onComplete) {
+        List<BuildOp> ops = bp.ops(origin, facing);
+        int i = startProgress;
         for (int guard = 0; guard < 200 && i < ops.size(); guard++) {
             if (!done(level, ops.get(i))) break;
             i++;
         }
-        w.setProgress(i);
+        setProgress.accept(i);
         if (i >= ops.size()) {
-            SettlementService.finishConstruction(level, w, bp, s);
+            onComplete.run();
             return new Wait(40);
         }
         if (pocketsFull()) {
-            // wave H3: only unload when there is something to unload; pockets full of materials for the next ops mean "keep building"
-            // (before, such a builder walked to the chest and back forever without placing a block)
             Set<Item> needed = needed(ops, i).keySet();
             if (settler.count(st -> needed.stream().noneMatch(it -> Blueprint.accepts(it, st)) && !Storage.isFood(st)) > 0) {
                 Task dep = depositTrip(st -> needed.stream().anyMatch(it -> Blueprint.accepts(it, st)) || Storage.isFood(st));
@@ -105,15 +190,13 @@ public final class BuilderJob extends SiteJob {
         if (op.clear()) {
             s.setStatus("clearing", percent);
             if (level.getBlockState(op.pos()).getDestroySpeed(level, op.pos()) < 0) {
-                w.setProgress(i + 1);
+                setProgress.accept(i + 1);
                 return new Wait(1);
             }
-            Task tool = toolFor(level.getBlockState(op.pos()));   // wave M1: pickaxe for stone/ores, shovel for soil
+            Task tool = toolFor(level.getBlockState(op.pos()));
             if (tool != null) return tool;
             return new BreakBlock(op.pos(), null);
         }
-        // wave K1: skip what cannot be placed right now (no material, no support yet) and build the rest; the progress cursor stays on
-        // the first unfinished block, so the skipped ones are revisited as soon as materials arrive or the support stands
         int firstMissing = -1;
         int sel = -1;
         Map<Item, Boolean> exactInStock = new HashMap<>();
@@ -124,7 +207,6 @@ public final class BuilderJob extends SiteJob {
             if (!supported(level, c)) continue;
             Item cc = Blueprint.cost(c.state());
             if (cc != null && (pick(cc) == null || (!settler.has(cc) && exactInStock.computeIfAbsent(cc, it -> findWith(dropOffs(), st -> st.is(it)) != null)))) {
-                // nothing to place, or only another variant while the exact one waits in a chest: fetch first
                 if (firstMissing < 0) firstMissing = j;
                 continue;
             }
@@ -132,7 +214,6 @@ public final class BuilderJob extends SiteJob {
             break;
         }
         if (sel < 0) {
-            // nothing placeable: fetch the missing materials, else wait (and say what is missing)
             if (firstMissing >= 0) {
                 Item cost = Blueprint.cost(ops.get(firstMissing).state());
                 if (s.freeSlots() <= 1) {
@@ -160,13 +241,12 @@ public final class BuilderJob extends SiteJob {
         }
         if (op.desk()) {
             SettlementService.relocateDesk(level, s, op.pos(), op.state());
-            if (sel == i) w.setProgress(i + 1);
+            if (sel == i) setProgress.accept(i + 1);
             return new Wait(5);
         }
         Item cost = Blueprint.cost(op.state());
         Item use = cost == null ? null : pick(cost);
         s.setStatus("building", percent);
-        // the variant the settler actually carries (another bed colour, another wood) keeps facing/half/shape of the blueprint
         BlockState placed = use == null ? op.state() : Blueprint.variant(op.state(), use);
         BlockState companion = op.companionState() == null || use == null ? op.companionState() : Blueprint.variant(op.companionState(), use);
         int delay = Math.max(2, Balance.BUILD_DELAY_TICKS * 100 / (100 + Balance.BUILD_SKILL_PERCENT_PER_LEVEL * (s.level(s.professionId()) - 1)));
@@ -227,7 +307,6 @@ public final class BuilderJob extends SiteJob {
     /** One warehouse trip that grabs as many of the upcoming materials as one chest offers. */
     private @Nullable Task fetchMaterials(List<BuildOp> ops, int from) {
         Map<Item, Integer> need = needed(ops, from);
-        // carried variants count, unless the exact item waits in a chest (K1: the builder prefers the blueprint's own wood/colour)
         need.replaceAll((item, n) -> Math.max(0, n - settler.count(st -> findWith(dropOffs(), x -> x.is(item)) != null ? st.is(item) : Blueprint.accepts(item, st))));
         need.values().removeIf(n -> n <= 0);
         if (need.isEmpty()) return null;
@@ -250,7 +329,6 @@ public final class BuilderJob extends SiteJob {
                 left -= got.getCount();
                 s.store(got);
             }
-            // nothing of the exact kind here: take any variant of the same group (another colour, another wood)
             while (left > 0 && s.freeSlots() > 1 && Storage.count(List.of(c), st -> st.is(e.getKey())) == 0) {
                 ItemStack got = Storage.take(List.of(c), st -> Blueprint.accepts(e.getKey(), st), Math.min(64, left));
                 if (got.isEmpty()) break;

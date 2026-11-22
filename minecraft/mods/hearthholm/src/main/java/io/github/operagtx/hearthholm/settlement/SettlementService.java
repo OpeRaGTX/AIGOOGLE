@@ -696,6 +696,10 @@ public final class SettlementService {
         if (!(level.getBlockEntity(pos) instanceof WorkSiteBlockEntity w)) return;
         Settlement s = manager(level).byId(w.settlementId());
         if (s != null && !canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
+        if (w.type().id().equals(WorkSiteTypes.CONSTRUCTION_ID) && s != null && !s.buildQueue.isEmpty()) {
+            openConstructionMenu(player, true, pos);
+            return;
+        }
         io.github.operagtx.hearthholm.api.ProfessionModules.openSite(player, w, s);   // wave J1: through the profession module (generic screen by default)
     }
 
@@ -777,7 +781,11 @@ public final class SettlementService {
     private static void orderMissingMaterials(ServerPlayer player, ServerLevel level, @Nullable Settlement s, WorkSiteBlockEntity w) {
         Blueprint bp = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.byIndex(w.option("blueprint"));
         if (s == null || bp == null || !w.type().id().equals(WorkSiteTypes.CONSTRUCTION_ID)) return;
-        var r = io.github.operagtx.hearthholm.crafting.MaterialOrders.orderMissing(level, s, bp, w.getBlockPos());
+        orderMissingMaterialsFor(player, level, s, bp, w.getBlockPos());
+    }
+
+    public static void orderMissingMaterialsFor(ServerPlayer player, ServerLevel level, Settlement s, Blueprint bp, BlockPos anchor) {
+        var r = io.github.operagtx.hearthholm.crafting.MaterialOrders.orderMissing(level, s, bp, anchor);
         if (r.ordered().isEmpty() && r.unchanged().isEmpty() && r.refused().isEmpty()) {
             player.sendSystemMessage(Component.translatable("message.hearthholm.order_missing_none").withStyle(ChatFormatting.GREEN));
             return;
@@ -798,6 +806,174 @@ public final class SettlementService {
                         .append(Component.literal(" (")).append(Component.translatable("message.hearthholm.order_blocker." + f.why().name().toLowerCase(java.util.Locale.ROOT))).append(Component.literal(")"));
             }
             player.sendSystemMessage(Component.translatable("message.hearthholm.order_missing_refused", list).withStyle(ChatFormatting.YELLOW));
+        }
+    }
+
+    // ---- Construction Hammer & Build Queue ------------------------------------------------
+
+    public static @Nullable Settlement findManagedSettlement(ServerPlayer player, @Nullable BlockPos hintPos) {
+        ServerLevel level = player.level();
+        BlockPos pos = hintPos != null ? hintPos : player.blockPosition();
+        Settlement s = manager(level).at(level.dimension(), pos);
+        if (s != null && canManage(player, s)) return s;
+        s = manager(level).near(level.dimension(), pos, 96);
+        if (s != null && canManage(player, s)) return s;
+        for (Settlement cand : manager(level).all()) {
+            if (cand.dimension.equals(level.dimension()) && canManage(player, cand)) return cand;
+        }
+        return null;
+    }
+
+    public static void openConstructionMenu(ServerPlayer player, boolean openQueueTab, @Nullable BlockPos stakePos) {
+        ServerLevel level = player.level();
+        Settlement s = findManagedSettlement(player, stakePos);
+        if (s == null) { say(player, "outside"); return; }
+        syncBuildQueue(level, s);
+        ServerPlayNetworking.send(player, new Payloads.OpenConstructionMenu(constructionMenuView(level, s, openQueueTab, stakePos)));
+    }
+
+    public static Views.ConstructionMenu constructionMenuView(ServerLevel level, Settlement s, boolean openQueueTab, @Nullable BlockPos stakePos) {
+        List<int[]> bpStocks = new ArrayList<>();
+        BlockPos stockAnchor = stakePos != null ? stakePos : s.center;
+        for (Identifier id : io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.ids()) {
+            Blueprint bp = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.get(id);
+            bpStocks.add(bp == null ? new int[0] : io.github.operagtx.hearthholm.crafting.MaterialOrders.stock(level, s, bp, stockAnchor));
+        }
+        List<Views.QueuedBuild> queue = new ArrayList<>();
+        for (io.github.operagtx.hearthholm.blueprint.BuildProject p : s.buildQueue) {
+            Blueprint bp = p.blueprint();
+            int total = bp == null ? 0 : bp.ops(p.origin, p.facing).size();
+            Component worker = Component.translatable("gui.hearthholm.nobody");
+            Component status = p.active ? Component.translatable("gui.hearthholm.queue_waiting") : Component.translatable("gui.hearthholm.queue_paused");
+            if (p.workerId != null && level.getEntity(p.workerId) instanceof SettlerEntity e) {
+                worker = e.getName();
+                status = e.status();
+            } else if (p.active) {
+                for (ResidentRecord r : s.residents) {
+                    if (r.profession.equals(Professions.BUILDER.id())) {
+                        worker = r.profile.name();
+                        break;
+                    }
+                }
+            }
+            int[] stock = bp == null ? new int[0] : io.github.operagtx.hearthholm.crafting.MaterialOrders.stock(level, s, bp, p.origin);
+            queue.add(new Views.QueuedBuild(p.id, p.blueprintId, p.origin, p.facing.get2DDataValue(),
+                    Math.min(p.progress, total), total, p.active, worker, status, stock));
+        }
+        return new Views.ConstructionMenu(s.displayName(), s.tier().index(), List.copyOf(s.civic.unlocked),
+                bpStocks, queue, openQueueTab, stakePos);
+    }
+
+    public static void handleEnqueueBuild(ServerPlayer player, Payloads.EnqueueBuild req) {
+        ServerLevel level = player.level();
+        Settlement s = manager(level).at(level.dimension(), req.origin());
+        if (s == null) s = findManagedSettlement(player, req.origin());
+        if (s == null) { say(player, "site_outside"); return; }
+        if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
+        if (!s.contains(level.dimension(), req.origin())) { say(player, "site_outside"); return; }
+        if (s.buildQueue.size() >= io.github.operagtx.hearthholm.blueprint.BuildProject.MAX_QUEUE) {
+            player.sendSystemMessage(Component.translatable("message.hearthholm.queue_full",
+                    io.github.operagtx.hearthholm.blueprint.BuildProject.MAX_QUEUE).withStyle(ChatFormatting.RED));
+            level.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.7f, 1.0f);
+            return;
+        }
+        Blueprint bp = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.get(req.blueprintId());
+        if (bp == null) return;
+        if (!io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.isUnlocked(bp.id(), s.tier().index(), s.civic.unlocked)) {
+            player.sendSystemMessage(Component.translatable("message.hearthholm.blueprint_locked", bp.label(),
+                    SettlementTier.TIERS.get(io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.requiredTier(bp.id())).label()).withStyle(ChatFormatting.RED));
+            return;
+        }
+        net.minecraft.core.Direction facing = net.minecraft.core.Direction.from2DDataValue(req.facing());
+        if (!facing.getAxis().isHorizontal()) facing = net.minecraft.core.Direction.SOUTH;
+        var project = io.github.operagtx.hearthholm.blueprint.BuildProject.create(bp.id(), req.origin(), facing);
+        s.buildQueue.add(project);
+        manager(level).setDirty();
+        syncBuildQueue(level, s);
+        level.playSound(null, req.origin(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 1.25f);
+        player.sendSystemMessage(Component.translatable("message.hearthholm.queue_added", bp.label(), s.buildQueue.size(),
+                io.github.operagtx.hearthholm.blueprint.BuildProject.MAX_QUEUE).withStyle(ChatFormatting.GREEN));
+    }
+
+    public static void handleBuildQueueAction(ServerPlayer player, Payloads.BuildQueueAction a) {
+        ServerLevel level = player.level();
+        Settlement s = findManagedSettlement(player, a.stakePos());
+        if (s == null || !canManage(player, s)) return;
+        int idx = -1;
+        for (int i = 0; i < s.buildQueue.size(); i++) {
+            if (s.buildQueue.get(i).id.equals(a.projectId())) { idx = i; break; }
+        }
+        if (idx >= 0) {
+            var p = s.buildQueue.get(idx);
+            switch (a.action()) {
+                case Payloads.BuildQueueAction.TOGGLE_ACTIVE -> {
+                    p.active = !p.active;
+                    if (!p.active) p.workerId = null;
+                    manager(level).setDirty();
+                    syncBuildQueue(level, s);
+                }
+                case Payloads.BuildQueueAction.MOVE_UP -> {
+                    if (idx > 0) {
+                        Collections.swap(s.buildQueue, idx, idx - 1);
+                        manager(level).setDirty();
+                        syncBuildQueue(level, s);
+                    }
+                }
+                case Payloads.BuildQueueAction.MOVE_DOWN -> {
+                    if (idx < s.buildQueue.size() - 1) {
+                        Collections.swap(s.buildQueue, idx, idx + 1);
+                        manager(level).setDirty();
+                        syncBuildQueue(level, s);
+                    }
+                }
+                case Payloads.BuildQueueAction.CANCEL -> {
+                    Blueprint bp = p.blueprint();
+                    s.buildQueue.remove(idx);
+                    manager(level).setDirty();
+                    syncBuildQueue(level, s);
+                    if (bp != null) {
+                        player.sendSystemMessage(Component.translatable("message.hearthholm.queue_cancelled", bp.label()).withStyle(ChatFormatting.YELLOW));
+                    }
+                }
+                case Payloads.BuildQueueAction.ORDER_MISSING -> {
+                    Blueprint bp = p.blueprint();
+                    if (bp != null) orderMissingMaterialsFor(player, level, s, bp, p.origin);
+                }
+                default -> {}
+            }
+        }
+        ServerPlayNetworking.send(player, new Payloads.OpenConstructionMenu(constructionMenuView(level, s, true, a.stakePos())));
+    }
+
+    public static void finishQueuedConstruction(ServerLevel level, Settlement s, io.github.operagtx.hearthholm.blueprint.BuildProject proj,
+                                                Blueprint bp, SettlerEntity builder) {
+        BlockPos pos = proj.origin;
+        for (Blueprint.BuildOp op : bp.ops(pos, proj.facing))
+            if (!op.clear() && op.state().getBlock() instanceof net.minecraft.world.level.block.StairBlock)
+                io.github.operagtx.hearthholm.entity.ai.tasks.PlaceBlock.reshapeStairs(level, op.pos());
+        for (Blueprint.BuildOp op : bp.ops(pos, proj.facing))
+            if (!op.clear()) io.github.operagtx.hearthholm.entity.ai.tasks.PlaceBlock.reshape(level, op.pos());
+        s.buildQueue.removeIf(p -> p.id.equals(proj.id));
+        level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8f, 0.9f);
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 25, 2, 1, 2, 0.1);
+        io.github.operagtx.hearthholm.town.Fx.sparks(level, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 30, 2);
+        s.addRenown(20);
+        notify(level, s, Component.translatable("message.hearthholm.construction_done", builder.getName(), bp.label()).withStyle(ChatFormatting.GREEN));
+        for (Component c : s.rescan(level)) notify(level, s, c);
+        manager(level).setDirty();
+        syncBuildQueue(level, s);
+    }
+
+    public static void syncBuildQueue(ServerLevel level, Settlement s) {
+        List<Payloads.QueuedGhost> ghosts = new ArrayList<>();
+        for (var p : s.buildQueue) {
+            ghosts.add(new Payloads.QueuedGhost(p.blueprintId, p.origin, p.facing.get2DDataValue(), p.active));
+        }
+        Payloads.BuildQueueSync pkt = new Payloads.BuildQueueSync(ghosts);
+        for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
+            if (sp.level().dimension().equals(level.dimension())) {
+                ServerPlayNetworking.send(sp, pkt);
+            }
         }
     }
 

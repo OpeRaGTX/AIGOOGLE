@@ -35,6 +35,8 @@ public final class ModItems {
     public static Item OBSIDIAN_PICKAXE;
     /** Storage tag for assigning sorting roles to settlement chests. */
     public static Item STORAGE_TAG;
+    /** Construction Hammer for previewing, nudging, and queuing buildings. */
+    public static Item CONSTRUCTION_HAMMER;
     public static final net.minecraft.world.item.ToolMaterial OBSIDIAN_TOOL_MATERIAL = new net.minecraft.world.item.ToolMaterial(
             net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
             3122,
@@ -116,6 +118,7 @@ public final class ModItems {
         FOREMAN_HARDHAT = reg("foreman_hardhat", io.github.operagtx.hearthholm.item.ForemanHardhatItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
         OBSIDIAN_PICKAXE = reg("obsidian_pickaxe", io.github.operagtx.hearthholm.item.ObsidianPickaxeItem::new, new Item.Properties().pickaxe(OBSIDIAN_TOOL_MATERIAL, 1.0f, -2.8f).rarity(Rarity.RARE));
         STORAGE_TAG = reg("storage_tag", io.github.operagtx.hearthholm.item.StorageTagItem::new, new Item.Properties().stacksTo(64));
+        CONSTRUCTION_HAMMER = reg("construction_hammer", io.github.operagtx.hearthholm.item.ConstructionHammerItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
         egg("ash_raider", ModEntities.ASH_RAIDER);
         egg("ash_arsonist", ModEntities.ASH_ARSONIST);
         egg("ash_archer", ModEntities.ASH_ARCHER);

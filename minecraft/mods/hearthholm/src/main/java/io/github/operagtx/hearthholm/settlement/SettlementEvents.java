@@ -29,7 +29,10 @@ public final class SettlementEvents {
             net.minecraft.server.level.ServerPlayer sp = handler.getPlayer();
             ServerLevel sl = (ServerLevel) sp.level();
             Settlement s = SettlementService.manager(sl).at(sl.dimension(), sp.blockPosition());
-            if (s != null) SettlementService.syncChestRoles(sl, s);
+            if (s != null) {
+                SettlementService.syncChestRoles(sl, s);
+                SettlementService.syncBuildQueue(sl, s);
+            }
 
             // Sync or clear active quest waypoints
             boolean wolfAmbush = false;

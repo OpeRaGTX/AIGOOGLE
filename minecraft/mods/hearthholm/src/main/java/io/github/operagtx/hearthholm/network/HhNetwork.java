@@ -29,13 +29,24 @@ public final class HhNetwork {
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenChestRole.TYPE, Payloads.OpenChestRole.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.ChestRolesSync.TYPE, Payloads.ChestRolesSync.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenTavern.TYPE, Payloads.OpenTavern.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenConstructionMenu.TYPE, Payloads.OpenConstructionMenu.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.BuildQueueSync.TYPE, Payloads.BuildQueueSync.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneMapRequest.TYPE, Payloads.ZoneMapRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneEdit.TYPE, Payloads.ZoneEdit.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.QuestAction.TYPE, Payloads.QuestAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.SetChestRole.TYPE, Payloads.SetChestRole.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.TavernOrderAction.TYPE, Payloads.TavernOrderAction.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.EnqueueBuild.TYPE, Payloads.EnqueueBuild.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.BuildQueueAction.TYPE, Payloads.BuildQueueAction.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.OpenConstructionRequest.TYPE, Payloads.OpenConstructionRequest.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(Payloads.TavernOrderAction.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> SettlementService.handleTavernOrder(ctx.player(), p)));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.EnqueueBuild.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> SettlementService.handleEnqueueBuild(ctx.player(), p)));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.BuildQueueAction.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> SettlementService.handleBuildQueueAction(ctx.player(), p)));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.OpenConstructionRequest.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> SettlementService.openConstructionMenu(ctx.player(), p.queueTab(), p.stakePos())));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.SetChestRole.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> SettlementService.handleSetChestRole(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.ZoneMapRequest.TYPE,

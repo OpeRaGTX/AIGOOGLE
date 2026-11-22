@@ -124,9 +124,10 @@ public final class Settlement {
     }));
 
     /** Additional persistent fields (third map codec, fully backwards-compatible with existing saves). */
-    private record Extra2(List<Order> tavernOrders) {
+    private record Extra2(List<Order> tavernOrders, List<io.github.operagtx.hearthholm.blueprint.BuildProject> buildQueue) {
         static final MapCodec<Extra2> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                Order.CODEC.listOf().optionalFieldOf("tavern_orders", List.of()).forGetter(Extra2::tavernOrders)
+                Order.CODEC.listOf().optionalFieldOf("tavern_orders", List.of()).forGetter(Extra2::tavernOrders),
+                io.github.operagtx.hearthholm.blueprint.BuildProject.CODEC.listOf().optionalFieldOf("build_queue", List.of()).forGetter(Extra2::buildQueue)
         ).apply(i, Extra2::new));
     }
 
@@ -150,11 +151,12 @@ public final class Settlement {
         s.quests.putAll(p.getSecond().quests());
         s.chestRoles.putAll(p.getSecond().chestRoles());
         s.tavernOrders.addAll(pair.getSecond().tavernOrders());
+        s.buildQueue.addAll(pair.getSecond().buildQueue());
         return s;
     }, s -> Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
-            new Extra2(List.copyOf(s.tavernOrders)))).codec();
+            new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -176,6 +178,13 @@ public final class Settlement {
     public final List<Order> orders = new ArrayList<>();
     /** Tavern Keg menu stock orders (Honey Pie, Mead, Ale, etc.) brewed/baked by the Innkeeper. */
     public final List<Order> tavernOrders = new ArrayList<>();
+    /** Ordered construction queue created with the Construction Hammer (max BuildProject.MAX_QUEUE = 3). */
+    public final List<io.github.operagtx.hearthholm.blueprint.BuildProject> buildQueue = new ArrayList<>();
+
+    public @Nullable io.github.operagtx.hearthholm.blueprint.BuildProject projectById(UUID projectId) {
+        for (var p : buildQueue) if (p.id.equals(projectId)) return p;
+        return null;
+    }
     public int marksMinted;
     /** Harvest festival: day of the last one (-1 = none yet), game time it started and ends (end -1 = not running). */
     public long lastFestival = -1, festivalStart = -1, festivalEnd = -1;
