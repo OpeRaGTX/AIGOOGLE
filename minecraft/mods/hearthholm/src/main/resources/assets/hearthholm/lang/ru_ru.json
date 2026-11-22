@@ -102,6 +102,7 @@
   "gui.hearthholm.shift_now": "Смена этого поста: %s",
   "status.hearthholm.needs_arrows": "Нужны стрелы",
   "status.hearthholm.collecting_loot": "Собирает трофеи",
+  "status.hearthholm.fleeing": "Убегает от опасности",
   "thought.hearthholm.no_arrows": "Закончились стрелы",
   "option.hearthholm.blueprint": "Чертёж",
   "option.hearthholm.build": "Начать стройку",

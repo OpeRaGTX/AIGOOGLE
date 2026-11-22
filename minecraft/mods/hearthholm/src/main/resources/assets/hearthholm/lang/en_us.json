@@ -102,6 +102,7 @@
   "gui.hearthholm.shift_now": "Shift of this post: %s",
   "status.hearthholm.needs_arrows": "Needs arrows",
   "status.hearthholm.collecting_loot": "Collecting loot",
+  "status.hearthholm.fleeing": "Fleeing danger",
   "thought.hearthholm.no_arrows": "No arrows left",
   "option.hearthholm.blueprint": "Blueprint",
   "option.hearthholm.build": "Start building",
