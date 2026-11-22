@@ -181,8 +181,9 @@ public final class HearthholmClientTest implements FabricClientGameTest {
                     onlyChestRole = System.getenv("HH_ONLY_CHEST_ROLE") != null,
                     onlyWolfQuest = System.getenv("HH_ONLY_WOLF_QUEST") != null,
                     onlyChieftain = System.getenv("HH_ONLY_CHIEFTAIN") != null,
-                    onlyFenceTavern = System.getenv("HH_ONLY_FENCE_TAVERN") != null;
-            boolean standalone = onlyK1 || onlyK2 || onlyL0 || onlyM1 || onlyM2 || onlyL1 || onlyL2 || onlyL3 || onlyHerder || onlyForeman || onlyQuest || onlyChestRole || onlyWolfQuest || onlyChieftain || onlyFenceTavern,
+                    onlyFenceTavern = System.getenv("HH_ONLY_FENCE_TAVERN") != null,
+                    onlyHaulerStacking = System.getenv("HH_ONLY_HAULER_STACKING") != null;
+            boolean standalone = onlyK1 || onlyK2 || onlyL0 || onlyM1 || onlyM2 || onlyL1 || onlyL2 || onlyL3 || onlyHerder || onlyForeman || onlyQuest || onlyChestRole || onlyWolfQuest || onlyChieftain || onlyFenceTavern || onlyHaulerStacking,
                     legacyOnly = onlyD || onlyE || onlyF || onlyG || onlyH || onlyH2 || onlyH3 || onlyI1 || onlyI2 || onlyJ1 || onlyJ2 || onlyJ3,
                     anyOnly = standalone || legacyOnly;
             if (!anyOnly) {
@@ -218,6 +219,7 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             if (onlyWolfQuest || !anyOnly) standalone(failedWaves, "WOLF_QUEST", () -> WaveWolfQuestTest.run(ctx, sp));
             if (onlyChieftain || !anyOnly) standalone(failedWaves, "CHIEFTAIN", () -> WaveChieftainTest.run(ctx, sp));
             if (onlyFenceTavern || !anyOnly) standalone(failedWaves, "FENCE_TAVERN", () -> WaveFenceAndTavernTest.run(ctx, sp));
+            if (onlyHaulerStacking || !anyOnly) standalone(failedWaves, "HAULER_STACKING", () -> WaveHaulerStackingTest.run(ctx, sp));
             log("DONE");
             if (!failedWaves.isEmpty()) throw new AssertionError("failed waves: " + failedWaves);
         }
