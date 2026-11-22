@@ -47,10 +47,10 @@ public final class QuestActivity implements Activity {
         if (d2 <= 9.0) {
             s.getNavigation().stop();
             s.lookAt(EntityAnchorArgument.Anchor.EYES, target.getEyePosition());
-            Component title = Component.translatable("quest.hearthholm." + questId + ".title");
+            Component title = Component.translatableWithFallback("quest.hearthholm." + questId + ".title", "Задание");
             Component speaker = "wolf_madness".equals(questId)
-                    ? Component.translatable("quest.hearthholm.speaker.wanderer", s.getName())
-                    : Component.translatable("quest.hearthholm.speaker.miner", s.getName());
+                    ? Component.translatableWithFallback("quest.hearthholm.speaker.wanderer", "Путник (" + s.getName().getString() + ")", s.getName())
+                    : Component.translatableWithFallback("quest.hearthholm.speaker.miner", s.getName().getString() + " (Шахтёр)", s.getName());
             ServerPlayNetworking.send(target, new Payloads.OpenQuestDialog(
                     s.getId(), questId, 0, title, speaker, s.profile().appearance(), s.professionId()
             ));

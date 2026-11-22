@@ -875,8 +875,10 @@ public final class SettlementService {
             manager(level).setDirty();
         } else if (a.action() == Payloads.QuestAction.DETAILS) {
             if (settler != null) {
-                Component title = Component.translatable("quest.hearthholm." + a.questId() + ".title");
-                Component speaker = Component.translatable("quest.hearthholm.speaker.miner", settler.getName());
+                Component title = Component.translatableWithFallback("quest.hearthholm." + a.questId() + ".title", "Задание");
+                Component speaker = "wolf_madness".equals(a.questId())
+                        ? Component.translatableWithFallback("quest.hearthholm.speaker.wanderer", "Путник (" + settler.getName().getString() + ")", settler.getName())
+                        : Component.translatableWithFallback("quest.hearthholm.speaker.miner", settler.getName().getString() + " (Шахтёр)", settler.getName());
                 ServerPlayNetworking.send(player, new Payloads.OpenQuestDialog(
                         settler.getId(), a.questId(), 1, title, speaker, settler.profile().appearance(), settler.professionId()
                 ));

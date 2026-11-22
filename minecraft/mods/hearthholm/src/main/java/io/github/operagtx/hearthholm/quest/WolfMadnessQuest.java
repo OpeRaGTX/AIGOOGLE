@@ -197,6 +197,9 @@ public final class WolfMadnessQuest {
                     wanderer.setShiftKeyDown(false);
                     wanderer.setPose(net.minecraft.world.entity.Pose.STANDING);
 
+                    // Clear waypoint beacon immediately as ambush is defeated
+                    clearWaypoint(level);
+
                     if (ambushPos != null) {
                         int gy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ambushPos.getX(), ambushPos.getZ());
                         wanderer.teleportTo(ambushPos.getX() + 0.5, gy, ambushPos.getZ() + 0.5);
@@ -228,11 +231,22 @@ public final class WolfMadnessQuest {
         }
     }
 
+    public static void clearWaypoint(ServerLevel level) {
+        for (ServerPlayer p : level.players()) {
+            ServerPlayNetworking.send(p, new Payloads.QuestWaypointSync(
+                    StoryQuests.WOLF_MADNESS_ID, null, Component.empty()
+            ));
+        }
+    }
+
     public static void onDialogAccept(ServerPlayer player, Settlement s, SettlerEntity wanderer) {
         s.quests.put("wolf_madness:phase", "following");
         if (wanderer != null) {
             wanderer.clearQuestApproach();
             wanderer.showBubble(Component.translatable("quest.hearthholm.wolf_madness.dialog.thank_you"), 180);
+        }
+        if (player.level() instanceof ServerLevel sl) {
+            clearWaypoint(sl);
         }
         player.sendSystemMessage(Component.translatable("message.hearthholm.wolf_quest_following").withStyle(ChatFormatting.GOLD));
         SettlementService.manager(player.level()).setDirty();
@@ -245,11 +259,8 @@ public final class WolfMadnessQuest {
         s.quests.remove("wolf_madness:wolves");
         s.quests.remove("wolf_madness:wanderer");
 
-        if (player != null) {
-            ServerPlayNetworking.send(player, new Payloads.QuestWaypointSync(
-                    StoryQuests.WOLF_MADNESS_ID, null, Component.empty()
-            ));
-        }
+        // Broadcast removal of waypoint to all players
+        clearWaypoint(level);
 
         // Bless wanderer with 4x 5-star professions and lifelong gratitude
         blessWanderer(wanderer, level.getRandom());

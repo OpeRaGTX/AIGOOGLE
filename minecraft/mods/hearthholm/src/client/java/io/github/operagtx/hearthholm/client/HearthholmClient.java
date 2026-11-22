@@ -57,6 +57,8 @@ public final class HearthholmClient implements ClientModInitializer {
         io.github.operagtx.hearthholm.item.ChronicleItem.OPENER = io.github.operagtx.hearthholm.client.screen.ChronicleScreen::open;
         io.github.operagtx.hearthholm.client.particle.HearthParticles.register();   // wave L3
         ClientTickEvents.END_CLIENT_TICK.register(ZonePreview::tick);
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register(
+                (handler, client) -> io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer.update(null, null, net.minecraft.network.chat.Component.empty()));
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ForemanPreview::render);
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer::render);
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer::render);

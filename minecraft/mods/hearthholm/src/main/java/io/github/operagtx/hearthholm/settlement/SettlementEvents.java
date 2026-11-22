@@ -29,6 +29,28 @@ public final class SettlementEvents {
             ServerLevel sl = (ServerLevel) sp.level();
             Settlement s = SettlementService.manager(sl).at(sl.dimension(), sp.blockPosition());
             if (s != null) SettlementService.syncChestRoles(sl, s);
+
+            // Sync or clear active quest waypoints
+            boolean wolfAmbush = false;
+            for (Settlement set : SettlementService.manager(sl).all()) {
+                if (set.isQuestActive(io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID)
+                        && "ambush".equals(set.quests.get("wolf_madness:phase"))) {
+                    BlockPos p = io.github.operagtx.hearthholm.quest.WolfMadnessQuest.getAmbushPos(set);
+                    if (p != null) {
+                        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(sp, new Payloads.QuestWaypointSync(
+                                io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID, p.above(5),
+                                net.minecraft.network.chat.Component.translatableWithFallback("quest.hearthholm.wolf_madness.title", "Волчье безумие")
+                        ));
+                        wolfAmbush = true;
+                        break;
+                    }
+                }
+            }
+            if (!wolfAmbush) {
+                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(sp, new Payloads.QuestWaypointSync(
+                        io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID, null, net.minecraft.network.chat.Component.empty()
+                ));
+            }
         });
         // Shift+Right-click with empty hand on container to configure chest role
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
