@@ -6,6 +6,7 @@ import io.github.operagtx.hearthholm.core.Profession;
 import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Job;
+import io.github.operagtx.hearthholm.entity.ai.jobs.BeekeeperJob;
 import io.github.operagtx.hearthholm.entity.ai.jobs.FarmerJob;
 import io.github.operagtx.hearthholm.entity.ai.jobs.FisherJob;
 import io.github.operagtx.hearthholm.entity.ai.jobs.WarriorJob;
@@ -30,6 +31,7 @@ public final class ZoneModules {
         add(Professions.FISHER, WorkSiteTypes.FISHING_ID, FisherJob::new);
         add(Professions.WARRIOR, WorkSiteTypes.TERRITORY_ID, WarriorJob::new);
         add(Professions.HERDER, WorkSiteTypes.HERD_ID, HerderJob::new);
+        add(Professions.BEEKEEPER, WorkSiteTypes.APIARY_ID, BeekeeperJob::new);
     }
 
     private static void add(Profession profession, Identifier siteType, Function<SettlerEntity, Job> job) {

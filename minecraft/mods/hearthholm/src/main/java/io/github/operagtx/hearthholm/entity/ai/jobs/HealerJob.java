@@ -40,6 +40,7 @@ public final class HealerJob extends BaseJob {
     public static final Set<Item> HERBS = Set.of(Items.SWEET_BERRIES, Items.GLOW_BERRIES, Items.KELP, Items.DANDELION, Items.POPPY,
             Items.BLUE_ORCHID, Items.AZURE_BLUET, Items.OXEYE_DAISY, Items.CORNFLOWER, Items.FERN, Items.LILY_OF_THE_VALLEY);
     public static final Predicate<ItemStack> HERB = st -> HERBS.contains(st.getItem());
+    public static final Predicate<ItemStack> HONEY = st -> st.is(Items.HONEYCOMB) || st.is(Items.HONEY_BOTTLE);
     public static final Predicate<ItemStack> BOTTLE = st -> st.is(Items.GLASS_BOTTLE);
     public static final Predicate<ItemStack> SALVE = st -> st.is(ModItems.HEALING_SALVE);
 
@@ -91,13 +92,15 @@ public final class HealerJob extends BaseJob {
             s.setStatus("need_workshop", Workshop.HERBALISM.label());
             return cargo() ? depositTrip(x -> false) : new Wait(200);
         }
-        int bottles = s.count(BOTTLE), herbs = s.count(HERB);
-        if (bottles > 0 && herbs >= HERBS_PER_SALVE) {
-            int n = Math.min(bottles, herbs / HERBS_PER_SALVE);
+        int bottles = s.count(BOTTLE), herbs = s.count(HERB), honey = s.count(HONEY);
+        boolean canHoneyBrew = bottles > 0 && herbs >= 1 && honey >= 1;
+        boolean canHerbBrew = bottles > 0 && herbs >= HERBS_PER_SALVE;
+        if (canHoneyBrew || canHerbBrew) {
+            int n = canHoneyBrew ? Math.min(bottles, Math.min(herbs, honey)) : Math.min(bottles, herbs / HERBS_PER_SALVE);
             s.setStatus("brewing");
             return new Sequence(MoveTo.block(station, 1.8), new Brew(station, n));
         }
-        if (s.count(SALVE) > 0 || bottles > 0 || herbs > 0) {
+        if (s.count(SALVE) > 0 || bottles > 0 || herbs > 0 || honey > 0) {
             Task t = depositTrip(x -> false);
             if (t != null) return t;
         }
@@ -108,9 +111,18 @@ public final class HealerJob extends BaseJob {
             if (Storage.count(stock, SALVE) < SALVE_STOCK) {
                 BlockPos bottle = findWith(storage(), BOTTLE);
                 BlockPos herb = findWith(storage(), HERB);
+                BlockPos honeyChest = findWith(storage(), HONEY);
+                int want = Math.min(4, SALVE_STOCK - Storage.count(stock, SALVE));
+                if (bottle != null && herb != null && honeyChest != null && Storage.count(stock, HERB) >= 1 && Storage.count(stock, HONEY) >= 1) {
+                    s.setStatus("fetching_herbs");
+                    int honeyBatches = Math.max(1, (want + 1) / 2);
+                    return new Sequence(
+                            new ContainerTrip(bottle, (who, c) -> who.store(Storage.take(List.of(c), BOTTLE, honeyBatches))),
+                            new ContainerTrip(herb, (who, c) -> who.store(Storage.take(List.of(c), HERB, honeyBatches))),
+                            new ContainerTrip(honeyChest, (who, c) -> who.store(Storage.take(List.of(c), HONEY, honeyBatches))));
+                }
                 if (bottle != null && herb != null && Storage.count(stock, HERB) >= HERBS_PER_SALVE) {
                     s.setStatus("fetching_herbs");
-                    int want = Math.min(4, SALVE_STOCK - Storage.count(stock, SALVE));
                     return new Sequence(
                             new ContainerTrip(bottle, (who, c) -> who.store(Storage.take(List.of(c), BOTTLE, want))),
                             new ContainerTrip(herb, (who, c) -> who.store(Storage.take(List.of(c), HERB, want * HERBS_PER_SALVE))));
@@ -202,17 +214,25 @@ public final class HealerJob extends BaseJob {
             int need = Math.max(24, Math.round(70 / s.workSpeed()));
             if (ticks < need) return Status.RUNNING;
             ticks = 0;
-            if (s.count(BOTTLE) < 1 || s.count(HERB) < HERBS_PER_SALVE) return Status.DONE;
+            boolean useHoney = s.count(BOTTLE) >= 1 && s.count(HERB) >= 1 && s.count(HONEY) >= 1;
+            if (!useHoney && (s.count(BOTTLE) < 1 || s.count(HERB) < HERBS_PER_SALVE)) return Status.DONE;
             s.takeItem(Items.GLASS_BOTTLE, 1);
-            int left = HERBS_PER_SALVE;
-            while (left > 0) {
-                ItemStack herb = s.takeFirst(HERB, left);
-                if (herb.isEmpty()) break;
-                left -= herb.getCount();
+            int yield = 1;
+            if (useHoney) {
+                s.takeFirst(HERB, 1);
+                s.takeFirst(HONEY, 1);
+                yield = 2; // Honey-infused potent salve batch yields double!
+            } else {
+                int left = HERBS_PER_SALVE;
+                while (left > 0) {
+                    ItemStack herb = s.takeFirst(HERB, left);
+                    if (herb.isEmpty()) break;
+                    left -= herb.getCount();
+                }
             }
-            s.store(new ItemStack(ModItems.HEALING_SALVE));
+            s.store(new ItemStack(ModItems.HEALING_SALVE, yield));
             s.gainXp(2);
-            if (s.settlement() != null) s.settlement().stats.merge("brewed", 1, Integer::sum);
+            if (s.settlement() != null) s.settlement().stats.merge("brewed", yield, Integer::sum);
             return ++done >= batches ? Status.DONE : Status.RUNNING;
         }
     }

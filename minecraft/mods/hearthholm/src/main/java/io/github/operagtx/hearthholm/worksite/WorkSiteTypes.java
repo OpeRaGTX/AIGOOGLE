@@ -22,6 +22,7 @@ public final class WorkSiteTypes {
     public static final Identifier PATROL_ID = Hearthholm.id("patrol");
     public static final Identifier TERRITORY_ID = Hearthholm.id("territory");
     public static final Identifier HERD_ID = Hearthholm.id("herd");
+    public static final Identifier APIARY_ID = Hearthholm.id("apiary");
     public static final List<String> HERD_ANIMALS = List.of("cow", "sheep", "pig", "chicken", "rabbit", "horse", "donkey", "llama", "goat", "bee", "turtle", "fox", "panda", "wolf", "cat", "strider", "hoglin", "sniffer", "armadillo", "frog", "camel", "axolotl");
 
     private WorkSiteTypes() {}
@@ -89,5 +90,9 @@ public final class WorkSiteTypes {
                 SiteOption.range("herd_limit", 0, 32, 1, 4)), 0xB89A43, be ->
                 zoneOr(be, 6, 12, around(be.getBlockPos(), 8, 2, 6))));
         io.github.operagtx.hearthholm.zone.WorkZone.register(HERD_ID, io.github.operagtx.hearthholm.zone.WorkZone.Spec.HERDER);
+        REGISTRY.register(APIARY_ID, new WorkSiteType(APIARY_ID, Hearthholm.id("beekeeper"), List.of(
+                SiteOption.range("bee_limit", 2, 24, 1, 12)), 0xE8B931, be ->
+                zoneOr(be, 6, 12, around(be.getBlockPos(), 16, 4, 8))));
+        io.github.operagtx.hearthholm.zone.WorkZone.register(APIARY_ID, io.github.operagtx.hearthholm.zone.WorkZone.Spec.APIARY);
     }
 }

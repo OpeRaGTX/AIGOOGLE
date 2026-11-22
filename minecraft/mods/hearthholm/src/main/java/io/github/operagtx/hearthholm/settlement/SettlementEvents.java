@@ -136,6 +136,9 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.Caravan.tick(level, s);
             io.github.operagtx.hearthholm.threat.Threats.tick(level, s);
             Social.tickSettlement(level, s);
+            if (server.getTickCount() % 100 == 0) {
+                ApiaryEcology.tick(level, s);
+            }
             int day = (int) SettlementService.day(level);
             if (s.stats.getOrDefault("last_day", -1) != day) {
                 s.stats.put("last_day", day);

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:stick",
+    "minecraft:oak_planks",
+    "minecraft:honeycomb"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:apiary_marker"
+  }
+}

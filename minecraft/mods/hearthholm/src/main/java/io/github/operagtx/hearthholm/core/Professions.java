@@ -21,6 +21,7 @@ public final class Professions {
     public static Profession FARMER;
     public static Profession FISHER;
     public static Profession HERDER;
+    public static Profession BEEKEEPER;
     public static Profession GUARD;
     public static Profession WARRIOR;
     public static Profession CARPENTER;
@@ -83,6 +84,11 @@ public final class Professions {
                 .tool(s -> s.is(Items.SHEARS) || s.is(ItemTags.SWORDS)).site(WorkSiteTypes.HERD_ID)
                 .color(0xB89A43).icon(() -> new ItemStack(Items.HAY_BLOCK))
                 .job(HerderJob::new).build());
+        BEEKEEPER = reg(Profession.builder(Hearthholm.id("beekeeper"))
+                .weight(Stat.PERCEPTION, 3).weight(Stat.WITS, 2).weight(Stat.DEXTERITY, 1)
+                .tool(s -> s.is(Items.SHEARS)).site(WorkSiteTypes.APIARY_ID)
+                .color(0xE8B931).icon(() -> new ItemStack(Items.HONEYCOMB))
+                .job(BeekeeperJob::new).build());
         GUARD = reg(Profession.builder(Hearthholm.id("guard"))
                 .weight(Stat.PERCEPTION, 3).weight(Stat.DEXTERITY, 2).weight(Stat.ENDURANCE, 1)
                 .tool(s -> s.is(ItemTags.SWORDS) || s.is(ItemTags.AXES)).site(WorkSiteTypes.PATROL_ID)
