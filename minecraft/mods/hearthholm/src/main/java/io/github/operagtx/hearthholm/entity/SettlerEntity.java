@@ -43,6 +43,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -113,6 +114,8 @@ public class SettlerEntity extends PathfinderMob {
         if (getNavigation() instanceof GroundPathNavigation nav) {
             nav.setCanOpenDoors(true);
         }
+        setPathfindingMalus(PathType.DOOR_WOOD_CLOSED, 0.0f);
+        setPathfindingMalus(PathType.WALKABLE_DOOR, 0.0f);
         setCanPickUpLoot(false);
     }
 
