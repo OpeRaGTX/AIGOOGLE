@@ -2,6 +2,7 @@ package io.github.operagtx.hearthholm.entity.ai.jobs;
 
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
+import io.github.operagtx.hearthholm.entity.ai.navigation.SmartRouting;
 import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Run;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Sequence;
@@ -109,16 +110,19 @@ public final class HerderJob extends SiteJob {
         Predicate<BlockPos> inPen = p -> hasCustomZone ? w.zone().containsColumn(p.getX(), p.getZ())
                                                        : p.closerThan(w.getBlockPos(), 16.0);
 
-        // 1. Pick up drops in the zone (wool, leather, meat...)
+        // 1. Pick up drops in the zone (chicken eggs, wool, feathers, leather, meat...)
         List<ItemEntity> items = s.level().getEntitiesOfClass(ItemEntity.class, zb,
-                e -> e.isAlive() && inPen.test(e.blockPosition()));
+                e -> e.isAlive() && !e.getItem().isEmpty() && inPen.test(e.blockPosition()));
         if (!items.isEmpty()) {
-            ItemEntity item = Collections.min(items, Comparator.comparingDouble(e -> e.distanceToSqr(s)));
-            if (item.distanceToSqr(s) < 16.0) {
+            // Prioritize chicken eggs first, then nearest livestock drop inside the entire pen zone
+            ItemEntity item = Collections.min(items, Comparator
+                    .comparingInt((ItemEntity e) -> e.getItem().is(Items.EGG) ? 0 : 1)
+                    .thenComparingDouble(e -> e.distanceToSqr(s)));
+            if (item.distanceToSqr(s) <= 5.0) {
                 pickUpAround(s);
-            } else if (item.distanceToSqr(s) < 144.0) {
+            } else {
                 s.setStatus("collecting");
-                return new Sequence(new MoveTo(item.position(), 1.5, 0.55), new Run(HerderJob::pickUpAround));
+                return new Sequence(new MoveTo(item.position(), 1.6, 0.55), new Run(HerderJob::pickUpAround));
             }
         }
 
@@ -183,7 +187,7 @@ public final class HerderJob extends SiteJob {
                         Animal target = Collections.min(breedable, Comparator.comparingDouble(a -> a.distanceToSqr(s)));
                         s.setStatus("breeding");
                         s.equipFromPockets(target::isFood);
-                        return new BreedTask(target);
+                        return new BreedTask(target, breedable);
                     } else {
                         Task f = fetch(feed, 16, "fetching_feed");
                         if (f != null) return f;
@@ -199,8 +203,8 @@ public final class HerderJob extends SiteJob {
             }
         }
 
-        // 5. If carrying products and no pending animal tasks, drop them into the site chest or warehouse
-        if (hasUnloadable(s, this)) {
+        // 5. If carrying eggs or livestock products and no pending animal tasks, drop them into the site chest or warehouse
+        if (s.count(st -> st.is(Items.EGG)) > 0 || hasUnloadable(s, this)) {
             Task dep = depositTrip(st -> BaseJob.keptGear(s, st) || st.is(Items.SHEARS) || isAnyFeed(st));
             if (dep != null) return dep;
         }
@@ -211,12 +215,16 @@ public final class HerderJob extends SiteJob {
     }
 
     public static void pickUpAround(SettlerEntity s) {
-        for (ItemEntity e : s.level().getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(3.0), ItemEntity::isAlive)) {
+        boolean picked = false;
+        for (ItemEntity e : s.level().getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(3.5), ItemEntity::isAlive)) {
+            if (e.getItem().isEmpty()) continue;
             ItemStack rest = s.inventory().addItem(e.getItem().copy());
-            if (rest.isEmpty()) e.discard();
-            else e.setItem(rest);
+            if (rest.isEmpty()) { e.discard(); picked = true; }
+            else { e.setItem(rest); picked = true; }
         }
-        s.level().playSound(null, s.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3f, 1.4f);
+        if (picked) {
+            s.level().playSound(null, s.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3f, 1.4f);
+        }
     }
 
     public static boolean matchesType(Animal animal, String type) {
@@ -231,7 +239,6 @@ public final class HerderJob extends SiteJob {
             case "donkey" -> et == EntityTypes.DONKEY || et == EntityTypes.MULE;
             case "llama" -> et == EntityTypes.LLAMA || et == EntityTypes.TRADER_LLAMA;
             case "goat" -> et == EntityTypes.GOAT;
-            case "bee" -> et == EntityTypes.BEE;
             case "turtle" -> et == EntityTypes.TURTLE;
             case "fox" -> et == EntityTypes.FOX;
             case "panda" -> et == EntityTypes.PANDA;
@@ -256,7 +263,6 @@ public final class HerderJob extends SiteJob {
             case "rabbit" -> st -> st.is(Items.CARROT) || st.is(Items.GOLDEN_CARROT) || st.is(Items.DANDELION);
             case "horse", "donkey" -> st -> st.is(Items.GOLDEN_APPLE) || st.is(Items.ENCHANTED_GOLDEN_APPLE) || st.is(Items.GOLDEN_CARROT);
             case "llama" -> st -> st.is(Items.HAY_BLOCK);
-            case "bee" -> st -> st.is(ItemTags.BEE_FOOD) || st.is(Items.POPPY) || st.is(Items.DANDELION);
             case "turtle" -> st -> st.is(Items.SEAGRASS);
             case "fox" -> st -> st.is(Items.SWEET_BERRIES) || st.is(Items.GLOW_BERRIES);
             case "panda" -> st -> st.is(Items.BAMBOO);
@@ -286,6 +292,9 @@ public final class HerderJob extends SiteJob {
     private static class ShearTask implements Task {
         private final Sheep target;
         private int ticks;
+        private int stuckTicks;
+        private int detourAttempt;
+        private Vec3 lastPos;
 
         public ShearTask(Sheep target) {
             this.target = target;
@@ -296,8 +305,8 @@ public final class HerderJob extends SiteJob {
             if (!target.isAlive() || !target.readyForShearing()) return Status.DONE;
             s.equipFromPockets(st -> st.is(Items.SHEARS));
             double distSq = s.distanceToSqr(target);
-            if (distSq > 5.0) {
-                s.getNavigation().moveTo(target, 0.55 * s.moveFactor());
+            if (distSq > 6.25) {
+                navigateSmart(s, target, 0.55);
                 return ++ticks > 600 ? Status.FAILED : Status.RUNNING;
             }
             s.getNavigation().stop();
@@ -324,12 +333,31 @@ public final class HerderJob extends SiteJob {
             pickUpAround(s);
             return Status.DONE;
         }
+
+        private void navigateSmart(SettlerEntity s, Animal t, double speed) {
+            if (lastPos == null) lastPos = s.position();
+            if (s.position().distanceToSqr(lastPos) < 0.04) stuckTicks++;
+            else { stuckTicks = 0; lastPos = s.position(); }
+            if (stuckTicks > 25 && stuckTicks % 25 == 0) {
+                BlockPos detour = SmartRouting.findDetourWaypoint(s, t.position(), detourAttempt++);
+                if (detour != null) s.getNavigation().moveTo(detour.getX() + 0.5, detour.getY(), detour.getZ() + 0.5, speed * s.moveFactor());
+                else {
+                    var alt = SmartRouting.findReachableApproach(s, t.position(), 2);
+                    if (alt != null) s.getNavigation().moveTo(alt, speed * s.moveFactor());
+                }
+            } else if (ticks % 10 == 0) {
+                s.getNavigation().moveTo(t, speed * s.moveFactor());
+            }
+        }
     }
 
     private static class CullTask implements Task {
         private final Animal target;
         private int ticks;
         private int attackCooldown;
+        private int stuckTicks;
+        private int detourAttempt;
+        private Vec3 lastPos;
 
         public CullTask(Animal target) {
             this.target = target;
@@ -344,8 +372,16 @@ public final class HerderJob extends SiteJob {
             }
             s.equipFromPockets(st -> st.is(ItemTags.SWORDS));
             double distSq = s.distanceToSqr(target);
-            if (distSq > 4.5) {
-                s.getNavigation().moveTo(target, 0.6 * s.moveFactor());
+            if (distSq > 5.0) {
+                if (lastPos == null) lastPos = s.position();
+                if (s.position().distanceToSqr(lastPos) < 0.04) stuckTicks++;
+                else { stuckTicks = 0; lastPos = s.position(); }
+                if (stuckTicks > 25 && stuckTicks % 25 == 0) {
+                    BlockPos detour = SmartRouting.findDetourWaypoint(s, target.position(), detourAttempt++);
+                    if (detour != null) s.getNavigation().moveTo(detour.getX() + 0.5, detour.getY(), detour.getZ() + 0.5, 0.6 * s.moveFactor());
+                } else if (ticks % 10 == 0) {
+                    s.getNavigation().moveTo(target, 0.6 * s.moveFactor());
+                }
                 return ++ticks > 600 ? Status.FAILED : Status.RUNNING;
             }
             s.getNavigation().stop();
@@ -364,22 +400,55 @@ public final class HerderJob extends SiteJob {
         }
     }
 
+    /**
+     * Holds the species' favorite feed, lures nearby breedable animals toward the herder just like a
+     * player holding food, navigates cleanly through pen fence gates via SmartRouting, and feeds the animal.
+     */
     private static class BreedTask implements Task {
         private final Animal target;
+        private final List<Animal> lureGroup;
         private int ticks;
+        private int stuckTicks;
+        private int detourAttempt;
+        private Vec3 lastPos;
 
-        public BreedTask(Animal target) {
+        public BreedTask(Animal target, List<Animal> lureGroup) {
             this.target = target;
+            this.lureGroup = lureGroup;
         }
 
         @Override
         public Status tick(SettlerEntity s) {
             if (!target.isAlive() || target.isInLove() || target.isBaby()) return Status.DONE;
             s.equipFromPockets(target::isFood);
+
+            // Lure target & nearby breedable animals of the same species toward the herder while holding their food!
+            if (target.isFood(s.getMainHandItem()) && ticks % 8 == 0) {
+                for (Animal a : lureGroup) {
+                    if (a.isAlive() && !a.isBaby() && !a.isInLove() && a.getAge() == 0 && a.distanceToSqr(s) <= 196.0) {
+                        a.getLookControl().setLookAt(s, 30f, 30f);
+                        a.getNavigation().moveTo(s, 1.15);
+                    }
+                }
+            }
+
             double distSq = s.distanceToSqr(target);
-            if (distSq > 4.5) {
-                s.getNavigation().moveTo(target, 0.55 * s.moveFactor());
-                return ++ticks > 600 ? Status.FAILED : Status.RUNNING;
+            if (distSq > 6.25) {
+                if (lastPos == null) lastPos = s.position();
+                if (s.position().distanceToSqr(lastPos) < 0.04) stuckTicks++;
+                else { stuckTicks = 0; lastPos = s.position(); }
+                if (stuckTicks > 25 && stuckTicks % 25 == 0) {
+                    BlockPos detour = SmartRouting.findDetourWaypoint(s, target.position(), detourAttempt++);
+                    if (detour != null) {
+                        s.getNavigation().moveTo(detour.getX() + 0.5, detour.getY(), detour.getZ() + 0.5, 0.58 * s.moveFactor());
+                    } else {
+                        var alt = SmartRouting.findReachableApproach(s, target.position(), 2);
+                        if (alt != null) s.getNavigation().moveTo(alt, 0.58 * s.moveFactor());
+                    }
+                } else if (ticks % 10 == 0) {
+                    s.getNavigation().moveTo(target, 0.55 * s.moveFactor());
+                }
+                return ++ticks > 500 ? Status.FAILED : Status.RUNNING;
             }
             s.getNavigation().stop();
             s.getLookControl().setLookAt(target, 30f, 30f);

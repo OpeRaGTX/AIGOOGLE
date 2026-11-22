@@ -23,7 +23,7 @@ public final class WorkSiteTypes {
     public static final Identifier TERRITORY_ID = Hearthholm.id("territory");
     public static final Identifier HERD_ID = Hearthholm.id("herd");
     public static final Identifier APIARY_ID = Hearthholm.id("apiary");
-    public static final List<String> HERD_ANIMALS = List.of("cow", "sheep", "pig", "chicken", "rabbit", "horse", "donkey", "llama", "goat", "bee", "turtle", "fox", "panda", "wolf", "cat", "strider", "hoglin", "sniffer", "armadillo", "frog", "camel", "axolotl");
+    public static final List<String> HERD_ANIMALS = List.of("cow", "sheep", "pig", "chicken", "rabbit", "horse", "donkey", "llama", "goat", "turtle", "fox", "panda", "wolf", "cat", "strider", "hoglin", "sniffer", "armadillo", "frog", "camel", "axolotl");
 
     private WorkSiteTypes() {}
 

@@ -104,6 +104,16 @@ public class OpenFenceGateGoal extends Goal {
     public void start() {
         timer = 0;
         reachedGate = false;
+        if (gatePos == null) {
+            BlockPos mobPos = mob.blockPosition();
+            for (BlockPos p : BlockPos.betweenClosed(mobPos.offset(-2, 0, -2), mobPos.offset(2, 1, 2))) {
+                BlockState st = mob.level().getBlockState(p);
+                if (isFenceGate(st) && !isOpen(st)) {
+                    gatePos = p.immutable();
+                    break;
+                }
+            }
+        }
         if (gatePos != null) {
             setGate(gatePos, true);
         }
