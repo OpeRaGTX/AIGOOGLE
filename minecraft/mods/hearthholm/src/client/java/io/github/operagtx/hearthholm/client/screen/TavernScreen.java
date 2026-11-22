@@ -38,6 +38,7 @@ public final class TavernScreen extends HhScreen {
         if (mc.gui.screen() instanceof TavernScreen s && s.view.board().equals(view.board())) {
             s.view = view;
             s.selectedIdx = Math.max(0, Math.min(s.selectedIdx, Math.max(0, view.lines().size() - 1)));
+            s.syncAmountFromSelection();
             s.rebuildWidgets();
         } else {
             mc.setScreenAndShow(new TavernScreen(view));

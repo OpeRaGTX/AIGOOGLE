@@ -69,7 +69,7 @@ public final class BeekeeperJob extends SiteJob {
 
     public static boolean isFlower(ItemStack st) {
         if (st.isEmpty()) return false;
-        return st.is(ItemTags.BEE_FOOD) || st.is(ItemTags.FLOWERS)
+        return st.is(ItemTags.BEE_FOOD)
                 || st.is(Items.DANDELION) || st.is(Items.POPPY) || st.is(Items.BLUE_ORCHID)
                 || st.is(Items.ALLIUM) || st.is(Items.AZURE_BLUET) || st.is(Items.OXEYE_DAISY)
                 || st.is(Items.CORNFLOWER) || st.is(Items.LILY_OF_THE_VALLEY) || st.is(Items.SUNFLOWER)
