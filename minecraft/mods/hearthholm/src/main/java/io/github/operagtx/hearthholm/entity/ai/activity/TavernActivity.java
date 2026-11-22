@@ -111,7 +111,7 @@ public final class TavernActivity implements Activity {
                     if (walk != null) { walk.stop(s); walk = null; }
                 }
             } else {
-                if (walk == null) walk = MoveTo.block(targetSeat, 1.0);
+                if (walk == null) walk = MoveTo.block(targetSeat, 1.0).noHop();
                 s.setStatus("going_tavern");
                 if (walk.tick(s) != Task.Status.RUNNING) {
                     walk = null;

@@ -201,8 +201,8 @@ public final class WolfMadnessQuest {
                     clearWaypoint(level);
 
                     if (ambushPos != null) {
-                        int gy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, ambushPos.getX(), ambushPos.getZ());
-                        wanderer.teleportTo(ambushPos.getX() + 0.5, gy, ambushPos.getZ() + 0.5);
+                        BlockPos landing = findSafeGroundBeside(level, ambushPos);
+                        wanderer.teleportTo(landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5);
                     }
 
                     if (level.getNearestPlayer(wanderer, 64) instanceof ServerPlayer targetPlayer) {
@@ -232,11 +232,29 @@ public final class WolfMadnessQuest {
     }
 
     public static void clearWaypoint(ServerLevel level) {
-        for (ServerPlayer p : level.players()) {
+        for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
             ServerPlayNetworking.send(p, new Payloads.QuestWaypointSync(
                     StoryQuests.WOLF_MADNESS_ID, null, Component.empty()
             ));
         }
+    }
+
+    /** Finds a clear ground spot 2 blocks beside the ambush oak trunk so the wanderer never lands inside tree leaves. */
+    private static BlockPos findSafeGroundBeside(ServerLevel level, BlockPos trunk) {
+        int[][] offsets = {{2, 0}, {-2, 0}, {0, 2}, {0, -2}, {2, 2}, {-2, 2}, {2, -2}, {-2, -2}};
+        for (int[] o : offsets) {
+            int x = trunk.getX() + o[0];
+            int z = trunk.getZ() + o[1];
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            BlockPos cand = new BlockPos(x, y, z);
+            if (level.getBlockState(cand).getCollisionShape(level, cand).isEmpty()
+                    && level.getBlockState(cand.above()).getCollisionShape(level, cand.above()).isEmpty()
+                    && level.getFluidState(cand).isEmpty()) {
+                return cand;
+            }
+        }
+        int gy = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, trunk.getX() + 2, trunk.getZ());
+        return new BlockPos(trunk.getX() + 2, gy, trunk.getZ());
     }
 
     public static void onDialogAccept(ServerPlayer player, Settlement s, SettlerEntity wanderer) {

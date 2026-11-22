@@ -105,12 +105,16 @@ public final class QuestDialogScreen extends HhScreen {
         g.text(font, data.speakerName(), left + 56, top + 7, 0xFFFFD35A, false);
 
         // Dialogue text wrapped with fallback
-        String fallbackStory = "wolf_madness".equals(data.questId())
-                ? "Спасибо за спасение! Стая погналась за мной во время моих странствий по миру... Мои родные земли поработили захватчики из пепельных войск, мне некуда идти. Примите ли вы меня в своё поселение?"
-                : "Здравствуй, путник! Поможешь нам?";
-        String fallbackDetails = "wolf_madness".equals(data.questId())
-                ? "Я мастер многих ремёсел и никогда не забуду вашей доброты. Позвольте мне стать частью вашего народа!"
-                : "Нам требуется твоя помощь для выполнения важной задачи.";
+        String fallbackStory = switch (data.questId()) {
+            case "wolf_madness" -> "Спасибо за спасение! Стая погналась за мной во время моих странствий по миру... Мои родные земли поработили захватчики из пепельных войск, мне некуда идти. Примите ли вы меня в своё поселение?";
+            case "masters_pickaxe" -> "Эй, путник! Наконец-то, а то мы уж давно тебя ждали. Наши кирки тупятся о крепкую породу в глубоких забоях... Но наш кузнец нашёл способ закалить сталь в лаве с обсидианом! Поможешь нам наладить ковку?";
+            default -> "Здравствуй, путник! Поможешь нам?";
+        };
+        String fallbackDetails = switch (data.questId()) {
+            case "wolf_madness" -> "Я мастер многих ремёсел и никогда не забуду вашей доброты. Позвольте мне стать частью вашего народа!";
+            case "masters_pickaxe" -> "Кузнецу для ковки понадобятся: 2 палки, ведро с лавой и 2 слитка железа. После твоего согласия в кузнице сразу появится этот рецепт!";
+            default -> "Нам требуется твоя помощь для выполнения важной задачи.";
+        };
 
         Component body = Component.translatableWithFallback(
                 stage == 0 ? "quest.hearthholm." + data.questId() + ".dialog.story" : "quest.hearthholm." + data.questId() + ".dialog.details",

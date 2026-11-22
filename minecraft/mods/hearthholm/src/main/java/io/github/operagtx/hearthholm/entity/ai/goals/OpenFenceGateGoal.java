@@ -11,13 +11,16 @@ import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
+import java.util.List;
 
 /**
- * Lets settlers open closed fence gates when approaching them, and close them behind so livestock cannot escape.
+ * Lets settlers open closed fence gates when actively walking through them, and close them behind
+ * once clear (without slamming them on another settler passing through).
  */
 public class OpenFenceGateGoal extends Goal {
     private final SettlerEntity mob;
@@ -34,7 +37,7 @@ public class OpenFenceGateGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!mob.isAlive()) return false;
+        if (!mob.isAlive() || mob.isSleeping()) return false;
         BlockPos pos = findGate();
         if (pos != null) {
             this.gatePos = pos;
@@ -43,11 +46,17 @@ public class OpenFenceGateGoal extends Goal {
         return false;
     }
 
+    private boolean isActivelyMoving() {
+        Path path = mob.getNavigation().getPath();
+        if (path != null && !path.isDone()) return true;
+        return mob.getDeltaMovement().horizontalDistanceSqr() > 0.002 || mob.horizontalCollision;
+    }
+
     private @Nullable BlockPos findGate() {
         Path path = mob.getNavigation().getPath();
         if (path != null && !path.isDone()) {
             int nextIdx = path.getNextNodeIndex();
-            for (int i = nextIdx; i < Math.min(path.getNodeCount(), nextIdx + 2); i++) {
+            for (int i = Math.max(0, nextIdx - 1); i < Math.min(path.getNodeCount(), nextIdx + 3); i++) {
                 BlockPos p = path.getNode(i).asBlockPos();
                 BlockState st = mob.level().getBlockState(p);
                 if (isFenceGate(st) && !isOpen(st)) {
@@ -55,6 +64,9 @@ public class OpenFenceGateGoal extends Goal {
                 }
             }
         }
+        // Only check facing block if the settler is actually moving (prevents idle gate-clacking spam!)
+        if (!isActivelyMoving()) return null;
+
         BlockPos mobPos = mob.blockPosition();
         Direction dir = mob.getDirection();
         BlockPos[] checks = {
@@ -110,12 +122,19 @@ public class OpenFenceGateGoal extends Goal {
 
     @Override
     public void stop() {
-        if (shouldClose && gatePos != null) {
+        if (shouldClose && gatePos != null && !anotherSettlerInGate(gatePos)) {
             setGate(gatePos, false);
         }
         gatePos = null;
         reachedGate = false;
         timer = 0;
+    }
+
+    private boolean anotherSettlerInGate(BlockPos pos) {
+        AABB box = new AABB(pos).inflate(1.2, 0.5, 1.2);
+        List<SettlerEntity> nearby = mob.level().getEntitiesOfClass(SettlerEntity.class, box,
+                other -> other != mob && other.isAlive());
+        return !nearby.isEmpty();
     }
 
     private void setGate(BlockPos pos, boolean open) {
