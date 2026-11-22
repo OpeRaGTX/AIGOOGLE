@@ -11,27 +11,31 @@ Always follow these rules whenever modifying the Hearthholm Minecraft mod (`mine
    - Always use vanilla tags (`#minecraft:planks`, `#minecraft:logs`, `#minecraft:wooden_slabs`, `#minecraft:small_flowers`).
 
 2. **Founder's Chronicle Recipe Book Must Stay In Sync**
-   - Every time you add or modify any recipe in `data/hearthholm/recipe/*.json`, ALWAYS update/regenerate `assets/hearthholm/recipe_book.json` so players can see the recipe in the in-game Chronicle book (Chapter 10).
+   - Every time you add or modify any recipe in `data/hearthholm/recipe/*.json`, ALWAYS update/regenerate `assets/hearthholm/recipe_book.json` (normalizing list ingredients to strings) so players can see every recipe in the in-game Chronicle book (Chapter 10).
 
-3. **Survival-Friendly Blueprints**
+3. **Survival-Friendly & Structurally Valid Blueprints**
    - Never use Silk-Touch-only blocks like `minecraft:grass_block` in building blueprints — use `minecraft:dirt`.
-   - Group interchangeable decorative blocks via `Blueprint.anyKey` (`bed`, `wool`, `carpet`, `flower`) so blueprints ask for "Any flower" instead of 5 separate flower species.
+   - Group interchangeable decorative blocks via `Blueprint.anyKey` (`bed`, `wool`, `carpet`, `flower`) and include all wood tags (`ItemTags.FENCE_GATES`, buttons, pressure plates, etc.) in `Blueprint.woodGroup`.
+   - Verify every attached block (`hanging=true` lantern, torch, ladder, flower, door) has a valid vanilla support block (`canSurvive == true`) — e.g., hanging lanterns MUST hang under a full block or `slab[type=bottom]`, NEVER under `slab[type=top]`!
+   - When builders place settlement blocks (`WorkSiteBlock`, `PalisadeGateBlock`, `AlarmBellBlock`, `WarehouseLedgerBlock`, `WorkshopBlock`) via `PlaceBlock`, ALWAYS register them with the settlement (since `level.setBlock` bypasses `Block.setPlacedBy`), and keep `Settlement.discoverWorkSites` active for existing saves.
 
-4. **Doors, Double Doors, Fence Gates & Palisade Gates**
-   - Settler movement, pathfinding, and barrier-opening goals must support ALL three: `FenceGateBlock`, `PalisadeGateBlock`, and hand-openable `DoorBlock` (including paired double doors and double palisade gates).
-   - When opening a `FenceGateBlock`, NEVER rotate its `FACING` 90° perpendicular to the fence line — ONLY flip 180° (`current == mobDir.getOpposite()`) so animal pens never get broken open.
-   - Include `ItemTags.FENCE_GATES` (and all other wooden tags) in `Blueprint.woodGroup` so blueprints never require oak-only fence gates.
-   - Hostile mobs (zombies, raiders) and animals must remain strictly blocked by closed fence gates and palisade gates.
-   - Guards/warriors must be able to detect surface threats right outside palisade walls/gates (without chasing cave mobs underground) and sally out through palisade gates.
+4. **Doors, Palisade Gates & Vanilla Fence Gates (STRICT)**
+   - Settlers open ONLY Hearthholm `PalisadeGateBlock` and hand-openable wooden `DoorBlock` (including paired double doors and double palisade gates).
+   - **NPCs MUST NEVER open or path through vanilla Minecraft `FenceGateBlock`s!** Closed vanilla fence gates stay 100% vanilla `PathType.FENCE` so livestock pens stay permanently sealed.
+   - Herders and Beekeepers instead operate at **6-block reach** (`INTERACT_REACH = 6.0`, `PICKUP_REACH = 6.0`) cleanly across closed fences (feeding, shearing, culling, harvesting hives, collecting eggs/drops).
+   - Hostile mobs (zombies, raiders) and animals remain strictly blocked by closed palisade gates and fence gates.
+   - Guards/warriors detect surface threats right outside palisade walls/gates (`ignoreLineOfSight()` + surface filter, never chasing cave mobs underground) and sally out through palisade gates.
 
-5. **Settler Navigation & Tavern Seats — Zero Oscillation**
+5. **Custom Block Pathfinding & Settler Navigation — Zero Wall-Bouncing or Oscillation**
+   - ANY custom block with a non-16×16×16 collision shape (especially `PalisadeBlock` `0..24`, furniture, tables, desks, workstations, flower boxes, wells) MUST override `isPathfindable` (and `PalisadeBlock` MUST return `PathType.FENCE` in `WalkNodeEvaluatorMixin`), otherwise vanilla `BlockBehaviour.isPathfindable()` treats non-full-cube solid blocks as walkable `PathType.OPEN` air!
    - Never cancel a healthy advancing A* path on a short timer (accept progressive partial paths for long distances).
    - Never alternate left/right detour waypoints on every arrival (causes ping-pong / running in circles).
    - Never enforce `requireIndoors` (`!canSeeSky`) on detour waypoints (traps settlers under roof overhangs).
    - Keep settler `FOLLOW_RANGE >= 64` so A* plans full paths around large buildings.
+   - Never jump blindly into 2-block-tall walls/palisades (`canStepUpAhead`).
    - Never allow outdoor or roof `StairBlock`s to qualify as tavern seats (`Tavern.isSeat`).
 
 6. **Git & Live Minecraft Safety**
    - Never run `git push` unless the user explicitly asks; make clean local commits.
-   - Never launch playtests or modify `.minecraft/mods` while the user's Minecraft client is running.
+   - Never launch playtests or modify `.minecraft/mods` while the user's Minecraft client (`javaw`) is running.
    - Explain changes to the user in plain, non-technical Russian.

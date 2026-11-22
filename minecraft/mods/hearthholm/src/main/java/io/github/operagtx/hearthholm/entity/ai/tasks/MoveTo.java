@@ -124,7 +124,7 @@ public final class MoveTo implements Task {
                 }
             }
 
-            if (stallTicks >= 20 && s.horizontalCollision && s.onGround()) {
+            if (stallTicks >= 20 && s.horizontalCollision && s.onGround() && canStepUpAhead(s)) {
                 s.getJumpControl().jump();
             }
 
@@ -233,6 +233,17 @@ public final class MoveTo implements Task {
         if (endDist <= range + 1.5) return true;
         double curDist = Math.sqrt(s.position().distanceToSqr(target));
         return (curDist - endDist) >= 1.5;
+    }
+
+    /** True only if the block directly ahead is a climbable 1-block ledge (never jump blindly against 2-block walls/palisades!). */
+    private static boolean canStepUpAhead(SettlerEntity s) {
+        BlockPos ahead = s.blockPosition().relative(s.getDirection());
+        var level = s.level();
+        var feet = level.getBlockState(ahead);
+        if (feet.getCollisionShape(level, ahead).isEmpty()) return false;
+        if (feet.getCollisionShape(level, ahead).max(net.minecraft.core.Direction.Axis.Y) > 1.05) return false;
+        return level.getBlockState(ahead.above()).getCollisionShape(level, ahead.above()).isEmpty()
+                && level.getBlockState(ahead.above(2)).getCollisionShape(level, ahead.above(2)).isEmpty();
     }
 
     @Override

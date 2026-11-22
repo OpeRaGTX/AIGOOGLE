@@ -695,6 +695,13 @@ public final class SettlementService {
         ServerLevel level = player.level();
         if (!(level.getBlockEntity(pos) instanceof WorkSiteBlockEntity w)) return;
         Settlement s = manager(level).byId(w.settlementId());
+        if (s == null) {
+            // Auto-register markers placed by builders or older saves when clicked inside a settlement
+            s = manager(level).at(level.dimension(), pos);
+            if (s != null) {
+                onWorkSitePlaced(level, pos, null);
+            }
+        }
         if (s != null && !canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
         if (w.type().id().equals(WorkSiteTypes.CONSTRUCTION_ID) && s != null && !s.buildQueue.isEmpty()) {
             openConstructionMenu(player, true, pos);

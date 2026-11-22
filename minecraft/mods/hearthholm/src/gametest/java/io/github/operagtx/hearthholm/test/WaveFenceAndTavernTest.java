@@ -104,16 +104,13 @@ final class WaveFenceAndTavernTest {
 
         ctx.waitTicks(5);
 
-        // Verify PathFinder creates a non-null path through closed fence gate
+        // Verify PathFinder keeps closed vanilla fence gates sealed for settlers (animals stay safely penned!)
         sp.getServer().runOnServer(s -> {
             SettlerEntity settler = settlerRef[0];
             if (settler != null && destRef[0] != null) {
                 settler.setOnGround(true);
                 Path path = settler.getNavigation().createPath(destRef[0], 1);
-                check(path != null, "PathFinder MUST find a valid path through closed fence gate! onGround=" + settler.onGround());
-                if (path != null) {
-                    log("Path to dest found, node count: " + path.getNodeCount());
-                }
+                check(path == null || !path.canReach(), "PathFinder MUST NOT route settlers through closed vanilla fence gates!");
             }
         });
 

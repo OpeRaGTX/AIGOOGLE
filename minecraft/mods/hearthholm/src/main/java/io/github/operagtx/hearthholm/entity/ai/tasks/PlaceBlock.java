@@ -58,6 +58,7 @@ public final class PlaceBlock implements Task {
         if (cost != null && !s.takeItem(cost, 1)) return Status.FAILED;
         BlockState toPlace = joinChest(level, pos, state);
         level.setBlock(pos, toPlace, 3);
+        registerPlacedSettlementBlock(level, pos, toPlace);
         if (toPlace.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) {   // the other half becomes the opposite half
             net.minecraft.world.level.block.state.properties.ChestType t = toPlace.getValue(net.minecraft.world.level.block.ChestBlock.TYPE);
             if (t != net.minecraft.world.level.block.state.properties.ChestType.SINGLE) {
@@ -135,6 +136,26 @@ public final class PlaceBlock implements Task {
                 || b instanceof net.minecraft.world.level.block.WallBlock) {
             BlockState fixed = net.minecraft.world.level.block.Block.updateFromNeighbourShapes(now, level, pos);
             if (fixed != now && fixed.is(b)) level.setBlock(pos, fixed, 2);
+        }
+    }
+
+    /**
+     * Registers settlement-aware blocks placed by builders via {@code level.setBlock()} (which bypasses
+     * vanilla {@code Block.setPlacedBy()}). Ensures builder-constructed work-site markers (e.g. bee_farm's
+     * apiary_marker), palisade gates, alarm bells, ledgers, and workshops are immediately active.
+     */
+    private static void registerPlacedSettlementBlock(ServerLevel level, BlockPos pos, BlockState placed) {
+        net.minecraft.world.level.block.Block b = placed.getBlock();
+        if (b instanceof io.github.operagtx.hearthholm.worksite.WorkSiteBlock) {
+            io.github.operagtx.hearthholm.settlement.SettlementService.onWorkSitePlaced(level, pos, null);
+        } else if (b instanceof io.github.operagtx.hearthholm.block.PalisadeGateBlock) {
+            io.github.operagtx.hearthholm.threat.Defense.onGatePlaced(level, pos);
+        } else if (b instanceof io.github.operagtx.hearthholm.block.AlarmBellBlock) {
+            io.github.operagtx.hearthholm.threat.Defense.onBellPlaced(level, pos, null);
+        } else if (b instanceof io.github.operagtx.hearthholm.block.WarehouseLedgerBlock) {
+            io.github.operagtx.hearthholm.settlement.SettlementService.onLedgerPlaced(level, pos, null);
+        } else if (b instanceof io.github.operagtx.hearthholm.block.WorkshopBlock) {
+            io.github.operagtx.hearthholm.settlement.SettlementService.onWorkshopPlaced(level, pos, null);
         }
     }
 }

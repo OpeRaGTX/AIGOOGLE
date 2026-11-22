@@ -384,6 +384,42 @@ public final class Settlement {
         return null;
     }
 
+    /**
+     * Discovers any unregistered {@link io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity}
+     * inside loaded chunks of this settlement (e.g. markers placed by builders in blueprints or in older saves).
+     * O(block entities in loaded settlement chunks) — fast and safe to run on rescan or on-demand site lookup.
+     */
+    public boolean discoverWorkSites(ServerLevel level) {
+        int r = radius();
+        int minCx = (center.getX() - r) >> 4, maxCx = (center.getX() + r) >> 4;
+        int minCz = (center.getZ() - r) >> 4, maxCz = (center.getZ() + r) >> 4;
+        boolean foundAny = false;
+        for (int cx = minCx; cx <= maxCx; cx++) {
+            for (int cz = minCz; cz <= maxCz; cz++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk != null && discoverChunkWorkSites(level, chunk)) foundAny = true;
+            }
+        }
+        return foundAny;
+    }
+
+    private boolean discoverChunkWorkSites(ServerLevel level, LevelChunk chunk) {
+        boolean added = false;
+        for (var be : chunk.getBlockEntities().values()) {
+            if (!(be instanceof io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity w)) continue;
+            BlockPos wp = w.getBlockPos();
+            if (!contains(level.dimension(), wp)) continue;
+            if (sites.stream().noneMatch(sr -> sr.pos().equals(wp))) {
+                sites.add(new SiteRecord(wp.immutable(), w.type().id()));
+                w.setSettlementId(id);
+                added = true;
+            } else if (!id.equals(w.settlementId())) {
+                w.setSettlementId(id);
+            }
+        }
+        return added;
+    }
+
     /** Re-detects every room of the settlement. Returns new building messages for the owner. */
     public List<Component> rescan(ServerLevel level) {
         lastScan = level.getGameTime();
@@ -438,7 +474,10 @@ public final class Settlement {
                     anchors.add(p);
                     stations.add(List.of());
                 }
+                discoverChunkWorkSites(level, chunk);
             }
+        sites.removeIf(sr -> level.isLoaded(sr.pos())
+                && !(level.getBlockEntity(sr.pos()) instanceof io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity));
 
         civic.decor.removeIf(p -> level.isLoaded(p) && !(level.getBlockState(p).getBlock() instanceof io.github.operagtx.hearthholm.block.DecorBlock));
         civic.markets.removeIf(p -> level.isLoaded(p) && !(level.getBlockState(p).getBlock() instanceof io.github.operagtx.hearthholm.block.MarketStallBlock));

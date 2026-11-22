@@ -160,7 +160,7 @@ final class WaveHerderTest {
             }
         });
 
-        // ---- 4. OpenFenceGateGoal check
+        // ---- 4. OpenFenceGateGoal check: vanilla fence gates stay sealed (animals never escape!)
         sp.getServer().runOnServer(s -> {
             ServerLevel l = s.overworld();
             SettlerEntity settler = settlers(s).isEmpty() ? null : settlers(s).getFirst();
@@ -171,13 +171,12 @@ final class WaveHerderTest {
                 OpenFenceGateGoal goal = new OpenFenceGateGoal(settler, true);
                 settler.setPos(gatePos.getX() - 1.5, gatePos.getY(), gatePos.getZ() + 0.5);
 
+                check(!OpenFenceGateGoal.isSupportedBarrier(l.getBlockState(gatePos)),
+                        "vanilla fence gate must NOT be opened by settlers");
                 goal.start();
-                BlockState openSt = l.getBlockState(gatePos);
-                check(openSt.getValue(FenceGateBlock.OPEN), "fence gate must be open after goal.start()");
-
+                check(!l.getBlockState(gatePos).getValue(FenceGateBlock.OPEN),
+                        "vanilla fence gate must stay closed after goal.start()");
                 goal.stop();
-                BlockState closedSt = l.getBlockState(gatePos);
-                check(!closedSt.getValue(FenceGateBlock.OPEN), "fence gate must be closed after goal.stop()");
             }
         });
 

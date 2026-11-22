@@ -45,6 +45,10 @@ import java.util.function.Predicate;
  * - Active beehives in the apiary zone also accelerate nearby crop growth (see {@code ApiaryEcology}).
  */
 public final class BeekeeperJob extends SiteJob {
+    /** 6-block reach so beekeepers tend hives, breed bees, and collect drops cleanly over closed apiary fences. */
+    public static final double INTERACT_REACH = 6.0;
+    public static final double INTERACT_REACH_SQR = INTERACT_REACH * INTERACT_REACH;
+
     private long nextFlowerSay;
 
     public BeekeeperJob(SettlerEntity settler) {
@@ -123,18 +127,18 @@ public final class BeekeeperJob extends SiteJob {
                 ? w.zone().containsColumn(p.getX(), p.getZ())
                 : p.closerThan(w.getBlockPos(), 16.5);
 
-        // 1. Collect loose honeycomb drops inside the apiary zone
+        // 1. Collect loose honeycomb drops inside the apiary zone (up to 6 blocks over closed fences)
         List<ItemEntity> drops = s.level().getEntitiesOfClass(ItemEntity.class, zb,
                 e -> e.isAlive() && !e.getItem().isEmpty()
                         && (e.getItem().is(Items.HONEYCOMB) || e.getItem().is(Items.HONEY_BOTTLE))
                         && inZone.test(e.blockPosition()));
         if (!drops.isEmpty()) {
             ItemEntity drop = Collections.min(drops, Comparator.comparingDouble(e -> e.distanceToSqr(s)));
-            if (drop.distanceToSqr(s) <= 5.0) {
+            if (drop.distanceToSqr(s) <= INTERACT_REACH_SQR) {
                 pickUpDrops(s);
             } else {
                 s.setStatus("collecting");
-                return new Sequence(new MoveTo(drop.position(), 1.8, 0.55), new Run(BeekeeperJob::pickUpDrops));
+                return new Sequence(new MoveTo(drop.position(), 5.2, 0.55).noHop(), new Run(BeekeeperJob::pickUpDrops));
             }
         }
 
@@ -167,7 +171,7 @@ public final class BeekeeperJob extends SiteJob {
             BlockPos targetHive = Collections.min(fullHives, Comparator.comparingDouble(p -> p.distToCenterSqr(s.position())));
             s.equipFromPockets(st -> st.is(Items.SHEARS));
             s.setStatus("harvesting_honey");
-            return new Sequence(MoveTo.block(targetHive, 2.5), new HarvestHiveTask(targetHive));
+            return new Sequence(MoveTo.block(targetHive, 5.2).noHop(), new HarvestHiveTask(targetHive));
         }
 
         // 4. Breed bees within hive capacity and configured bee_limit using flowers from storage
@@ -211,15 +215,15 @@ public final class BeekeeperJob extends SiteJob {
         // 6. Patrol / tend peacefully near hives or marker
         s.setStatus("tending_bees");
         BlockPos watch = allHives.isEmpty() ? w.getBlockPos() : allHives.get(s.getRandom().nextInt(allHives.size()));
-        if (s.blockPosition().distSqr(watch) > 25) {
-            return MoveTo.block(watch, 2.5);
+        if (s.blockPosition().distSqr(watch) > 36) {
+            return MoveTo.block(watch, 5.2).noHop();
         }
         return new Wait(80, Vec3.atCenterOf(watch));
     }
 
     public static void pickUpDrops(SettlerEntity s) {
         boolean picked = false;
-        for (ItemEntity e : s.level().getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(3.0), ItemEntity::isAlive)) {
+        for (ItemEntity e : s.level().getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(INTERACT_REACH), ItemEntity::isAlive)) {
             if (!e.getItem().is(Items.HONEYCOMB) && !e.getItem().is(Items.HONEY_BOTTLE)) continue;
             ItemStack rest = s.inventory().addItem(e.getItem().copy());
             if (rest.isEmpty()) { e.discard(); picked = true; }
@@ -315,24 +319,14 @@ public final class BeekeeperJob extends SiteJob {
             }
 
             double distSq = s.distanceToSqr(target);
-            if (distSq > 9.0) {
-                if (lastPos == null) lastPos = s.position();
-                if (s.position().distanceToSqr(lastPos) < 0.04) {
-                    stuckTicks++;
-                } else {
-                    stuckTicks = 0;
-                    lastPos = s.position();
-                }
-                if (stuckTicks > 25 && stuckTicks % 25 == 0) {
-                    BlockPos detour = SmartRouting.findDetourWaypoint(s, target.position(), detourAttempt++);
-                    if (detour != null) {
-                        s.getNavigation().moveTo(detour.getX() + 0.5, detour.getY(), detour.getZ() + 0.5, 0.6 * s.moveFactor());
+            if (distSq > INTERACT_REACH_SQR) {
+                if (ticks % 16 == 0 || s.getNavigation().isDone()) {
+                    Path alt = SmartRouting.findReachableApproach(s, target.position(), 5);
+                    if (alt != null) {
+                        s.getNavigation().moveTo(alt, 0.58 * s.moveFactor());
                     } else {
-                        Path alt = SmartRouting.findReachableApproach(s, target.position(), 2);
-                        if (alt != null) s.getNavigation().moveTo(alt, 0.6 * s.moveFactor());
+                        s.getNavigation().moveTo(target, 0.55 * s.moveFactor());
                     }
-                } else if (ticks % 10 == 0) {
-                    s.getNavigation().moveTo(target, 0.55 * s.moveFactor());
                 }
                 return ++ticks > 400 ? Status.FAILED : Status.RUNNING;
             }

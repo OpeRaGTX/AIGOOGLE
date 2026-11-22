@@ -42,6 +42,12 @@ import java.util.function.Predicate;
  * - Retains tools and feed during shift-end unloads.
  */
 public final class HerderJob extends SiteJob {
+    /** Unified 6-block reach so herders feed, shear, cull, and pick up eggs cleanly over closed fences. */
+    public static final double INTERACT_REACH = 6.0;
+    public static final double INTERACT_REACH_SQR = INTERACT_REACH * INTERACT_REACH;
+    public static final double PICKUP_REACH = 6.0;
+    public static final double PICKUP_REACH_SQR = PICKUP_REACH * PICKUP_REACH;
+
     private long nextFeedSay;
     private long nextShearSay;
 
@@ -110,7 +116,7 @@ public final class HerderJob extends SiteJob {
         Predicate<BlockPos> inPen = p -> hasCustomZone ? w.zone().containsColumn(p.getX(), p.getZ())
                                                        : p.closerThan(w.getBlockPos(), 16.0);
 
-        // 1. Pick up drops in the zone (chicken eggs, wool, feathers, leather, meat...)
+        // 1. Pick up drops in the zone (chicken eggs, wool, feathers, leather, meat...) up to 6 blocks over closed fences
         List<ItemEntity> items = s.level().getEntitiesOfClass(ItemEntity.class, zb,
                 e -> e.isAlive() && !e.getItem().isEmpty() && inPen.test(e.blockPosition()));
         if (!items.isEmpty()) {
@@ -118,11 +124,11 @@ public final class HerderJob extends SiteJob {
             ItemEntity item = Collections.min(items, Comparator
                     .comparingInt((ItemEntity e) -> e.getItem().is(Items.EGG) ? 0 : 1)
                     .thenComparingDouble(e -> e.distanceToSqr(s)));
-            if (item.distanceToSqr(s) <= 5.0) {
+            if (item.distanceToSqr(s) <= PICKUP_REACH_SQR) {
                 pickUpAround(s);
             } else {
                 s.setStatus("collecting");
-                return new Sequence(new MoveTo(item.position(), 1.6, 0.55), new Run(HerderJob::pickUpAround));
+                return new Sequence(new MoveTo(item.position(), 5.2, 0.55).noHop(), new Run(HerderJob::pickUpAround));
             }
         }
 
@@ -216,7 +222,7 @@ public final class HerderJob extends SiteJob {
 
     public static void pickUpAround(SettlerEntity s) {
         boolean picked = false;
-        for (ItemEntity e : s.level().getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(3.5), ItemEntity::isAlive)) {
+        for (ItemEntity e : s.level().getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(PICKUP_REACH), ItemEntity::isAlive)) {
             if (e.getItem().isEmpty()) continue;
             ItemStack rest = s.inventory().addItem(e.getItem().copy());
             if (rest.isEmpty()) { e.discard(); picked = true; }
@@ -289,12 +295,31 @@ public final class HerderJob extends SiteJob {
 
     // ---- Tasks ---------------------------------------------------------------------------------
 
+    /**
+     * Shared approach helper for all herder animal tasks (shearing, culling, breeding).
+     * Walks cleanly up to the outside of a closed pen fence within {@link #INTERACT_REACH} blocks
+     * without ever opening vanilla fence gates or oscillating.
+     */
+    private static final class FenceApproach {
+        private int repathCooldown;
+
+        void stepToward(SettlerEntity s, Animal target, double speed) {
+            if (--repathCooldown > 0 && !s.getNavigation().isDone()) return;
+            repathCooldown = 16;
+            double moveSpeed = speed * s.moveFactor();
+            var approach = SmartRouting.findReachableApproach(s, target.position(), 5);
+            if (approach != null) {
+                s.getNavigation().moveTo(approach, moveSpeed);
+            } else {
+                s.getNavigation().moveTo(target, moveSpeed);
+            }
+        }
+    }
+
     private static class ShearTask implements Task {
         private final Sheep target;
+        private final FenceApproach approach = new FenceApproach();
         private int ticks;
-        private int stuckTicks;
-        private int detourAttempt;
-        private Vec3 lastPos;
 
         public ShearTask(Sheep target) {
             this.target = target;
@@ -305,8 +330,8 @@ public final class HerderJob extends SiteJob {
             if (!target.isAlive() || !target.readyForShearing()) return Status.DONE;
             s.equipFromPockets(st -> st.is(Items.SHEARS));
             double distSq = s.distanceToSqr(target);
-            if (distSq > 6.25) {
-                navigateSmart(s, target, 0.55);
+            if (distSq > INTERACT_REACH_SQR) {
+                approach.stepToward(s, target, 0.55);
                 return ++ticks > 600 ? Status.FAILED : Status.RUNNING;
             }
             s.getNavigation().stop();
@@ -333,31 +358,13 @@ public final class HerderJob extends SiteJob {
             pickUpAround(s);
             return Status.DONE;
         }
-
-        private void navigateSmart(SettlerEntity s, Animal t, double speed) {
-            if (lastPos == null) lastPos = s.position();
-            if (s.position().distanceToSqr(lastPos) < 0.04) stuckTicks++;
-            else { stuckTicks = 0; lastPos = s.position(); }
-            if (stuckTicks > 25 && stuckTicks % 25 == 0) {
-                BlockPos detour = SmartRouting.findDetourWaypoint(s, t.position(), detourAttempt++);
-                if (detour != null) s.getNavigation().moveTo(detour.getX() + 0.5, detour.getY(), detour.getZ() + 0.5, speed * s.moveFactor());
-                else {
-                    var alt = SmartRouting.findReachableApproach(s, t.position(), 2);
-                    if (alt != null) s.getNavigation().moveTo(alt, speed * s.moveFactor());
-                }
-            } else if (ticks % 10 == 0) {
-                s.getNavigation().moveTo(t, speed * s.moveFactor());
-            }
-        }
     }
 
     private static class CullTask implements Task {
         private final Animal target;
+        private final FenceApproach approach = new FenceApproach();
         private int ticks;
         private int attackCooldown;
-        private int stuckTicks;
-        private int detourAttempt;
-        private Vec3 lastPos;
 
         public CullTask(Animal target) {
             this.target = target;
@@ -372,16 +379,8 @@ public final class HerderJob extends SiteJob {
             }
             s.equipFromPockets(st -> st.is(ItemTags.SWORDS));
             double distSq = s.distanceToSqr(target);
-            if (distSq > 5.0) {
-                if (lastPos == null) lastPos = s.position();
-                if (s.position().distanceToSqr(lastPos) < 0.04) stuckTicks++;
-                else { stuckTicks = 0; lastPos = s.position(); }
-                if (stuckTicks > 25 && stuckTicks % 25 == 0) {
-                    BlockPos detour = SmartRouting.findDetourWaypoint(s, target.position(), detourAttempt++);
-                    if (detour != null) s.getNavigation().moveTo(detour.getX() + 0.5, detour.getY(), detour.getZ() + 0.5, 0.6 * s.moveFactor());
-                } else if (ticks % 10 == 0) {
-                    s.getNavigation().moveTo(target, 0.6 * s.moveFactor());
-                }
+            if (distSq > INTERACT_REACH_SQR) {
+                approach.stepToward(s, target, 0.6);
                 return ++ticks > 600 ? Status.FAILED : Status.RUNNING;
             }
             s.getNavigation().stop();
@@ -401,16 +400,14 @@ public final class HerderJob extends SiteJob {
     }
 
     /**
-     * Holds the species' favorite feed, lures nearby breedable animals toward the herder just like a
-     * player holding food, navigates cleanly through pen fence gates via SmartRouting, and feeds the animal.
+     * Holds the species' favorite feed, lures nearby breedable animals toward the fence just like a
+     * player holding food, approaches the outside of the pen, and feeds over closed fences up to 6 blocks away.
      */
     private static class BreedTask implements Task {
         private final Animal target;
         private final List<Animal> lureGroup;
+        private final FenceApproach approach = new FenceApproach();
         private int ticks;
-        private int stuckTicks;
-        private int detourAttempt;
-        private Vec3 lastPos;
 
         public BreedTask(Animal target, List<Animal> lureGroup) {
             this.target = target;
@@ -422,7 +419,7 @@ public final class HerderJob extends SiteJob {
             if (!target.isAlive() || target.isInLove() || target.isBaby()) return Status.DONE;
             s.equipFromPockets(target::isFood);
 
-            // Lure target & nearby breedable animals of the same species toward the herder while holding their food!
+            // Lure target & nearby breedable animals of the same species toward the fence while holding their food!
             if (target.isFood(s.getMainHandItem()) && ticks % 8 == 0) {
                 for (Animal a : lureGroup) {
                     if (a.isAlive() && !a.isBaby() && !a.isInLove() && a.getAge() == 0 && a.distanceToSqr(s) <= 196.0) {
@@ -433,21 +430,8 @@ public final class HerderJob extends SiteJob {
             }
 
             double distSq = s.distanceToSqr(target);
-            if (distSq > 6.25) {
-                if (lastPos == null) lastPos = s.position();
-                if (s.position().distanceToSqr(lastPos) < 0.04) stuckTicks++;
-                else { stuckTicks = 0; lastPos = s.position(); }
-                if (stuckTicks > 25 && stuckTicks % 25 == 0) {
-                    BlockPos detour = SmartRouting.findDetourWaypoint(s, target.position(), detourAttempt++);
-                    if (detour != null) {
-                        s.getNavigation().moveTo(detour.getX() + 0.5, detour.getY(), detour.getZ() + 0.5, 0.58 * s.moveFactor());
-                    } else {
-                        var alt = SmartRouting.findReachableApproach(s, target.position(), 2);
-                        if (alt != null) s.getNavigation().moveTo(alt, 0.58 * s.moveFactor());
-                    }
-                } else if (ticks % 10 == 0) {
-                    s.getNavigation().moveTo(target, 0.55 * s.moveFactor());
-                }
+            if (distSq > INTERACT_REACH_SQR) {
+                approach.stepToward(s, target, 0.58);
                 return ++ticks > 500 ? Status.FAILED : Status.RUNNING;
             }
             s.getNavigation().stop();

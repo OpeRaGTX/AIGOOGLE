@@ -246,6 +246,23 @@ public final class BuilderJob extends SiteJob {
                 Component name = any != null ? Component.translatable("gui.hearthholm.any." + any) : shown.getHoverName();
                 s.setStatus("need_material", count, name);
             } else {
+                // Recovery for "waiting_support" deadlock (e.g., an older save placed a top-slab above a hanging lantern):
+                // 1) Check if an earlier block in ops[0..i) is missing or has the wrong SlabType and rewind to fix it.
+                int repairIdx = findUnfinishedSupportOp(level, ops, i);
+                if (repairIdx >= 0) {
+                    setProgress.accept(repairIdx);
+                    return new Wait(2);
+                }
+                // 2) If all earlier non-attached blocks are already placed and op[i] still cannot survive,
+                //    skip the impossible decorative attachment cleanly instead of deadlocking at 99% forever.
+                if (i < ops.size() && Blueprint.needsSupport(ops.get(i).state()) && !supported(level, ops.get(i))
+                        && allSolidOpsPlaced(level, ops)) {
+                    io.github.operagtx.hearthholm.Hearthholm.LOG.warn(
+                            "Hearthholm builder skipping permanently unsupported attachment {} at {}",
+                            ops.get(i).state(), ops.get(i).pos());
+                    setProgress.accept(i + 1);
+                    return new Wait(2);
+                }
                 s.setStatus("waiting_support");
             }
             return new Wait(200);
@@ -293,13 +310,44 @@ public final class BuilderJob extends SiteJob {
         return !Blueprint.needsSupport(op.state()) || PlaceBlock.hasSupport(level, op.pos(), op.state());
     }
 
+    /** Scans earlier non-clear ops for a missing or wrong-orientation support block (e.g. top-slab vs bottom-slab above a hanging lantern). */
+    private static int findUnfinishedSupportOp(ServerLevel level, List<BuildOp> ops, int limit) {
+        for (int k = 0; k < limit && k < ops.size(); k++) {
+            BuildOp prev = ops.get(k);
+            if (prev.clear() || Blueprint.needsSupport(prev.state())) continue;
+            if (!done(level, prev)) return k;
+        }
+        return -1;
+    }
+
+    private static boolean allSolidOpsPlaced(ServerLevel level, List<BuildOp> ops) {
+        for (BuildOp op : ops) {
+            if (op.clear() || Blueprint.needsSupport(op.state())) continue;
+            if (!done(level, op)) return false;
+        }
+        return true;
+    }
+
     private static boolean done(ServerLevel level, BuildOp op) {
         BlockState current = level.getBlockState(op.pos());
         if (op.clear()) {
-            if (Blueprint.sameKind(current.getBlock(), op.state().getBlock())) return true;
+            if (Blueprint.sameKind(current.getBlock(), op.state().getBlock())) {
+                if (current.getBlock() instanceof net.minecraft.world.level.block.SlabBlock
+                        && op.state().getBlock() instanceof net.minecraft.world.level.block.SlabBlock) {
+                    return current.getValue(net.minecraft.world.level.block.SlabBlock.TYPE)
+                            == op.state().getValue(net.minecraft.world.level.block.SlabBlock.TYPE);
+                }
+                return true;
+            }
             return current.getFluidState().isEmpty() && (current.isAir() || current.canBeReplaced());
         }
-        return Blueprint.sameKind(current.getBlock(), op.state().getBlock());
+        if (!Blueprint.sameKind(current.getBlock(), op.state().getBlock())) return false;
+        if (current.getBlock() instanceof net.minecraft.world.level.block.SlabBlock
+                && op.state().getBlock() instanceof net.minecraft.world.level.block.SlabBlock) {
+            return current.getValue(net.minecraft.world.level.block.SlabBlock.TYPE)
+                    == op.state().getValue(net.minecraft.world.level.block.SlabBlock.TYPE);
+        }
+        return true;
     }
 
     private Map<Item, Integer> needed(List<BuildOp> ops, int from) {

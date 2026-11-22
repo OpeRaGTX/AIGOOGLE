@@ -19,7 +19,6 @@
   "W": "minecraft:lantern[hanging=false]",
   "I": "minecraft:lantern[hanging=true]",
   "r": "minecraft:spruce_slab[type=bottom]",
-  "u": "minecraft:spruce_slab[type=top]",
   "R": "minecraft:spruce_stairs[facing=north,half=bottom,shape=straight]"
  },
  "layers": [
@@ -59,7 +58,7 @@
   [
    "TTTTTTTTTTT",
    "RRRRRRRRRRR",
-   "uuuuuuuuuuu",
+   "rrrrrrrrrrr",
    "...........",
    "...........",
    "...........",

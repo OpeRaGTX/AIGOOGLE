@@ -8,7 +8,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -72,7 +71,6 @@ public final class SmartRouting {
     }
 
     public static boolean isPassableDoorOrGate(BlockState state) {
-        if (state.getBlock() instanceof FenceGateBlock || state.is(BlockTags.FENCE_GATES)) return true;
         if (state.getBlock() instanceof PalisadeGateBlock) return true;
         return DoorBlock.isWoodenDoor(state);
     }
@@ -98,17 +96,19 @@ public final class SmartRouting {
 
     /**
      * Finds a reachable path to an unobstructed stand tile around {@code target} within
-     * {@code maxOffset} blocks — used when the exact target block is solid (chest, chair, bed, keg).
+     * {@code maxOffset} blocks — used when the exact target block is solid (chest, chair, bed, keg)
+     * or inside a fenced livestock pen / apiary (where settlers stand up to 5-6 blocks away outside the fence).
      */
     public static @Nullable Path findReachableApproach(SettlerEntity s, Vec3 target, int maxOffset) {
         Level level = s.level();
         BlockPos center = BlockPos.containing(target);
-        int clamped = Math.max(1, Math.min(maxOffset, 4));
+        int clamped = Math.max(1, Math.min(maxOffset, 5));
 
         List<BlockPos> candidates = new ArrayList<>();
         for (int dx = -clamped; dx <= clamped; dx++) {
             for (int dz = -clamped; dz <= clamped; dz++) {
                 if (dx == 0 && dz == 0) continue;
+                if (dx * dx + dz * dz > clamped * clamped) continue;
                 BlockPos snapped = snapToSafeGround(level, center.offset(dx, 0, dz), false);
                 if (snapped != null && Math.abs(snapped.getY() - center.getY()) <= 2) {
                     candidates.add(snapped);
@@ -123,7 +123,7 @@ public final class SmartRouting {
 
         int checked = 0;
         for (BlockPos cand : candidates) {
-            if (++checked > 14) break;
+            if (++checked > 20) break;
             Path path = s.getNavigation().createPath(cand, 0);
             if (path != null && path.canReach()) {
                 return path;

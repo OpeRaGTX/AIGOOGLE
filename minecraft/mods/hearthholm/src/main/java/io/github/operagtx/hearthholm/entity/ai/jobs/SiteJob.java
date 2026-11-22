@@ -52,9 +52,14 @@ public abstract class SiteJob extends BaseJob {
         nextClaim = now + 100;
         Settlement st = settler.settlement();
         if (st == null) return null;
+        List<Settlement.SiteRecord> candidates = st.sitesOf(siteType);
+        if (candidates.isEmpty() && settler.level() instanceof ServerLevel sl && st.discoverWorkSites(sl)) {
+            io.github.operagtx.hearthholm.settlement.SettlementService.manager(sl).setDirty();
+            candidates = st.sitesOf(siteType);
+        }
         WorkSiteBlockEntity best = null;
         double bestDist = Double.MAX_VALUE;
-        for (Settlement.SiteRecord rec : st.sitesOf(siteType)) {
+        for (Settlement.SiteRecord rec : candidates) {
             if (!settler.level().isLoaded(rec.pos()) || !(settler.level().getBlockEntity(rec.pos()) instanceof WorkSiteBlockEntity w)) continue;
             if (!available(st, w)) continue;
             double d = rec.pos().distSqr(settler.blockPosition());

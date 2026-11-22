@@ -4,18 +4,13 @@ import io.github.operagtx.hearthholm.block.PalisadeGateBlock;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoorHingeSide;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -26,14 +21,14 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * Unified proactive door &amp; gate opener for settlers.
+ * Unified proactive door &amp; palisade-gate opener for settlers.
  *
- * <p>Handles vanilla {@link FenceGateBlock}, Hearthholm {@link PalisadeGateBlock}, and all
- * hand-openable wooden {@link DoorBlock}s — including double doors and double palisade gates.
- * Unlike vanilla {@code OpenDoorGoal}, this opens barriers proactively as soon as the settler
- * approaches them along its path or presses into them, opens the paired leaf on double doors/gates
- * so shoulders never snag, and cleanly closes every leaf behind the settler once clear (without
- * slamming it on another settler right behind).
+ * <p>Handles Hearthholm {@link PalisadeGateBlock} and all hand-openable wooden {@link DoorBlock}s
+ * — including paired double doors and double palisade gates.
+ *
+ * <p><strong>Vanilla {@code FenceGateBlock} is intentionally NOT supported:</strong> settlers must
+ * never open classic Minecraft fence gates so livestock pens remain 100% sealed (herders and
+ * beekeepers instead work over fences up to 6 blocks away).
  */
 public class OpenFenceGateGoal extends Goal {
     private final SettlerEntity mob;
@@ -66,7 +61,7 @@ public class OpenFenceGateGoal extends Goal {
         return mob.getDeltaMovement().horizontalDistanceSqr() > 0.0015 || mob.horizontalCollision;
     }
 
-    /** Finds a closed wooden door, palisade gate, or fence gate immediately along the settler's path or ahead. */
+    /** Finds a closed wooden door or palisade gate immediately along the settler's path or ahead. */
     private @Nullable BlockPos findClosedBarrier() {
         Level level = mob.level();
         Path path = mob.getNavigation().getPath();
@@ -89,28 +84,17 @@ public class OpenFenceGateGoal extends Goal {
         Direction facing = mob.getDirection();
         Direction left = facing.getCounterClockWise();
         Direction right = facing.getClockWise();
-        BlockPos[] directChecks = {
+        BlockPos[] checks = {
                 mobPos.relative(facing),
                 mobPos.relative(facing).above(),
                 mobPos,
-                mobPos.above()
-        };
-        for (BlockPos p : directChecks) {
-            BlockPos found = checkBarrierAt(level, p, 3.6);
-            if (found != null) return found;
-        }
-        // Diagonal shoulder checks apply ONLY to DoorBlock / PalisadeGateBlock (double doors & double gates),
-        // never to FenceGateBlock, so settlers walking past an animal pen don't pop open the pen gate!
-        BlockPos[] doorShoulderChecks = {
+                mobPos.above(),
                 mobPos.relative(facing).relative(left),
                 mobPos.relative(facing).relative(right)
         };
-        for (BlockPos p : doorShoulderChecks) {
-            BlockState st = level.getBlockState(p);
-            if (st.getBlock() instanceof DoorBlock) {
-                BlockPos found = checkBarrierAt(level, p, 4.5);
-                if (found != null) return found;
-            }
+        for (BlockPos p : checks) {
+            BlockPos found = checkBarrierAt(level, p, 4.5);
+            if (found != null) return found;
         }
         return null;
     }
@@ -125,20 +109,16 @@ public class OpenFenceGateGoal extends Goal {
         return null;
     }
 
+    /** True ONLY for Hearthholm palisade gates and hand-openable wooden doors — never vanilla fence gates. */
     public static boolean isSupportedBarrier(BlockState st) {
-        if (st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES)) return true;
         if (st.getBlock() instanceof PalisadeGateBlock) return true;
         return DoorBlock.isWoodenDoor(st);
     }
 
     private static boolean isBarrierOpen(BlockState st) {
-        if (st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES)) {
-            return st.hasProperty(FenceGateBlock.OPEN) && st.getValue(FenceGateBlock.OPEN);
-        }
-        if (st.getBlock() instanceof DoorBlock) {
-            return st.hasProperty(DoorBlock.OPEN) && st.getValue(DoorBlock.OPEN);
-        }
-        return false;
+        return st.getBlock() instanceof DoorBlock
+                && st.hasProperty(DoorBlock.OPEN)
+                && st.getValue(DoorBlock.OPEN);
     }
 
     private static BlockPos normalizeBarrierPos(BlockPos pos, BlockState st) {
@@ -176,15 +156,10 @@ public class OpenFenceGateGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (anchorPos == null) return false;
-        BlockState st = mob.level().getBlockState(anchorPos);
-        boolean isFenceGate = st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES);
-        int maxTicks = isFenceGate ? 45 : 70;
-        if (timer >= maxTicks) return false;
+        if (anchorPos == null || timer >= 70) return false;
         if (reachedBarrier) {
             double distSq = mob.position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
-            double closeThreshold = isFenceGate ? 2.4 : 4.0;
-            if (distSq > closeThreshold) return false;
+            if (distSq > 4.0) return false;
         }
         return true;
     }
@@ -250,23 +225,6 @@ public class OpenFenceGateGoal extends Goal {
         Level level = mob.level();
         BlockState st = level.getBlockState(pos);
         if (!isSupportedBarrier(st) || isBarrierOpen(st) == open) return false;
-
-        if (st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES)) {
-            if (open && st.hasProperty(FenceGateBlock.FACING)) {
-                Direction current = st.getValue(FenceGateBlock.FACING);
-                Direction mobDir = mob.getDirection();
-                // ONLY flip 180 degrees along the SAME axis (swings gate outward away from settler).
-                // NEVER rotate 90 degrees perpendicular to the fence line, or animals will escape!
-                if (current == mobDir.getOpposite()) {
-                    st = st.setValue(FenceGateBlock.FACING, mobDir);
-                }
-            }
-            level.setBlock(pos, st.setValue(FenceGateBlock.OPEN, open), 10);
-            level.playSound(null, pos, open ? SoundEvents.FENCE_GATE_OPEN : SoundEvents.FENCE_GATE_CLOSE,
-                    SoundSource.BLOCKS, 1.0f, level.getRandom().nextFloat() * 0.1f + 0.9f);
-            level.gameEvent(mob, open ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
-            return true;
-        }
 
         if (st.getBlock() instanceof DoorBlock door) {
             BlockPos lower = normalizeBarrierPos(pos, st);
