@@ -376,4 +376,23 @@ public final class Payloads {
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    /** Opens the Tavern Keg stock-target menu (reuses {@link Views.Orders} with tavern catalog lines). */
+    public record OpenTavern(Views.Orders view) implements CustomPacketPayload {
+        public static final Type<OpenTavern> TYPE = new Type<>(Hearthholm.id("open_tavern"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenTavern> CODEC =
+                Views.Orders.CODEC.map(OpenTavern::new, OpenTavern::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Sets a Tavern Keg stock order ("keep {@code amount} of {@code item}" in warehouse); 0 removes it. */
+    public record TavernOrderAction(BlockPos keg, String item, int amount) implements CustomPacketPayload {
+        public static final Type<TavernOrderAction> TYPE = new Type<>(Hearthholm.id("tavern_order_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TavernOrderAction> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, TavernOrderAction::keg,
+                ByteBufCodecs.stringUtf8(128), TavernOrderAction::item,
+                ByteBufCodecs.VAR_INT, TavernOrderAction::amount,
+                TavernOrderAction::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

@@ -110,10 +110,11 @@ public final class CraftPlanner {
         return kind.ownHeat() || (shop != null && shop.has(BuildingRecord.FURNACE));
     }
 
-    /** Orders of this workshop kind, plus the default meal order for kitchens without orders. */
+    /** Orders of this workshop kind (Tavern uses its own dedicated keg-menu orders). */
     public static List<Settlement.Order> ordersFor(Settlement st, Workshop kind) {
         List<Settlement.Order> out = new ArrayList<>();
-        for (Settlement.Order o : st.orders) if (kind.catalog().contains(o.item())) out.add(o);
+        List<Settlement.Order> source = kind == Workshop.TAVERN ? st.tavernOrders : st.orders;
+        for (Settlement.Order o : source) if (kind.catalog().contains(o.item())) out.add(o);
         return out;
     }
 

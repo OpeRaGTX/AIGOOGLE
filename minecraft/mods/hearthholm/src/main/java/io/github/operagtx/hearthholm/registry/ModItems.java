@@ -92,6 +92,7 @@ public final class ModItems {
         food("berry_pie", 8, 0.3f, null, null, 0, false);
         food("apple_pie", 8, 0.3f, null, null, 0, false);
         food("meat_pie", 10, 0.7f, null, null, 0, false);
+        food("honey_pie", 10, 0.7f, null, null, 0, false);
         food("rye_loaf", 6, 0.7f, null, null, 0, false);
         food("honey_bun", 6, 0.4f, null, null, 0, false);
         food("porridge", 6, 0.5f, bowl, null, 0, false);

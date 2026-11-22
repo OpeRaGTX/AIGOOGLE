@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:honeycomb",
+    "minecraft:wheat",
+    "minecraft:egg"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:honey_pie"
+  }
+}

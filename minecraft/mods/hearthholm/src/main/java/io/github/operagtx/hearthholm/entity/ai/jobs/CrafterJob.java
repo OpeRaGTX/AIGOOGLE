@@ -55,6 +55,12 @@ public class CrafterJob extends BaseJob {
         return null;
     }
 
+    /** Idle behaviour when all orders for this workshop are met or none are set. */
+    protected Task idleTask(SettlerEntity s, BlockPos station) {
+        s.setStatus("no_orders");
+        return new Wait(200, net.minecraft.world.phys.Vec3.atCenterOf(station));
+    }
+
     @Override
     public @Nullable Task next(SettlerEntity s) {
         Settlement st = s.settlement();
@@ -86,8 +92,7 @@ public class CrafterJob extends BaseJob {
         nextPlan = now + 100;
         Verdict v = CraftPlanner.choose(level, st, kind, shop);
         if (v == null) {
-            s.setStatus("no_orders");
-            return new Wait(200, net.minecraft.world.phys.Vec3.atCenterOf(station));
+            return idleTask(s, station);
         }
         if (v.plan() == null) {
             s.setStatus("lacks", new ItemStack(v.item()).getHoverName(), v.status());

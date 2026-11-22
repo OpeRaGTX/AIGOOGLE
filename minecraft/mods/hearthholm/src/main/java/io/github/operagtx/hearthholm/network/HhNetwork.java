@@ -28,10 +28,14 @@ public final class HhNetwork {
         PayloadTypeRegistry.clientboundPlay().register(Payloads.QuestWaypointSync.TYPE, Payloads.QuestWaypointSync.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenChestRole.TYPE, Payloads.OpenChestRole.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.ChestRolesSync.TYPE, Payloads.ChestRolesSync.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenTavern.TYPE, Payloads.OpenTavern.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneMapRequest.TYPE, Payloads.ZoneMapRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneEdit.TYPE, Payloads.ZoneEdit.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.QuestAction.TYPE, Payloads.QuestAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.SetChestRole.TYPE, Payloads.SetChestRole.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.TavernOrderAction.TYPE, Payloads.TavernOrderAction.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.TavernOrderAction.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> SettlementService.handleTavernOrder(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.SetChestRole.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> SettlementService.handleSetChestRole(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.ZoneMapRequest.TYPE,

@@ -481,16 +481,17 @@ public final class SettlementService {
             manager(level).setDirty();
         }
         Workshop kind = wb.kind();
+        if (kind == Workshop.TAVERN) {
+            if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
+            openTavern(player, pos);
+            return;
+        }
         BuildingRecord b = null;
         for (BuildingRecord r : s.buildings) if (r.stations().contains(pos)) b = r;
         if (b == null) { say(player, "warehouse_unknown"); return; }
         if (!b.valid()) {
             player.sendSystemMessage(Component.translatable("message.hearthholm.workshop_problem", kind.label(),
                     Component.translatable("problem.hearthholm." + b.problem())).withStyle(ChatFormatting.RED));
-            return;
-        }
-        if (kind == Workshop.TAVERN) {
-            player.sendSystemMessage(Component.translatable("message.hearthholm.tavern_ok").withStyle(ChatFormatting.GREEN));
             return;
         }
         if (kind == Workshop.BARRACKS) {
@@ -567,6 +568,72 @@ public final class SettlementService {
             }
         }
         if (amount > 0 && s.orders.size() < 24) s.orders.add(new Settlement.Order(item, amount));
+    }
+
+    // ---- tavern keg menu ------------------------------------------------------------------
+
+    public static void openTavern(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.level();
+        Settlement s = manager(level).at(level.dimension(), pos);
+        if (s == null) { say(player, "outside"); return; }
+        if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
+        if (level.getGameTime() - s.lastScan > 100) {
+            for (Component c : s.rescan(level)) notify(level, s, c);
+            manager(level).setDirty();
+        }
+        ServerPlayNetworking.send(player, new Payloads.OpenTavern(tavernView(level, s, pos)));
+    }
+
+    public static Views.Orders tavernView(ServerLevel level, Settlement s, BlockPos keg) {
+        Map<Item, Integer> stock = CraftPlanner.stock(Storage.resolve(level, s.storagePositions()));
+        BuildingRecord shop = CraftPlanner.workshop(s, Workshop.TAVERN);
+        boolean hasInnkeeper = CraftPlanner.hasCrafter(s, Workshop.TAVERN);
+        List<Views.OrderLine> lines = new ArrayList<>();
+        for (Item item : Workshop.TAVERN.catalog()) {
+            Identifier id = BuiltInRegistries.ITEM.getKey(item);
+            int target = 0;
+            for (Settlement.Order o : s.tavernOrders) if (o.item() == item) { target = o.amount(); break; }
+            int have = stock.getOrDefault(item, 0);
+            if (target > 0) {
+                CraftPlanner.Verdict v = CraftPlanner.evaluate(level, s, Workshop.TAVERN,
+                        new Settlement.Order(item, target), stock, shop, hasInnkeeper);
+                lines.add(new Views.OrderLine(id, target, v.stock(), v.status(), v.color()));
+            } else {
+                lines.add(new Views.OrderLine(id, 0, have, Component.translatable("gui.hearthholm.tavern_not_ordered"), CraftPlanner.DIM));
+            }
+        }
+        int innkeepers = 0;
+        for (ResidentRecord r : s.residents) if (r.profession.equals(Workshop.TAVERN.profession())) innkeepers++;
+        List<Views.ShopInfo> shops = List.of(new Views.ShopInfo(Workshop.TAVERN.key(), shop != null, true, innkeepers));
+        return new Views.Orders(keg, s.displayName(), lines, shops);
+    }
+
+    public static void handleTavernOrder(ServerPlayer player, Payloads.TavernOrderAction a) {
+        ServerLevel level = player.level();
+        if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(a.keg())) > 100) return;
+        Settlement s = manager(level).at(level.dimension(), a.keg());
+        if (s == null || !canManage(player, s)) return;
+        Identifier id = Identifier.tryParse(a.item());
+        if (a.amount() >= 0 && id != null && BuiltInRegistries.ITEM.containsKey(id)) {
+            Item item = BuiltInRegistries.ITEM.getValue(id);
+            if (Workshop.TAVERN.catalog().contains(item)) {
+                setTavernOrder(s, item, a.amount());
+                manager(level).setDirty();
+            }
+        }
+        ServerPlayNetworking.send(player, new Payloads.OpenTavern(tavernView(level, s, a.keg())));
+    }
+
+    public static void setTavernOrder(Settlement s, Item item, int amount) {
+        amount = Math.max(0, Math.min(999, amount));
+        for (int i = 0; i < s.tavernOrders.size(); i++) {
+            if (s.tavernOrders.get(i).item() == item) {
+                if (amount == 0) s.tavernOrders.remove(i);
+                else s.tavernOrders.set(i, new Settlement.Order(item, amount));
+                return;
+            }
+        }
+        if (amount > 0 && s.tavernOrders.size() < 24) s.tavernOrders.add(new Settlement.Order(item, amount));
     }
 
     // ---- warehouse ledger -----------------------------------------------------------------

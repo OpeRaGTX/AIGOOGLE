@@ -57,8 +57,16 @@ public enum Workshop {
     HERBALISM("herbalism", 128, "healer", false, List.of(), List::of),
     /** Wave D: a barracks is a room with a weapon rack; combat settlers rest there. Has no crafter. */
     BARRACKS("barracks", 256, "barracks_none", false, List.of(), List::of),
-    /** Wave E: a tavern is a room with a keg; the innkeeper serves food from storage, off-duty settlers gather there in the evening. */
-    TAVERN("tavern", 512, "innkeeper", false, List.of(), List::of);
+    /** Wave E: a tavern is a room with a keg; the innkeeper bakes honey pies and brews drinks by day (configured via the keg menu) and serves guests in the evening. */
+    TAVERN("tavern", 512, "innkeeper", false, List.of(RecipeType.CRAFTING),
+            () -> List.of(
+                    io.github.operagtx.hearthholm.registry.ModItems.food("honey_pie"),
+                    io.github.operagtx.hearthholm.registry.ModItems.food("honey_bun"),
+                    io.github.operagtx.hearthholm.registry.ModItems.food("mead"),
+                    io.github.operagtx.hearthholm.registry.ModItems.food("ale"),
+                    io.github.operagtx.hearthholm.registry.ModItems.food("cider"),
+                    io.github.operagtx.hearthholm.registry.ModItems.food("herbal_tea")
+            ));
 
     /** Without any kitchen order, cooks keep this many meals in the warehouse. */
     public static final int DEFAULT_MEALS = 32;

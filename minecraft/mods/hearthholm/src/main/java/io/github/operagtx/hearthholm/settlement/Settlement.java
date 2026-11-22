@@ -123,7 +123,15 @@ public final class Settlement {
         return s;
     }));
 
-    public static final Codec<Settlement> CODEC = Codec.mapPair(BASE_CODEC, Extra.CODEC).xmap(p -> {
+    /** Additional persistent fields (third map codec, fully backwards-compatible with existing saves). */
+    private record Extra2(List<Order> tavernOrders) {
+        static final MapCodec<Extra2> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Order.CODEC.listOf().optionalFieldOf("tavern_orders", List.of()).forGetter(Extra2::tavernOrders)
+        ).apply(i, Extra2::new));
+    }
+
+    public static final Codec<Settlement> CODEC = Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC).xmap(pair -> {
+        var p = pair.getFirst();
         Settlement s = p.getFirst();
         s.workshops.addAll(p.getSecond().workshops());
         s.orders.addAll(p.getSecond().orders());
@@ -141,10 +149,12 @@ public final class Settlement {
         s.foremanTasks.addAll(p.getSecond().foremanTasks());
         s.quests.putAll(p.getSecond().quests());
         s.chestRoles.putAll(p.getSecond().chestRoles());
+        s.tavernOrders.addAll(pair.getSecond().tavernOrders());
         return s;
-    }, s -> Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
+    }, s -> Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
-            List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles)))).codec();
+            List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
+            new Extra2(List.copyOf(s.tavernOrders)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -164,6 +174,8 @@ public final class Settlement {
     public final Map<String, Integer> stats = new HashMap<>();
     public final List<BlockPos> workshops = new ArrayList<>();
     public final List<Order> orders = new ArrayList<>();
+    /** Tavern Keg menu stock orders (Honey Pie, Mead, Ale, etc.) brewed/baked by the Innkeeper. */
+    public final List<Order> tavernOrders = new ArrayList<>();
     public int marksMinted;
     /** Harvest festival: day of the last one (-1 = none yet), game time it started and ends (end -1 = not running). */
     public long lastFestival = -1, festivalStart = -1, festivalEnd = -1;
