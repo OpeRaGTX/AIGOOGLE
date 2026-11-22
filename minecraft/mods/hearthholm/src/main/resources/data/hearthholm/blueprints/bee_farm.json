@@ -1,0 +1,82 @@
+{
+ "palette": {
+  "G": "minecraft:grass_block",
+  "P": "minecraft:oak_planks",
+  "C": "minecraft:cobblestone",
+  "T": "minecraft:spruce_planks",
+  "L": "minecraft:oak_log[axis=y]",
+  "F": "minecraft:oak_fence",
+  "g": "minecraft:oak_fence_gate[facing=north,open=false]",
+  "H": "minecraft:beehive[facing=south]",
+  "M": "hearthholm:apiary_marker[facing=south]",
+  "S": "minecraft:chest[facing=south]",
+  "B": "minecraft:barrel[facing=up]",
+  "1": "minecraft:dandelion",
+  "2": "minecraft:poppy",
+  "3": "minecraft:cornflower",
+  "4": "minecraft:oxeye_daisy",
+  "5": "minecraft:azure_bluet",
+  "W": "minecraft:lantern[hanging=false]",
+  "I": "minecraft:lantern[hanging=true]",
+  "r": "minecraft:spruce_slab[type=bottom]",
+  "u": "minecraft:spruce_slab[type=top]",
+  "R": "minecraft:spruce_stairs[facing=north,half=bottom,shape=straight]"
+ },
+ "layers": [
+  [
+   "CTTTTTTTTTC",
+   "CPPPPPPPPPC",
+   "GGGGPPPGGGG",
+   "GGGGPPPGGGG",
+   "GGGGPPPGGGG",
+   "GGGGPPPGGGG",
+   "GGGGPPPGGGG",
+   "GGGGPPPGGGG",
+   "CGGGPPPGGGC"
+  ],
+  [
+   "LTTTTTTTTTL",
+   "F.H.H.H.H.F",
+   "FS.......BF",
+   "F123...451F",
+   "F451...234F",
+   "F234...512F",
+   "F152..M341F",
+   "F.........F",
+   "LFFFFgFFFFL"
+  ],
+  [
+   "LFFFFFFFFFL",
+   "L.........L",
+   "..I.....I..",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "W.........W"
+  ],
+  [
+   "TTTTTTTTTTT",
+   "RRRRRRRRRRR",
+   "uuuuuuuuuuu",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "..........."
+  ],
+  [
+   "rrrrrrrrrrr",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "...........",
+   "..........."
+  ]
+ ]
+}
