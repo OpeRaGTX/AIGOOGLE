@@ -132,7 +132,6 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         goalSelector.addGoal(1, new io.github.operagtx.hearthholm.entity.ai.goals.OpenFenceGateGoal(this, true));
         goalSelector.addGoal(1, new SettlerRetreatGoal(this));
         goalSelector.addGoal(2, new SettlerFleeGoal(this));

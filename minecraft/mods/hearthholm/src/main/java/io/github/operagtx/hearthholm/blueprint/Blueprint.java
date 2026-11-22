@@ -189,8 +189,11 @@ public final class Blueprint {
         if (st.is(ItemTags.WOODEN_SLABS)) return ItemTags.WOODEN_SLABS;
         if (st.is(ItemTags.LOGS_THAT_BURN)) return ItemTags.LOGS_THAT_BURN;
         if (st.is(ItemTags.WOODEN_FENCES)) return ItemTags.WOODEN_FENCES;
+        if (st.is(ItemTags.FENCE_GATES)) return ItemTags.FENCE_GATES;
         if (st.is(ItemTags.WOODEN_DOORS)) return ItemTags.WOODEN_DOORS;
         if (st.is(ItemTags.WOODEN_TRAPDOORS)) return ItemTags.WOODEN_TRAPDOORS;
+        if (st.is(ItemTags.WOODEN_BUTTONS)) return ItemTags.WOODEN_BUTTONS;
+        if (st.is(ItemTags.WOODEN_PRESSURE_PLATES)) return ItemTags.WOODEN_PRESSURE_PLATES;
         return null;
     }
 

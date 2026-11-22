@@ -19,6 +19,8 @@ Always follow these rules whenever modifying the Hearthholm Minecraft mod (`mine
 
 4. **Doors, Double Doors, Fence Gates & Palisade Gates**
    - Settler movement, pathfinding, and barrier-opening goals must support ALL three: `FenceGateBlock`, `PalisadeGateBlock`, and hand-openable `DoorBlock` (including paired double doors and double palisade gates).
+   - When opening a `FenceGateBlock`, NEVER rotate its `FACING` 90° perpendicular to the fence line — ONLY flip 180° (`current == mobDir.getOpposite()`) so animal pens never get broken open.
+   - Include `ItemTags.FENCE_GATES` (and all other wooden tags) in `Blueprint.woodGroup` so blueprints never require oak-only fence gates.
    - Hostile mobs (zombies, raiders) and animals must remain strictly blocked by closed fence gates and palisade gates.
    - Guards/warriors must be able to detect surface threats right outside palisade walls/gates (without chasing cave mobs underground) and sally out through palisade gates.
 

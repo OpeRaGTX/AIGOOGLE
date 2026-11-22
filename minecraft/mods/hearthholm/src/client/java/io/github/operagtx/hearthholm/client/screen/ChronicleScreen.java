@@ -43,7 +43,16 @@ public final class ChronicleScreen extends HhScreen {
                 for (JsonElement el : arr) {
                     JsonObject o = el.getAsJsonObject();
                     List<String> grid = new ArrayList<>();
-                    for (JsonElement g : o.getAsJsonArray("grid")) grid.add(g.isJsonNull() ? null : g.getAsString());
+                    for (JsonElement g : o.getAsJsonArray("grid")) {
+                        if (g.isJsonNull()) {
+                            grid.add(null);
+                        } else if (g.isJsonArray()) {
+                            JsonArray ga = g.getAsJsonArray();
+                            grid.add(ga.isEmpty() ? null : ga.get(0).getAsString());
+                        } else {
+                            grid.add(g.getAsString());
+                        }
+                    }
                     out.add(new Entry(o.get("id").getAsString(), o.get("count").getAsInt(), o.get("kind").getAsString(),
                             o.get("w").getAsInt(), o.get("h").getAsInt(), grid));
                 }

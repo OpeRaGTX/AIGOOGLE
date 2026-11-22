@@ -89,17 +89,28 @@ public class OpenFenceGateGoal extends Goal {
         Direction facing = mob.getDirection();
         Direction left = facing.getCounterClockWise();
         Direction right = facing.getClockWise();
-        BlockPos[] checks = {
+        BlockPos[] directChecks = {
                 mobPos.relative(facing),
                 mobPos.relative(facing).above(),
                 mobPos,
-                mobPos.above(),
+                mobPos.above()
+        };
+        for (BlockPos p : directChecks) {
+            BlockPos found = checkBarrierAt(level, p, 3.6);
+            if (found != null) return found;
+        }
+        // Diagonal shoulder checks apply ONLY to DoorBlock / PalisadeGateBlock (double doors & double gates),
+        // never to FenceGateBlock, so settlers walking past an animal pen don't pop open the pen gate!
+        BlockPos[] doorShoulderChecks = {
                 mobPos.relative(facing).relative(left),
                 mobPos.relative(facing).relative(right)
         };
-        for (BlockPos p : checks) {
-            BlockPos found = checkBarrierAt(level, p, 4.5);
-            if (found != null) return found;
+        for (BlockPos p : doorShoulderChecks) {
+            BlockState st = level.getBlockState(p);
+            if (st.getBlock() instanceof DoorBlock) {
+                BlockPos found = checkBarrierAt(level, p, 4.5);
+                if (found != null) return found;
+            }
         }
         return null;
     }
@@ -148,26 +159,32 @@ public class OpenFenceGateGoal extends Goal {
         }
         Direction facing = lowerState.getValue(DoorBlock.FACING);
         DoorHingeSide hinge = lowerState.getValue(DoorBlock.HINGE);
-        // Right-hinge leaf pairs with the leaf to its counter-clockwise side; left-hinge pairs clockwise
-        Direction pairDir = (hinge == DoorHingeSide.LEFT) ? facing.getClockWise() : facing.getCounterClockWise();
-        BlockPos neighbor = lowerPos.relative(pairDir);
-        BlockState ns = level.getBlockState(neighbor);
-        if (ns.getBlock() == lowerState.getBlock()
-                && ns.hasProperty(DoorBlock.FACING) && ns.getValue(DoorBlock.FACING) == facing
-                && ns.hasProperty(DoorBlock.HINGE) && ns.getValue(DoorBlock.HINGE) != hinge
-                && (!ns.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
-                        || ns.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER)) {
-            return neighbor.immutable();
+        // Check BOTH perpendicular sides so double doors & double palisade gates always open both leaves cleanly
+        for (Direction side : new Direction[]{facing.getClockWise(), facing.getCounterClockWise()}) {
+            BlockPos neighbor = lowerPos.relative(side);
+            BlockState ns = level.getBlockState(neighbor);
+            if (ns.getBlock() == lowerState.getBlock()
+                    && ns.hasProperty(DoorBlock.FACING) && ns.getValue(DoorBlock.FACING) == facing
+                    && ns.hasProperty(DoorBlock.HINGE) && ns.getValue(DoorBlock.HINGE) != hinge
+                    && (!ns.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                            || ns.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER)) {
+                return neighbor.immutable();
+            }
         }
         return null;
     }
 
     @Override
     public boolean canContinueToUse() {
-        if (anchorPos == null || timer >= 70) return false;
+        if (anchorPos == null) return false;
+        BlockState st = mob.level().getBlockState(anchorPos);
+        boolean isFenceGate = st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES);
+        int maxTicks = isFenceGate ? 45 : 70;
+        if (timer >= maxTicks) return false;
         if (reachedBarrier) {
             double distSq = mob.position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
-            if (distSq > 4.0) return false;
+            double closeThreshold = isFenceGate ? 2.4 : 4.0;
+            if (distSq > closeThreshold) return false;
         }
         return true;
     }
@@ -236,7 +253,13 @@ public class OpenFenceGateGoal extends Goal {
 
         if (st.getBlock() instanceof FenceGateBlock || st.is(BlockTags.FENCE_GATES)) {
             if (open && st.hasProperty(FenceGateBlock.FACING)) {
-                st = st.setValue(FenceGateBlock.FACING, mob.getDirection());
+                Direction current = st.getValue(FenceGateBlock.FACING);
+                Direction mobDir = mob.getDirection();
+                // ONLY flip 180 degrees along the SAME axis (swings gate outward away from settler).
+                // NEVER rotate 90 degrees perpendicular to the fence line, or animals will escape!
+                if (current == mobDir.getOpposite()) {
+                    st = st.setValue(FenceGateBlock.FACING, mobDir);
+                }
             }
             level.setBlock(pos, st.setValue(FenceGateBlock.OPEN, open), 10);
             level.playSound(null, pos, open ? SoundEvents.FENCE_GATE_OPEN : SoundEvents.FENCE_GATE_CLOSE,

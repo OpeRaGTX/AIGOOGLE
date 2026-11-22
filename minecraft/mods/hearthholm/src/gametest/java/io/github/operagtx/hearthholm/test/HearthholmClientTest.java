@@ -55,6 +55,12 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             sp.getServer().runCommand("time set 1000");
             sp.getServer().runCommand("gamerule doDaylightCycle false");
             sp.getServer().runOnServer(HearthholmClientTest::build);
+            if (System.getenv("HH_FAST_FIXES") != null) {
+                sp.getConnection().waitForChunksRender();
+                WaveFixesVerifyTest.run(ctx, sp);
+                log("DONE");
+                return;
+            }
             sp.getServer().runOnServer(s -> {   // wave F: founding the settlement handed over the guide book
                 int books = 0;
                 var inv = player(s).getInventory();
@@ -185,8 +191,9 @@ public final class HearthholmClientTest implements FabricClientGameTest {
                     onlyHaulerStacking = System.getenv("HH_ONLY_HAULER_STACKING") != null,
                     onlySmartAi = System.getenv("HH_ONLY_SMART_AI") != null,
                     onlyBeekeeper = System.getenv("HH_ONLY_BEEKEEPER") != null,
-                    onlyBuilderHammer = System.getenv("HH_ONLY_BUILDER_HAMMER") != null;
-            boolean standalone = onlyK1 || onlyK2 || onlyL0 || onlyM1 || onlyM2 || onlyL1 || onlyL2 || onlyL3 || onlyHerder || onlyForeman || onlyQuest || onlyChestRole || onlyWolfQuest || onlyChieftain || onlyFenceTavern || onlyHaulerStacking || onlySmartAi || onlyBeekeeper || onlyBuilderHammer,
+                    onlyBuilderHammer = System.getenv("HH_ONLY_BUILDER_HAMMER") != null,
+                    onlyFixes = System.getenv("HH_ONLY_FIXES") != null;
+            boolean standalone = onlyK1 || onlyK2 || onlyL0 || onlyM1 || onlyM2 || onlyL1 || onlyL2 || onlyL3 || onlyHerder || onlyForeman || onlyQuest || onlyChestRole || onlyWolfQuest || onlyChieftain || onlyFenceTavern || onlyHaulerStacking || onlySmartAi || onlyBeekeeper || onlyBuilderHammer || onlyFixes,
                     legacyOnly = onlyD || onlyE || onlyF || onlyG || onlyH || onlyH2 || onlyH3 || onlyI1 || onlyI2 || onlyJ1 || onlyJ2 || onlyJ3,
                     anyOnly = standalone || legacyOnly;
             if (!anyOnly) {
@@ -226,6 +233,7 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             if (onlySmartAi || !anyOnly) standalone(failedWaves, "SMART_AI", () -> WaveSmartAiAndMilitaryTest.run(ctx, sp));
             if (onlyBeekeeper || !anyOnly) standalone(failedWaves, "BEEKEEPER", () -> WaveBeekeeperAndTavernTest.run(ctx, sp));
             if (onlyBuilderHammer || !anyOnly) standalone(failedWaves, "BUILDER_HAMMER", () -> WaveBuilderHammerAndToolsTest.run(ctx, sp));
+            if (onlyFixes || !anyOnly) standalone(failedWaves, "FIXES", () -> WaveFixesVerifyTest.run(ctx, sp));
             log("DONE");
             if (!failedWaves.isEmpty()) throw new AssertionError("failed waves: " + failedWaves);
         }

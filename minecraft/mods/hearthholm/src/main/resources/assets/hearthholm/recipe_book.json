@@ -464,22 +464,13 @@
     "h": 3,
     "grid": [
       "minecraft:iron_ingot",
-      [
-        "minecraft:bricks",
-        "minecraft:brick"
-      ],
+      "minecraft:bricks",
       "minecraft:iron_ingot",
       "minecraft:iron_ingot",
-      [
-        "minecraft:bricks",
-        "minecraft:brick"
-      ],
+      "minecraft:bricks",
       "minecraft:iron_ingot",
       "minecraft:iron_ingot",
-      [
-        "minecraft:bricks",
-        "minecraft:brick"
-      ],
+      "minecraft:bricks",
       "minecraft:iron_ingot"
     ]
   },

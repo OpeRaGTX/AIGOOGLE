@@ -23,6 +23,8 @@ public final class SettlerTargetGoal extends NearestAttackableTargetGoal<Mob> {
                         && settler.canDefend(target)
                         && canSenseTarget(settler, target));
         this.settler = settler;
+        // Delegate line-of-sight to canSenseTarget() so guards sense surface threats right outside palisade walls/gates
+        this.targetConditions.ignoreLineOfSight();
     }
 
     private static boolean canSenseTarget(SettlerEntity settler, LivingEntity target) {
