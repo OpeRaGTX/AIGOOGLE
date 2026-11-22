@@ -35,7 +35,6 @@ public class OpenFenceGateGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!mob.isAlive()) return false;
-        if (mob.getNavigation().isDone() && mob.getDeltaMovement().horizontalDistanceSqr() < 0.001) return false;
         BlockPos pos = findGate();
         if (pos != null) {
             this.gatePos = pos;
@@ -84,7 +83,7 @@ public class OpenFenceGateGoal extends Goal {
         if (gatePos == null || timer >= 60) return false;
         if (reachedGate) {
             double distSq = mob.position().distanceToSqr(Vec3.atCenterOf(gatePos));
-            if (distSq > 2.5) return false;
+            if (distSq > 3.5) return false;
         }
         return true;
     }

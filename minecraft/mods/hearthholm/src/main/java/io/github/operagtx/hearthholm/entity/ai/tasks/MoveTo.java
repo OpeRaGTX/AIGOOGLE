@@ -54,6 +54,12 @@ public final class MoveTo implements Task {
         if (ticks % 40 == 0) {
             if (last != null && last.distanceToSqr(s.position()) < 0.25) stuck += 40; else stuck = 0;
             last = s.position();
+            if (stuck >= 40) {
+                if (s.horizontalCollision && s.onGround()) {
+                    s.getJumpControl().jump();
+                }
+                repath = 0; // force immediate path reassessment around corner
+            }
         }
         if (stuck >= 160 || ticks > 1600) {
             return hop && s.hopNear(BlockPos.containing(target)) ? Status.DONE : Status.FAILED;

@@ -122,6 +122,7 @@ public class SettlerEntity extends PathfinderMob {
                 .add(Attributes.MOVEMENT_SPEED, 0.5)
                 .add(Attributes.ATTACK_DAMAGE, 1.5)
                 .add(Attributes.ATTACK_SPEED, 4.0)
+                .add(Attributes.STEP_HEIGHT, 1.0)
                 .add(Attributes.FOLLOW_RANGE, 32);
     }
 
