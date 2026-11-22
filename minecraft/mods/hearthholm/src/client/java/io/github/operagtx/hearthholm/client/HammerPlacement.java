@@ -184,7 +184,7 @@ public final class HammerPlacement {
         boolean holding = holdingHammer(player);
 
         // Poll keyboard arrow keys & R when holding Hammer with no screen open
-        if (holding && mc.screen == null && state != State.IDLE) {
+        if (holding && mc.gui.screen() == null && state != State.IDLE) {
             boolean up = InputConstants.isKeyDown(InputConstants.KEY_UP);
             boolean down = InputConstants.isKeyDown(InputConstants.KEY_DOWN);
             boolean left = InputConstants.isKeyDown(InputConstants.KEY_LEFT);
@@ -225,7 +225,7 @@ public final class HammerPlacement {
             if (bp != null) {
                 lastHammerGhosts = GhostPreview.showBlueprint(level, player, bp, anchorPos, facing);
                 // Keep subtle actionbar reminder visible while placing
-                if (mc.screen == null && level.getGameTime() % 30 == 0) {
+                if (mc.gui.screen() == null && level.getGameTime() % 30 == 0) {
                     if (state == State.PREVIEWING) {
                         player.sendOverlayMessage(Component.translatable("message.hearthholm.hammer_previewing", bp.label())
                                 .withStyle(ChatFormatting.GOLD));

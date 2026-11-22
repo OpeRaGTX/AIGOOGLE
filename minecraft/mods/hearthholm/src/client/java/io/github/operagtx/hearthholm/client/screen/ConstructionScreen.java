@@ -313,7 +313,7 @@ public final class ConstructionScreen extends HhScreen {
             float frac = q.total() > 0 ? (float) q.progress() / q.total() : 0f;
             bar(g, lx + 6, y + 41, lw - 138, 5, frac, q.active() ? 0xFF7FC24A : 0xFF777777);
         }
-        text(g, Component.translatable("gui.hearthholm.queue_click_hint"), lx, top + panelH - 14, DIM);
+        text(g, fit(Component.translatable("gui.hearthholm.queue_click_hint"), lw), lx, top + panelH - 14, DIM);
     }
 
     private void renderProjectDetail(GuiGraphicsExtractor g, int mx, int my) {

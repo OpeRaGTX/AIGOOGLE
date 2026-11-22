@@ -74,7 +74,7 @@ public final class BuilderJob extends SiteJob {
         return out;
     }
 
-    private @Nullable BuildProject claimQueuedProject(Settlement st) {
+    private @Nullable BuildProject claimQueuedProject(ServerLevel level, Settlement st) {
         // Pick the highest-priority active project in queue order (0 -> 1 -> 2)
         for (BuildProject p : st.buildQueue) {
             if (!p.active) continue;
@@ -82,7 +82,14 @@ public final class BuilderJob extends SiteJob {
             if (bp == null || !BlueprintLibrary.isUnlocked(bp.id(), st.tier().index(), st.civic.unlocked)) continue;
             if (p.workerId != null && !p.workerId.equals(settler.getUUID())) {
                 ResidentRecord other = st.resident(p.workerId);
-                if (other != null && other.profession.equals(settler.professionId())) continue;
+                if (other != null && other.profession.equals(settler.professionId())) {
+                    // Only keep the claim locked if that builder is alive, awake, and actually working nearby (not stranded far away)
+                    if (level.getEntity(p.workerId) instanceof SettlerEntity otherEntity
+                            && otherEntity.isAlive() && !otherEntity.isSleeping()
+                            && otherEntity.blockPosition().distSqr(p.origin) <= 40 * 40) {
+                        continue;
+                    }
+                }
             }
             // Release any previously claimed different project
             if (activeProjectId != null && !activeProjectId.equals(p.id)) {
@@ -118,7 +125,7 @@ public final class BuilderJob extends SiteJob {
 
         // 1. Priority: build from the settlement's Construction Queue (placed via Construction Hammer)
         if (st != null && !st.buildQueue.isEmpty()) {
-            BuildProject proj = claimQueuedProject(st);
+            BuildProject proj = claimQueuedProject(level, st);
             if (proj != null) {
                 Blueprint bp = proj.blueprint();
                 if (bp != null) {
