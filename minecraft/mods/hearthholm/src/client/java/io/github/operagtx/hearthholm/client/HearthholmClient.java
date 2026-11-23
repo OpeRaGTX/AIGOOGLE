@@ -33,6 +33,8 @@ public final class HearthholmClient implements ClientModInitializer {
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.TradeScreen.show(p.view())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenMasterDialog.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.MasterDialogScreen.show(p.view())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenPersonalRequest.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.PersonalRequestScreen.show(p.view())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenBoard.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.BoardScreen.show(p.view())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenTownHall.TYPE,

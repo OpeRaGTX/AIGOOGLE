@@ -140,6 +140,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.TavernMasters.tick(level, s);
             io.github.operagtx.hearthholm.threat.Threats.tick(level, s);
             Social.tickSettlement(level, s);
+            io.github.operagtx.hearthholm.social.PersonalRequests.tickSettlement(level, s);
             if (server.getTickCount() % 100 == 0) {
                 ApiaryEcology.tick(level, s);
             }

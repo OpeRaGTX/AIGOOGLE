@@ -72,7 +72,7 @@ public final class Payloads {
     }
 
     public record SettlerAction(int entityId, int action, String arg) implements CustomPacketPayload {
-        public static final int REFRESH = 0, SET_PROFESSION = 1, DISMISS = 2, PROMOTE = 3, SET_SHIFT = 4, INVENTORY = 5;
+        public static final int REFRESH = 0, SET_PROFESSION = 1, DISMISS = 2, PROMOTE = 3, SET_SHIFT = 4, INVENTORY = 5, OPEN_REQUEST = 6;
         public static final Type<SettlerAction> TYPE = new Type<>(Hearthholm.id("settler_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, SettlerAction> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, SettlerAction::entityId,
@@ -517,6 +517,26 @@ public final class Payloads {
             return new MasterAction(eid, act, sid);
         }
 
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    // ---- Personal Settler Requests ("!") -------------------------------------------------------
+
+    public record OpenPersonalRequest(Views.PersonalRequest view) implements CustomPacketPayload {
+        public static final Type<OpenPersonalRequest> TYPE = new Type<>(Hearthholm.id("open_personal_request"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenPersonalRequest> CODEC =
+                Views.PersonalRequest.CODEC.map(OpenPersonalRequest::new, OpenPersonalRequest::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Player action in a settler's personal request dialog: accept, complete, decline, or switch to settler profile. */
+    public record PersonalRequestAction(int entityId, int action) implements CustomPacketPayload {
+        public static final int ACCEPT = 0, COMPLETE = 1, DECLINE = 2, OPEN_PROFILE = 3;
+        public static final Type<PersonalRequestAction> TYPE = new Type<>(Hearthholm.id("personal_request_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, PersonalRequestAction> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, PersonalRequestAction::entityId,
+                ByteBufCodecs.VAR_INT, PersonalRequestAction::action,
+                PersonalRequestAction::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 }

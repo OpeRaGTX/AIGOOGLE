@@ -67,6 +67,11 @@ public final class SettlerScreen extends HhScreen {
                         rebuildWidgets();
                     }
                 });
+        if (view.hasRequest()) {
+            Button reqBtn = button(fitLabel(Component.translatable("gui.hearthholm.request.open_btn"), 70),
+                    left + panelW - 84, top + 6, 76, 14, b -> send(Payloads.SettlerAction.OPEN_REQUEST, ""));
+            reqBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.request.open_tip")));
+        }
         if (view.fighter()) {
             Component shift = Component.translatable("gui.hearthholm.shift", Component.translatable("option.hearthholm.shift." + SHIFTS[Math.floorMod(view.shift(), 4)]));
             Button sb = button(fitLabel(shift, 104), left + 178, top + 85, 112, 14, b -> send(Payloads.SettlerAction.SET_SHIFT, Integer.toString((view.shift() + 1) % 4)));
@@ -107,7 +112,19 @@ public final class SettlerScreen extends HhScreen {
         inset(g, x, y, 44, 44);
         face(g, view.profile().appearance(), view.profession(), x + 2, y + 2, 40);
         Profession p = Professions.get(view.profession());
-        fitText(g, view.profile().fullName(), x + 52, y + 2, rightEdge - x - 52, view.profile().legendary() ? 0xFFFFD35A : TITLE, mx, my);
+        boolean devoted = view.profile().hasTrait(io.github.operagtx.hearthholm.core.Traits.DEVOTED_ID);
+        int nameMaxW = rightEdge - x - 52 - (view.hasRequest() ? 80 : 0);
+        int nameX = x + 52;
+        if (devoted) {
+            g.text(font, "♥", nameX, y + 2, 0xFFFF8A7A, false);
+            if (inside(mx, my, nameX, y + 1, 9, 10)) {
+                io.github.operagtx.hearthholm.core.Traits.REGISTRY.get(io.github.operagtx.hearthholm.core.Traits.DEVOTED_ID)
+                        .ifPresent(dt -> g.setTooltipForNextFrame(font, dt.label().copy().append(" — ").append(dt.description()), mx, my));
+            }
+            nameX += 9;
+            nameMaxW -= 9;
+        }
+        fitText(g, view.profile().fullName(), nameX, y + 2, nameMaxW, view.profile().legendary() ? 0xFFFFD35A : TITLE, mx, my);
         // row 2: profession + level on the left, status on the right (own columns, never overlapping)
         int colR = x + 190;
         fitText(g, p.label().copy().append(" · ").append(Component.translatable("gui.hearthholm.level", view.level())),
@@ -148,17 +165,39 @@ public final class SettlerScreen extends HhScreen {
             bar(g, x + 82, sy + 1, 50, 6, view.profile().stat(st) / 10f, 0xFF8BB0D8);
             text(g, String.valueOf(view.profile().stat(st)), x + 136, sy, TEXT);
         }
-        // traits: one row below the stats (the rest is cut with an ellipsis and listed in the tooltips)
-        sy += 13;
+        // traits: show "Devoted" first with warm highlight, fit cleanly below stats with tooltip for any overflow
+        sy += 11;
         int tx = x;
-        for (Trait t : view.profile().traitList()) {
-            int troom = x + colW - tx;
-            if (troom < 20) { text(g, "…", x + colW - 6, sy, WARN); break; }
-            String name = fit(t.label(), troom);
+        int traitLimit = x + colW + 8;
+        List<Trait> orderedTraits = new ArrayList<>(view.profile().traitList());
+        orderedTraits.sort((a, b) -> Boolean.compare(
+                io.github.operagtx.hearthholm.core.Traits.DEVOTED_ID.equals(b.id()),
+                io.github.operagtx.hearthholm.core.Traits.DEVOTED_ID.equals(a.id())));
+        List<Trait> hidden = new ArrayList<>();
+        for (Trait t : orderedTraits) {
+            boolean isDev = io.github.operagtx.hearthholm.core.Traits.DEVOTED_ID.equals(t.id());
+            Component disp = isDev ? Component.literal("♥ ").append(t.label()) : t.label();
+            int troom = traitLimit - tx;
+            if (troom < 22) {
+                hidden.add(t);
+                continue;
+            }
+            String name = fit(disp, troom);
             int w = font.width(name);
-            text(g, name, tx, sy, WARN);
+            text(g, name, tx, sy, isDev ? 0xFFFF9A76 : WARN);
             if (inside(mx, my, tx, sy - 1, w, 10)) g.setTooltipForNextFrame(font, t.description(), mx, my);
-            tx += w + 8;
+            tx += w + 6;
+        }
+        if (!hidden.isEmpty()) {
+            text(g, "…", traitLimit - 6, sy, WARN);
+            if (inside(mx, my, traitLimit - 8, sy - 1, 10, 10)) {
+                net.minecraft.network.chat.MutableComponent tip = Component.empty();
+                for (int k = 0; k < hidden.size(); k++) {
+                    if (k > 0) tip.append(Component.literal(", "));
+                    tip.append(hidden.get(k).label());
+                }
+                g.setTooltipForNextFrame(font, tip, mx, my);
+            }
         }
 
         // needs + mood breakdown (right column)

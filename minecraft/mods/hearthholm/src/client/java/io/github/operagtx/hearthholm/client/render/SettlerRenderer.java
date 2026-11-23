@@ -45,13 +45,14 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         state.hairVolume = ap.female() && ap.headwear() == 0 ? 1.1f : 1f;
         state.texture = SettlerTextures.get(look, entity.professionId());
         state.bubble = entity.hasBubble() ? entity.bubble() : null;
+        state.requestBadge = entity.requestBadge();
         if (entity.isUsingItem() && entity.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
             // archers drawing the bow
             if (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) state.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
             else state.leftArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
         }
-        // vanilla only fills the name-tag anchor for the entity under the crosshair; bubbles need it for everyone
-        if (state.bubble != null && state.nameTagAttachment == null) {
+        // vanilla only fills the name-tag anchor for the entity under the crosshair; bubbles and "!" need it for everyone
+        if ((state.bubble != null || state.requestBadge > 0) && state.nameTagAttachment == null) {
             state.nameTagAttachment = entity.getAttachments().getNullable(net.minecraft.world.entity.EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTick));
         }
     }
@@ -90,6 +91,22 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         pose.popPose();
     }
 
+    /** Floating animated "!" (or green "✔!" when ready) above a resident with a personal request. */
+    private void submitRequestBadge(SettlerRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        var at = state.nameTagAttachment;
+        int bubbleRows = state.bubble != null ? wrap(state.bubble.getString(), 18).size() : 0;
+        double bob = Math.sin(state.ageInTicks * 0.14) * 0.06;
+        double extraY = bubbleRows > 0 ? (0.36 + bubbleRows * 0.19 + bob) : (0.36 + bob);
+        net.minecraft.network.chat.Component badge = state.requestBadge >= 2
+                ? net.minecraft.network.chat.Component.literal("✔!").withStyle(net.minecraft.ChatFormatting.GREEN, net.minecraft.ChatFormatting.BOLD)
+                : net.minecraft.network.chat.Component.literal("!").withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD);
+        pose.pushPose();
+        pose.translate(at.x, at.y + extraY, at.z);
+        pose.scale(1.55f, 1.55f, 1.55f);
+        collector.submitNameTag(pose, net.minecraft.world.phys.Vec3.ZERO, 0, badge, !state.isDiscrete, state.lightCoords, camera);
+        pose.popPose();
+    }
+
     @Override
     public Identifier getTextureLocation(SettlerRenderState state) {
         return state.texture;
@@ -101,6 +118,9 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         super.submit(state, pose, collector, camera);
         if (state.bubble != null && state.nameTagAttachment != null && state.distanceToCameraSq < 24 * 24 && !state.isInvisible) {
             submitBubble(state, pose, collector, camera);
+        }
+        if (state.requestBadge > 0 && state.nameTagAttachment != null && state.distanceToCameraSq < 36 * 36 && !state.isInvisible) {
+            submitRequestBadge(state, pose, collector, camera);
         }
     }
 }

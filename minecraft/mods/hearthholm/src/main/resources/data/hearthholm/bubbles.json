@@ -56,5 +56,8 @@
  "trait_nimble": 4,
  "trait_sturdy": 4,
  "trait_lucky": 4,
- "trait_night_owl": 4
+ "trait_night_owl": 4,
+ "trait_devoted": 4,
+ "greet_devoted": 4,
+ "request_hint": 4
 }

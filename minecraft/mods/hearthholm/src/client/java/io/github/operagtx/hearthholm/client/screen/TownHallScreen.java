@@ -339,7 +339,22 @@ public final class TownHallScreen extends HhScreen {
             boolean hover = inside(mx, my, left + 8, y, panelW - 16, 20);
             g.fill(left + 8, y, left + panelW - 8, y + 20, hover ? 0xFF3A2D20 : BG2);
             face(g, r.profile().appearance(), r.profession(), left + 11, y + 2, 16);
-            text(g, fit(r.profile().listName(), 92), left + 32, y + 2, TEXT);
+            boolean devoted = r.profile().hasTrait(io.github.operagtx.hearthholm.core.Traits.DEVOTED_ID);
+            if (r.hasRequest()) {
+                g.outline(left + 10, y + 1, 18, 18, 0xFFFFD35A);
+            }
+            int nameX = left + 32;
+            int nameW = 92;
+            if (r.hasRequest()) {
+                g.text(font, "!", nameX, y + 2, 0xFFFFD35A, false);
+                nameX += 7;
+                nameW -= 7;
+            } else if (devoted) {
+                g.text(font, "♥", nameX, y + 2, 0xFFFF8A7A, false);
+                nameX += 8;
+                nameW -= 8;
+            }
+            text(g, fit(r.profile().listName(), nameW), nameX, y + 2, r.hasRequest() ? 0xFFFFE596 : TEXT);
             Profession p = Professions.get(r.profession());
             g.text(font, fit(p.label().copy().append(" " + "I".repeat(Math.max(1, r.level()))), 92), left + 32, y + 11, 0xFF000000 | p.color(), false);
             g.text(font, moodFace(r.mood()) + " " + r.mood(), left + 128, y + 6, moodColor(r.mood()), false);
@@ -349,7 +364,12 @@ public final class TownHallScreen extends HhScreen {
             if (!r.bed()) g.text(font, "⚑", left + 224, y + 6, BAD, false);
             String status = font.plainSubstrByWidth(r.status().getString(), panelW - 242);
             text(g, status, left + 234, y + 6, DIM);
-            if (hover) g.setTooltipForNextFrame(font, r.status(), mx, my);
+            if (hover) {
+                Component tip = r.hasRequest()
+                        ? Component.translatable("gui.hearthholm.request.townhall_tip").append(" · ").append(r.status())
+                        : (devoted ? Component.translatable("gui.hearthholm.devoted_tip").append(" · ").append(r.status()) : r.status());
+                g.setTooltipForNextFrame(font, tip, mx, my);
+            }
         }
         if (list.size() > rows()) {
             text(g, (scroll + 1) + "-" + Math.min(list.size(), scroll + rows()) + " / " + list.size(), left + panelW - 60, top + panelH - 18, DIM);

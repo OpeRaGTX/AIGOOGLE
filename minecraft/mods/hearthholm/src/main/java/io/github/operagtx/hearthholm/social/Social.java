@@ -70,10 +70,12 @@ public final class Social {
     private static String choose(SettlerEntity e, ServerLevel sl, ServerPlayer near, RandomSource r) {
         Settlement s = e.settlement();
         long now = sl.getGameTime();
-        if (s != null && near.getUUID().equals(s.owner) && near.distanceToSqr(e) < 49 && now >= e.greetedUntil()) {
+        if (s != null && SettlementService.isOwnerOrCoOwner(s, near.getUUID()) && near.distanceToSqr(e) < 49 && now >= e.greetedUntil()) {
             e.setGreetedUntil(now + 6000);
+            if (e.hasTrait("devoted") && BubbleLines.count("greet_devoted") > 0 && r.nextFloat() < 0.75f) return "greet_devoted";
             return "greet";
         }
+        if (e.hasPersonalRequest() && r.nextFloat() < 0.35f && BubbleLines.count("request_hint") > 0) return "request_hint";
         if (e.food() < 8) return "hungry";
         if (s != null && e.bed() == null && r.nextFloat() < 0.6f) return "no_bed";
         if (s != null && Festival.active(sl, s)) return "festival";

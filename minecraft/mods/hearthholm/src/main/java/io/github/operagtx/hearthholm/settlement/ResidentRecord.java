@@ -29,8 +29,9 @@ public final class ResidentRecord {
             BlockPos.CODEC.optionalFieldOf("pos", BlockPos.ZERO).forGetter(r -> r.lastPos),
             Codec.INT.optionalFieldOf("level", 1).forGetter(r -> r.level),
             Codec.INT.optionalFieldOf("hp", 20).forGetter(r -> r.hp),
-            Codec.INT.optionalFieldOf("maxhp", 20).forGetter(r -> r.maxHp)
-    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp) -> {
+            Codec.INT.optionalFieldOf("maxhp", 20).forGetter(r -> r.maxHp),
+            Codec.BOOL.optionalFieldOf("has_request", false).forGetter(r -> r.hasRequest)
+    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest) -> {
         ResidentRecord r = new ResidentRecord(uuid, profile);
         r.profession = prof;
         r.mood = mood;
@@ -41,6 +42,7 @@ public final class ResidentRecord {
         r.level = level;
         r.hp = hp;
         r.maxHp = maxHp;
+        r.hasRequest = hasRequest;
         return r;
     }));
 
@@ -54,6 +56,7 @@ public final class ResidentRecord {
     public BlockPos lastPos = BlockPos.ZERO;
     public int level = 1;
     public int hp = 20, maxHp = 20;
+    public boolean hasRequest;
 
     public ResidentRecord(UUID uuid, SettlerProfile profile) {
         this.uuid = uuid;

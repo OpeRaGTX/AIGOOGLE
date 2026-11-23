@@ -11,4 +11,6 @@ public class SettlerRenderState extends HumanoidRenderState {
     public float skirtFlare = 1f, hairVolume = 1f;
     /** Speech bubble text (null when silent) and whether it is a legendary settler (gold text). */
     public net.minecraft.network.chat.Component bubble;
+    /** Personal request overhead marker: 0 = none, 1 = golden "!", 2 = green "✔!". */
+    public int requestBadge;
 }

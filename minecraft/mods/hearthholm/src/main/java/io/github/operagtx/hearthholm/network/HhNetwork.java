@@ -32,6 +32,7 @@ public final class HhNetwork {
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenConstructionMenu.TYPE, Payloads.OpenConstructionMenu.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.BuildQueueSync.TYPE, Payloads.BuildQueueSync.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenMasterDialog.TYPE, Payloads.OpenMasterDialog.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenPersonalRequest.TYPE, Payloads.OpenPersonalRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneMapRequest.TYPE, Payloads.ZoneMapRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneEdit.TYPE, Payloads.ZoneEdit.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.QuestAction.TYPE, Payloads.QuestAction.CODEC);
@@ -41,6 +42,9 @@ public final class HhNetwork {
         PayloadTypeRegistry.serverboundPlay().register(Payloads.BuildQueueAction.TYPE, Payloads.BuildQueueAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.OpenConstructionRequest.TYPE, Payloads.OpenConstructionRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.MasterAction.TYPE, Payloads.MasterAction.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.PersonalRequestAction.TYPE, Payloads.PersonalRequestAction.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.PersonalRequestAction.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.social.PersonalRequests.handleAction(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.MasterAction.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.TavernMasters.handleAction(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.TavernOrderAction.TYPE,

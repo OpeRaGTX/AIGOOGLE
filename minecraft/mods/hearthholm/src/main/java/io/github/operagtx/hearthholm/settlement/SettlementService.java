@@ -258,7 +258,7 @@ public final class SettlementService {
         List<Container> storage = Storage.resolve(level, s.storagePositions());
         List<Views.Resident> people = new ArrayList<>();
         for (ResidentRecord r : s.residents) {
-            people.add(new Views.Resident(r.uuid, r.profile, r.profession, r.mood, r.food, r.status, r.bed != null, r.level, r.hp, r.maxHp));
+            people.add(new Views.Resident(r.uuid, r.profile, r.profession, r.mood, r.food, r.status, r.bed != null, r.level, r.hp, r.maxHp, r.hasRequest));
         }
         List<Views.Building> buildings = new ArrayList<>();
         for (BuildingRecord b : s.buildings) {
@@ -1050,6 +1050,10 @@ public final class SettlementService {
             ));
             return;
         }
+        if (e.hasPersonalRequest()) {
+            io.github.operagtx.hearthholm.social.PersonalRequests.openDialog(player, e);
+            return;
+        }
         openSettler(player, e);
     }
 
@@ -1196,7 +1200,7 @@ public final class SettlementService {
                 e.moodEntries(), e.status(), lvl, e.xp(prof), next, inv, equipment, e.bed() != null,
                 s == null ? Component.empty() : s.displayName(),
                 relationName(s, friend), friend == null ? 0 : friend.getValue(), relationName(s, rival), rival == null ? 0 : rival.getValue(), canPromote(e),
-                Math.round(e.getHealth()), Math.round(e.getMaxHealth()), e.shift(), e.isOnDuty(), e.isCombatant());
+                Math.round(e.getHealth()), Math.round(e.getMaxHealth()), e.shift(), e.isOnDuty(), e.isCombatant(), e.hasPersonalRequest());
         ServerPlayNetworking.send(player, new Payloads.OpenSettler(v));
     }
 
@@ -1217,6 +1221,10 @@ public final class SettlementService {
             case Payloads.SettlerAction.PROMOTE -> promote(player, e, s);
             case Payloads.SettlerAction.INVENTORY -> {
                 openInventory(player, e);
+                return;
+            }
+            case Payloads.SettlerAction.OPEN_REQUEST -> {
+                io.github.operagtx.hearthholm.social.PersonalRequests.openDialog(player, e);
                 return;
             }
             case Payloads.SettlerAction.SET_SHIFT -> {

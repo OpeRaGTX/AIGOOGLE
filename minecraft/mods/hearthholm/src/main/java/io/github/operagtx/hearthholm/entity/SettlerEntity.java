@@ -63,6 +63,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> DATA_NAME = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Component> DATA_STATUS = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.COMPONENT);
     private static final EntityDataAccessor<Component> DATA_BUBBLE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.COMPONENT);
+    /** 0 = no personal request, 1 = golden "!" (active request), 2 = green "✔" (block request ready to turn in). */
+    private static final EntityDataAccessor<Integer> DATA_REQUEST_BADGE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
     private static final Codec<Map<String, Integer>> AFFINITY_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     private static final Codec<Map<String, Integer>> XP_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     public static final int[] LEVEL_XP = io.github.operagtx.hearthholm.core.Balance.LEVEL_XP;   // wave I1: one curve for all professions, tunable
@@ -107,6 +109,8 @@ public class SettlerEntity extends PathfinderMob {
     private long postShiftAt = -1000;
     private @Nullable net.minecraft.server.level.ServerPlayer questPlayerTarget;
     private @Nullable String questApproachingId;
+    private @Nullable io.github.operagtx.hearthholm.social.PersonalRequest personalRequest;
+    private long nextPersonalRequestTick;
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -154,6 +158,7 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(DATA_PROFESSION, Professions.UNEMPLOYED_ID.toString());
         builder.define(DATA_STATUS, Component.empty());
         builder.define(DATA_BUBBLE, Component.empty());
+        builder.define(DATA_REQUEST_BADGE, 0);
     }
 
     // ---- identity -------------------------------------------------------------------------
@@ -226,6 +231,47 @@ public class SettlerEntity extends PathfinderMob {
     public void clearQuestApproach() {
         this.questPlayerTarget = null;
         this.questApproachingId = null;
+    }
+
+    // ---- personal requests ("!") ------------------------------------------------------------
+
+    public @Nullable io.github.operagtx.hearthholm.social.PersonalRequest personalRequest() { return personalRequest; }
+    public boolean hasPersonalRequest() { return personalRequest != null; }
+    public int requestBadge() { return entityData.get(DATA_REQUEST_BADGE); }
+    public long nextPersonalRequestTick() { return nextPersonalRequestTick; }
+
+    public void setPersonalRequest(@Nullable io.github.operagtx.hearthholm.social.PersonalRequest req) {
+        this.personalRequest = req;
+        entityData.set(DATA_REQUEST_BADGE, req == null ? 0 : (req.isReady() ? 2 : 1));
+        syncRecord();
+    }
+
+    public void clearPersonalRequest(long cooldownUntil) {
+        this.personalRequest = null;
+        if (cooldownUntil > this.nextPersonalRequestTick) this.nextPersonalRequestTick = cooldownUntil;
+        entityData.set(DATA_REQUEST_BADGE, 0);
+        syncRecord();
+    }
+
+    /**
+     * Grants the permanent "Devoted" trait, +1 to a fitting stat, bonus XP, and a warm mood thought
+     * after the player fulfills this settler's personal request.
+     */
+    public void applyPersonalRequestReward(io.github.operagtx.hearthholm.core.Stat statToBoost, int bonusXp) {
+        List<Integer> updated = new ArrayList<>();
+        for (io.github.operagtx.hearthholm.core.Stat st : io.github.operagtx.hearthholm.core.Stat.values()) {
+            int val = profile.stat(st);
+            if (st == statToBoost) val = Math.min(10, val + 1);
+            updated.add(val);
+        }
+        this.profile = profile.withStats(updated).withTrait(io.github.operagtx.hearthholm.core.Traits.DEVOTED_ID);
+        if (bonusXp > 0) addXp(bonusXp);
+        refreshCombatStats();
+        refreshName();
+        addThought("personal_helped", io.github.operagtx.hearthholm.core.Balance.MOOD_PERSONAL_HELPED, 48000);
+        updateMood(true);
+        syncRecord();
+        SettlementService.markDirty(this);
     }
 
     public int sayCooldown() { return sayCooldown; }
@@ -302,6 +348,12 @@ public class SettlerEntity extends PathfinderMob {
         if (p.id().equals(professionId())) return;
         brain.onProfessionChanged();
         entityData.set(DATA_PROFESSION, p.id().toString());
+        if (personalRequest != null) {
+            var spec = io.github.operagtx.hearthholm.social.PersonalRequestCatalog.byId(personalRequest.id());
+            if (spec == null || !spec.matchesProfession(p.id())) {
+                clearPersonalRequest(0);
+            }
+        }
         refreshCombatStats();
         refreshName();
         syncRecord();
@@ -492,6 +544,7 @@ public class SettlerEntity extends PathfinderMob {
             if (isKnight()) { hp += 24; atk += io.github.operagtx.hearthholm.core.Balance.KNIGHT_DMG_BONUS_PCT / 100.0; armor += 3; toughness += 2; }
             hp = hp * role.hpPercent() / 100f;   // wave L1: guard 100%, warrior 90%, archer 81% of the guard's health
         }
+        if (hasTrait("devoted")) atk += 0.5;
         var maxHp = Objects.requireNonNull(getAttribute(Attributes.MAX_HEALTH));
         float old = getMaxHealth();
         if (Math.abs(maxHp.getBaseValue() - hp) > 0.01) {
@@ -708,6 +761,7 @@ public class SettlerEntity extends PathfinderMob {
         r.level = level(professionId());
         r.hp = Math.round(getHealth());
         r.maxHp = Math.round(getMaxHealth());
+        r.hasRequest = personalRequest != null;
     }
 
     /**
@@ -1075,12 +1129,13 @@ public class SettlerEntity extends PathfinderMob {
         mood += Mth.clamp(target - mood, -8f, 8f);
 
         if (mood <= -40) {
-            unhappyTicks += 600;
+            boolean devoted = hasTrait("devoted");
+            unhappyTicks += devoted ? 300 : 600;
             if (!warnedUnhappy && unhappyTicks >= 24000) {
                 warnedUnhappy = true;
                 SettlementService.notifyOwner(this, Component.translatable("message.hearthholm.unhappy", getName()).withStyle(ChatFormatting.GOLD));
             }
-            if (unhappyTicks >= 72000) leave(Component.translatable("message.hearthholm.left_unhappy", getName()));
+            if (!devoted && unhappyTicks >= 72000) leave(Component.translatable("message.hearthholm.left_unhappy", getName()));
         } else {
             unhappyTicks = Math.max(0, unhappyTicks - 1200);
             if (unhappyTicks == 0) warnedUnhappy = false;
@@ -1325,6 +1380,8 @@ public class SettlerEntity extends PathfinderMob {
         out.putLong("LastChatDay", lastChatDay);
         out.store("Xp", XP_CODEC, Map.copyOf(xp));
         out.putInt("Shift", shift);
+        out.storeNullable("PersonalRequest", io.github.operagtx.hearthholm.social.PersonalRequest.CODEC, personalRequest);
+        out.putLong("NextPersonalRequest", nextPersonalRequestTick);
         inventory.storeAsItemList(out.list("Inventory", ItemStack.CODEC));
     }
 
@@ -1354,6 +1411,9 @@ public class SettlerEntity extends PathfinderMob {
         xp.clear();
         in.read("Xp", XP_CODEC).ifPresent(xp::putAll);
         shift = in.getIntOr("Shift", SHIFT_POST);
+        personalRequest = in.read("PersonalRequest", io.github.operagtx.hearthholm.social.PersonalRequest.CODEC).orElse(null);
+        nextPersonalRequestTick = in.getLongOr("NextPersonalRequest", 0L);
+        entityData.set(DATA_REQUEST_BADGE, personalRequest == null ? 0 : (personalRequest.isReady() ? 2 : 1));
         inventory.fromItemList(in.listOrEmpty("Inventory", ItemStack.CODEC));
         refreshCombatStats();
         refreshName();

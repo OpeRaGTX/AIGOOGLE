@@ -20,6 +20,8 @@ public final class Traits {
     }
 
     public static final Identifier LIFELONG_GRATITUDE_ID = Hearthholm.id("lifelong_gratitude");
+    /** Earned permanently by fulfilling a settler's personal request ("!"). Never rolled randomly at hiring. */
+    public static final Identifier DEVOTED_ID = Hearthholm.id("devoted");
 
     public static void bootstrap() {
         //   id            group      work  hunger mood combat move  luck fearless hp
@@ -36,6 +38,7 @@ public final class Traits {
         add("lucky", "", 1f, 1f, 3, 1f, 1f, 2, false, 0);
         add("night_owl", "", 1f, 1f, 0, 1f, 1f, 0, false, 0);
         add("lifelong_gratitude", "gratitude", 1.15f, 0.9f, 20, 1.1f, 1.05f, 2, false, 4);
+        add("devoted", "devotion", 1.10f, 0.95f, 10, 1.08f, 1.03f, 1, false, 2);
     }
 
     /** Rolls 1-2 non-conflicting traits. */
@@ -46,7 +49,7 @@ public final class Traits {
     /** Rolls exactly {@code count} non-conflicting traits (as far as the pool allows). */
     public static List<Identifier> roll(RandomSource random, int count) {
         List<Trait> pool = new ArrayList<>(REGISTRY.values());
-        pool.removeIf(t -> LIFELONG_GRATITUDE_ID.equals(t.id()));
+        pool.removeIf(t -> LIFELONG_GRATITUDE_ID.equals(t.id()) || DEVOTED_ID.equals(t.id()));
         List<Identifier> picked = new ArrayList<>();
         List<String> groups = new ArrayList<>();
         for (int i = 0; i < 80 && picked.size() < count && !pool.isEmpty(); i++) {

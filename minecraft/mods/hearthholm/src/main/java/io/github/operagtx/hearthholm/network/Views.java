@@ -21,7 +21,7 @@ public final class Views {
     private static final StreamCodec<RegistryFriendlyByteBuf, Component> COMP = ComponentSerialization.TRUSTED_STREAM_CODEC;
 
     public record Resident(UUID id, SettlerProfile profile, Identifier profession, int mood, int food,
-                           Component status, boolean bed, int level, int hp, int maxHp) {
+                           Component status, boolean bed, int level, int hp, int maxHp, boolean hasRequest) {
         static void write(RegistryFriendlyByteBuf b, Resident r) {
             UUIDUtil.STREAM_CODEC.encode(b, r.id);
             SettlerProfile.STREAM_CODEC.encode(b, r.profile);
@@ -33,11 +33,13 @@ public final class Views {
             b.writeVarInt(r.level);
             b.writeVarInt(r.hp);
             b.writeVarInt(r.maxHp);
+            b.writeBoolean(r.hasRequest);
         }
 
         static Resident read(RegistryFriendlyByteBuf b) {
             return new Resident(UUIDUtil.STREAM_CODEC.decode(b), SettlerProfile.STREAM_CODEC.decode(b),
-                    Identifier.STREAM_CODEC.decode(b), b.readVarInt(), b.readVarInt(), COMP.decode(b), b.readBoolean(), b.readVarInt(), b.readVarInt(), b.readVarInt());
+                    Identifier.STREAM_CODEC.decode(b), b.readVarInt(), b.readVarInt(), COMP.decode(b), b.readBoolean(),
+                    b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean());
         }
     }
 
@@ -125,7 +127,8 @@ public final class Views {
     public record Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
                           List<MoodEntry> moods, Component status, int level, int xp, int nextXp,
                           List<ItemStack> inventory, List<ItemStack> equipment, boolean bed, Component settlement,
-                          Component friend, int friendValue, Component rival, int rivalValue, boolean promotable, int hp, int maxHp, int shift, boolean onDuty, boolean fighter) {
+                          Component friend, int friendValue, Component rival, int rivalValue, boolean promotable,
+                          int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settler> CODEC = StreamCodec.of(Settler::write, Settler::read);
 
         static void write(RegistryFriendlyByteBuf b, Settler v) {
@@ -154,6 +157,7 @@ public final class Views {
             b.writeVarInt(v.shift);
             b.writeBoolean(v.onDuty);
             b.writeBoolean(v.fighter);
+            b.writeBoolean(v.hasRequest);
         }
 
         static Settler read(RegistryFriendlyByteBuf b) {
@@ -169,7 +173,7 @@ public final class Views {
             List<ItemStack> eq = ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b);
             return new Settler(id, p, prof, food, mood, moods, status, level, xp, next, inv, eq, b.readBoolean(), COMP.decode(b),
                     COMP.decode(b), b.readVarInt(), COMP.decode(b), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(),
-                    b.readVarInt(), b.readBoolean(), b.readBoolean());
+                    b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readBoolean());
         }
     }
 
@@ -460,6 +464,89 @@ public final class Views {
             boolean openQ = b.readBoolean();
             BlockPos stake = b.readBoolean() ? b.readBlockPos() : null;
             return new ConstructionMenu(name, tier, unlocked, bpStocks, queue, openQ, stake);
+        }
+    }
+
+    // ---- Personal Settler Requests ("!") -------------------------------------------------------
+
+    /** Snapshot sent to open the heartfelt personal request dialog for a resident. */
+    public record PersonalRequest(
+            int entityId,
+            String requestId,
+            int state,
+            int kind,
+            Component settlerName,
+            Identifier profession,
+            int look,
+            boolean devoted,
+            Component title,
+            Component speech,
+            Component taskDesc,
+            ItemStack iconStack,
+            int needCount,
+            int haveCount,
+            boolean blockReady,
+            BlockPos anchorPos,
+            ItemStack rewardGift,
+            Component rewardStat,
+            int rewardXp,
+            int rewardRenown
+    ) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, PersonalRequest> CODEC =
+                StreamCodec.of(PersonalRequest::write, PersonalRequest::read);
+
+        public boolean canComplete() {
+            return kind == io.github.operagtx.hearthholm.social.PersonalRequestCatalog.KIND_PLACE_BLOCK
+                    ? blockReady
+                    : haveCount >= needCount;
+        }
+
+        static void write(RegistryFriendlyByteBuf b, PersonalRequest v) {
+            b.writeVarInt(v.entityId);
+            b.writeUtf(v.requestId, 64);
+            b.writeVarInt(v.state);
+            b.writeVarInt(v.kind);
+            COMP.encode(b, v.settlerName);
+            Identifier.STREAM_CODEC.encode(b, v.profession);
+            b.writeInt(v.look);
+            b.writeBoolean(v.devoted);
+            COMP.encode(b, v.title);
+            COMP.encode(b, v.speech);
+            COMP.encode(b, v.taskDesc);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(b, v.iconStack);
+            b.writeVarInt(v.needCount);
+            b.writeVarInt(v.haveCount);
+            b.writeBoolean(v.blockReady);
+            b.writeBlockPos(v.anchorPos);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(b, v.rewardGift);
+            COMP.encode(b, v.rewardStat);
+            b.writeVarInt(v.rewardXp);
+            b.writeVarInt(v.rewardRenown);
+        }
+
+        static PersonalRequest read(RegistryFriendlyByteBuf b) {
+            return new PersonalRequest(
+                    b.readVarInt(),
+                    b.readUtf(64),
+                    b.readVarInt(),
+                    b.readVarInt(),
+                    COMP.decode(b),
+                    Identifier.STREAM_CODEC.decode(b),
+                    b.readInt(),
+                    b.readBoolean(),
+                    COMP.decode(b),
+                    COMP.decode(b),
+                    COMP.decode(b),
+                    ItemStack.OPTIONAL_STREAM_CODEC.decode(b),
+                    b.readVarInt(),
+                    b.readVarInt(),
+                    b.readBoolean(),
+                    b.readBlockPos(),
+                    ItemStack.OPTIONAL_STREAM_CODEC.decode(b),
+                    COMP.decode(b),
+                    b.readVarInt(),
+                    b.readVarInt()
+            );
         }
     }
 }
