@@ -406,6 +406,9 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        if (!level().isClientSide() && isCavalryMounted()) {
+            io.github.operagtx.hearthholm.combat.Cavalry.tickMounted(this);
+        }
         if (!level().isClientSide() && inventoryViewer != null && isInventoryOpen()
                 && level() instanceof ServerLevel sl && sl.getPlayerByUUID(inventoryViewer) instanceof Player p) {
             getNavigation().stop();
@@ -590,9 +593,12 @@ public class SettlerEntity extends PathfinderMob {
     /** Once a second: slow natural healing (fast in a barracks), salves, the knight's taunt, "comrades" mood. */
     private void tickMilitary(ServerLevel sl) {
         long now = sl.getGameTime();
-        // wave L1: a cavalryman gets off his horse when the shift is over, when he retreats, sleeps, or is no cavalryman any more
+        // wave L1: a cavalryman gets off his horse when the shift is over (unless on raid alarm or in a war-horn party), when he retreats, sleeps, or is no cavalryman any more
+        Settlement stNow = settlement();
+        boolean emergency = inParty() || (stNow != null && (stNow.alarm || stNow.rift.open()));
         if (isPassenger() && io.github.operagtx.hearthholm.combat.Cavalry.mountOf(this) != null
-                && (isRetreating() || isSleeping() || !professionId().equals(Professions.CAVALRYMAN_ID) || (!isWorkTime() && getTarget() == null)))
+                && (isRetreating() || isSleeping() || !professionId().equals(Professions.CAVALRYMAN_ID)
+                    || (!isWorkTime() && getTarget() == null && !emergency)))
             io.github.operagtx.hearthholm.combat.Cavalry.dismount(this);
         boolean barracks = isCombatant() && inBarracks();
         if (getHealth() < getMaxHealth() && food > 4 && now - lastHurt > 100) heal(barracks ? 1.25f : 0.25f);
@@ -1076,6 +1082,67 @@ public class SettlerEntity extends PathfinderMob {
     public boolean canReach(BlockPos pos, double eyeDistance, double maxDy) {
         return getEyePosition().distanceToSqr(Vec3.atCenterOf(pos)) <= eyeDistance * eyeDistance
                 && Math.abs(pos.getY() + 0.5 - getY()) <= maxDy;
+    }
+
+    /**
+     * Extended construction reach for builders placing/clearing high roofs, gables, chimneys and upper stories
+     * from beside the structure without circling the building. Other professions keep standard {@link #canReach(BlockPos)}.
+     */
+    public boolean canReachForBuild(BlockPos pos) {
+        if (!professionId().equals(Professions.BUILDER.id())) return canReach(pos);
+        double dx = pos.getX() + 0.5 - getX();
+        double dz = pos.getZ() + 0.5 - getZ();
+        double dy = Math.abs(pos.getY() + 0.5 - getY());
+        double maxH = io.github.operagtx.hearthholm.core.Balance.BUILDER_REACH_HORIZONTAL_X10 / 10.0;
+        double maxV = io.github.operagtx.hearthholm.core.Balance.BUILDER_REACH_VERTICAL_X10 / 10.0;
+        return (dx * dx + dz * dz) <= maxH * maxH && dy <= maxV;
+    }
+
+    /**
+     * Builder-only scaffold/roof hop fallback used when an elevated target block (e.g. a tall tower peak or
+     * enclosed ridge) is still outside {@link #canReachForBuild(BlockPos)} after walking toward its footprint.
+     */
+    public boolean hopNearBuild(BlockPos target) {
+        Level level = level();
+        double maxH = io.github.operagtx.hearthholm.core.Balance.BUILDER_REACH_HORIZONTAL_X10 / 10.0;
+        double maxV = io.github.operagtx.hearthholm.core.Balance.BUILDER_REACH_VERTICAL_X10 / 10.0;
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+
+        for (int dy = 2; dy >= -9; dy--) {
+            int y = target.getY() + dy;
+            if (y <= level.getMinY() + 1) continue;
+            if (Math.abs(target.getY() + 0.5 - y) > maxV) continue;
+            for (int dx = -5; dx <= 5; dx++) {
+                for (int dz = -5; dz <= 5; dz++) {
+                    if (dx * dx + dz * dz > maxH * maxH) continue;
+                    BlockPos p = new BlockPos(target.getX() + dx, y, target.getZ() + dz);
+                    if (!level.isLoaded(p)) continue;
+                    if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) continue;
+                    if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
+                    if (!level.getFluidState(p).isEmpty() || !level.getFluidState(p.above()).isEmpty()) continue;
+
+                    BlockPos below = p.below();
+                    BlockState belowState = level.getBlockState(below);
+                    if (belowState.getCollisionShape(level, below).isEmpty()) continue;
+
+                    if (!level.noCollision(this, getBoundingBox().move(p.getX() + 0.5 - getX(), p.getY() - getY(), p.getZ() + 0.5 - getZ()))) continue;
+
+                    // Prefer sturdy full blocks close to the target horizontally and near ground/upper floors
+                    double sturdyPenalty = belowState.isFaceSturdy(level, below, net.minecraft.core.Direction.UP) ? 0.0 : 8.0;
+                    double score = (dx * dx + dz * dz) + Math.abs(dy) * 0.8 + sturdyPenalty;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        best = p.immutable();
+                    }
+                }
+            }
+        }
+        if (best == null) return hopNear(target);
+        if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.5, getZ(), 6, 0.2, 0.3, 0.2, 0.02);
+        getNavigation().stop();
+        teleportTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5);
+        return true;
     }
 
     /** Short "unstuck" hop to a free standing spot near the target. */

@@ -14,7 +14,7 @@ public final class SettlerBrainGoal extends Goal {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
-    @Override public boolean canUse() { return settler.isAlive() && !settler.isPassenger(); }
+    @Override public boolean canUse() { return settler.isAlive() && (!settler.isPassenger() || settler.isCavalryMounted()); }
     @Override public boolean canContinueToUse() { return canUse(); }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void tick() { settler.brain().tick(); }

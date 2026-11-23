@@ -20,6 +20,7 @@ public final class PlaceBlock implements Task {
     private final @Nullable Item cost;
     private final @Nullable Consumer<SettlerEntity> after;
     private MoveTo approach;
+    private int approachTicks;
     private int delay;
 
     public PlaceBlock(BlockPos pos, BlockState state, @Nullable Item cost, @Nullable Consumer<SettlerEntity> after) {
@@ -38,13 +39,28 @@ public final class PlaceBlock implements Task {
     @Override
     public Status tick(SettlerEntity s) {
         ServerLevel level = (ServerLevel) s.level();
-        if (!s.canReach(pos)) {
-            if (approach == null) approach = MoveTo.block(pos, 2.0);
+        if (!ConstructionReach.canReach(s, pos)) {
+            if (approach == null) {
+                approach = ConstructionReach.createApproach(s, pos);
+                approachTicks = 0;
+            }
             Status st = approach.tick(s);
-            if (st == Status.FAILED) return Status.FAILED;
-            if (st == Status.RUNNING) return Status.RUNNING;
-            approach = null;
-            if (!s.canReach(pos) && !s.hopNear(pos)) return Status.FAILED;
+            approachTicks++;
+            if (ConstructionReach.canReach(s, pos)) {
+                approach.stop(s);
+                approach = null;
+            } else if (st == Status.RUNNING) {
+                if (ConstructionReach.isBuilder(s) && approachTicks >= ConstructionReach.BUILDER_APPROACH_TIMEOUT) {
+                    approach.stop(s);
+                    approach = null;
+                    if (!ConstructionReach.hopToWork(s, pos)) return Status.FAILED;
+                } else {
+                    return Status.RUNNING;
+                }
+            } else {
+                approach = null;
+                if (!ConstructionReach.canReach(s, pos) && !ConstructionReach.hopToWork(s, pos)) return Status.FAILED;
+            }
         }
         s.getNavigation().stop();
         s.getLookControl().setLookAt(Vec3.atCenterOf(pos));

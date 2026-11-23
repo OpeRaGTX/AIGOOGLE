@@ -104,6 +104,8 @@ public final class Balance {
 
     // ---- wave I1: builder pace (ticks standing at a block before it is placed, minus a percent bonus per level above 1)
     public static int BUILD_DELAY_TICKS = 26, BUILD_SKILL_PERCENT_PER_LEVEL = 8;
+    /** Extended reach (tenths of a block) for builders placing/clearing roofs, chimneys and upper stories without circling the house. */
+    public static int BUILDER_REACH_HORIZONTAL_X10 = 75, BUILDER_REACH_VERTICAL_X10 = 105;
 
     // ---- wave I1: mining (torch spacing in dug steps, vein size cap, break pace and skill bonus, work-time XP)
     public static int MINE_TORCH_EVERY_SPIRAL = 6, MINE_TORCH_EVERY_TUNNEL = 8, MINE_VEIN_CAP = 32;
@@ -171,8 +173,9 @@ public final class Balance {
     public static int CROSSBOW_DRAW_TICKS = 30, CROSSBOW_EXTRA_DAMAGE_X10 = 20;
 
     // ---- wave L1: the cavalryman's charge (speed factor x10 on the horse's own speed, spear reach from the horse's centre x10, blocks to ride past before turning,
-    // ticks the pass may last, pause between rams, extra damage per ram x10)
-    public static int CAVALRY_CHARGE_SPEED_X10 = 15, CAVALRY_REACH_X10 = 28, CAVALRY_TURN_DISTANCE = 9, CAVALRY_PASS_TICKS = 80, CAVALRY_BLOW_PAUSE_TICKS = 20, CAVALRY_CHARGE_BONUS_X10 = 30;
+    // ticks the pass may last, pause between rams, extra damage per ram x10, horse ram horizontal knockback impulse x100, vertical lift x100, minimum horse speed attribute x100)
+    public static int CAVALRY_CHARGE_SPEED_X10 = 15, CAVALRY_REACH_X10 = 29, CAVALRY_TURN_DISTANCE = 9, CAVALRY_PASS_TICKS = 75, CAVALRY_BLOW_PAUSE_TICKS = 20, CAVALRY_CHARGE_BONUS_X10 = 30;
+    public static int CAVALRY_RAM_KNOCKBACK_X100 = 36, CAVALRY_RAM_LIFT_X100 = 26, CAVALRY_MIN_SPEED_X100 = 24;
 
     // ---- wave I2: loot carried home (extra search radius around the post, ticks a drop stays claimable)
     public static int LOOT_EXTRA_RADIUS = 4, LOOT_CLAIM_TICKS = 6000;

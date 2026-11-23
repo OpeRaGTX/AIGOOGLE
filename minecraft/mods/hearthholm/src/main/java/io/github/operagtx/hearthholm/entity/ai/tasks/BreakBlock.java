@@ -20,6 +20,7 @@ public final class BreakBlock implements Task {
     private final BlockPos pos;
     private final @Nullable Consumer<List<ItemStack>> onBroken;
     private MoveTo approach;
+    private int approachTicks;
     private int ticks;
     private int needed = -1;
 
@@ -50,13 +51,27 @@ public final class BreakBlock implements Task {
         // Universal smart tool switching: equip best matching tool from pockets, or switch to bare hand!
         io.github.operagtx.hearthholm.entity.ai.jobs.ToolKit.equipForBlockOrHand(s, state);
 
-        if (!s.canReach(pos)) {
-            if (approach == null) approach = MoveTo.block(pos, 2.0);
+        if (!ConstructionReach.canReach(s, pos)) {
+            if (approach == null) {
+                approach = ConstructionReach.createApproach(s, pos);
+                approachTicks = 0;
+            }
             Status st = approach.tick(s);
-            if (st == Status.FAILED) return Status.FAILED;
-            if (st == Status.RUNNING || !s.canReach(pos)) {
-                if (st == Status.DONE) approach = null;
-                return Status.RUNNING;
+            approachTicks++;
+            if (ConstructionReach.canReach(s, pos)) {
+                approach.stop(s);
+                approach = null;
+            } else if (st == Status.RUNNING) {
+                if (ConstructionReach.isBuilder(s) && approachTicks >= ConstructionReach.BUILDER_APPROACH_TIMEOUT) {
+                    approach.stop(s);
+                    approach = null;
+                    if (!ConstructionReach.hopToWork(s, pos)) return Status.FAILED;
+                } else {
+                    return Status.RUNNING;
+                }
+            } else {
+                approach = null;
+                if (!ConstructionReach.canReach(s, pos) && !ConstructionReach.hopToWork(s, pos)) return Status.FAILED;
             }
         }
         s.getNavigation().stop();

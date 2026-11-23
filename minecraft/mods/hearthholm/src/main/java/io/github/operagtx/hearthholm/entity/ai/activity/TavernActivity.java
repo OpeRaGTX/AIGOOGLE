@@ -38,6 +38,7 @@ public final class TavernActivity implements Activity {
 
     @Override
     public void start() {
+        if (s.isCavalryMounted()) io.github.operagtx.hearthholm.combat.Cavalry.dismount(s);
         walk = null;
         targetSeat = null;
         wander = 40;

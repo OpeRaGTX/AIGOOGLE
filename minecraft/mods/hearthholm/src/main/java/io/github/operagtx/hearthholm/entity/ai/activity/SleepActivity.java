@@ -22,6 +22,7 @@ public final class SleepActivity implements Activity {
 
     @Override
     public void start() {
+        if (s.isCavalryMounted()) io.github.operagtx.hearthholm.combat.Cavalry.dismount(s);
         walk = null;
         slept = false;
     }

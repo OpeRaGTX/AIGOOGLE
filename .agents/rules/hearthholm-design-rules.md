@@ -35,7 +35,13 @@ Always follow these rules whenever modifying the Hearthholm Minecraft mod (`mine
    - Never jump blindly into 2-block-tall walls/palisades (`canStepUpAhead`).
    - Never allow outdoor or roof `StairBlock`s to qualify as tavern seats (`Tavern.isSeat`).
 
-6. **Git & Live Minecraft Safety**
+6. **Builder Construction Reach & Mounted Cavalry**
+   - Keep general settler navigation (`MoveTo`, `SmartRouting`) unchanged when tuning Builders — give Builders extended construction reach (`canReachForBuild` / `ConstructionReach`) and a builder-only `hopNearBuild` scaffold fallback so they finish roofs and chimneys without circling houses.
+   - `SettlerBrainGoal` MUST allow `settler.isCavalryMounted()` so mounted Cavalrymen run patrol, alarm, and party activities on horseback.
+   - Always clear `horse.setEating(false)` and `horse.clearStanding()` every tick while ridden (`Cavalry.tickMounted`) — NEVER pass `0` to `setStanding(0)` (which sets `FLAG_STANDING=true` and freezes `AbstractHorse.isImmobile()`). Prioritize already-saddled free horses over unsaddled ones.
+   - Apply cavalry charge damage atomically via temporary `ATTACK_DAMAGE` attribute modifier inside `doHurtTarget` (avoiding vanilla i-frame swallowing), then apply calibrated ~2-block ram knockback with `target.needsSync = true`.
+
+7. **Git & Live Minecraft Safety**
    - Never run `git push` unless the user explicitly asks; make clean local commits.
    - Never launch playtests or modify `.minecraft/mods` while the user's Minecraft client (`javaw`) is running.
    - Explain changes to the user in plain, non-technical Russian.

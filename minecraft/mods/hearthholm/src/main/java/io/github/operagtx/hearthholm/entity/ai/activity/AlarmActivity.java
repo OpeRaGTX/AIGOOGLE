@@ -17,7 +17,9 @@ import net.minecraft.world.phys.Vec3;
 public final class AlarmActivity implements Activity {
     private final SettlerEntity s;
     private MoveTo walk;
+    private Task mountTask;
     private int recheck;
+    private int mountCooldown;
 
     public AlarmActivity(SettlerEntity s) { this.s = s; }
 
@@ -34,7 +36,9 @@ public final class AlarmActivity implements Activity {
     @Override
     public void start() {
         walk = null;
+        mountTask = null;
         recheck = 0;
+        mountCooldown = 0;
         if (s.isSleeping()) s.stopSleeping();
     }
 
@@ -48,6 +52,24 @@ public final class AlarmActivity implements Activity {
     public boolean tick() {
         Settlement st = s.settlement();
         if (st == null || !(st.alarm || riftDuty(st))) return false;
+        // Cavalryman mounts a nearby saddled horse right before rallying to a raid/alarm!
+        if (mountCooldown > 0) mountCooldown--;
+        if (mountTask != null) {
+            Task.Status ms = mountTask.tick(s);
+            if (ms == Task.Status.RUNNING) return true;
+            mountTask.stop(s);
+            mountTask = null;
+            if (ms == Task.Status.FAILED) mountCooldown = 120;
+        } else if (mountCooldown == 0 && !s.isPassenger() && s.getTarget() == null
+                && s.professionId().equals(io.github.operagtx.hearthholm.core.Professions.CAVALRYMAN_ID)) {
+            var horse = io.github.operagtx.hearthholm.combat.Cavalry.findSaddledHorse(s, st, 24);
+            if (horse != null) {
+                if (walk != null) { walk.stop(s); walk = null; }
+                mountTask = new io.github.operagtx.hearthholm.combat.Cavalry.MountHorseTask(horse);
+                return true;
+            }
+            mountCooldown = 80;
+        }
         BlockPos post = post(s, st);
         boolean rift = s.isCombatant() && post.equals(st.rift.core);
         s.setStatus(rift ? "rift_duty" : s.isCombatant() ? "at_the_bell" : "sheltering");
@@ -82,5 +104,7 @@ public final class AlarmActivity implements Activity {
     public void stop() {
         if (walk != null) walk.stop(s);
         walk = null;
+        if (mountTask != null) mountTask.stop(s);
+        mountTask = null;
     }
 }

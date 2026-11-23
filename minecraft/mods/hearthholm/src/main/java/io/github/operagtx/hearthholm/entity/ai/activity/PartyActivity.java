@@ -16,7 +16,8 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class PartyActivity implements Activity {
     private final SettlerEntity s;
-    private int repath, chew, bubble;
+    private io.github.operagtx.hearthholm.entity.ai.Task mountTask;
+    private int repath, chew, bubble, mountCooldown;
 
     public PartyActivity(SettlerEntity s) { this.s = s; }
 
@@ -28,8 +29,10 @@ public final class PartyActivity implements Activity {
     @Override
     public void start() {
         if (s.isSleeping()) s.stopSleeping();
+        mountTask = null;
         repath = 0;
         chew = 0;
+        mountCooldown = 0;
         bubble = 200 + s.getRandom().nextInt(400);
     }
 
@@ -56,11 +59,32 @@ public final class PartyActivity implements Activity {
             return true;
         }
         if (s.food() < 8 && eat(owner, d)) return true;
+        // Cavalryman mounts a nearby saddled horse if available before escorting the party leader
+        if (mountCooldown > 0) mountCooldown--;
+        if (mountTask != null) {
+            var ms = mountTask.tick(s);
+            if (ms == io.github.operagtx.hearthholm.entity.ai.Task.Status.RUNNING) return true;
+            mountTask.stop(s);
+            mountTask = null;
+            if (ms == io.github.operagtx.hearthholm.entity.ai.Task.Status.FAILED) mountCooldown = 120;
+        } else if (mountCooldown == 0 && !s.isPassenger() && s.getTarget() == null
+                && s.professionId().equals(io.github.operagtx.hearthholm.core.Professions.CAVALRYMAN_ID)) {
+            var horse = io.github.operagtx.hearthholm.combat.Cavalry.findSaddledHorse(s, s.settlement(), 20);
+            if (horse != null) {
+                mountTask = new io.github.operagtx.hearthholm.combat.Cavalry.MountHorseTask(horse);
+                return true;
+            }
+            mountCooldown = 80;
+        }
         s.setStatus("party_with", owner.getName());
         if (d > 4.5) {
             if (--repath <= 0) {
                 repath = 10;
-                s.getNavigation().moveTo(owner, (d > 12 ? 1.0 : 0.75) * s.moveFactor());
+                var mount = io.github.operagtx.hearthholm.combat.Cavalry.mountOf(s);
+                double spd = mount != null
+                        ? io.github.operagtx.hearthholm.combat.Cavalry.navSpeed(mount, d > 12 ? 1.0 : 0.75)
+                        : (d > 12 ? 1.0 : 0.75) * s.moveFactor();
+                s.getNavigation().moveTo(owner, spd);
             }
         } else {
             s.getNavigation().stop();
@@ -91,6 +115,8 @@ public final class PartyActivity implements Activity {
 
     @Override
     public void stop() {
+        if (mountTask != null) mountTask.stop(s);
+        mountTask = null;
         s.getNavigation().stop();
     }
 }

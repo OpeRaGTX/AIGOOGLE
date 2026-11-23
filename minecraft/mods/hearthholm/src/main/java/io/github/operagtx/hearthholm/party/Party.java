@@ -160,8 +160,13 @@ public final class Party {
         Vec3 at = spot == null ? Vec3.atBottomCenterOf(target) : Vec3.atBottomCenterOf(spot);
         if (e.level() instanceof ServerLevel from) from.sendParticles(ParticleTypes.POOF, e.getX(), e.getY() + 0.5, e.getZ(), 6, 0.2, 0.3, 0.2, 0.02);
         e.getNavigation().stop();
-        if (e.level() == level) e.teleportTo(at.x, at.y, at.z);
-        else e.teleport(new TeleportTransition(level, at, Vec3.ZERO, e.getYRot(), 0f, TeleportTransition.DO_NOTHING));
+        if (e.isCavalryMounted()) {
+            io.github.operagtx.hearthholm.combat.Cavalry.teleportMounted(e, level, at);
+        } else if (e.level() == level) {
+            e.teleportTo(at.x, at.y, at.z);
+        } else {
+            e.teleport(new TeleportTransition(level, at, Vec3.ZERO, e.getYRot(), 0f, TeleportTransition.DO_NOTHING));
+        }
         level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.5, at.z, 6, 0.2, 0.3, 0.2, 0.02);
     }
 

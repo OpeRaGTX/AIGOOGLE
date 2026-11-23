@@ -68,18 +68,23 @@ public final class MoveTo implements Task {
 
     @Override
     public Status tick(SettlerEntity s) {
-        double distSqr = s.position().distanceToSqr(target);
-        if (distSqr <= rangeSqr) {
+        net.minecraft.world.entity.animal.equine.Horse mount = io.github.operagtx.hearthholm.combat.Cavalry.mountOf(s);
+        Vec3 curPos = mount != null ? mount.position() : s.position();
+        double effectiveRangeSqr = mount != null ? Math.max(rangeSqr, 2.2 * 2.2) : rangeSqr;
+        double distSqr = curPos.distanceToSqr(target);
+        if (distSqr <= effectiveRangeSqr) {
             s.getNavigation().stop();
             return Status.DONE;
         }
         ticks++;
-        double moveSpeed = speed * s.moveFactor();
+        double moveSpeed = mount != null
+                ? io.github.operagtx.hearthholm.combat.Cavalry.navSpeed(mount, speed)
+                : speed * s.moveFactor();
 
         if (!initialized) {
             initialized = true;
             preferredSide = ((s.getId() & 1) == 0) ? 1 : -1;
-            lastCheckPos = s.position();
+            lastCheckPos = curPos;
             bestDistToTarget = Math.sqrt(distSqr);
             startDirectOrApproach(s, moveSpeed);
             return Status.RUNNING;
@@ -95,7 +100,7 @@ public final class MoveTo implements Task {
         // If following a temporary doorway / wall-follow waypoint, wait until reached or timed out
         if (waypoint != null) {
             waypointTicks++;
-            boolean arrivedAtWp = s.position().distanceToSqr(Vec3.atBottomCenterOf(waypoint)) <= 3.24;
+            boolean arrivedAtWp = curPos.distanceToSqr(Vec3.atBottomCenterOf(waypoint)) <= (mount != null ? 5.29 : 3.24);
             if (arrivedAtWp || waypointTicks >= 75 || s.getNavigation().isDone()) {
                 waypoint = null;
                 waypointTicks = 0;
@@ -111,8 +116,8 @@ public final class MoveTo implements Task {
 
         // Progress check once per second (never cancels a healthy walking path!)
         if (ticks % 20 == 0) {
-            double movedSqr = lastCheckPos != null ? lastCheckPos.distanceToSqr(s.position()) : 1.0;
-            lastCheckPos = s.position();
+            double movedSqr = lastCheckPos != null ? lastCheckPos.distanceToSqr(curPos) : 1.0;
+            lastCheckPos = curPos;
 
             if (movedSqr < 0.36) {
                 stallTicks += 20;
@@ -124,7 +129,11 @@ public final class MoveTo implements Task {
                 }
             }
 
-            if (stallTicks >= 20 && s.horizontalCollision && s.onGround() && canStepUpAhead(s)) {
+            if (mount != null) {
+                if (stallTicks >= 20 && mount.horizontalCollision && mount.onGround() && canStepUpAhead(mount)) {
+                    mount.getJumpControl().jump();
+                }
+            } else if (stallTicks >= 20 && s.horizontalCollision && s.onGround() && canStepUpAhead(s)) {
                 s.getJumpControl().jump();
             }
 
@@ -141,7 +150,11 @@ public final class MoveTo implements Task {
         }
 
         if (totalStuckTicks >= 200 || ticks > 1600) {
-            return hop && s.hopNear(BlockPos.containing(target)) ? Status.DONE : Status.FAILED;
+            if (!hop) return Status.FAILED;
+            boolean hopped = mount != null
+                    ? io.github.operagtx.hearthholm.combat.Cavalry.hopMountNear(s, mount, target)
+                    : s.hopNear(BlockPos.containing(target));
+            return hopped ? Status.DONE : Status.FAILED;
         }
         return Status.RUNNING;
     }
@@ -236,9 +249,9 @@ public final class MoveTo implements Task {
     }
 
     /** True only if the block directly ahead is a climbable 1-block ledge (never jump blindly against 2-block walls/palisades!). */
-    private static boolean canStepUpAhead(SettlerEntity s) {
-        BlockPos ahead = s.blockPosition().relative(s.getDirection());
-        var level = s.level();
+    private static boolean canStepUpAhead(net.minecraft.world.entity.Mob mover) {
+        BlockPos ahead = mover.blockPosition().relative(mover.getDirection());
+        var level = mover.level();
         var feet = level.getBlockState(ahead);
         if (feet.getCollisionShape(level, ahead).isEmpty()) return false;
         if (feet.getCollisionShape(level, ahead).max(net.minecraft.core.Direction.Axis.Y) > 1.05) return false;

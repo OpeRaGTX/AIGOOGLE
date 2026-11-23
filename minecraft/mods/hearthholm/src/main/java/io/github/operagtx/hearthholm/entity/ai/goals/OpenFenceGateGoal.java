@@ -55,24 +55,30 @@ public class OpenFenceGateGoal extends Goal {
         return false;
     }
 
+    private net.minecraft.world.entity.Entity mover() {
+        return mob.isCavalryMounted() && mob.getVehicle() != null ? mob.getVehicle() : mob;
+    }
+
     private boolean isActivelyMoving() {
         Path path = mob.getNavigation().getPath();
         if (path != null && !path.isDone()) return true;
-        return mob.getDeltaMovement().horizontalDistanceSqr() > 0.0015 || mob.horizontalCollision;
+        var m = mover();
+        return m.getDeltaMovement().horizontalDistanceSqr() > 0.0015 || m.horizontalCollision;
     }
 
     /** Finds a closed wooden door or palisade gate immediately along the settler's path or ahead. */
     private @Nullable BlockPos findClosedBarrier() {
         Level level = mob.level();
         Path path = mob.getNavigation().getPath();
+        double pathReach = mob.isCavalryMounted() ? 9.0 : 6.25;
         if (path != null && !path.isDone()) {
             int nextIdx = path.getNextNodeIndex();
             int end = Math.min(path.getNodeCount(), nextIdx + 3);
             for (int i = Math.max(0, nextIdx - 1); i < end; i++) {
                 BlockPos nodePos = path.getNode(i).asBlockPos();
-                BlockPos found = checkBarrierAt(level, nodePos, 6.25);
+                BlockPos found = checkBarrierAt(level, nodePos, pathReach);
                 if (found != null) return found;
-                BlockPos foundAbove = checkBarrierAt(level, nodePos.above(), 6.25);
+                BlockPos foundAbove = checkBarrierAt(level, nodePos.above(), pathReach);
                 if (foundAbove != null) return foundAbove;
             }
         }
@@ -80,8 +86,9 @@ public class OpenFenceGateGoal extends Goal {
         // Only probe around facing/body if the settler is actually trying to move (prevents idle clacking spam)
         if (!isActivelyMoving()) return null;
 
-        BlockPos mobPos = mob.blockPosition();
-        Direction facing = mob.getDirection();
+        var m = mover();
+        BlockPos mobPos = m.blockPosition();
+        Direction facing = m.getDirection();
         Direction left = facing.getCounterClockWise();
         Direction right = facing.getClockWise();
         BlockPos[] checks = {
@@ -92,8 +99,9 @@ public class OpenFenceGateGoal extends Goal {
                 mobPos.relative(facing).relative(left),
                 mobPos.relative(facing).relative(right)
         };
+        double probeReach = mob.isCavalryMounted() ? 6.25 : 4.5;
         for (BlockPos p : checks) {
-            BlockPos found = checkBarrierAt(level, p, 4.5);
+            BlockPos found = checkBarrierAt(level, p, probeReach);
             if (found != null) return found;
         }
         return null;
@@ -103,7 +111,7 @@ public class OpenFenceGateGoal extends Goal {
         BlockState st = level.getBlockState(pos);
         if (!isSupportedBarrier(st) || isBarrierOpen(st)) return null;
         BlockPos normalized = normalizeBarrierPos(pos, st);
-        if (mob.position().distanceToSqr(Vec3.atBottomCenterOf(normalized)) <= maxDistSqr) {
+        if (mover().position().distanceToSqr(Vec3.atBottomCenterOf(normalized)) <= maxDistSqr) {
             return normalized;
         }
         return null;
@@ -158,8 +166,8 @@ public class OpenFenceGateGoal extends Goal {
     public boolean canContinueToUse() {
         if (anchorPos == null || timer >= 70) return false;
         if (reachedBarrier) {
-            double distSq = mob.position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
-            if (distSq > 4.0) return false;
+            double distSq = mover().position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
+            if (distSq > (mob.isCavalryMounted() ? 6.25 : 4.0)) return false;
         }
         return true;
     }
@@ -192,8 +200,8 @@ public class OpenFenceGateGoal extends Goal {
     public void tick() {
         timer++;
         if (anchorPos != null) {
-            double distSq = mob.position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
-            if (distSq <= 2.25) {
+            double distSq = mover().position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
+            if (distSq <= (mob.isCavalryMounted() ? 3.24 : 2.25)) {
                 reachedBarrier = true;
             }
         }
