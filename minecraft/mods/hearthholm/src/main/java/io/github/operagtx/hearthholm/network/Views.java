@@ -238,13 +238,18 @@ public final class Views {
         }
     }
 
-    // ---- wave E: trader caravan and bulletin board ----------------------------------------------
+    // ---- wave E+: trader caravan and bulletin board ----------------------------------------------
 
-    /** Something the trader sells: a stack (or an icon), its price in hearth marks, a label, whether it is gone. */
-    public record TradeOffer(ItemStack stack, int price, Component label, boolean soldOut) {}
+    /** Something the trader sells: a stack (or icon), price in Hearth Marks, display label, remaining &amp; max stock. */
+    public record TradeOffer(ItemStack stack, int price, Component label, int remaining, int maxStock) {
+        public boolean soldOut() { return remaining <= 0; }
+    }
 
-    /** A surplus the trader buys: one item type, how many the warehouse can spare, how many items make a mark. */
-    public record SellLine(ItemStack stack, int spare, int perMark) {}
+    /** A surplus the trader buys: item, total spare (warehouse + player), items per batch, marks paid per batch. */
+    public record SellLine(ItemStack stack, int spare, int batchSize, int marksPerBatch) {
+        /** Legacy helper for 1-mark-per-N-items callers. */
+        public int perMark() { return batchSize; }
+    }
 
     public record Trade(BlockPos pos, Component trader, int marks, List<TradeOffer> offers, List<SellLine> sells) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Trade> CODEC = StreamCodec.of(Trade::write, Trade::read);
@@ -258,13 +263,15 @@ public final class Views {
                 ItemStack.OPTIONAL_STREAM_CODEC.encode(b, o.stack);
                 b.writeVarInt(o.price);
                 COMP.encode(b, o.label);
-                b.writeBoolean(o.soldOut);
+                b.writeVarInt(o.remaining);
+                b.writeVarInt(o.maxStock);
             }
             b.writeVarInt(v.sells.size());
             for (SellLine l : v.sells) {
                 ItemStack.OPTIONAL_STREAM_CODEC.encode(b, l.stack);
                 b.writeVarInt(l.spare);
-                b.writeVarInt(l.perMark);
+                b.writeVarInt(l.batchSize);
+                b.writeVarInt(l.marksPerBatch);
             }
         }
 
@@ -274,11 +281,79 @@ public final class Views {
             int marks = b.readVarInt();
             List<TradeOffer> offers = new ArrayList<>();
             for (int i = b.readVarInt(); i > 0; i--)
-                offers.add(new TradeOffer(ItemStack.OPTIONAL_STREAM_CODEC.decode(b), b.readVarInt(), COMP.decode(b), b.readBoolean()));
+                offers.add(new TradeOffer(ItemStack.OPTIONAL_STREAM_CODEC.decode(b), b.readVarInt(), COMP.decode(b), b.readVarInt(), b.readVarInt()));
             List<SellLine> sells = new ArrayList<>();
             for (int i = b.readVarInt(); i > 0; i--)
-                sells.add(new SellLine(ItemStack.OPTIONAL_STREAM_CODEC.decode(b), b.readVarInt(), b.readVarInt()));
+                sells.add(new SellLine(ItemStack.OPTIONAL_STREAM_CODEC.decode(b), b.readVarInt(), b.readVarInt(), b.readVarInt()));
             return new Trade(pos, trader, marks, offers, sells);
+        }
+    }
+
+    // ---- Traveling Master in Tavern ------------------------------------------------------------
+
+    /** One settlement resident selectable for +1 star training by the Traveling Master. */
+    public record TrainCandidate(UUID id, Component name, Identifier profession, int currentAptitude, int boostedAptitude) {}
+
+    /** Snapshot sent to open/refresh the Traveling Master's tavern dialog screen. */
+    public record MasterDialog(int entityId, String archetypeId, Component masterName, Component roleTitle,
+                               int look, Identifier outfitProfession, int stage,
+                               Component speech, ItemStack treatPreview,
+                               ItemStack errandItem, int errandNeed, int errandHave, Component errandDesc,
+                               List<ItemStack> giftPreview, Component giftSummary,
+                               Component trainSummary, List<TrainCandidate> candidates) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, MasterDialog> CODEC = StreamCodec.of(MasterDialog::write, MasterDialog::read);
+
+        static void write(RegistryFriendlyByteBuf b, MasterDialog v) {
+            b.writeVarInt(v.entityId);
+            b.writeUtf(v.archetypeId, 32);
+            COMP.encode(b, v.masterName);
+            COMP.encode(b, v.roleTitle);
+            b.writeInt(v.look);
+            Identifier.STREAM_CODEC.encode(b, v.outfitProfession);
+            b.writeVarInt(v.stage);
+            COMP.encode(b, v.speech);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(b, v.treatPreview);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(b, v.errandItem);
+            b.writeVarInt(v.errandNeed);
+            b.writeVarInt(v.errandHave);
+            COMP.encode(b, v.errandDesc);
+            ItemStack.OPTIONAL_LIST_STREAM_CODEC.encode(b, v.giftPreview);
+            COMP.encode(b, v.giftSummary);
+            COMP.encode(b, v.trainSummary);
+            b.writeVarInt(v.candidates.size());
+            for (TrainCandidate c : v.candidates) {
+                UUIDUtil.STREAM_CODEC.encode(b, c.id);
+                COMP.encode(b, c.name);
+                Identifier.STREAM_CODEC.encode(b, c.profession);
+                b.writeVarInt(c.currentAptitude);
+                b.writeVarInt(c.boostedAptitude);
+            }
+        }
+
+        static MasterDialog read(RegistryFriendlyByteBuf b) {
+            int eid = b.readVarInt();
+            String arch = b.readUtf(32);
+            Component name = COMP.decode(b);
+            Component role = COMP.decode(b);
+            int look = b.readInt();
+            Identifier outfit = Identifier.STREAM_CODEC.decode(b);
+            int stage = b.readVarInt();
+            Component speech = COMP.decode(b);
+            ItemStack treat = ItemStack.OPTIONAL_STREAM_CODEC.decode(b);
+            ItemStack errItem = ItemStack.OPTIONAL_STREAM_CODEC.decode(b);
+            int errNeed = b.readVarInt();
+            int errHave = b.readVarInt();
+            Component errDesc = COMP.decode(b);
+            List<ItemStack> gifts = ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b);
+            Component giftSum = COMP.decode(b);
+            Component trainSum = COMP.decode(b);
+            List<TrainCandidate> cands = new ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) {
+                cands.add(new TrainCandidate(UUIDUtil.STREAM_CODEC.decode(b), COMP.decode(b),
+                        Identifier.STREAM_CODEC.decode(b), b.readVarInt(), b.readVarInt()));
+            }
+            return new MasterDialog(eid, arch, name, role, look, outfit, stage, speech, treat,
+                    errItem, errNeed, errHave, errDesc, gifts, giftSum, trainSum, cands);
         }
     }
 

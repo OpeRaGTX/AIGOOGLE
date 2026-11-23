@@ -99,10 +99,14 @@ public final class Tavern {
     }
 
     public static @Nullable BlockPos findAvailableSeat(ServerLevel level, BlockPos keg, SettlerEntity s) {
-        return findAvailableSeat(level, keg, s, Set.of());
+        return findAvailableSeat(level, keg, s.blockPosition(), Set.of());
     }
 
     public static @Nullable BlockPos findAvailableSeat(ServerLevel level, BlockPos keg, SettlerEntity s, Collection<BlockPos> excluded) {
+        return findAvailableSeat(level, keg, s.blockPosition(), excluded);
+    }
+
+    public static @Nullable BlockPos findAvailableSeat(ServerLevel level, BlockPos keg, BlockPos fromPos, Collection<BlockPos> excluded) {
         long now = level.getGameTime();
         RESERVED_SEATS.entrySet().removeIf(e -> e.getValue() < now);
 
@@ -120,7 +124,7 @@ public final class Tavern {
 
             boolean properSeat = level.getBlockState(p).getBlock() instanceof SeatBlock;
             // Prioritize proper chairs/stools/benches inside the tavern over fallback stair benches
-            double score = p.distSqr(keg) + p.distSqr(s.blockPosition()) * 0.25;
+            double score = p.distSqr(keg) + p.distSqr(fromPos) * 0.25;
             if (best == null
                     || (properSeat && !bestIsProperSeat)
                     || (properSeat == bestIsProperSeat && score < bestScore)) {

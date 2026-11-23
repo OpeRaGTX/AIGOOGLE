@@ -45,7 +45,7 @@ public final class ResidentRecord {
     }));
 
     public final UUID uuid;
-    public final SettlerProfile profile;
+    public SettlerProfile profile;
     public Identifier profession = Professions.UNEMPLOYED_ID;
     public int mood;
     public int food = 20;

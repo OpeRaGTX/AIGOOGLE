@@ -699,6 +699,7 @@ public class SettlerEntity extends PathfinderMob {
     public void syncRecord() {
         ResidentRecord r = record();
         if (r == null) return;
+        r.profile = profile;
         r.profession = professionId();
         r.mood = Math.round(mood);
         r.food = Math.round(food);
@@ -707,6 +708,34 @@ public class SettlerEntity extends PathfinderMob {
         r.level = level(professionId());
         r.hp = Math.round(getHealth());
         r.maxHp = Math.round(getMaxHealth());
+    }
+
+    /**
+     * Applies mentorship training from a Traveling Master: boosts the master's specialty stats
+     * (+2 each -> +1 full aptitude star), grants profession XP, refreshes combat stats, adds a
+     * lasting positive mood thought, and syncs the settlement record.
+     */
+    public void applyMasterTraining(List<io.github.operagtx.hearthholm.core.Stat> statsToBoost, int statDelta, int bonusXp) {
+        List<Integer> updated = new ArrayList<>();
+        for (io.github.operagtx.hearthholm.core.Stat st : io.github.operagtx.hearthholm.core.Stat.values()) {
+            int val = profile.stat(st);
+            if (statsToBoost.contains(st)) {
+                val = Math.min(10, val + statDelta);
+            }
+            updated.add(val);
+        }
+        this.profile = profile.withStats(updated);
+        if (bonusXp > 0) {
+            addXp(bonusXp);
+        }
+        refreshCombatStats();
+        addThought("master_trained", 12, 48000);
+        syncRecord();
+        SettlementService.markDirty(this);
+        if (level() instanceof ServerLevel sl) {
+            io.github.operagtx.hearthholm.town.Fx.levelUp(sl, blockPosition(), false);
+            sl.sendParticles(ParticleTypes.ENCHANT, getX(), getY() + 1.5, getZ(), 24, 0.5, 0.7, 0.5, 0.25);
+        }
     }
 
     // ---- skills ---------------------------------------------------------------------------

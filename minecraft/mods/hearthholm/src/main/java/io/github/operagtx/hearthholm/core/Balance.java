@@ -91,6 +91,10 @@ public final class Balance {
     // ---- caravan prices in hearth marks
     public static int PRICE_SEEDS = 2, PRICE_SEEDS_RARE = 3, PRICE_SAPLING = 5;
     public static int PRICE_BLUEPRINT_BASE = 15, PRICE_BLUEPRINT_PER_TIER = 10, PRICE_RARE_HIRE = 30;
+    public static int PRICE_COLLECTOR_EGG = 100;
+
+    // ---- traveling master in tavern (period in days, stay duration in ticks, stat points granted per training = +1 star)
+    public static int MASTER_PERIOD_DAYS = 5, MASTER_STAY_TICKS = 18000, MASTER_TRAIN_STAT_BONUS = 2, MASTER_TRAIN_XP = 50;
 
     // ---- bulletin board rewards
     public static int QUEST_BRING_MARKS_BASE = 3, QUEST_BRING_MARKS_DIV = 4;

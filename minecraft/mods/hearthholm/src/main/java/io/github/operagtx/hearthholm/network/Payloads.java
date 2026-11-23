@@ -487,4 +487,36 @@ public final class Payloads {
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    // ---- Traveling Master in Tavern ------------------------------------------------------------
+
+    public record OpenMasterDialog(Views.MasterDialog view) implements CustomPacketPayload {
+        public static final Type<OpenMasterDialog> TYPE = new Type<>(Hearthholm.id("open_master_dialog"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenMasterDialog> CODEC =
+                Views.MasterDialog.CODEC.map(OpenMasterDialog::new, OpenMasterDialog::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Player action in the Traveling Master dialog: treat food, deliver errand, claim gift, or train settler. */
+    public record MasterAction(int entityId, int action, @org.jetbrains.annotations.Nullable java.util.UUID settlerId) implements CustomPacketPayload {
+        public static final int TREAT = 0, DELIVER = 1, CLAIM_GIFT = 2, TRAIN_SETTLER = 3;
+        public static final Type<MasterAction> TYPE = new Type<>(Hearthholm.id("master_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, MasterAction> CODEC = StreamCodec.of(MasterAction::write, MasterAction::read);
+
+        static void write(RegistryFriendlyByteBuf b, MasterAction a) {
+            b.writeVarInt(a.entityId);
+            b.writeVarInt(a.action);
+            b.writeBoolean(a.settlerId != null);
+            if (a.settlerId != null) b.writeUUID(a.settlerId);
+        }
+
+        static MasterAction read(RegistryFriendlyByteBuf b) {
+            int eid = b.readVarInt();
+            int act = b.readVarInt();
+            java.util.UUID sid = b.readBoolean() ? b.readUUID() : null;
+            return new MasterAction(eid, act, sid);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

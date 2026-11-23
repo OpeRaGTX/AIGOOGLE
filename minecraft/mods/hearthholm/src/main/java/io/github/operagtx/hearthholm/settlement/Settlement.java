@@ -124,11 +124,14 @@ public final class Settlement {
     }));
 
     /** Additional persistent fields (third map codec, fully backwards-compatible with existing saves). */
-    private record Extra2(List<Order> tavernOrders, List<io.github.operagtx.hearthholm.blueprint.BuildProject> buildQueue) {
+    private record Extra2(List<Order> tavernOrders, List<io.github.operagtx.hearthholm.blueprint.BuildProject> buildQueue,
+                          Map<String, Integer> caravanBought, MasterVisit masterVisit) {
         static final MapCodec<Extra2> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Order.CODEC.listOf().optionalFieldOf("tavern_orders", List.of()).forGetter(Extra2::tavernOrders),
-                io.github.operagtx.hearthholm.blueprint.BuildProject.CODEC.listOf().optionalFieldOf("build_queue", List.of()).forGetter(Extra2::buildQueue)
-        ).apply(i, Extra2::new));
+                io.github.operagtx.hearthholm.blueprint.BuildProject.CODEC.listOf().optionalFieldOf("build_queue", List.of()).forGetter(Extra2::buildQueue),
+                Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("caravan_bought", Map.of()).forGetter(Extra2::caravanBought),
+                MasterVisit.CODEC.optionalFieldOf("master_visit").forGetter(e -> Optional.of(e.masterVisit()))
+        ).apply(i, (t, b, cb, mv) -> new Extra2(t, b, cb, mv.orElseGet(MasterVisit::new))));
     }
 
     public static final Codec<Settlement> CODEC = Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC).xmap(pair -> {
@@ -152,11 +155,13 @@ public final class Settlement {
         s.chestRoles.putAll(p.getSecond().chestRoles());
         s.tavernOrders.addAll(pair.getSecond().tavernOrders());
         s.buildQueue.addAll(pair.getSecond().buildQueue());
+        s.caravanBought.putAll(pair.getSecond().caravanBought());
+        s.masterVisit = pair.getSecond().masterVisit();
         return s;
     }, s -> Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
-            new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue)))).codec();
+            new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -180,6 +185,10 @@ public final class Settlement {
     public final List<Order> tavernOrders = new ArrayList<>();
     /** Ordered construction queue created with the Construction Hammer (max BuildProject.MAX_QUEUE = 3). */
     public final List<io.github.operagtx.hearthholm.blueprint.BuildProject> buildQueue = new ArrayList<>();
+    /** Per-offer purchase counts for the active caravan visit (key = offer slot index string). */
+    public final Map<String, Integer> caravanBought = new HashMap<>();
+    /** Active / historical state of the Traveling Master visiting the settlement's tavern. */
+    public MasterVisit masterVisit = new MasterVisit();
 
     public @Nullable io.github.operagtx.hearthholm.blueprint.BuildProject projectById(UUID projectId) {
         for (var p : buildQueue) if (p.id.equals(projectId)) return p;

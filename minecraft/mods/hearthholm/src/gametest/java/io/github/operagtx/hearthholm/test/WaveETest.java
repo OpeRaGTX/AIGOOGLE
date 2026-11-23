@@ -340,17 +340,16 @@ final class WaveETest {
             int marks1 = stock(s, ModItems.HEARTH_MARK), cobble1 = stock(s, Items.COBBLESTONE);
             log("TRADE sold surplus cobblestone " + cobble0 + "->" + cobble1 + " for " + earned + " marks (" + marks0 + "->" + marks1 + ")");
             if (earned <= 0 || cobble1 >= cobble0 || marks1 != marks0 + earned) throw new AssertionError("sell failed");
+            var offers = Caravan.offers(l, st);
+            int price0 = offers.get(0).price();
             boolean bought = Caravan.buy(p, l, st, 0);
-            int marks2 = stock(s, ModItems.HEARTH_MARK), seeds1 = stock(s, Items.WHEAT_SEEDS);
-            log("TRADE bought wheat seeds ok=" + bought + " seeds " + seeds0 + "->" + seeds1 + " marks " + marks1 + "->" + marks2);
-            if (!bought || seeds1 != seeds0 + 16 || marks2 != marks1 - 2) throw new AssertionError("buy failed");
-            var offers = Caravan.offers(st);
+            int marks2 = stock(s, ModItems.HEARTH_MARK);
+            log("TRADE bought offer[0] ok=" + bought + " marks " + marks1 + "->" + marks2);
+            if (!bought || marks2 != marks1 - price0) throw new AssertionError("buy failed");
             for (int i = 0; i < offers.size(); i++) {
                 var o = offers.get(i);
                 if (o.kind().equals("blueprint")) {
-                    boolean ok = Caravan.buy(p, l, st, i);
-                    log("TRADE bought plans " + o.ref() + " ok=" + ok + " unlocked=" + st.civic.unlocked + " price=" + o.price());
-                    if (!ok || !st.civic.unlocked.contains(o.ref())) throw new AssertionError("blueprint purchase failed");
+                    throw new AssertionError("caravan must no longer sell blueprints!");
                 } else if (o.kind().equals("hire")) {
                     int before = st.candidates.size();
                     boolean ok = Caravan.buy(p, l, st, i);
