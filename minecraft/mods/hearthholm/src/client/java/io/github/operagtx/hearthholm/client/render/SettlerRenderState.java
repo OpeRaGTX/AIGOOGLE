@@ -13,4 +13,6 @@ public class SettlerRenderState extends HumanoidRenderState {
     public net.minecraft.network.chat.Component bubble;
     /** Personal request overhead marker: 0 = none, 1 = golden "!", 2 = green "✔!". */
     public int requestBadge;
+    /** Mentorship overhead marker: 0 = none, 1 = apprentice ("★×2"), 2 = Lv5+ master ("★"). */
+    public int mentorState;
 }

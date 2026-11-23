@@ -74,7 +74,7 @@ public final class SettlerScreen extends HhScreen {
         }
         if (view.fighter()) {
             Component shift = Component.translatable("gui.hearthholm.shift", Component.translatable("option.hearthholm.shift." + SHIFTS[Math.floorMod(view.shift(), 4)]));
-            Button sb = button(fitLabel(shift, 104), left + 178, top + 85, 112, 14, b -> send(Payloads.SettlerAction.SET_SHIFT, Integer.toString((view.shift() + 1) % 4)));
+            Button sb = button(fitLabel(shift, 104), left + 178, top + 82, 112, 13, b -> send(Payloads.SettlerAction.SET_SHIFT, Integer.toString((view.shift() + 1) % 4)));
             sb.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.shift_tip")));
         }
         // wave J2: the bottom row sizes its buttons to their labels (RU "Повысить до рыцаря" used to be cut); Dismiss keeps the right corner
@@ -131,8 +131,40 @@ public final class SettlerScreen extends HhScreen {
                 x + 52, y + 13, colR - x - 52 - 6, 0xFF000000 | p.color(), mx, my);
         fitText(g, view.status(), colR, y + 13, rightEdge - colR, WARN, mx, my);
         if (view.nextXp() > 0) {
-            bar(g, x + 52, y + 25, 90, 5, view.xp() / (float) view.nextXp(), 0xFF7FC24A);
-            if (inside(mx, my, x + 52, y + 24, 90, 7)) g.setTooltipForNextFrame(font, Component.literal("XP " + view.xp() + " / " + view.nextXp()), mx, my);
+            bar(g, x + 52, y + 25, 86, 5, view.xp() / (float) view.nextXp(), 0xFF7FC24A);
+            if (inside(mx, my, x + 52, y + 24, 86, 7)) g.setTooltipForNextFrame(font, Component.literal("XP " + view.xp() + " / " + view.nextXp()), mx, my);
+        }
+        int badgeX = x + 144;
+        int badgeRoom = rightEdge - badgeX;
+        if (view.mentorState() > 0 && badgeRoom > 24) {
+            boolean app = view.mentorState() == 1;
+            Component mLbl = Component.translatable(app ? "gui.hearthholm.mentorship.apprentice_badge" : "gui.hearthholm.mentorship.mentor_badge");
+            int mw = Math.min(badgeRoom, font.width(mLbl) + 4);
+            fitText(g, mLbl, badgeX, y + 23, mw, app ? 0xFF5CE1E6 : 0xFFFFD35A, mx, my);
+            if (inside(mx, my, badgeX, y + 22, mw, 10)) {
+                g.setTooltipForNextFrame(font, Component.translatable(app ? "gui.hearthholm.mentorship.apprentice_tip" : "gui.hearthholm.mentorship.mentor_tip", view.mentorPartner()), mx, my);
+            }
+            if (view.fallenMorale() && badgeRoom - mw - 6 > 40) {
+                int fx = badgeX + mw + 6;
+                int fRoom = rightEdge - fx;
+                Component fLbl = Component.translatable("gui.hearthholm.fallen_morale.badge");
+                fitText(g, fLbl, fx, y + 23, fRoom, 0xFFFFD35A, mx, my);
+                if (inside(mx, my, fx, y + 22, fRoom, 10)) {
+                    g.setTooltipForNextFrame(font, Component.translatable("gui.hearthholm.fallen_morale.tip",
+                            io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_DMG_PERCENT,
+                            io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_ARMOR,
+                            io.github.operagtx.hearthholm.core.Balance.MOOD_FOR_THE_FALLEN), mx, my);
+                }
+            }
+        } else if (view.fallenMorale() && badgeRoom > 24) {
+            Component fLbl = Component.translatable("gui.hearthholm.fallen_morale.badge");
+            fitText(g, fLbl, badgeX, y + 23, badgeRoom, 0xFFFFD35A, mx, my);
+            if (inside(mx, my, badgeX, y + 22, badgeRoom, 10)) {
+                g.setTooltipForNextFrame(font, Component.translatable("gui.hearthholm.fallen_morale.tip",
+                        io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_DMG_PERCENT,
+                        io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_ARMOR,
+                        io.github.operagtx.hearthholm.core.Balance.MOOD_FOR_THE_FALLEN), mx, my);
+            }
         }
         fitText(g, view.settlement(), x + 52, y + 34, colR - x - 52 - 6, DIM, mx, my);
         // closest friend and rival
@@ -216,10 +248,10 @@ public final class SettlerScreen extends HhScreen {
         text(g, moodFace(view.mood()) + " " + view.mood(), vx, ny, moodColor(view.mood()));
         ny += 12;
         if (view.fighter()) {
-            fitText(g, Component.translatable(view.onDuty() ? "gui.hearthholm.on_duty" : "gui.hearthholm.off_duty"), left + 296, ny + 2, rightEdge - left - 296, view.onDuty() ? GOOD : DIM, mx, my);
-            ny += 16;
+            fitText(g, Component.translatable(view.onDuty() ? "gui.hearthholm.on_duty" : "gui.hearthholm.off_duty"), left + 296, ny + 1, rightEdge - left - 296, view.onDuty() ? GOOD : DIM, mx, my);
+            ny += 13;
         }
-        int listBottom = top + panelH - 106;
+        int listBottom = top + panelH - 103;
         int valX = rightEdge - 22;
         if (!view.bed()) { fitText(g, Component.translatable("gui.hearthholm.no_bed"), nx, ny, rightEdge - nx, BAD, mx, my); ny += 10; }
         for (MoodEntry m : view.moods().stream().sorted(java.util.Comparator.comparingInt((MoodEntry e) -> -Math.abs(e.value()))).toList()) {

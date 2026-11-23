@@ -1,0 +1,60 @@
+package io.github.operagtx.hearthholm.settlement;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.StreamCodec;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Optional;
+import java.util.UUID;
+
+/** One historical record in a settlement's Town Hall Chronicle (newest entries first). */
+public record ChronicleEntry(
+        long day,
+        String kind,
+        Component text,
+        @Nullable UUID heroId
+) {
+    public static final int MAX_ENTRIES = 60;
+
+    public static final String KIND_FOUNDED = "founded";
+    public static final String KIND_TIER = "tier";
+    public static final String KIND_FALLEN_HERO = "fallen_hero";
+    public static final String KIND_FALLEN = "fallen";
+    public static final String KIND_MEMORIAL = "memorial";
+    public static final String KIND_RAID_WON = "raid_won";
+    public static final String KIND_RAID_LOST = "raid_lost";
+    public static final String KIND_MENTORSHIP = "mentorship";
+    public static final String KIND_DEVOTED = "devoted";
+    public static final String KIND_MASTER = "master";
+
+    public static final Codec<ChronicleEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.LONG.optionalFieldOf("day", 1L).forGetter(ChronicleEntry::day),
+            Codec.STRING.optionalFieldOf("kind", KIND_FOUNDED).forGetter(ChronicleEntry::kind),
+            ComponentSerialization.CODEC.optionalFieldOf("text", Component.empty()).forGetter(ChronicleEntry::text),
+            UUIDUtil.CODEC.optionalFieldOf("hero_id").forGetter(e -> Optional.ofNullable(e.heroId()))
+    ).apply(i, (day, kind, text, hero) -> new ChronicleEntry(day, kind, text, hero.orElse(null))));
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, ChronicleEntry> STREAM_CODEC = StreamCodec.of(
+            ChronicleEntry::write, ChronicleEntry::read);
+
+    private static void write(RegistryFriendlyByteBuf b, ChronicleEntry e) {
+        b.writeVarLong(e.day);
+        b.writeUtf(e.kind, 32);
+        ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, e.text);
+        b.writeBoolean(e.heroId != null);
+        if (e.heroId != null) UUIDUtil.STREAM_CODEC.encode(b, e.heroId);
+    }
+
+    private static ChronicleEntry read(RegistryFriendlyByteBuf b) {
+        long day = b.readVarLong();
+        String kind = b.readUtf(32);
+        Component text = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
+        UUID hero = b.readBoolean() ? UUIDUtil.STREAM_CODEC.decode(b) : null;
+        return new ChronicleEntry(day, kind, text, hero);
+    }
+}

@@ -65,6 +65,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Component> DATA_BUBBLE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.COMPONENT);
     /** 0 = no personal request, 1 = golden "!" (active request), 2 = green "✔" (block request ready to turn in). */
     private static final EntityDataAccessor<Integer> DATA_REQUEST_BADGE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
+    /** Mentorship badge: 0 = none, 1 = apprentice (2x XP near master), 2 = Lv5+ master mentoring a novice. */
+    private static final EntityDataAccessor<Integer> DATA_MENTOR_STATE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
     private static final Codec<Map<String, Integer>> AFFINITY_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     private static final Codec<Map<String, Integer>> XP_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     public static final int[] LEVEL_XP = io.github.operagtx.hearthholm.core.Balance.LEVEL_XP;   // wave I1: one curve for all professions, tunable
@@ -111,6 +113,9 @@ public class SettlerEntity extends PathfinderMob {
     private @Nullable String questApproachingId;
     private @Nullable io.github.operagtx.hearthholm.social.PersonalRequest personalRequest;
     private long nextPersonalRequestTick;
+    private long mentorStateUntil;
+    private @Nullable UUID mentorPartnerId;
+    private Component mentorPartnerName = Component.empty();
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -159,6 +164,7 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(DATA_STATUS, Component.empty());
         builder.define(DATA_BUBBLE, Component.empty());
         builder.define(DATA_REQUEST_BADGE, 0);
+        builder.define(DATA_MENTOR_STATE, 0);
     }
 
     // ---- identity -------------------------------------------------------------------------
@@ -206,6 +212,12 @@ public class SettlerEntity extends PathfinderMob {
         moodDirty = true;
     }
 
+    public void removeThought(String id) {
+        if (thoughts.removeIf(t -> t.id().equals(id))) {
+            moodDirty = true;
+        }
+    }
+
     private void putThought(String id, int value, long duration) {
         thoughts.removeIf(t -> t.id().equals(id));
         thoughts.add(new Thought(id, value, level().getGameTime() + duration));
@@ -251,6 +263,35 @@ public class SettlerEntity extends PathfinderMob {
         if (cooldownUntil > this.nextPersonalRequestTick) this.nextPersonalRequestTick = cooldownUntil;
         entityData.set(DATA_REQUEST_BADGE, 0);
         syncRecord();
+    }
+
+    // ---- mentorship & fallen comrades morale ------------------------------------------------
+
+    public int mentorState() { return entityData.get(DATA_MENTOR_STATE); }
+    public boolean isBeingMentored() { return mentorState() == 1; }
+    public boolean isMentoring() { return mentorState() == 2; }
+    public long mentorStateUntil() { return mentorStateUntil; }
+    public Component mentorPartnerName() { return mentorPartnerName; }
+
+    public void setMentorship(int state, @Nullable UUID partnerId, Component partnerName, long until) {
+        entityData.set(DATA_MENTOR_STATE, state);
+        this.mentorPartnerId = partnerId;
+        this.mentorPartnerName = partnerName == null ? Component.empty() : partnerName;
+        this.mentorStateUntil = until;
+    }
+
+    public void clearMentorship() {
+        entityData.set(DATA_MENTOR_STATE, 0);
+        this.mentorPartnerId = null;
+        this.mentorPartnerName = Component.empty();
+        this.mentorStateUntil = 0;
+    }
+
+    /** Combatants gain "For Fallen Comrades" morale while a defender's Memorial Stone stands in the village. */
+    public boolean hasFallenComradesMorale() {
+        if (!isCombatant()) return false;
+        Settlement s = settlement();
+        return s != null && s.hasHeroMemorial();
     }
 
     /**
@@ -542,6 +583,10 @@ public class SettlerEntity extends PathfinderMob {
             armor = 2 + 0.5 * (lvl - 1);
             toughness = 2;
             if (isKnight()) { hp += 24; atk += io.github.operagtx.hearthholm.core.Balance.KNIGHT_DMG_BONUS_PCT / 100.0; armor += 3; toughness += 2; }
+            if (hasFallenComradesMorale()) {
+                atk *= (1.0 + io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_DMG_PERCENT / 100.0);
+                armor += io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_ARMOR;
+            }
             hp = hp * role.hpPercent() / 100f;   // wave L1: guard 100%, warrior 90%, archer 81% of the guard's health
         }
         if (hasTrait("devoted")) atk += 0.5;
@@ -808,7 +853,7 @@ public class SettlerEntity extends PathfinderMob {
 
     /** Action XP (a block mined, a crop picked): only a small share counts, the main source is {@link #workTick()}. */
     public void gainXp(int amount) {
-        xpFraction += amount * io.github.operagtx.hearthholm.core.Balance.XP_ACTION_PERCENT;
+        xpFraction += amount * io.github.operagtx.hearthholm.social.Mentorship.xpFactor(this) * io.github.operagtx.hearthholm.core.Balance.XP_ACTION_PERCENT;
         int whole = xpFraction / 100;
         xpFraction %= 100;
         if (whole > 0) addXp(whole);
@@ -816,8 +861,9 @@ public class SettlerEntity extends PathfinderMob {
 
     /** Called every tick the settler is busy with a job task: one XP point per {@code XP_WORK_TICKS} ticks. */
     public void workTick() {
-        if (++workTicks >= io.github.operagtx.hearthholm.core.Balance.XP_WORK_TICKS) {
-            workTicks = 0;
+        workTicks += io.github.operagtx.hearthholm.social.Mentorship.xpFactor(this);
+        while (workTicks >= io.github.operagtx.hearthholm.core.Balance.XP_WORK_TICKS) {
+            workTicks -= io.github.operagtx.hearthholm.core.Balance.XP_WORK_TICKS;
             addXp(1);
         }
     }
@@ -825,6 +871,7 @@ public class SettlerEntity extends PathfinderMob {
     private void addXp(int amount) {
         Identifier p = professionId();
         int before = level(p);
+        boolean wasMentored = isBeingMentored();
         xp.merge(p.toString(), amount, Integer::sum);
         int after = level(p);
         if (after > before) refreshCombatStats();
@@ -833,6 +880,9 @@ public class SettlerEntity extends PathfinderMob {
             addThought("proud", io.github.operagtx.hearthholm.core.Balance.MOOD_PROUD, 24000);
             Social.say(this, "levelup", 4);
             SettlementService.notifyOwner(this, Component.translatable("message.hearthholm.level_up", getName(), profession().label(), after));
+            if (before == 1 && wasMentored) {
+                io.github.operagtx.hearthholm.social.Mentorship.onApprenticeGraduated(sl, this);
+            }
         }
     }
 
@@ -1089,7 +1139,7 @@ public class SettlerEntity extends PathfinderMob {
         }
     }
 
-    private void updateMood(boolean regular) {
+    public void updateMood(boolean regular) {
         moodDirty = false;
         long now = level().getGameTime();
         thoughts.removeIf(t -> t.expiry() <= now);
@@ -1271,7 +1321,10 @@ public class SettlerEntity extends PathfinderMob {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         tickNeeds();
-        if (tickCount % 20 == 0) tickMilitary(level);
+        if (tickCount % 20 == 0) {
+            tickMilitary(level);
+            io.github.operagtx.hearthholm.social.Mentorship.tick(level, this);
+        }
         if (tickCount % 100 == 0) {
             io.github.operagtx.hearthholm.town.Decor.tick(this);
             if (settlementId != null && settlement() == null && !leaving) leave(Component.translatable("message.hearthholm.left_unhappy", getName()));
@@ -1333,6 +1386,7 @@ public class SettlerEntity extends PathfinderMob {
             Settlement s = settlement();
             if (s != null) {
                 io.github.operagtx.hearthholm.threat.Threats.onSettlerDied(sl, s);
+                io.github.operagtx.hearthholm.town.Memorials.recordDeath(sl, s, this, source);
                 SettlementService.notifyOwner(this, Component.translatable("message.hearthholm.died", getName(),
                         source.getLocalizedDeathMessage(this)).withStyle(ChatFormatting.RED));
                 s.removeResident(getUUID());

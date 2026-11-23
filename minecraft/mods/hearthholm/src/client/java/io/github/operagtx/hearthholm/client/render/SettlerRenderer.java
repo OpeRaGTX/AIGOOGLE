@@ -46,13 +46,14 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         state.texture = SettlerTextures.get(look, entity.professionId());
         state.bubble = entity.hasBubble() ? entity.bubble() : null;
         state.requestBadge = entity.requestBadge();
+        state.mentorState = entity.mentorState();
         if (entity.isUsingItem() && entity.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
             // archers drawing the bow
             if (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) state.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
             else state.leftArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
         }
-        // vanilla only fills the name-tag anchor for the entity under the crosshair; bubbles and "!" need it for everyone
-        if ((state.bubble != null || state.requestBadge > 0) && state.nameTagAttachment == null) {
+        // vanilla only fills the name-tag anchor for the entity under the crosshair; bubbles, "!" and mentor badges need it
+        if ((state.bubble != null || state.requestBadge > 0 || state.mentorState > 0) && state.nameTagAttachment == null) {
             state.nameTagAttachment = entity.getAttachments().getNullable(net.minecraft.world.entity.EntityAttachment.NAME_TAG, 0, entity.getYRot(partialTick));
         }
     }
@@ -107,6 +108,23 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         pose.popPose();
     }
 
+    /** Floating badge above mentor/apprentice settlers ("★" on Lv5+ mentor, "★×2" on mentored apprentice). */
+    private void submitMentorBadge(SettlerRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+        var at = state.nameTagAttachment;
+        int bubbleRows = state.bubble != null ? wrap(state.bubble.getString(), 18).size() : 0;
+        double bob = Math.sin(state.ageInTicks * 0.10) * 0.04;
+        double extraY = (bubbleRows > 0 ? 0.36 + bubbleRows * 0.19 : 0.34) + bob;
+        net.minecraft.network.chat.Component badge = state.mentorState == 1
+                ? net.minecraft.network.chat.Component.literal("★×2").withStyle(net.minecraft.ChatFormatting.AQUA, net.minecraft.ChatFormatting.BOLD)
+                : net.minecraft.network.chat.Component.literal("★").withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD);
+        float scale = state.mentorState == 1 ? 1.15f : 1.10f;
+        pose.pushPose();
+        pose.translate(at.x, at.y + extraY, at.z);
+        pose.scale(scale, scale, scale);
+        collector.submitNameTag(pose, net.minecraft.world.phys.Vec3.ZERO, 0, badge, !state.isDiscrete, state.lightCoords, camera);
+        pose.popPose();
+    }
+
     @Override
     public Identifier getTextureLocation(SettlerRenderState state) {
         return state.texture;
@@ -121,6 +139,8 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         }
         if (state.requestBadge > 0 && state.nameTagAttachment != null && state.distanceToCameraSq < 36 * 36 && !state.isInvisible) {
             submitRequestBadge(state, pose, collector, camera);
+        } else if (state.mentorState > 0 && state.nameTagAttachment != null && state.distanceToCameraSq < 28 * 28 && !state.isInvisible) {
+            submitMentorBadge(state, pose, collector, camera);
         }
     }
 }

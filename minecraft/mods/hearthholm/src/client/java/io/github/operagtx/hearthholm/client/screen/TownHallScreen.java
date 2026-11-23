@@ -19,18 +19,19 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-/** The town hall: overview with next steps, residents, hiring and buildings. */
+/** The town hall: overview with next steps, residents, hiring, buildings, defense, owners, quests and chronicle. */
 public final class TownHallScreen extends HhScreen {
-    private static final int OVERVIEW = 0, PEOPLE = 1, HIRE = 2, BUILDINGS = 3, DEFENSE = 4, OWNERS = 5, QUESTS = 6;
+    private static final int OVERVIEW = 0, PEOPLE = 1, HIRE = 2, BUILDINGS = 3, DEFENSE = 4, OWNERS = 5, QUESTS = 6, CHRONICLE = 7;
     private static int lastTab = OVERVIEW;
     private Views.Settlement view;
     private int tab = lastTab;
     private int scroll;
+    private boolean chronicleHeroesOnly;
     private EditBox nameBox;
     private Payloads.OwnersView owners;   // wave K1: last "Owners" answer of the server
 
     public TownHallScreen(Views.Settlement view) {
-        super(Component.translatable("gui.hearthholm.town_hall"), 340, 228);
+        super(Component.translatable("gui.hearthholm.town_hall"), 400, 232);
         this.view = view;
     }
 
@@ -59,10 +60,24 @@ public final class TownHallScreen extends HhScreen {
     @Override
     protected void init() {
         super.init();
-        String[] tabs = {"overview", "people", "hire", "buildings", "defense", "owners", "quests"};
-        for (int i = 0; i < tabs.length; i++) {
+        String[] tabs = {"overview", "people", "hire", "buildings", "defense", "owners", "quests", "chronicle"};
+        int n = tabs.length;
+        int gap = 2;
+        int avail = panelW - 16 - gap * (n - 1);
+        int[] widths = new int[n];
+        int sum = 0;
+        for (int i = 0; i < n; i++) {
+            widths[i] = font.width(Component.translatable("gui.hearthholm.tab." + tabs[i])) + 8;
+            sum += widths[i];
+        }
+        int extra = avail - sum;
+        int tx = left + 8;
+        for (int i = 0; i < n; i++) {
             int t = i;
-            Button b = button(Component.translatable("gui.hearthholm.tab." + tabs[i]), left + 8 + i * 46, top + 30, 45, 16, x -> {
+            int share = extra / (n - i);
+            extra -= share;
+            int w = Math.max(24, widths[i] + share);
+            Button b = button(fitLabel(Component.translatable("gui.hearthholm.tab." + tabs[i]), w - 4), tx, top + 30, w, 16, x -> {
                 tab = t;
                 lastTab = t;
                 scroll = 0;
@@ -70,6 +85,7 @@ public final class TownHallScreen extends HhScreen {
                 rebuildWidgets();
             });
             b.active = tab != i;
+            tx += w + gap;
         }
         button(Component.literal("✎"), left + panelW - 26, top + 6, 18, 14, b -> {
             if (nameBox == null) {
@@ -108,11 +124,12 @@ public final class TownHallScreen extends HhScreen {
             case HIRE -> {
                 for (int i = 0; i < view.candidates().size(); i++) {
                     int idx = i;
-                    Button hire = button(Component.translatable("gui.hearthholm.hire"), left + 12 + i * 108, top + 50 + 128, 96, 14,
+                    Button hire = button(fitLabel(Component.translatable("gui.hearthholm.hire"), 102),
+                            left + 18 + i * 128, top + 50 + 124, 106, 16,
                             b -> send(Payloads.TownHallAction.HIRE, idx, ""));
                     hire.active = view.freeBeds() > 0 && view.residents() < view.cap();
                 }
-                button(Component.translatable("gui.hearthholm.reroll"), left + panelW - 112, top + 50, 104, 16,
+                button(fitLabel(Component.translatable("gui.hearthholm.reroll"), 104), left + panelW - 118, top + panelH - 25, 110, 16,
                         b -> send(Payloads.TownHallAction.REROLL, 0, ""));
             }
             case OWNERS -> {
@@ -148,6 +165,22 @@ public final class TownHallScreen extends HhScreen {
                     }
                     y += 92;
                 }
+            }
+            case CHRONICLE -> {
+                Button allBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_all"), 98),
+                        left + 8, top + 74, 102, 15, b -> {
+                            chronicleHeroesOnly = false;
+                            scroll = 0;
+                            rebuildWidgets();
+                        });
+                allBtn.active = chronicleHeroesOnly;
+                Button heroesBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_heroes"), 114),
+                        left + 114, top + 74, 118, 15, b -> {
+                            chronicleHeroesOnly = true;
+                            scroll = 0;
+                            rebuildWidgets();
+                        });
+                heroesBtn.active = !chronicleHeroesOnly;
             }
             default -> {}
         }
@@ -192,6 +225,7 @@ public final class TownHallScreen extends HhScreen {
             case DEFENSE -> defense(g);
             case OWNERS -> owners(g, mx, my);
             case QUESTS -> quests(g, mx, my);
+            case CHRONICLE -> chronicle(g, mx, my);
             default -> {}
         }
     }
@@ -380,17 +414,18 @@ public final class TownHallScreen extends HhScreen {
         List<SettlerProfile> cands = view.candidates();
         for (int i = 0; i < cands.size(); i++) {
             SettlerProfile p = cands.get(i);
-            int x = left + 8 + i * 108, y = top + 50;
-            inset(g, x, y, 104, 146);
-            if (p.legendary()) g.outline(x + 1, y + 1, 102, 144, 0xFFE8B84A);
-            face(g, p.appearance(), Professions.UNEMPLOYED_ID, x + 40, y + 4, 24);
+            int x = left + 10 + i * 128, y = top + 50;
+            int cardW = 122;
+            inset(g, x, y, cardW, 144);
+            if (p.legendary()) g.outline(x + 1, y + 1, cardW - 2, 142, 0xFFE8B84A);
+            face(g, p.appearance(), Professions.UNEMPLOYED_ID, x + (cardW - 24) / 2, y + 4, 24);
             Component name = p.legendary() ? p.listName() : p.name();
-            g.text(font, name, x + 52 - font.width(name) / 2, y + 30, p.legendary() ? 0xFFFFD35A : TITLE, false);
+            g.text(font, name, x + cardW / 2 - font.width(name) / 2, y + 30, p.legendary() ? 0xFFFFD35A : TITLE, false);
             if (p.legendary()) {
                 Component title = p.titleText().copy().withStyle(net.minecraft.ChatFormatting.GOLD);
-                g.text(font, title, x + 52 - font.width(title) / 2, y + 39, 0xFFFFD35A, false);
-                g.text(font, "★", x + 91, y + 4, 0xFFFFD35A, false);
-                if (inside(mx, my, x + 2, y + 2, 100, 12) || inside(mx, my, x + 2, y + 28, 100, 20))
+                g.text(font, title, x + cardW / 2 - font.width(title) / 2, y + 39, 0xFFFFD35A, false);
+                g.text(font, "★", x + cardW - 13, y + 4, 0xFFFFD35A, false);
+                if (inside(mx, my, x + 2, y + 2, cardW - 4, 12) || inside(mx, my, x + 2, y + 28, cardW - 4, 20))
                     g.setTooltipForNextFrame(font, Component.translatable("gui.hearthholm.legendary.tip"), mx, my);
             }
             g.text(font, p.female() ? "♀" : "♂", x + 4, y + 4, p.female() ? 0xFFE58FB4 : 0xFF7FA8E0, false);
@@ -398,13 +433,13 @@ public final class TownHallScreen extends HhScreen {
             int step = p.legendary() ? 9 : 10;
             for (Stat st : Stat.values()) {
                 Component lbl = Component.translatable("stat.hearthholm." + st.name().toLowerCase() + ".short");
-                text(g, lbl, x + 4, sy, DIM);
-                bar(g, x + 32, sy + 1, 50, 6, p.stat(st) / 10f, 0xFF8BB0D8);
-                text(g, String.valueOf(p.stat(st)), x + 86, sy, TEXT);
-                if (inside(mx, my, x + 2, sy - 1, 100, 10)) g.setTooltipForNextFrame(font, st.label(), mx, my);
+                text(g, lbl, x + 6, sy, DIM);
+                bar(g, x + 36, sy + 1, 60, 6, p.stat(st) / 10f, 0xFF8BB0D8);
+                text(g, String.valueOf(p.stat(st)), x + 102, sy, TEXT);
+                if (inside(mx, my, x + 2, sy - 1, cardW - 4, 10)) g.setTooltipForNextFrame(font, st.label(), mx, my);
                 sy += step;
             }
-            int tx = x + 4;
+            int tx = x + 6;
             for (Trait t : p.traitList()) {
                 Component lbl = t.label();
                 text(g, lbl, tx, sy + 1, WARN);
@@ -413,8 +448,8 @@ public final class TownHallScreen extends HhScreen {
             }
             sy += 13;
             for (Profession pr : bestFor(p, 2)) {
-                text(g, pr.label(), x + 4, sy, 0xFF000000 | pr.color());
-                text(g, stars(pr.aptitude(p)), x + 66, sy, WARN);
+                text(g, fit(pr.label(), 70), x + 6, sy, 0xFF000000 | pr.color());
+                text(g, stars(pr.aptitude(p)), x + cardW - 38, sy, WARN);
                 sy += 10;
             }
         }
@@ -425,6 +460,138 @@ public final class TownHallScreen extends HhScreen {
                 : view.freeBeds() <= 0 ? Component.translatable("gui.hearthholm.need_bed").withStyle(ChatFormatting.RED)
                 : Component.translatable("gui.hearthholm.hire_ready", view.freeBeds());
         g.text(font, req, left + 8, y + 12, TEXT, false);
+    }
+
+    private void chronicle(GuiGraphicsExtractor g, int mx, int my) {
+        int x = left + 8;
+        int w = panelW - 16;
+        inset(g, x, top + 49, w, 21);
+        Component summary = Component.translatable("gui.hearthholm.chronicle.summary", view.fallen().size(), view.memorialCount());
+        text(g, summary, x + 6, top + 55, TITLE);
+
+        Component morale = view.heroMoraleActive()
+                ? Component.translatable("gui.hearthholm.chronicle.morale_on",
+                        io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_DMG_PERCENT,
+                        io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_ARMOR)
+                : Component.translatable("gui.hearthholm.chronicle.morale_off");
+        int mw = font.width(morale);
+        int mxPos = x + w - 6 - mw;
+        g.text(font, morale, mxPos, top + 55, view.heroMoraleActive() ? 0xFFFFD35A : DIM, false);
+        if (view.heroMoraleActive() && inside(mx, my, mxPos, top + 53, mw, 12)) {
+            g.setTooltipForNextFrame(font, Component.translatable("gui.hearthholm.chronicle.morale_tip",
+                    io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_DMG_PERCENT,
+                    io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_ARMOR,
+                    io.github.operagtx.hearthholm.core.Balance.MOOD_FOR_THE_FALLEN), mx, my);
+        }
+
+        int listY = top + 93;
+        int maxRows = 4;
+        int rowStep = 27;
+
+        if (chronicleHeroesOnly) {
+            var list = view.fallen();
+            if (list.isEmpty()) {
+                inset(g, x, listY, w, 54);
+                g.textWithWordWrap(font, Component.translatable("gui.hearthholm.chronicle.no_heroes"), x + 10, listY + 18, w - 20, DIM);
+                return;
+            }
+            for (int i = scroll; i < list.size() && i < scroll + maxRows; i++, listY += rowStep) {
+                var h = list.get(i);
+                inset(g, x, listY, w, 25);
+                if (h.memorialPos() != null && h.defender()) g.outline(x, listY, w, 25, 0xFFE8B84A);
+                face(g, h.profile().appearance(), h.profession(), x + 4, listY + 2, 20);
+                Profession prof = Professions.get(h.profession());
+
+                Component status = h.memorialPos() != null
+                        ? Component.translatable("gui.hearthholm.chronicle.memorial_yes")
+                        : Component.translatable("gui.hearthholm.chronicle.memorial_no");
+                int sw = font.width(status);
+                int statusColor = h.memorialPos() != null ? 0xFFFFD35A : DIM;
+                g.text(font, status, x + w - 6 - sw, listY + 4, statusColor, false);
+                if (h.memorialPos() != null && inside(mx, my, x + w - 8 - sw, listY + 2, sw + 4, 12)) {
+                    var p = h.memorialPos();
+                    g.setTooltipForNextFrame(font, Component.translatable("gui.hearthholm.chronicle.memorial_pos_tip", p.getX(), p.getY(), p.getZ()), mx, my);
+                }
+
+                int textMaxW = w - 42 - sw - 8;
+                Component line1 = h.profile().listName().copy()
+                        .append(" · ").append(prof.label().copy().withColor(prof.color()))
+                        .append(" (" + Component.translatable("gui.hearthholm.level", h.level()).getString() + ")");
+                fitText(g, line1, x + 28, listY + 3, textMaxW, TITLE, mx, my);
+                Component line2 = Component.translatable("gui.hearthholm.chronicle.day", h.day()).append(" · ").append(h.cause());
+                fitText(g, line2, x + 28, listY + 14, textMaxW, TEXT, mx, my);
+            }
+            if (list.size() > maxRows) {
+                text(g, (scroll + 1) + "-" + Math.min(list.size(), scroll + maxRows) + " / " + list.size(),
+                        left + panelW - 58, top + panelH - 13, DIM);
+            }
+            return;
+        }
+
+        var entries = view.chronicle();
+        if (entries.isEmpty()) {
+            inset(g, x, listY, w, 54);
+            g.textWithWordWrap(font, Component.translatable("gui.hearthholm.chronicle.empty"), x + 10, listY + 18, w - 20, DIM);
+            return;
+        }
+        for (int i = scroll; i < entries.size() && i < scroll + maxRows; i++, listY += rowStep) {
+            var e = entries.get(i);
+            inset(g, x, listY, w, 25);
+            int accent = chronicleAccent(e.kind());
+            Component dayLbl = Component.translatable("gui.hearthholm.chronicle.day", e.day());
+            fitText(g, dayLbl, x + 5, listY + 8, 42, accent, mx, my);
+
+            io.github.operagtx.hearthholm.settlement.FallenHero matched = null;
+            if (e.heroId() != null) {
+                for (var fh : view.fallen()) if (fh.id().equals(e.heroId())) { matched = fh; break; }
+            }
+            if (matched != null) {
+                face(g, matched.profile().appearance(), matched.profession(), x + 50, listY + 4, 16);
+            } else {
+                g.text(font, chronicleIcon(e.kind()), x + 54, listY + 8, accent, false);
+            }
+
+            int msgX = x + 71;
+            int msgW = w - 77;
+            var wrapped = font.split(e.text(), msgW);
+            if (wrapped.size() <= 1) {
+                g.text(font, e.text(), msgX, listY + 8, TEXT, false);
+            } else {
+                g.text(font, wrapped.get(0), msgX, listY + 3, TEXT, false);
+                g.text(font, wrapped.get(1), msgX, listY + 13, TEXT, false);
+                if (wrapped.size() > 2 && inside(mx, my, msgX, listY, msgW, 25)) {
+                    g.setTooltipForNextFrame(font, e.text(), mx, my);
+                }
+            }
+        }
+        if (entries.size() > maxRows) {
+            text(g, (scroll + 1) + "-" + Math.min(entries.size(), scroll + maxRows) + " / " + entries.size(),
+                    left + panelW - 58, top + panelH - 13, DIM);
+        }
+    }
+
+    private static int chronicleAccent(String kind) {
+        return switch (kind) {
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FALLEN_HERO -> 0xFFFF8A7A;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MEMORIAL -> 0xFFFFD35A;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MENTORSHIP -> 0xFF5CE1E6;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_WON -> GOOD;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_LOST -> BAD;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED -> 0xFFFF9A76;
+            default -> TITLE;
+        };
+    }
+
+    private static String chronicleIcon(String kind) {
+        return switch (kind) {
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FALLEN_HERO,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_WON,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_LOST -> "⚔";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MEMORIAL -> "✦";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MENTORSHIP -> "★";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED -> "♥";
+            default -> "•";
+        };
     }
 
     private void buildings(GuiGraphicsExtractor g) {
@@ -466,6 +633,11 @@ public final class TownHallScreen extends HhScreen {
 
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+        if (tab == CHRONICLE) {
+            int size = chronicleHeroesOnly ? view.fallen().size() : view.chronicle().size();
+            scroll = Math.max(0, Math.min(Math.max(0, size - 4), scroll - (int) Math.signum(sy)));
+            return true;
+        }
         int size = tab == PEOPLE ? view.people().size() : tab == BUILDINGS ? view.buildings().size() : 0;
         scroll = Math.max(0, Math.min(Math.max(0, size - rows() + 1), scroll - (int) Math.signum(sy)));
         return true;

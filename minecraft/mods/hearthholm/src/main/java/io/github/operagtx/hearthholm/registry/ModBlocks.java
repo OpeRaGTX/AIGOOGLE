@@ -53,7 +53,7 @@ public final class ModBlocks {
     /** Wave H1: coziness. */
     public static Block WELL_PART, ROUND_TABLE, LONG_TABLE, CHAIR, STOOL, BOTTLES, MUG, PLATE_BREAD, PLATE_ROAST, PLATE_FISH, CANDLES, CANDLESTICK,
             WALL_SHELF, HANGING_HERBS, BARREL_RACK, RUG_RED, RUG_BLUE, CRATE, FIREWOOD_PILE, HANGING_LANTERN, CHIMNEY_CAP;
-    public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER;
+    public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE;
 
     private ModBlocks() {}
 
@@ -139,6 +139,9 @@ public final class ModBlocks {
         BULLETIN_BOARD = register("bulletin_board", BulletinBoardBlock::new, wood);
         MARKET_STALL = register("market_stall", MarketStallBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
+        MEMORIAL_STONE = register("memorial_stone", MemorialStoneBlock::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.STONE).strength(2.5f, 6f).sound(SoundType.STONE).noOcclusion()
+                .lightLevel(st -> st.getValue(MemorialStoneBlock.DEDICATED) ? 9 : 0));
         initCozy();
     }
 

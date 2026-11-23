@@ -378,6 +378,8 @@ public final class TavernMasters {
                 if (arch.bonusRenown() > 0) s.addRenown(arch.bonusRenown());
                 mv.stage = MasterVisit.STAGE_FAREWELL;
                 s.count("master_helped", 1);
+                Memorials.recordEvent(level, s, ChronicleEntry.KIND_MASTER,
+                        Component.translatable("chronicle.hearthholm.master_visit", arch.displayName()), null);
                 level.playSound(null, master.blockPosition(), ModSounds.QUEST_DONE, SoundSource.NEUTRAL, 1.0f, 1.0f);
                 level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, master.getX(), master.getY() + 1.4, master.getZ(), 18, 0.5, 0.5, 0.5, 0.15);
                 master.showBubble(Component.translatable("master.hearthholm.bubble.farewell"), 140);
@@ -405,6 +407,8 @@ public final class TavernMasters {
                 s.addRenown(15);
                 mv.stage = MasterVisit.STAGE_FAREWELL;
                 s.count("master_helped", 1);
+                Memorials.recordEvent(level, s, ChronicleEntry.KIND_MASTER,
+                        Component.translatable("chronicle.hearthholm.master_visit", arch.displayName()), null);
                 level.playSound(null, master.blockPosition(), ModSounds.LEVEL_UP, SoundSource.NEUTRAL, 1.0f, 1.05f);
                 level.sendParticles(ParticleTypes.ENCHANT, master.getX(), master.getY() + 1.5, master.getZ(), 24, 0.5, 0.6, 0.5, 0.25);
                 master.showBubble(Component.translatable("master.hearthholm.bubble.trained", targetRec.profile.name()), 140);

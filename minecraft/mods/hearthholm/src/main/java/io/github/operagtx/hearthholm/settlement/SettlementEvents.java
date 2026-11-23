@@ -33,6 +33,7 @@ public final class SettlementEvents {
                 SettlementService.syncChestRoles(sl, s);
                 SettlementService.syncBuildQueue(sl, s);
             }
+            io.github.operagtx.hearthholm.town.Memorials.syncPlayer(sp);
 
             // Sync or clear active quest waypoints
             boolean wolfAmbush = false;
@@ -132,6 +133,8 @@ public final class SettlementEvents {
                 m.setDirty();
                 if (tierSeen > 0 && tierNow > tierSeen) {
                     io.github.operagtx.hearthholm.town.Fx.levelUp(level, s.center, true);
+                    io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_TIER,
+                            Component.translatable("chronicle.hearthholm.tier_up", s.tier().label()), null);
                     SettlementService.notify(level, s, net.minecraft.network.chat.Component.translatable("message.hearthholm.tier_up", s.tier().label()).withStyle(net.minecraft.ChatFormatting.GOLD));
                 }
             }
@@ -141,6 +144,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.threat.Threats.tick(level, s);
             Social.tickSettlement(level, s);
             io.github.operagtx.hearthholm.social.PersonalRequests.tickSettlement(level, s);
+            io.github.operagtx.hearthholm.town.Memorials.tickSettlement(level, s);
             if (server.getTickCount() % 100 == 0) {
                 ApiaryEcology.tick(level, s);
             }

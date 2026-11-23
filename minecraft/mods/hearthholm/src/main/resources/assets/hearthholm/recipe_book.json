@@ -705,6 +705,24 @@
     ]
   },
   {
+    "id": "memorial_stone",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      null,
+      "minecraft:stone_bricks",
+      null,
+      "minecraft:stone_bricks",
+      "minecraft:gold_ingot",
+      "minecraft:stone_bricks",
+      "minecraft:stone_brick_slab",
+      "minecraft:stone_brick_slab",
+      "minecraft:stone_brick_slab"
+    ]
+  },
+  {
     "id": "mason_table",
     "count": 1,
     "kind": "shapeless",

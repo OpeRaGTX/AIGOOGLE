@@ -27,6 +27,9 @@ public final class HearthholmClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.SEAT, io.github.operagtx.hearthholm.client.render.SeatRenderer::new);
         EntityRendererRegistry.register(ModEntities.TRADER, io.github.operagtx.hearthholm.client.render.TraderRenderer::new);
         EntityRendererRegistry.register(ModEntities.TAVERN_MASTER, io.github.operagtx.hearthholm.client.render.TavernMasterRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+                io.github.operagtx.hearthholm.registry.ModBlockEntities.MEMORIAL_STONE,
+                io.github.operagtx.hearthholm.client.render.MemorialStoneBlockEntityRenderer::new);
         net.minecraft.client.gui.screens.MenuScreens.register(io.github.operagtx.hearthholm.registry.ModMenus.SETTLER,
                 io.github.operagtx.hearthholm.client.screen.SettlerInventoryScreen::new);
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenTrade.TYPE,
@@ -35,6 +38,10 @@ public final class HearthholmClient implements ClientModInitializer {
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.MasterDialogScreen.show(p.view())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenPersonalRequest.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.PersonalRequestScreen.show(p.view())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenMemorial.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.MemorialScreen.show(p.view())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.MemorialsSync.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.render.MemorialRenderer.update(p.markers())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenBoard.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.BoardScreen.show(p.view())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenTownHall.TYPE,
@@ -72,6 +79,7 @@ public final class HearthholmClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(HammerPlacement::tick);
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer.update(null, null, net.minecraft.network.chat.Component.empty());
+            io.github.operagtx.hearthholm.client.render.MemorialRenderer.clear();
             HammerPlacement.reset();
         });
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ForemanPreview::render);

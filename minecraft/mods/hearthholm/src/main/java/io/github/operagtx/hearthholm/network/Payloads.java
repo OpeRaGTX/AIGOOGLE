@@ -539,4 +539,58 @@ public final class Payloads {
                 PersonalRequestAction::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    // ---- Wave 7: Memorial Stone & Chronicle ----------------------------------------------------
+
+    public record OpenMemorial(Views.Memorial view) implements CustomPacketPayload {
+        public static final Type<OpenMemorial> TYPE = new Type<>(Hearthholm.id("open_memorial"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenMemorial> CODEC =
+                Views.Memorial.CODEC.map(OpenMemorial::new, OpenMemorial::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record DedicateMemorial(BlockPos pos, java.util.UUID heroId) implements CustomPacketPayload {
+        public static final Type<DedicateMemorial> TYPE = new Type<>(Hearthholm.id("dedicate_memorial"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, DedicateMemorial> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, DedicateMemorial::pos,
+                net.minecraft.core.UUIDUtil.STREAM_CODEC, DedicateMemorial::heroId,
+                DedicateMemorial::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record MemorialMarker(BlockPos pos, boolean dedicated, boolean defender, int heroKind,
+                                 Component heroName, Identifier profession, int level, long day) {}
+
+    public record MemorialsSync(List<MemorialMarker> markers) implements CustomPacketPayload {
+        public static final Type<MemorialsSync> TYPE = new Type<>(Hearthholm.id("memorials_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, MemorialsSync> CODEC = StreamCodec.of(MemorialsSync::write, MemorialsSync::read);
+
+        static void write(RegistryFriendlyByteBuf b, MemorialsSync p) {
+            b.writeVarInt(p.markers.size());
+            for (MemorialMarker m : p.markers) {
+                b.writeBlockPos(m.pos);
+                b.writeBoolean(m.dedicated);
+                b.writeBoolean(m.defender);
+                b.writeVarInt(m.heroKind);
+                net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, m.heroName);
+                Identifier.STREAM_CODEC.encode(b, m.profession);
+                b.writeVarInt(m.level);
+                b.writeVarLong(m.day);
+            }
+        }
+
+        static MemorialsSync read(RegistryFriendlyByteBuf b) {
+            int n = b.readVarInt();
+            List<MemorialMarker> list = new java.util.ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                list.add(new MemorialMarker(
+                        b.readBlockPos(), b.readBoolean(), b.readBoolean(), b.readVarInt(),
+                        net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b),
+                        Identifier.STREAM_CODEC.decode(b), b.readVarInt(), b.readVarLong()));
+            }
+            return new MemorialsSync(list);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

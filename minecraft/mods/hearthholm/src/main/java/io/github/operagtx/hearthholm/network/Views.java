@@ -1,6 +1,8 @@
 package io.github.operagtx.hearthholm.network;
 
 import io.github.operagtx.hearthholm.entity.MoodEntry;
+import io.github.operagtx.hearthholm.settlement.ChronicleEntry;
+import io.github.operagtx.hearthholm.settlement.FallenHero;
 import io.github.operagtx.hearthholm.settlement.SettlerProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -49,7 +51,8 @@ public final class Views {
                              int residents, int cap, int beds, int freeBeds, int food, int hireCost, int radius,
                              boolean hall, boolean warehouse, List<Resident> people, List<Building> buildings,
                              List<SettlerProfile> candidates, List<Component> hints, Map<String, Integer> stats,
-                             int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests) {
+                             int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests,
+                             List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settlement> CODEC = StreamCodec.of(Settlement::write, Settlement::read);
 
         static void write(RegistryFriendlyByteBuf b, Settlement v) {
@@ -92,6 +95,12 @@ public final class Views {
             b.writeVarInt(v.festivalCost);
             b.writeVarInt(v.quests.size());
             v.quests.forEach((k, s) -> { b.writeUtf(k); b.writeUtf(s); });
+            b.writeVarInt(v.fallen.size());
+            for (FallenHero h : v.fallen) FallenHero.STREAM_CODEC.encode(b, h);
+            b.writeVarInt(v.chronicle.size());
+            for (ChronicleEntry c : v.chronicle) ChronicleEntry.STREAM_CODEC.encode(b, c);
+            b.writeBoolean(v.heroMoraleActive);
+            b.writeVarInt(v.memorialCount);
         }
 
         static Settlement read(RegistryFriendlyByteBuf b) {
@@ -119,8 +128,15 @@ public final class Views {
             int festDays = b.readVarInt() - 1, festCost = b.readVarInt();
             Map<String, String> quests = new LinkedHashMap<>();
             for (int i = b.readVarInt(); i > 0; i--) quests.put(b.readUtf(), b.readUtf());
+            List<FallenHero> fallen = new ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) fallen.add(FallenHero.STREAM_CODEC.decode(b));
+            List<ChronicleEntry> chronicle = new ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) chronicle.add(ChronicleEntry.STREAM_CODEC.decode(b));
+            boolean heroMorale = b.readBoolean();
+            int memCount = b.readVarInt();
             return new Settlement(desk, name, tier, renown, next, nextTier, residents, cap, beds, free, food, cost, radius,
-                    hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests);
+                    hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests,
+                    fallen, chronicle, heroMorale, memCount);
         }
     }
 
@@ -128,7 +144,8 @@ public final class Views {
                           List<MoodEntry> moods, Component status, int level, int xp, int nextXp,
                           List<ItemStack> inventory, List<ItemStack> equipment, boolean bed, Component settlement,
                           Component friend, int friendValue, Component rival, int rivalValue, boolean promotable,
-                          int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest) {
+                          int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest,
+                          int mentorState, Component mentorPartner, boolean fallenMorale) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settler> CODEC = StreamCodec.of(Settler::write, Settler::read);
 
         static void write(RegistryFriendlyByteBuf b, Settler v) {
@@ -158,6 +175,9 @@ public final class Views {
             b.writeBoolean(v.onDuty);
             b.writeBoolean(v.fighter);
             b.writeBoolean(v.hasRequest);
+            b.writeVarInt(v.mentorState);
+            COMP.encode(b, v.mentorPartner);
+            b.writeBoolean(v.fallenMorale);
         }
 
         static Settler read(RegistryFriendlyByteBuf b) {
@@ -173,7 +193,8 @@ public final class Views {
             List<ItemStack> eq = ItemStack.OPTIONAL_LIST_STREAM_CODEC.decode(b);
             return new Settler(id, p, prof, food, mood, moods, status, level, xp, next, inv, eq, b.readBoolean(), COMP.decode(b),
                     COMP.decode(b), b.readVarInt(), COMP.decode(b), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(),
-                    b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readBoolean());
+                    b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readBoolean(),
+                    b.readVarInt(), COMP.decode(b), b.readBoolean());
         }
     }
 
@@ -547,6 +568,35 @@ public final class Views {
                     b.readVarInt(),
                     b.readVarInt()
             );
+        }
+    }
+
+    // ---- Wave 7: Memorial Stone Dedication Screen ----------------------------------------------
+
+    public record Memorial(BlockPos pos, boolean dedicated, @org.jetbrains.annotations.Nullable FallenHero current,
+                           List<FallenHero> recentThree, boolean heroMoraleActive) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, Memorial> CODEC =
+                StreamCodec.of(Memorial::write, Memorial::read);
+
+        static void write(RegistryFriendlyByteBuf b, Memorial v) {
+            b.writeBlockPos(v.pos);
+            b.writeBoolean(v.dedicated);
+            b.writeBoolean(v.current != null);
+            if (v.current != null) FallenHero.STREAM_CODEC.encode(b, v.current);
+            b.writeVarInt(v.recentThree.size());
+            for (FallenHero h : v.recentThree) FallenHero.STREAM_CODEC.encode(b, h);
+            b.writeBoolean(v.heroMoraleActive);
+        }
+
+        static Memorial read(RegistryFriendlyByteBuf b) {
+            BlockPos pos = b.readBlockPos();
+            boolean ded = b.readBoolean();
+            FallenHero cur = b.readBoolean() ? FallenHero.STREAM_CODEC.decode(b) : null;
+            int n = b.readVarInt();
+            List<FallenHero> recent = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) recent.add(FallenHero.STREAM_CODEC.decode(b));
+            boolean morale = b.readBoolean();
+            return new Memorial(pos, ded, cur, recent, morale);
         }
     }
 }

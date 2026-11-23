@@ -101,6 +101,10 @@ public final class Balance {
     public static int PERSONAL_REQUEST_EXPIRE_TICKS = 48000, PERSONAL_REQUEST_COOLDOWN_TICKS = 24000;
     public static int PERSONAL_REQUEST_BLOCK_RADIUS = 8, PERSONAL_REQUEST_XP = 40, PERSONAL_REQUEST_RENOWN = 10;
 
+    // ---- mentorship (level 5+ veteran teaching a level 1 novice nearby) & fallen heroes cemetery
+    public static int MENTOR_MIN_LEVEL = 5, MENTOR_APPRENTICE_MAX_LEVEL = 1, MENTOR_RADIUS = 12, MENTOR_XP_PERCENT = 200;
+    public static int FALLEN_COMRADES_DMG_PERCENT = 12, FALLEN_COMRADES_ARMOR = 2, MEMORIAL_RENOWN = 15;
+
     // ---- bulletin board rewards
     public static int QUEST_BRING_MARKS_BASE = 3, QUEST_BRING_MARKS_DIV = 4;
     public static int QUEST_BRING_RENOWN_BASE = 12, QUEST_BRING_RENOWN_DIV = 2;
@@ -110,6 +114,7 @@ public final class Balance {
     public static int MOOD_FESTIVAL = 12, MOOD_TASTY_MEAL = 8, MOOD_TAVERN_EVENING = 8, MOOD_TAVERN_MEAL = 6;
     public static int MOOD_STREET = 6, MOOD_FRIEND = 5, MOOD_QUARREL = -6, MOOD_KNIGHTED = 10, MOOD_PROUD = 6;
     public static int MOOD_COMRADES = 4, MOOD_PATCHED = 3, MOOD_HELD_LINE = 10, MOOD_RAID_LOSSES = -10, MOOD_PERSONAL_HELPED = 8;
+    public static int MOOD_MENTORING = 6, MOOD_MENTORED = 6, MOOD_FOR_THE_FALLEN = 10, MOOD_MEMORIAL_RESPECT = 4;
 
     // ---- wave I1: builder pace (ticks standing at a block before it is placed, minus a percent bonus per level above 1)
     public static int BUILD_DELAY_TICKS = 26, BUILD_SKILL_PERCENT_PER_LEVEL = 8;

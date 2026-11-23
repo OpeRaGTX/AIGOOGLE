@@ -125,13 +125,17 @@ public final class Settlement {
 
     /** Additional persistent fields (third map codec, fully backwards-compatible with existing saves). */
     private record Extra2(List<Order> tavernOrders, List<io.github.operagtx.hearthholm.blueprint.BuildProject> buildQueue,
-                          Map<String, Integer> caravanBought, MasterVisit masterVisit) {
+                          Map<String, Integer> caravanBought, MasterVisit masterVisit,
+                          List<FallenHero> fallen, List<ChronicleEntry> chronicle, List<BlockPos> memorials) {
         static final MapCodec<Extra2> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Order.CODEC.listOf().optionalFieldOf("tavern_orders", List.of()).forGetter(Extra2::tavernOrders),
                 io.github.operagtx.hearthholm.blueprint.BuildProject.CODEC.listOf().optionalFieldOf("build_queue", List.of()).forGetter(Extra2::buildQueue),
                 Codec.unboundedMap(Codec.STRING, Codec.INT).optionalFieldOf("caravan_bought", Map.of()).forGetter(Extra2::caravanBought),
-                MasterVisit.CODEC.optionalFieldOf("master_visit").forGetter(e -> Optional.of(e.masterVisit()))
-        ).apply(i, (t, b, cb, mv) -> new Extra2(t, b, cb, mv.orElseGet(MasterVisit::new))));
+                MasterVisit.CODEC.optionalFieldOf("master_visit").forGetter(e -> Optional.of(e.masterVisit())),
+                FallenHero.CODEC.listOf().optionalFieldOf("fallen", List.of()).forGetter(Extra2::fallen),
+                ChronicleEntry.CODEC.listOf().optionalFieldOf("chronicle", List.of()).forGetter(Extra2::chronicle),
+                BlockPos.CODEC.listOf().optionalFieldOf("memorials", List.of()).forGetter(Extra2::memorials)
+        ).apply(i, (t, b, cb, mv, f, ch, mem) -> new Extra2(t, b, cb, mv.orElseGet(MasterVisit::new), f, ch, mem)));
     }
 
     public static final Codec<Settlement> CODEC = Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC).xmap(pair -> {
@@ -157,11 +161,15 @@ public final class Settlement {
         s.buildQueue.addAll(pair.getSecond().buildQueue());
         s.caravanBought.putAll(pair.getSecond().caravanBought());
         s.masterVisit = pair.getSecond().masterVisit();
+        s.fallen.addAll(pair.getSecond().fallen());
+        s.chronicle.addAll(pair.getSecond().chronicle());
+        s.memorials.addAll(pair.getSecond().memorials());
         return s;
     }, s -> Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
-            new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit))).codec();
+            new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
+                    List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -189,6 +197,50 @@ public final class Settlement {
     public final Map<String, Integer> caravanBought = new HashMap<>();
     /** Active / historical state of the Traveling Master visiting the settlement's tavern. */
     public MasterVisit masterVisit = new MasterVisit();
+    /** Deceased residents (newest first) for the Town Hall Chronicle and Memorial Stone selection. */
+    public final List<FallenHero> fallen = new ArrayList<>();
+    /** Historical entries shown in the Town Hall Chronicle tab (newest first). */
+    public final List<ChronicleEntry> chronicle = new ArrayList<>();
+    /** Positions of placed Memorial Stones inside this settlement. */
+    public final List<BlockPos> memorials = new ArrayList<>();
+
+    public @Nullable FallenHero fallenById(UUID heroId) {
+        for (FallenHero h : fallen) if (h.id().equals(heroId)) return h;
+        return null;
+    }
+
+    public boolean replaceFallen(FallenHero updated) {
+        for (int i = 0; i < fallen.size(); i++) {
+            if (fallen.get(i).id().equals(updated.id())) {
+                fallen.set(i, updated);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** True when at least one defender has an active Memorial Stone granting "For Fallen Comrades" morale. */
+    public boolean hasHeroMemorial() {
+        for (FallenHero h : fallen) {
+            if (h.defender() && h.memorialPos() != null) return true;
+        }
+        return false;
+    }
+
+    public int dedicatedMemorialCount() {
+        int n = 0;
+        for (FallenHero h : fallen) {
+            if (h.memorialPos() != null) n++;
+        }
+        return n;
+    }
+
+    public void addChronicle(ChronicleEntry entry) {
+        chronicle.add(0, entry);
+        while (chronicle.size() > ChronicleEntry.MAX_ENTRIES) {
+            chronicle.remove(chronicle.size() - 1);
+        }
+    }
 
     public @Nullable io.github.operagtx.hearthholm.blueprint.BuildProject projectById(UUID projectId) {
         for (var p : buildQueue) if (p.id.equals(projectId)) return p;

@@ -59,5 +59,8 @@
  "trait_night_owl": 4,
  "trait_devoted": 4,
  "greet_devoted": 4,
- "request_hint": 4
+ "request_hint": 4,
+ "mentor_teach": 4,
+ "mentor_learn": 4,
+ "for_the_fallen": 4
 }

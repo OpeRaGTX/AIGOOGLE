@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "dedicated=false,facing=north,hero_kind=0": {
+      "model": "hearthholm:block/memorial_stone_0"
+    },
+    "dedicated=false,facing=north,hero_kind=1": {
+      "model": "hearthholm:block/memorial_stone_0"
+    },
+    "dedicated=false,facing=north,hero_kind=2": {
+      "model": "hearthholm:block/memorial_stone_0"
+    },
+    "dedicated=false,facing=north,hero_kind=3": {
+      "model": "hearthholm:block/memorial_stone_0"
+    },
+    "dedicated=false,facing=east,hero_kind=0": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 90
+    },
+    "dedicated=false,facing=east,hero_kind=1": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 90
+    },
+    "dedicated=false,facing=east,hero_kind=2": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 90
+    },
+    "dedicated=false,facing=east,hero_kind=3": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 90
+    },
+    "dedicated=false,facing=south,hero_kind=0": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 180
+    },
+    "dedicated=false,facing=south,hero_kind=1": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 180
+    },
+    "dedicated=false,facing=south,hero_kind=2": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 180
+    },
+    "dedicated=false,facing=south,hero_kind=3": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 180
+    },
+    "dedicated=false,facing=west,hero_kind=0": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 270
+    },
+    "dedicated=false,facing=west,hero_kind=1": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 270
+    },
+    "dedicated=false,facing=west,hero_kind=2": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 270
+    },
+    "dedicated=false,facing=west,hero_kind=3": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 270
+    },
+    "dedicated=true,facing=north,hero_kind=0": {
+      "model": "hearthholm:block/memorial_stone_0"
+    },
+    "dedicated=true,facing=north,hero_kind=1": {
+      "model": "hearthholm:block/memorial_stone_1"
+    },
+    "dedicated=true,facing=north,hero_kind=2": {
+      "model": "hearthholm:block/memorial_stone_2"
+    },
+    "dedicated=true,facing=north,hero_kind=3": {
+      "model": "hearthholm:block/memorial_stone_3"
+    },
+    "dedicated=true,facing=east,hero_kind=0": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 90
+    },
+    "dedicated=true,facing=east,hero_kind=1": {
+      "model": "hearthholm:block/memorial_stone_1",
+      "y": 90
+    },
+    "dedicated=true,facing=east,hero_kind=2": {
+      "model": "hearthholm:block/memorial_stone_2",
+      "y": 90
+    },
+    "dedicated=true,facing=east,hero_kind=3": {
+      "model": "hearthholm:block/memorial_stone_3",
+      "y": 90
+    },
+    "dedicated=true,facing=south,hero_kind=0": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 180
+    },
+    "dedicated=true,facing=south,hero_kind=1": {
+      "model": "hearthholm:block/memorial_stone_1",
+      "y": 180
+    },
+    "dedicated=true,facing=south,hero_kind=2": {
+      "model": "hearthholm:block/memorial_stone_2",
+      "y": 180
+    },
+    "dedicated=true,facing=south,hero_kind=3": {
+      "model": "hearthholm:block/memorial_stone_3",
+      "y": 180
+    },
+    "dedicated=true,facing=west,hero_kind=0": {
+      "model": "hearthholm:block/memorial_stone_0",
+      "y": 270
+    },
+    "dedicated=true,facing=west,hero_kind=1": {
+      "model": "hearthholm:block/memorial_stone_1",
+      "y": 270
+    },
+    "dedicated=true,facing=west,hero_kind=2": {
+      "model": "hearthholm:block/memorial_stone_2",
+      "y": 270
+    },
+    "dedicated=true,facing=west,hero_kind=3": {
+      "model": "hearthholm:block/memorial_stone_3",
+      "y": 270
+    }
+  }
+}

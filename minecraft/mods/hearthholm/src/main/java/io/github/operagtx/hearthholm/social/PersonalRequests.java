@@ -398,6 +398,10 @@ public final class PersonalRequests {
         }
         if (spec.bonusRenown() > 0) s.addRenown(spec.bonusRenown());
         s.count("personal_requests_done", 1);
+        io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s,
+                io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED,
+                Component.translatable("chronicle.hearthholm.devoted", e.profile().listName(), e.profession().label()),
+                e.getUUID());
 
         // Celebratory audiovisual feedback
         e.showBubble(spec.thanksSpeech().copy().withStyle(ChatFormatting.GOLD), 160);

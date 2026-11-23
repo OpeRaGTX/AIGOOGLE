@@ -182,6 +182,8 @@ public final class SettlementService {
         Settlement s = m.create(player.getUUID(), player.getName().getString(), level.dimension(), pos);
         desk.setSettlementId(s.id);
         s.rescan(level);
+        io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_FOUNDED,
+                Component.translatable("chronicle.hearthholm.founded", s.displayName()), null);
         level.playSound(null, pos, ModSounds.BELL, SoundSource.BLOCKS, 2f, 1f);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 20, 0.6, 0.4, 0.6, 0.1);
         player.sendSystemMessage(Component.translatable("message.hearthholm.founded").withStyle(ChatFormatting.GOLD));
@@ -271,7 +273,8 @@ public final class SettlementService {
                 Storage.totalNutrition(storage), s.hireCost(), s.radius(), s.hallValid(), s.warehouseValid(),
                 people, buildings, List.copyOf(s.candidates), hints(s, storage), defenseStats(level, s),
                 Storage.count(storage, st -> st.is(ModItems.HEARTH_MARK)), Mint.describe(),
-                Festival.daysUntil(level, s), Festival.cost(s), Map.copyOf(s.quests));
+                Festival.daysUntil(level, s), Festival.cost(s), Map.copyOf(s.quests),
+                List.copyOf(s.fallen), List.copyOf(s.chronicle), s.hasHeroMemorial(), s.dedicatedMemorialCount());
     }
 
     /** Saved stats plus the wave C defence figures the town hall shows (not saved). */
@@ -1200,7 +1203,8 @@ public final class SettlementService {
                 e.moodEntries(), e.status(), lvl, e.xp(prof), next, inv, equipment, e.bed() != null,
                 s == null ? Component.empty() : s.displayName(),
                 relationName(s, friend), friend == null ? 0 : friend.getValue(), relationName(s, rival), rival == null ? 0 : rival.getValue(), canPromote(e),
-                Math.round(e.getHealth()), Math.round(e.getMaxHealth()), e.shift(), e.isOnDuty(), e.isCombatant(), e.hasPersonalRequest());
+                Math.round(e.getHealth()), Math.round(e.getMaxHealth()), e.shift(), e.isOnDuty(), e.isCombatant(), e.hasPersonalRequest(),
+                e.mentorState(), e.mentorPartnerName(), e.hasFallenComradesMorale());
         ServerPlayNetworking.send(player, new Payloads.OpenSettler(v));
     }
 

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "minecraft:stone_bricks",
+    "G": "minecraft:gold_ingot",
+    "B": "minecraft:stone_brick_slab"
+  },
+  "pattern": [
+    " S ",
+    "SGS",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:memorial_stone"
+  }
+}

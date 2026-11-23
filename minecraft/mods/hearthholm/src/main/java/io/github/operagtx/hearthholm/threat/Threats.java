@@ -374,10 +374,14 @@ public final class Threats {
             s.addRenown(renown);
             reward(level, s, new ItemStack(ModItems.HEARTH_MARK, marks));
             thought(level, s, "held_line", io.github.operagtx.hearthholm.core.Balance.MOOD_HELD_LINE);
+            io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_RAID_WON,
+                    Component.translatable("chronicle.hearthholm.raid_won", r.killed), null);
             SettlementService.notify(level, s, Component.translatable("message.hearthholm.raid_won", r.killed, renown, marks).withStyle(ChatFormatting.GOLD));
         } else {
             r.lost++;
             thought(level, s, "raid_losses", io.github.operagtx.hearthholm.core.Balance.MOOD_RAID_LOSSES);
+            io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_RAID_LOST,
+                    Component.translatable("chronicle.hearthholm.raid_lost", r.deaths), null);
             SettlementService.notify(level, s, Component.translatable("message.hearthholm.raid_retreat").withStyle(ChatFormatting.RED));
         }
         if (r.deaths > 0) thought(level, s, "raid_losses", io.github.operagtx.hearthholm.core.Balance.MOOD_RAID_LOSSES);
