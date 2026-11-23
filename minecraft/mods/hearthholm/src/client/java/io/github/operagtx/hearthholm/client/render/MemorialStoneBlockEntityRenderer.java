@@ -26,6 +26,9 @@ import org.jetbrains.annotations.Nullable;
 public final class MemorialStoneBlockEntityRenderer
         implements BlockEntityRenderer<MemorialStoneBlockEntity, MemorialStoneBlockEntityRenderer.RenderState> {
 
+    private static final double DEDICATED_EPITAPH_RANGE = 4.5;
+    private static final double EMPTY_HINT_RANGE = 3.5;
+
     public MemorialStoneBlockEntityRenderer(BlockEntityRendererProvider.Context ctx) {}
 
     public static final class RenderState extends BlockEntityRenderState {
@@ -49,7 +52,7 @@ public final class MemorialStoneBlockEntityRenderer
         BlockState bs = be.getBlockState();
         boolean dedicated = bs.hasProperty(MemorialStoneBlock.DEDICATED) && bs.getValue(MemorialStoneBlock.DEDICATED);
         double distSq = cameraPos.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5);
-        double maxDist = dedicated ? 16.0 : 9.0;
+        double maxDist = dedicated ? DEDICATED_EPITAPH_RANGE : EMPTY_HINT_RANGE;
         if (distSq > maxDist * maxDist) return;
 
         Payloads.MemorialMarker m = MemorialRenderer.get(pos);
@@ -117,6 +120,6 @@ public final class MemorialStoneBlockEntityRenderer
 
     @Override
     public int getViewDistance() {
-        return 24;
+        return 8;
     }
 }
