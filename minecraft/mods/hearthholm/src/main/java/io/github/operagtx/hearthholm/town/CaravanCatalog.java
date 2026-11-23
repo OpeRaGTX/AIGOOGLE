@@ -52,7 +52,7 @@ public final class CaravanCatalog {
     public record Offer(String kind, ItemStack stack, int price, int maxStock, String ref) {}
 
     private record PoolEntry(Item item, int count, int price, int minStock, int maxStock) {}
-    private record BookEntry(ResourceKey<Enchantment> enchantment, int level, int price) {}
+    private record BookEntry(ResourceKey<Enchantment> enchantment, int level) {}
 
     private CaravanCatalog() {}
 
@@ -249,19 +249,19 @@ public final class CaravanCatalog {
     );
 
     private static final List<BookEntry> ENCHANTED_BOOKS = List.of(
-            new BookEntry(Enchantments.SHARPNESS, 3, 22),
-            new BookEntry(Enchantments.EFFICIENCY, 3, 20),
-            new BookEntry(Enchantments.UNBREAKING, 3, 24),
-            new BookEntry(Enchantments.PROTECTION, 3, 22),
-            new BookEntry(Enchantments.FORTUNE, 2, 26),
-            new BookEntry(Enchantments.LOOTING, 2, 24),
-            new BookEntry(Enchantments.FEATHER_FALLING, 3, 20),
-            new BookEntry(Enchantments.SILK_TOUCH, 1, 26),
-            new BookEntry(Enchantments.POWER, 3, 20),
-            new BookEntry(Enchantments.QUICK_CHARGE, 2, 18),
-            new BookEntry(Enchantments.PIERCING, 3, 16),
-            new BookEntry(Enchantments.FIRE_ASPECT, 2, 22),
-            new BookEntry(Enchantments.MENDING, 1, 48)
+            new BookEntry(Enchantments.SHARPNESS, 3),
+            new BookEntry(Enchantments.EFFICIENCY, 3),
+            new BookEntry(Enchantments.UNBREAKING, 3),
+            new BookEntry(Enchantments.PROTECTION, 3),
+            new BookEntry(Enchantments.FORTUNE, 2),
+            new BookEntry(Enchantments.LOOTING, 2),
+            new BookEntry(Enchantments.FEATHER_FALLING, 3),
+            new BookEntry(Enchantments.SILK_TOUCH, 1),
+            new BookEntry(Enchantments.POWER, 3),
+            new BookEntry(Enchantments.QUICK_CHARGE, 2),
+            new BookEntry(Enchantments.PIERCING, 3),
+            new BookEntry(Enchantments.FIRE_ASPECT, 2),
+            new BookEntry(Enchantments.MENDING, 1)
     );
 
     private static final List<Item> COLLECTOR_SPAWN_EGGS = List.of(
@@ -287,10 +287,10 @@ public final class CaravanCatalog {
         // 1-2 shuffled gear / utility items
         addDistinct(out, GEAR_AND_TOOLS, r.nextBoolean() ? 2 : 1, r);
 
-        // 1 real enchanted book (stock = 1)
+        // 1 real enchanted book (50 marks, stock = 1)
         BookEntry bk = ENCHANTED_BOOKS.get(r.nextInt(ENCHANTED_BOOKS.size()));
         ItemStack bookStack = makeEnchantedBook(level, bk.enchantment(), bk.level());
-        out.add(new Offer("book", bookStack, bk.price(), 1, bk.enchantment().identifier().getPath() + "_" + bk.level()));
+        out.add(new Offer("book", bookStack, Balance.PRICE_ENCHANTED_BOOK, 1, bk.enchantment().identifier().getPath() + "_" + bk.level()));
 
         // Rare legendary recruit candidate (stock = 1)
         out.add(new Offer("hire", new ItemStack(Items.NAME_TAG), Balance.PRICE_RARE_HIRE, 1, ""));

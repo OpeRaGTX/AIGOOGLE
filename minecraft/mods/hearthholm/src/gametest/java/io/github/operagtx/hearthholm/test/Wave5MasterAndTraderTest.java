@@ -116,7 +116,7 @@ final class Wave5MasterAndTraderTest {
             // Stock warehouse & player inventory with tiered sellable items + marks
             var wh = Storage.resolve(sl, st.storagePositions());
             Storage.insert(wh, new ItemStack(Items.COBBLESTONE, 128));
-            Storage.insert(wh, new ItemStack(ModItems.HEARTH_MARK, 180));
+            Storage.insert(wh, new ItemStack(ModItems.HEARTH_MARK, 220));
             p.getInventory().clearContent();
             p.getInventory().add(new ItemStack(Items.WHEAT, 32));
             p.getInventory().add(new ItemStack(ModItems.food("honey_pie"), 6));
@@ -191,6 +191,8 @@ final class Wave5MasterAndTraderTest {
                 if (offers.get(i).kind().equals("egg")) eggIdx = i;
             }
             check(bookIdx >= 0 && eggIdx >= 0, "Caravan seed 100100 must include enchanted book & collector spawn egg");
+            check(offers.get(bookIdx).price() == Balance.PRICE_ENCHANTED_BOOK && Balance.PRICE_ENCHANTED_BOOK == 50,
+                    "Enchanted book must cost exactly 50 marks, got " + offers.get(bookIdx).price());
             int marksBeforeBook = Caravan.marks(sl, st, p);
             check(Caravan.buy(p, sl, st, bookIdx), "Buying enchanted book must succeed");
             check(Caravan.marks(sl, st, p) == marksBeforeBook - offers.get(bookIdx).price(), "Marks must decrease by book price");

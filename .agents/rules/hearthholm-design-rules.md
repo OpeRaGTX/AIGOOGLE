@@ -41,7 +41,11 @@ Always follow these rules whenever modifying the Hearthholm Minecraft mod (`mine
    - Always clear `horse.setEating(false)` and `horse.clearStanding()` every tick while ridden (`Cavalry.tickMounted`) — NEVER pass `0` to `setStanding(0)` (which sets `FLAG_STANDING=true` and freezes `AbstractHorse.isImmobile()`). Prioritize already-saddled free horses over unsaddled ones.
    - Apply cavalry charge damage atomically via temporary `ATTACK_DAMAGE` attribute modifier inside `doHurtTarget` (avoiding vanilla i-frame swallowing), then apply calibrated ~2-block ram knockback with `target.needsSync = true`.
 
-7. **Git & Live Minecraft Safety**
-   - Never run `git push` unless the user explicitly asks; make clean local commits.
+7. **Caravan Trader & Traveling Tavern Master (Wave 5)**
+   - **Caravan Trader NEVER sells blueprints.** Buying assortment shuffles every visit with limited per-item stock (`Settlement.caravanBought`), includes real MC 26.3 enchanted books at **50 marks** (`Balance.PRICE_ENCHANTED_BOOK = 50`) and occasional random collector mob spawn eggs at **100 marks** (`Balance.PRICE_COLLECTOR_EGG = 100`). Selling economy is tiered (easy bulk = `1` mark per large batch; mid/mod dishes = `2–4` marks; rare gems/treasures >= `5` marks sold strictly 1-by-1 per click) across both warehouse and player inventory.
+   - **Traveling Master** (`TavernMasterEntity` / `TavernMasters`) visits valid taverns every 5 days (`PHASE_ARRIVING` -> `PHASE_IN_TAVERN` sitting via `SeatEntity.sit` -> 3-stage dialog: fine meal treat, mini-errand, reward choice of masterwork gift OR training any resident `+1★` -> `PHASE_DEPARTING` walk-out). Master obeys strict Rule 4: NEVER opens vanilla `FenceGateBlock`s!
+
+8. **Git & Live Minecraft Safety**
+   - Never run `git push` unless the user explicitly asks; make clean local commits (never commit `GEMINI.md`, which holds local Telegram credentials).
    - Never launch playtests or modify `.minecraft/mods` while the user's Minecraft client (`javaw`) is running.
    - Explain changes to the user in plain, non-technical Russian.
