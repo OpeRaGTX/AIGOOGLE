@@ -1635,6 +1635,7 @@
   "chronicle.hearthholm.cause.drown": "drowned",
   "chronicle.hearthholm.cause.explosion": "killed in an explosion",
   "chronicle.hearthholm.cause.projectile": "struck down by an arrow",
+  "chronicle.hearthholm.cause.expedition": "fell on an expedition",
   "chronicle.hearthholm.cause.generic": "fell defending the settlement",
   "thought.hearthholm.mentoring": "Mentoring a novice",
   "thought.hearthholm.mentored": "Learning from a master (2× XP)",
@@ -1657,5 +1658,15 @@
   "bubble.hearthholm.for_the_fallen.0": "For our fallen comrades! Hold the line!",
   "bubble.hearthholm.for_the_fallen.1": "We remember those who stood watch before us.",
   "bubble.hearthholm.for_the_fallen.2": "Their memorial stone watches over our valor!",
-  "bubble.hearthholm.for_the_fallen.3": "Their courage lives on in every strike!"
+  "bubble.hearthholm.for_the_fallen.3": "Their courage lives on in every strike!",
+  "status.hearthholm.going_memorial": "Walking to a memorial",
+  "status.hearthholm.honoring_memorial": "Paying respects",
+  "bubble.hearthholm.memorial_visit_hero.0": "We honor your valor, %s...",
+  "bubble.hearthholm.memorial_visit_hero.1": "Rest well, %s. We hold the line.",
+  "bubble.hearthholm.memorial_visit_hero.2": "We will never forget you, %s...",
+  "bubble.hearthholm.memorial_visit_hero.3": "Thank you for saving us, %s.",
+  "bubble.hearthholm.memorial_visit.0": "Fondly remembered, %s...",
+  "bubble.hearthholm.memorial_visit.1": "The village still misses you, %s.",
+  "bubble.hearthholm.memorial_visit.2": "Stopped by to visit you, %s...",
+  "bubble.hearthholm.memorial_visit.3": "We remember your kindness, %s."
 }

@@ -53,7 +53,7 @@ public final class Social {
 
     /** Every 2 s: maybe pick an ambient line. Respects the per-settler 30-90 s cooldown; silent when nobody is near. */
     public static void ambient(SettlerEntity e) {
-        if (e.hasBubble() || e.isSleeping() || e.isLeaving() || !e.hasArrived()) return;
+        if (e.hasBubble() || e.isSleeping() || e.isLeaving() || !e.hasArrived() || e.hasMemorialVisit()) return;
         if (e.sayCooldown() > 0) {
             e.setSayCooldown(e.sayCooldown() - 40);
             return;

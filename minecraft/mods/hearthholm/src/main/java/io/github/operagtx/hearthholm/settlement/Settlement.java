@@ -126,7 +126,8 @@ public final class Settlement {
     /** Additional persistent fields (third map codec, fully backwards-compatible with existing saves). */
     private record Extra2(List<Order> tavernOrders, List<io.github.operagtx.hearthholm.blueprint.BuildProject> buildQueue,
                           Map<String, Integer> caravanBought, MasterVisit masterVisit,
-                          List<FallenHero> fallen, List<ChronicleEntry> chronicle, List<BlockPos> memorials) {
+                          List<FallenHero> fallen, List<ChronicleEntry> chronicle, List<BlockPos> memorials,
+                          long nextMemorialVisitTick) {
         static final MapCodec<Extra2> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Order.CODEC.listOf().optionalFieldOf("tavern_orders", List.of()).forGetter(Extra2::tavernOrders),
                 io.github.operagtx.hearthholm.blueprint.BuildProject.CODEC.listOf().optionalFieldOf("build_queue", List.of()).forGetter(Extra2::buildQueue),
@@ -134,8 +135,9 @@ public final class Settlement {
                 MasterVisit.CODEC.optionalFieldOf("master_visit").forGetter(e -> Optional.of(e.masterVisit())),
                 FallenHero.CODEC.listOf().optionalFieldOf("fallen", List.of()).forGetter(Extra2::fallen),
                 ChronicleEntry.CODEC.listOf().optionalFieldOf("chronicle", List.of()).forGetter(Extra2::chronicle),
-                BlockPos.CODEC.listOf().optionalFieldOf("memorials", List.of()).forGetter(Extra2::memorials)
-        ).apply(i, (t, b, cb, mv, f, ch, mem) -> new Extra2(t, b, cb, mv.orElseGet(MasterVisit::new), f, ch, mem)));
+                BlockPos.CODEC.listOf().optionalFieldOf("memorials", List.of()).forGetter(Extra2::memorials),
+                Codec.LONG.optionalFieldOf("next_memorial_visit", 0L).forGetter(Extra2::nextMemorialVisitTick)
+        ).apply(i, (t, b, cb, mv, f, ch, mem, nextVis) -> new Extra2(t, b, cb, mv.orElseGet(MasterVisit::new), f, ch, mem, nextVis)));
     }
 
     public static final Codec<Settlement> CODEC = Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC).xmap(pair -> {
@@ -164,12 +166,13 @@ public final class Settlement {
         s.fallen.addAll(pair.getSecond().fallen());
         s.chronicle.addAll(pair.getSecond().chronicle());
         s.memorials.addAll(pair.getSecond().memorials());
+        s.nextMemorialVisitTick = pair.getSecond().nextMemorialVisitTick();
         return s;
     }, s -> Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
-                    List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials)))).codec();
+                    List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -203,6 +206,10 @@ public final class Settlement {
     public final List<ChronicleEntry> chronicle = new ArrayList<>();
     /** Positions of placed Memorial Stones inside this settlement. */
     public final List<BlockPos> memorials = new ArrayList<>();
+    /** Overworld game tick when a random resident will next visit a Memorial Stone (irregular multi-day schedule). */
+    public long nextMemorialVisitTick;
+    /** Last resident sent to honor a monument (avoids sending the exact same resident twice in a row). */
+    public transient @Nullable UUID lastMemorialVisitor;
 
     public @Nullable FallenHero fallenById(UUID heroId) {
         for (FallenHero h : fallen) if (h.id().equals(heroId)) return h;

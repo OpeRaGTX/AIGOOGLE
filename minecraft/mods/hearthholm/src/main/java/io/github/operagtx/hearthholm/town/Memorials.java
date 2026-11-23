@@ -14,12 +14,14 @@ import io.github.operagtx.hearthholm.threat.RaidState;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,8 +38,10 @@ public final class Memorials {
     private Memorials() {}
 
     public static Component classifyCause(SettlerEntity victim, DamageSource source, @Nullable Settlement s) {
+        boolean nearHome = s != null && victim.level().dimension().equals(s.dimension)
+                && victim.blockPosition().distSqr(s.center) <= (long) (s.radius() + 32) * (s.radius() + 32);
         if (source.getEntity() instanceof LivingEntity attacker) {
-            if (s != null && s.raid.phase == RaidState.ACTIVE) {
+            if (nearHome && s.raid.phase == RaidState.ACTIVE) {
                 return Component.translatable("chronicle.hearthholm.cause.raid_mob", attacker.getType().getDescription());
             }
             return Component.translatable("chronicle.hearthholm.cause.mob", attacker.getType().getDescription());
@@ -47,13 +51,16 @@ public final class Memorials {
         if (source.is(DamageTypeTags.IS_DROWNING)) return Component.translatable("chronicle.hearthholm.cause.drown");
         if (source.is(DamageTypeTags.IS_EXPLOSION)) return Component.translatable("chronicle.hearthholm.cause.explosion");
         if (source.is(DamageTypeTags.IS_PROJECTILE)) return Component.translatable("chronicle.hearthholm.cause.projectile");
+        if (victim.inParty() || (s != null && !s.contains(victim.level().dimension(), victim.blockPosition()))) {
+            return Component.translatable("chronicle.hearthholm.cause.expedition");
+        }
         return Component.translatable("chronicle.hearthholm.cause.generic");
     }
 
-    /** Records a deceased resident in both {@code s.fallen} and the Town Hall Chronicle. */
+    /** Records a deceased resident (at home, far outside borders, or in another dimension) in {@code s.fallen} and Chronicle. */
     public static void recordDeath(ServerLevel level, Settlement s, SettlerEntity victim, DamageSource source) {
         boolean defender = victim.isCombatant();
-        long day = SettlementService.day(level) + 1;
+        long day = SettlementService.day(level.getServer().overworld()) + 1;
         int lvl = victim.level(victim.professionId());
         Component cause = classifyCause(victim, source, s);
         FallenHero hero = new FallenHero(victim.getUUID(), victim.profile(), victim.professionId(),
@@ -69,10 +76,12 @@ public final class Memorials {
                 defender ? "message.hearthholm.chronicle_fallen_hero" : "message.hearthholm.chronicle_fallen",
                 victim.profile().listName()).withStyle(defender ? ChatFormatting.GOLD : ChatFormatting.GRAY));
         SettlementService.manager(level).setDirty();
+        ServerLevel home = level.getServer().getLevel(s.dimension);
+        if (home != null) syncAll(home);
     }
 
     public static void recordEvent(ServerLevel level, Settlement s, String kind, Component text, @Nullable UUID heroId) {
-        s.addChronicle(new ChronicleEntry(SettlementService.day(level) + 1, kind, text, heroId));
+        s.addChronicle(new ChronicleEntry(SettlementService.day(level.getServer().overworld()) + 1, kind, text, heroId));
         SettlementService.manager(level).setDirty();
     }
 
@@ -81,13 +90,27 @@ public final class Memorials {
         return n <= 0 ? List.of() : List.copyOf(s.fallen.subList(0, n));
     }
 
+    private static @Nullable Settlement resolveSettlementForStone(ServerLevel level, BlockPos pos,
+                                                                  @Nullable ServerPlayer player,
+                                                                  @Nullable MemorialStoneBlockEntity be) {
+        if (be != null && be.settlementId() != null) {
+            Settlement byId = SettlementService.manager(level).byId(be.settlementId());
+            if (byId != null) return byId;
+        }
+        Settlement at = SettlementService.manager(level).at(level.dimension(), pos);
+        if (at != null) return at;
+        Settlement near = SettlementService.manager(level).near(level.dimension(), pos, 24);
+        if (near != null && (player == null || SettlementService.canManage(player, near))) return near;
+        return null;
+    }
+
     public static void onStonePlaced(ServerLevel level, BlockPos pos, ServerPlayer player) {
-        Settlement s = SettlementService.manager(level).at(level.dimension(), pos);
+        if (!(level.getBlockEntity(pos) instanceof MemorialStoneBlockEntity be)) return;
+        Settlement s = resolveSettlementForStone(level, pos, player, null);
         if (s == null) {
             SettlementService.say(player, "memorial_outside");
             return;
         }
-        if (!(level.getBlockEntity(pos) instanceof MemorialStoneBlockEntity be)) return;
         BlockPos imm = pos.immutable();
         if (!s.memorials.contains(imm)) s.memorials.add(imm);
         be.setSettlementId(s.id);
@@ -99,8 +122,7 @@ public final class Memorials {
     public static void onStoneInteract(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.level();
         if (!(level.getBlockEntity(pos) instanceof MemorialStoneBlockEntity be)) return;
-        Settlement s = be.settlementId() != null ? SettlementService.manager(level).byId(be.settlementId()) : null;
-        if (s == null) s = SettlementService.manager(level).at(level.dimension(), pos);
+        Settlement s = resolveSettlementForStone(level, pos, player, be);
         if (s == null) {
             SettlementService.say(player, "memorial_outside");
             return;
@@ -126,8 +148,7 @@ public final class Memorials {
         ServerLevel level = player.level();
         if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 12 * 12) return;
         if (!(level.getBlockEntity(pos) instanceof MemorialStoneBlockEntity be)) return;
-        Settlement s = be.settlementId() != null ? SettlementService.manager(level).byId(be.settlementId()) : null;
-        if (s == null) s = SettlementService.manager(level).at(level.dimension(), pos);
+        Settlement s = resolveSettlementForStone(level, pos, player, be);
         if (s == null || !SettlementService.canManage(player, s)) return;
 
         FallenHero hero = s.fallenById(heroId);
@@ -271,6 +292,156 @@ public final class Memorials {
                 }
             }
         }
+
+        // Occasional irregular memorial visits (roughly every 1..4 days at random moments)
+        if (s.dedicatedMemorialCount() > 0) {
+            if (s.nextMemorialVisitTick <= 0L) {
+                s.nextMemorialVisitTick = now + 6000L + level.getRandom().nextInt(30000);
+                SettlementService.manager(level).setDirty();
+            } else if (now >= s.nextMemorialVisitTick) {
+                if (s.alarm || s.raid.phase == RaidState.ACTIVE || s.rift.open() || Festival.active(level, s)) {
+                    s.nextMemorialVisitTick = now + 600L + level.getRandom().nextInt(1200);
+                } else if (!triggerRandomVisit(level, s)) {
+                    s.nextMemorialVisitTick = now + 600L + level.getRandom().nextInt(1200);
+                }
+            }
+        }
+    }
+
+    /** Irregular delay (~0.83 to 4.0 Minecraft days) so memorial visits feel natural and unscheduled. */
+    public static long nextVisitDelay(RandomSource rand) {
+        long min = Math.max(12000L, Balance.MEMORIAL_VISIT_MIN_DAYS * 24000L - 4000L);
+        long max = Math.max(min + 12000L, Balance.MEMORIAL_VISIT_MAX_DAYS * 24000L);
+        return min + rand.nextInt((int) (max - min + 1));
+    }
+
+    /** Finds a walkable standing spot within 1.4..3.0 blocks of {@code stonePos}, preferring the front side. */
+    public static @Nullable BlockPos pickVisitSpot(ServerLevel level, BlockPos stonePos) {
+        BlockState stoneState = level.getBlockState(stonePos);
+        Direction front = stoneState.hasProperty(MemorialStoneBlock.FACING)
+                ? stoneState.getValue(MemorialStoneBlock.FACING)
+                : Direction.SOUTH;
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int dy = -1; dy <= 1; dy++) {
+            int y = stonePos.getY() + dy;
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    int horiz = dx * dx + dz * dz;
+                    if (horiz < 2 || horiz > 8) continue;
+                    BlockPos p = new BlockPos(stonePos.getX() + dx, y, stonePos.getZ() + dz);
+                    if (!level.isLoaded(p)) continue;
+                    if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) continue;
+                    if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
+                    if (!level.getFluidState(p).isEmpty() || !level.getFluidState(p.above()).isEmpty()) continue;
+                    BlockPos below = p.below();
+                    if (!level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) continue;
+
+                    double dist = Math.sqrt(horiz);
+                    int dot = dx * front.getStepX() + dz * front.getStepZ();
+                    double frontPenalty = dot > 0 ? 0.0 : (dot == 0 ? 1.5 : 3.2);
+                    double outerPenalty = horiz > 5 ? 4.0 : 0.0;
+                    double score = Math.abs(dist - 2.0) + Math.abs(dy) * 3.0 + frontPenalty + outerPenalty + level.getRandom().nextDouble() * 0.4;
+                    if (score < bestScore) {
+                        bestScore = score;
+                        best = p.immutable();
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    public static boolean canVisitMemorial(SettlerEntity e, BlockPos stonePos) {
+        if (!e.isAlive() || !e.hasArrived() || e.isLeaving() || e.isSleeping() || e.inParty()
+                || e.getTarget() != null || e.isRetreating() || e.hasMemorialVisit()
+                || e.chatPartnerId() != null || e.questPlayerTarget() != null || e.isCavalryMounted()) {
+            return false;
+        }
+        String act = e.brain().currentActivity();
+        if (!act.equals("WorkActivity") && !act.equals("IdleActivity") && !act.equals("none")) return false;
+        long dx = e.blockPosition().getX() - stonePos.getX();
+        long dz = e.blockPosition().getZ() - stonePos.getZ();
+        return dx * dx + dz * dz <= 80L * 80L && Math.abs(e.blockPosition().getY() - stonePos.getY()) <= 14;
+    }
+
+    /** Sends {@code visitor} to walk over and honor the dedicated Memorial Stone at {@code stonePos}. */
+    public static boolean startVisit(ServerLevel level, Settlement s, SettlerEntity visitor, BlockPos stonePos) {
+        if (!level.isLoaded(stonePos)) return false;
+        BlockState bs = level.getBlockState(stonePos);
+        if (!(bs.getBlock() instanceof MemorialStoneBlock) || !bs.getValue(MemorialStoneBlock.DEDICATED)) return false;
+        FallenHero matched = null;
+        for (FallenHero h : s.fallen) {
+            if (stonePos.equals(h.memorialPos())) { matched = h; break; }
+        }
+        Component heroName;
+        boolean defender;
+        if (matched != null) {
+            heroName = matched.profile().name();
+            defender = matched.defender();
+        } else if (level.getBlockEntity(stonePos) instanceof MemorialStoneBlockEntity be && be.heroId() != null) {
+            heroName = be.heroName();
+            defender = be.defender();
+        } else {
+            return false;
+        }
+        visitor.beginMemorialVisit(stonePos.immutable(), heroName, defender, level.getGameTime() + 1200L);
+        s.lastMemorialVisitor = visitor.getUUID();
+        return true;
+    }
+
+    /** Picks a random dedicated monument and an available living resident to pay respects. */
+    public static boolean triggerRandomVisit(ServerLevel level, Settlement s) {
+        List<FallenHero> stones = new ArrayList<>();
+        for (FallenHero h : s.fallen) {
+            BlockPos mp = h.memorialPos();
+            if (mp == null || !level.isLoaded(mp)) continue;
+            BlockState bs = level.getBlockState(mp);
+            if (bs.getBlock() instanceof MemorialStoneBlock && bs.getValue(MemorialStoneBlock.DEDICATED)) {
+                stones.add(h);
+            }
+        }
+        if (stones.isEmpty()) return false;
+        Collections.shuffle(stones, new java.util.Random(level.getRandom().nextLong()));
+
+        for (FallenHero chosen : stones) {
+            BlockPos stonePos = chosen.memorialPos();
+            List<SettlerEntity> pool = new ArrayList<>();
+            for (ResidentRecord r : s.residents) {
+                if (level.getEntity(r.uuid) instanceof SettlerEntity e && canVisitMemorial(e, stonePos)) {
+                    pool.add(e);
+                }
+            }
+            if (pool.isEmpty()) continue;
+
+            List<SettlerEntity> candidates = new ArrayList<>(pool.size());
+            for (SettlerEntity e : pool) {
+                if (pool.size() > 1 && e.getUUID().equals(s.lastMemorialVisitor)) continue;
+                candidates.add(e);
+            }
+            if (candidates.isEmpty()) candidates.addAll(pool);
+
+            int totalWeight = 0;
+            int[] weights = new int[candidates.size()];
+            for (int i = 0; i < candidates.size(); i++) {
+                SettlerEntity e = candidates.get(i);
+                int w = (e.affinity(chosen.id()) > 0 || (chosen.defender() && e.isCombatant())) ? 2 : 1;
+                weights[i] = w;
+                totalWeight += w;
+            }
+            int pick = level.getRandom().nextInt(totalWeight);
+            SettlerEntity chosenVisitor = candidates.getFirst();
+            for (int i = 0; i < candidates.size(); i++) {
+                pick -= weights[i];
+                if (pick < 0) { chosenVisitor = candidates.get(i); break; }
+            }
+            if (startVisit(level, s, chosenVisitor, stonePos)) {
+                s.nextMemorialVisitTick = level.getGameTime() + nextVisitDelay(level.getRandom());
+                SettlementService.manager(level).setDirty();
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Payloads.MemorialsSync buildSyncPacket(ServerLevel level) {

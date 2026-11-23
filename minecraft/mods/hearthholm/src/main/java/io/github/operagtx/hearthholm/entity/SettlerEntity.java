@@ -116,6 +116,10 @@ public class SettlerEntity extends PathfinderMob {
     private long mentorStateUntil;
     private @Nullable UUID mentorPartnerId;
     private Component mentorPartnerName = Component.empty();
+    private @Nullable BlockPos memorialVisitPos;
+    private Component memorialVisitHeroName = Component.empty();
+    private boolean memorialVisitDefender;
+    private long memorialVisitDeadline;
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -292,6 +296,27 @@ public class SettlerEntity extends PathfinderMob {
         if (!isCombatant()) return false;
         Settlement s = settlement();
         return s != null && s.hasHeroMemorial();
+    }
+
+    public boolean hasMemorialVisit() { return memorialVisitPos != null; }
+    public @Nullable BlockPos memorialVisitPos() { return memorialVisitPos; }
+    public Component memorialVisitHeroName() { return memorialVisitHeroName; }
+    public boolean memorialVisitDefender() { return memorialVisitDefender; }
+    public long memorialVisitDeadline() { return memorialVisitDeadline; }
+
+    public void beginMemorialVisit(BlockPos stonePos, Component heroName, boolean defender, long deadline) {
+        this.memorialVisitPos = stonePos;
+        this.memorialVisitHeroName = heroName == null ? Component.empty() : heroName;
+        this.memorialVisitDefender = defender;
+        this.memorialVisitDeadline = deadline;
+        brain.pause();
+    }
+
+    public void endMemorialVisit() {
+        this.memorialVisitPos = null;
+        this.memorialVisitHeroName = Component.empty();
+        this.memorialVisitDefender = false;
+        this.memorialVisitDeadline = 0L;
     }
 
     /**
@@ -1383,14 +1408,24 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel sl && !isRemoved()) {
+            endMemorialVisit();
             Settlement s = settlement();
             if (s != null) {
-                io.github.operagtx.hearthholm.threat.Threats.onSettlerDied(sl, s);
-                io.github.operagtx.hearthholm.town.Memorials.recordDeath(sl, s, this, source);
+                boolean nearHome = sl.dimension().equals(s.dimension)
+                        && blockPosition().distSqr(s.center) <= (long) (s.radius() + 32) * (s.radius() + 32);
+                if (nearHome) {
+                    io.github.operagtx.hearthholm.threat.Threats.onSettlerDied(sl, s);
+                }
+                if (!leaving) {
+                    io.github.operagtx.hearthholm.town.Memorials.recordDeath(sl, s, this, source);
+                }
                 SettlementService.notifyOwner(this, Component.translatable("message.hearthholm.died", getName(),
                         source.getLocalizedDeathMessage(this)).withStyle(ChatFormatting.RED));
                 s.removeResident(getUUID());
                 SettlementService.markDirty(this);
+            }
+            if (partyOwner != null) {
+                io.github.operagtx.hearthholm.party.PartyRoster.get(sl.getServer()).remove(getUUID());
             }
             brain.onProfessionChanged();
             for (ItemStack st : inventory.removeAllItems()) spawnAtLocation(sl, st);

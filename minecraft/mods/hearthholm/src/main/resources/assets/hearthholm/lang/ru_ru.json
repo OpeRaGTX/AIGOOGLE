@@ -1635,6 +1635,7 @@
   "chronicle.hearthholm.cause.drown": "утонул",
   "chronicle.hearthholm.cause.explosion": "погиб от взрыва",
   "chronicle.hearthholm.cause.projectile": "сражён стрелой",
+  "chronicle.hearthholm.cause.expedition": "пал в походе",
   "chronicle.hearthholm.cause.generic": "пал при исполнении долга",
   "thought.hearthholm.mentoring": "Передаёт опыт новичку",
   "thought.hearthholm.mentored": "Учится у мастера (×2 опыта)",
@@ -1657,5 +1658,15 @@
   "bubble.hearthholm.for_the_fallen.0": "За павших товарищей! Враг не пройдёт!",
   "bubble.hearthholm.for_the_fallen.1": "Мы помним тех, кто держал этот рубеж до нас.",
   "bubble.hearthholm.for_the_fallen.2": "Пусть памятный камень видит нашу стойкость!",
-  "bubble.hearthholm.for_the_fallen.3": "Их доблесть живёт в каждом нашем ударе!"
+  "bubble.hearthholm.for_the_fallen.3": "Их доблесть живёт в каждом нашем ударе!",
+  "status.hearthholm.going_memorial": "Идёт к памятнику",
+  "status.hearthholm.honoring_memorial": "Чтит память",
+  "bubble.hearthholm.memorial_visit_hero.0": "Помним твой подвиг, %s...",
+  "bubble.hearthholm.memorial_visit_hero.1": "Спи спокойно, %s. Мы держим строй.",
+  "bubble.hearthholm.memorial_visit_hero.2": "Мы не забудем тебя, %s...",
+  "bubble.hearthholm.memorial_visit_hero.3": "Спасибо за нашу деревню, %s.",
+  "bubble.hearthholm.memorial_visit.0": "Светлая память тебе, %s...",
+  "bubble.hearthholm.memorial_visit.1": "Не хватает тебя в деревне, %s.",
+  "bubble.hearthholm.memorial_visit.2": "Заглянул проведать тебя, %s...",
+  "bubble.hearthholm.memorial_visit.3": "Помним твои добрые руки, %s."
 }

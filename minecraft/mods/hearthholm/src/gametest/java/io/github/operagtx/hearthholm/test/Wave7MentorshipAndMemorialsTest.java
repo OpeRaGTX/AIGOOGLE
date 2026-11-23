@@ -39,6 +39,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -349,7 +350,15 @@ final class Wave7MentorshipAndMemorialsTest {
             vFarmer.setXp(Professions.FARMER.id(), Balance.LEVEL_XP[1] + 5); // Lv2
             SettlerEntity vSmith = spawnResident(sl, st, 15, false, 6, false, -1, Professions.SMITH, stage.offset(0, 0, -6));
             vSmith.setXp(Professions.SMITH.id(), Balance.LEVEL_XP[2] + 5); // Lv3
-            SettlerEntity vWarrior = spawnResident(sl, st, 4, false, 8, true, 2, Professions.WARRIOR, stage.offset(0, 0, -6));
+            // Legendary Warrior dies 250 blocks OUTSIDE settlement boundaries on a distant expedition!
+            BlockPos farDeathPos = stage.offset(250, 0, 0);
+            sl.getChunkAt(farDeathPos);
+            sl.setBlock(farDeathPos.below(), Blocks.STONE.defaultBlockState(), 3);
+            sl.setBlock(farDeathPos, Blocks.AIR.defaultBlockState(), 3);
+            sl.setBlock(farDeathPos.above(), Blocks.AIR.defaultBlockState(), 3);
+            check(!st.contains(sl.dimension(), farDeathPos), "Far expedition death test pos must lie outside settlement borders");
+
+            SettlerEntity vWarrior = spawnResident(sl, st, 4, false, 8, true, 2, Professions.WARRIOR, farDeathPos);
             vWarrior.setXp(Professions.WARRIOR.id(), Balance.LEVEL_XP[3] + 10); // Lv4 legendary hero
 
             AshbornEntity killer = ModEntities.ASH_RAIDER.create(sl, EntitySpawnReason.COMMAND);
@@ -368,9 +377,15 @@ final class Wave7MentorshipAndMemorialsTest {
             vSmith.discard();
 
             int savedPhase = st.raid.phase;
+            int savedRaidDeaths = st.raid.deaths;
             st.raid.phase = RaidState.ACTIVE;
+            killer.snapTo(farDeathPos.getX() + 1.0, farDeathPos.getY(), farDeathPos.getZ(), 0f, 0f);
+            net.minecraft.network.chat.Component expeditionCause = Memorials.classifyCause(vWarrior, sl.damageSources().generic(), st);
+            check(expeditionCause.getString().equals(net.minecraft.network.chat.Component.translatable("chronicle.hearthholm.cause.expedition").getString()),
+                    "Generic death outside village borders must classify as expedition cause, got: " + expeditionCause.getString());
             vWarrior.die(sl.damageSources().mobAttack(killer));
             st.raid.phase = savedPhase;
+            check(st.raid.deaths == savedRaidDeaths, "Far outside death must NOT increment active village raid deaths");
             warriorHeroId[0] = vWarrior.getUUID();
             vWarrior.discard();
             killer.discard();
@@ -552,7 +567,119 @@ final class Wave7MentorshipAndMemorialsTest {
             }
         });
 
-        // ---- 5. Breaking the hero stone removes morale & codec backward-compatibility check ----
+        // ---- 5. Random Villager Memorial Visit (walks within 3 blocks, honors fallen hero) ----
+        final SettlerEntity[] visitorRef = new SettlerEntity[1];
+        sp.getServer().runCommand("time set 3000");
+        sp.getServer().runOnServer(server -> {
+            ServerLevel sl = server.overworld();
+            Settlement st = SettlementManager.get(server).all().iterator().next();
+            BlockPos stage = stageRef[0];
+
+            // Verify irregular multi-day spacing (never same fixed cadence, ~0.83..4 days)
+            long minD = Long.MAX_VALUE, maxD = 0L;
+            for (int i = 0; i < 40; i++) {
+                long d = Memorials.nextVisitDelay(sl.getRandom());
+                check(d >= 20000L && d <= 96000L, "Memorial visit delay out of irregular 1..4 day window: " + d);
+                minD = Math.min(minD, d);
+                maxD = Math.max(maxD, d);
+            }
+            check(maxD - minD > 25000L, "Memorial visit delays must vary naturally across days, spread=" + (maxD - minD));
+
+            Memorials.tickSettlement(sl, st);
+            check(st.nextMemorialVisitTick > sl.getGameTime(), "Settlement with dedicated monuments must schedule nextMemorialVisitTick");
+
+            // Spawn an awake live villager on the stone/grass lawn ~7 blocks from the hero's monument
+            SettlerEntity visitor = spawnResident(sl, st, 9, true, 12, false, -1, Professions.COOK, stage.offset(-5, 0, 3));
+            visitor.snapTo(stage.getX() - 5.0, stage.getY(), stage.getZ() + 3.5, -135f, 0f);
+            guardRef[0].showBubble(net.minecraft.network.chat.Component.empty(), 0);
+            visitorRef[0] = visitor;
+            boolean visitStarted = Memorials.startVisit(sl, st, visitor, stonePositions[0]);
+            check(visitStarted && visitor.hasMemorialVisit(), "Memorials.startVisit must start a visit to the dedicated hero monument");
+        });
+
+        final boolean[] visitReady = {false};
+        final net.minecraft.network.chat.Component honoringStatus = net.minecraft.network.chat.Component.translatable("status.hearthholm.honoring_memorial");
+        for (int step = 0; step < 60 && !visitReady[0]; step++) {
+            ctx.waitTicks(5);
+            sp.getServer().runOnServer(server -> {
+                SettlerEntity visitor = visitorRef[0];
+                if (visitor != null && visitor.hasBubble()
+                        && "MemorialVisitActivity".equals(visitor.brain().currentActivity())
+                        && honoringStatus.getString().equals(visitor.status().getString())) {
+                    Vec3 stoneCenter = Vec3.atCenterOf(stonePositions[0]);
+                    double dx = visitor.getX() - stoneCenter.x;
+                    double dz = visitor.getZ() - stoneCenter.z;
+                    double hDist = Math.sqrt(dx * dx + dz * dz);
+                    if (hDist <= 3.1) {
+                        visitReady[0] = true;
+                        log("WAVE7 memorial visit honoring: hDist=" + String.format(java.util.Locale.ROOT, "%.2f", hDist)
+                                + " bubble=" + visitor.bubble().getString());
+                        check(!visitor.bubble().getString().contains("Tester"),
+                                "Memorial visitor must speak tribute bubble, not ambient greeting: " + visitor.bubble().getString());
+                    }
+                }
+            });
+        }
+        if (!visitReady[0]) {
+            sp.getServer().runOnServer(server -> {
+                SettlerEntity visitor = visitorRef[0];
+                Vec3 stoneCenter = Vec3.atCenterOf(stonePositions[0]);
+                double hDist = visitor == null ? -1 : Math.hypot(visitor.getX() - stoneCenter.x, visitor.getZ() - stoneCenter.z);
+                log("WAVE7 visit debug timeout: act=" + (visitor == null ? "null" : visitor.brain().currentActivity())
+                        + " status=" + (visitor == null ? "null" : visitor.status().getString())
+                        + " hasVisit=" + (visitor != null && visitor.hasMemorialVisit())
+                        + " hasBubble=" + (visitor != null && visitor.hasBubble())
+                        + " hDist=" + hDist);
+            });
+        }
+        check(visitReady[0], "Visitor must walk to within 3 blocks of Memorial Stone and speak a tribute bubble");
+
+        sp.getServer().runOnServer(server -> {
+            ServerLevel sl = server.overworld();
+            SettlerEntity visitor = visitorRef[0];
+            BlockPos stone = stonePositions[0];
+            double sx = stone.getX() + 0.5, sz = stone.getZ() + 0.5;
+            double vx = visitor.getX(), vz = visitor.getZ();
+            double toX = sx - vx, toZ = sz - vz;
+            double len = Math.max(0.5, Math.hypot(toX, toZ));
+            double nx = toX / len, nz = toZ / len;
+            double px = -nz, pz = nx;
+            double midX = (sx + vx) * 0.5, midZ = (sz + vz) * 0.5;
+            double camX = midX + px * 3.1 - nx * 1.2;
+            double camZ = midZ + pz * 3.1 - nz * 1.2;
+            double camY = stone.getY() + 0.25;
+            double aimY = stone.getY() + 1.15;
+            double lookDx = midX - camX, lookDz = midZ - camZ, lookDy = aimY - (camY + 1.62);
+            float yaw = (float) (Math.toDegrees(Math.atan2(lookDz, lookDx)) - 90.0);
+            float pitch = (float) (-Math.toDegrees(Math.atan2(lookDy, Math.hypot(lookDx, lookDz))));
+            ServerPlayer p = player(server);
+            p.teleportTo(sl, camX, camY, camZ, Set.of(), yaw, pitch, false);
+        });
+        sp.getConnection().waitForChunksRender();
+        ctx.runOnClient(mc -> mc.options.chatVisibility().set(ChatVisiblity.HIDDEN));
+        ctx.waitTicks(4);
+        ctx.takeScreenshot("hh_w7_09_memorial_visit_world");
+        ctx.runOnClient(mc -> mc.options.chatVisibility().set(ChatVisiblity.FULL));
+
+        // Let the reflection conclude and confirm mood thought + triggerRandomVisit scheduling
+        ctx.waitTicks(Balance.MEMORIAL_VISIT_DURATION_TICKS + 35);
+        sp.getServer().runOnServer(server -> {
+            ServerLevel sl = server.overworld();
+            Settlement st = SettlementManager.get(server).all().iterator().next();
+            SettlerEntity visitor = visitorRef[0];
+            check(!visitor.hasMemorialVisit(), "Visitor should finish honoring memorial cleanly");
+            check(visitor.hasThought("memorial_respect"), "Visitor must gain 'memorial_respect' mood thought after visit");
+
+            st.nextMemorialVisitTick = sl.getGameTime() - 1;
+            Memorials.tickSettlement(sl, st);
+            check(st.nextMemorialVisitTick > sl.getGameTime() + 15000L,
+                    "tickSettlement random visit trigger must reschedule next irregular visit in the future");
+            if (visitor.hasMemorialVisit()) visitor.endMemorialVisit();
+            st.removeResident(visitor.getUUID());
+            visitor.discard();
+        });
+
+        // ---- 6. Breaking the hero stone removes morale & codec backward-compatibility check ----
         sp.getServer().runOnServer(server -> {
             ServerLevel sl = server.overworld();
             Settlement st = SettlementManager.get(server).all().iterator().next();
@@ -567,19 +694,22 @@ final class Wave7MentorshipAndMemorialsTest {
             check(Math.abs(revertedAtk - baseAtk[0]) < 0.01 && Math.abs(revertedArmor - baseArmor[0]) < 0.01,
                     "Guard ATK/ARMOR must revert when hero memorial breaks");
 
-            // Codec round-trip & old-save backward-compatibility (missing fallen, chronicle, memorials)
+            // Codec round-trip & old-save backward-compatibility (missing fallen, chronicle, memorials, next_memorial_visit)
             JsonElement enc = Settlement.CODEC.encodeStart(JsonOps.INSTANCE, st).getOrThrow();
             Settlement round = Settlement.CODEC.parse(JsonOps.INSTANCE, enc).getOrThrow();
             check(round.fallen.size() == st.fallen.size() && round.chronicle.size() == st.chronicle.size()
-                            && round.memorials.size() == st.memorials.size(),
-                    "Settlement.CODEC must round-trip fallen/chronicle/memorials");
+                            && round.memorials.size() == st.memorials.size()
+                            && round.nextMemorialVisitTick == st.nextMemorialVisitTick,
+                    "Settlement.CODEC must round-trip fallen/chronicle/memorials/next_memorial_visit");
 
             JsonObject oldObj = enc.getAsJsonObject().deepCopy();
             oldObj.remove("fallen");
             oldObj.remove("chronicle");
             oldObj.remove("memorials");
+            oldObj.remove("next_memorial_visit");
             Settlement oldLoaded = Settlement.CODEC.parse(JsonOps.INSTANCE, oldObj).getOrThrow();
-            check(oldLoaded.fallen.isEmpty() && oldLoaded.chronicle.isEmpty() && oldLoaded.memorials.isEmpty(),
+            check(oldLoaded.fallen.isEmpty() && oldLoaded.chronicle.isEmpty() && oldLoaded.memorials.isEmpty()
+                            && oldLoaded.nextMemorialVisitTick == 0L,
                     "Old saves without Wave 7 fields must load cleanly with empty lists");
 
             // Clean up test blocks & entities cleanly

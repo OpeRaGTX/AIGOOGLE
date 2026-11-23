@@ -104,6 +104,7 @@ public final class Balance {
     // ---- mentorship (level 5+ veteran teaching a level 1 novice nearby) & fallen heroes cemetery
     public static int MENTOR_MIN_LEVEL = 5, MENTOR_APPRENTICE_MAX_LEVEL = 1, MENTOR_RADIUS = 12, MENTOR_XP_PERCENT = 200;
     public static int FALLEN_COMRADES_DMG_PERCENT = 12, FALLEN_COMRADES_ARMOR = 2, MEMORIAL_RENOWN = 15;
+    public static int MEMORIAL_VISIT_MIN_DAYS = 1, MEMORIAL_VISIT_MAX_DAYS = 4, MEMORIAL_VISIT_DURATION_TICKS = 140, MEMORIAL_VISIT_REACH_X10 = 30;
 
     // ---- bulletin board rewards
     public static int QUEST_BRING_MARKS_BASE = 3, QUEST_BRING_MARKS_DIV = 4;
