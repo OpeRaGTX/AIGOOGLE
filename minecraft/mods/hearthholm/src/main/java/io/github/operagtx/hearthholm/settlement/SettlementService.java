@@ -570,7 +570,7 @@ public final class SettlementService {
                 return;
             }
         }
-        if (amount > 0 && s.orders.size() < 24) s.orders.add(new Settlement.Order(item, amount));
+        if (amount > 0 && s.orders.size() < 48) s.orders.add(new Settlement.Order(item, amount));
     }
 
     // ---- tavern keg menu ------------------------------------------------------------------

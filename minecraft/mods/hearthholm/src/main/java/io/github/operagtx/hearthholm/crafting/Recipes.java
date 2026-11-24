@@ -86,6 +86,16 @@ public final class Recipes {
         } else if (r instanceof SingleItemRecipe si) {
             inputs = List.of(si.input());
             result = si.assemble(new SingleRecipeInput(first(si.input())));
+        } else if (r instanceof net.minecraft.world.item.crafting.SmithingTransformRecipe st) {
+            java.util.List<Ingredient> ins = new java.util.ArrayList<>();
+            st.templateIngredient().ifPresent(ins::add);
+            ins.add(st.baseIngredient());
+            st.additionIngredient().ifPresent(ins::add);
+            inputs = ins;
+            result = st.assemble(new net.minecraft.world.item.crafting.SmithingRecipeInput(
+                    st.templateIngredient().map(Recipes::first).orElse(ItemStack.EMPTY),
+                    first(st.baseIngredient()),
+                    st.additionIngredient().map(Recipes::first).orElse(ItemStack.EMPTY)));
         } else {
             return null;
         }
@@ -93,7 +103,8 @@ public final class Recipes {
         for (Ingredient i : inputs) {
             if (i.isEmpty()) return null;
             Optional<Holder<Item>> single = i.items().findFirst();
-            if (single.isPresent() && BuiltInRegistries.ITEM.getKey(single.get().value()).getPath().endsWith("_block")) return null;
+            // Skip single-ingredient uncrafting recipes (e.g., block -> 9 ingots), while still allowing multi-part craft (e.g., Anvil).
+            if (inputs.size() == 1 && single.isPresent() && BuiltInRegistries.ITEM.getKey(single.get().value()).getPath().endsWith("_block")) return null;
         }
         return new Option(result.getItem(), result.copy(), inputs, r.getType());
     }

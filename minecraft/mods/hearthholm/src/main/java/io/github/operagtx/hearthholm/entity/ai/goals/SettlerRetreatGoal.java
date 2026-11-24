@@ -31,7 +31,13 @@ public final class SettlerRetreatGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         if (archer) return settler.isAlive() && spot != null && settler.needsArrows() && settler.level().getGameTime() < archerUntil;
-        return settler.isAlive() && settler.isCombatant() && !settler.inParty() && settler.getHealth() < settler.getMaxHealth() * 0.7f && spot != null;
+        if (!settler.isAlive() || !settler.isCombatant() || settler.inParty()
+                || settler.getHealth() >= settler.getMaxHealth() * 0.7f || spot == null) {
+            return false;
+        }
+        // Once safely inside the barracks (and not facing an immediate breach), hand over control to Brain so Eat/Medic/Barracks healing runs.
+        if (spot.distSqr(settler.blockPosition()) <= 9 && !settler.hasImmediateThreat(10.0)) return false;
+        return true;
     }
 
     @Override public boolean requiresUpdateEveryTick() { return true; }

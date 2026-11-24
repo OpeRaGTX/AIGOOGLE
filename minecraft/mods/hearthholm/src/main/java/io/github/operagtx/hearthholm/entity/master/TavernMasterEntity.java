@@ -343,10 +343,9 @@ public class TavernMasterEntity extends PathfinderMob {
     // ---- Palisade Gate & Wooden Door Opener (NEVER opens vanilla FenceGateBlock!) ---------------
 
     private final class OpenTavernBarrierGoal extends Goal {
-        private final List<BlockPos> opened = new ArrayList<>(2);
-        private @Nullable BlockPos anchor;
-        private boolean reached;
-        private int timer;
+        private final java.util.Map<BlockPos, @Nullable BlockPos> trackedPairs = new java.util.LinkedHashMap<>();
+        private final java.util.Map<BlockPos, Integer> trackedTicks = new java.util.HashMap<>();
+        private final java.util.Set<BlockPos> passedSet = new java.util.HashSet<>();
 
         OpenTavernBarrierGoal() {
             setFlags(EnumSet.noneOf(Flag.class));
@@ -355,49 +354,85 @@ public class TavernMasterEntity extends PathfinderMob {
         @Override
         public boolean canUse() {
             if (!isAlive() || isPassenger()) return false;
+            return !trackedPairs.isEmpty() || findBarrier(false) != null || findPassingOpen() != null;
+        }
+
+        private @Nullable BlockPos findPassingOpen() {
             Path path = getNavigation().getPath();
-            if (path == null || path.isDone()) return false;
+            if ((path == null || path.isDone()) && getDeltaMovement().horizontalDistanceSqr() <= 0.0015) return null;
+            Level level = level();
+            BlockPos here = blockPosition();
+            for (BlockPos p : new BlockPos[]{here, here.above(), here.relative(getDirection())}) {
+                BlockState st = level.getBlockState(p);
+                if (!(st.getBlock() instanceof PalisadeGateBlock || DoorBlock.isWoodenDoor(st))) continue;
+                if (!st.hasProperty(DoorBlock.OPEN) || !st.getValue(DoorBlock.OPEN)) continue;
+                BlockPos lower = (st.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
+                        && st.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) ? p.below().immutable() : p.immutable();
+                if (!isTracked(lower) && position().distanceToSqr(Vec3.atBottomCenterOf(lower)) <= 2.25) return lower;
+            }
+            return null;
+        }
+
+        private @Nullable BlockPos findBarrier(boolean wantOpen) {
+            Path path = getNavigation().getPath();
+            if (path == null || path.isDone()) return null;
             Level level = level();
             int next = path.getNextNodeIndex();
             int end = Math.min(path.getNodeCount(), next + 3);
             for (int i = Math.max(0, next - 1); i < end; i++) {
                 BlockPos np = path.getNode(i).asBlockPos();
-                BlockPos found = checkClosed(level, np);
-                if (found != null) { anchor = found; return true; }
-                found = checkClosed(level, np.above());
-                if (found != null) { anchor = found; return true; }
+                BlockPos found = checkBarrier(level, np, wantOpen);
+                if (found != null) return found;
+                found = checkBarrier(level, np.above(), wantOpen);
+                if (found != null) return found;
             }
-            return false;
+            return null;
         }
 
-        private @Nullable BlockPos checkClosed(Level level, BlockPos pos) {
+        private @Nullable BlockPos checkBarrier(Level level, BlockPos pos, boolean wantOpen) {
             BlockState st = level.getBlockState(pos);
             if (!(st.getBlock() instanceof PalisadeGateBlock || DoorBlock.isWoodenDoor(st))) return null;
-            if (st.hasProperty(DoorBlock.OPEN) && st.getValue(DoorBlock.OPEN)) return null;
+            if (!st.hasProperty(DoorBlock.OPEN) || st.getValue(DoorBlock.OPEN) != wantOpen) return null;
             BlockPos lower = (st.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
-                    && st.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) ? pos.below() : pos;
-            return position().distanceToSqr(Vec3.atBottomCenterOf(lower)) <= 6.25 ? lower.immutable() : null;
+                    && st.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) ? pos.below().immutable() : pos.immutable();
+            if (isTracked(lower)) return null;
+            return position().distanceToSqr(Vec3.atBottomCenterOf(lower)) <= 6.25 ? lower : null;
+        }
+
+        private boolean isTracked(BlockPos lower) {
+            return trackedPairs.containsKey(lower) || trackedPairs.containsValue(lower);
         }
 
         @Override
         public boolean canContinueToUse() {
-            if (anchor == null || timer >= 70) return false;
-            if (reached && position().distanceToSqr(Vec3.atBottomCenterOf(anchor)) > 4.0) return false;
-            return true;
+            return isAlive() && !trackedPairs.isEmpty();
         }
 
         @Override
         public void start() {
-            timer = 0;
-            reached = false;
-            opened.clear();
-            if (anchor != null) openWithPair(anchor);
+            probe();
         }
 
-        private void openWithPair(BlockPos lower) {
+        private void probe() {
             Level level = level();
-            BlockState st = level.getBlockState(lower);
-            if (setOpen(lower, true)) opened.add(lower);
+            BlockPos closed = findBarrier(false);
+            if (closed != null) {
+                BlockPos pair = findPair(level, closed, level.getBlockState(closed));
+                setOpen(closed, true);
+                if (pair != null) setOpen(pair, true);
+                trackedPairs.put(closed, pair);
+                trackedTicks.put(closed, 0);
+            }
+            BlockPos pass = findPassingOpen();
+            if (pass != null) {
+                BlockPos pair = findPair(level, pass, level.getBlockState(pass));
+                trackedPairs.put(pass, pair);
+                trackedTicks.put(pass, 0);
+                passedSet.add(pass);
+            }
+        }
+
+        private @Nullable BlockPos findPair(Level level, BlockPos lower, BlockState st) {
             if (st.getBlock() instanceof DoorBlock && st.hasProperty(DoorBlock.FACING) && st.hasProperty(DoorBlock.HINGE)) {
                 Direction f = st.getValue(DoorBlock.FACING);
                 DoorHingeSide h = st.getValue(DoorBlock.HINGE);
@@ -407,26 +442,58 @@ public class TavernMasterEntity extends PathfinderMob {
                     if (ns.getBlock() == st.getBlock() && ns.hasProperty(DoorBlock.FACING) && ns.getValue(DoorBlock.FACING) == f
                             && ns.hasProperty(DoorBlock.HINGE) && ns.getValue(DoorBlock.HINGE) != h
                             && (!ns.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) || ns.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER)) {
-                        if (setOpen(n, true)) opened.add(n.immutable());
-                        break;
+                        return n.immutable();
                     }
                 }
             }
+            return null;
         }
 
         @Override
         public void tick() {
-            timer++;
-            if (anchor != null && position().distanceToSqr(Vec3.atBottomCenterOf(anchor)) <= 2.25) reached = true;
+            probe();
+            var it = trackedPairs.entrySet().iterator();
+            while (it.hasNext()) {
+                var e = it.next();
+                BlockPos lower = e.getKey();
+                BlockPos pair = e.getValue();
+                int t = trackedTicks.getOrDefault(lower, 0) + 1;
+                trackedTicks.put(lower, t);
+                double dSq = position().distanceToSqr(Vec3.atBottomCenterOf(lower));
+                if (dSq <= 2.25) passedSet.add(lower);
+                boolean ready = (passedSet.contains(lower) && dSq > 2.56) || (t >= 45 && dSq > 1.96) || t >= 80;
+                if (!ready) continue;
+                if (!thresholdOccupied(lower) && (pair == null || !thresholdOccupied(pair))) {
+                    setOpen(lower, false);
+                    if (pair != null) setOpen(pair, false);
+                }
+                it.remove();
+                trackedTicks.remove(lower);
+                passedSet.remove(lower);
+            }
         }
 
         @Override
         public void stop() {
-            for (BlockPos p : opened) setOpen(p, false);
-            opened.clear();
-            anchor = null;
-            reached = false;
-            timer = 0;
+            for (var e : trackedPairs.entrySet()) {
+                BlockPos lower = e.getKey(), pair = e.getValue();
+                if (!thresholdOccupied(lower) && (pair == null || !thresholdOccupied(pair))) {
+                    setOpen(lower, false);
+                    if (pair != null) setOpen(pair, false);
+                }
+            }
+            trackedPairs.clear();
+            trackedTicks.clear();
+            passedSet.clear();
+        }
+
+        private boolean thresholdOccupied(BlockPos pos) {
+            net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(pos).inflate(0.55, 0.2, 0.55);
+            return !level().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, box,
+                    e -> e != TavernMasterEntity.this && e.isAlive()
+                            && ((e instanceof io.github.operagtx.hearthholm.entity.SettlerEntity se && !se.isSleeping())
+                                || e instanceof TavernMasterEntity
+                                || e instanceof Player)).isEmpty();
         }
 
         private boolean setOpen(BlockPos pos, boolean open) {

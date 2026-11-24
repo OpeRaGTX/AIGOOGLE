@@ -101,7 +101,9 @@ public final class SettlementEvents {
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             if (entity instanceof Zombie || entity instanceof AbstractSkeleton || entity instanceof Spider || entity instanceof AbstractIllager) {
                 Mob mob = (Mob) entity;
-                ((MobAccessor) mob).hearthholm$targetSelector().addGoal(3, new NearestAttackableTargetGoal<>(mob, SettlerEntity.class, true));
+                ((MobAccessor) mob).hearthholm$targetSelector().addGoal(3, new NearestAttackableTargetGoal<>(
+                        mob, SettlerEntity.class, 10, true, false,
+                        (e, lvl) -> io.github.operagtx.hearthholm.combat.CombatTargeting.canTargetSettler(mob, e)));
             }
         });
     }

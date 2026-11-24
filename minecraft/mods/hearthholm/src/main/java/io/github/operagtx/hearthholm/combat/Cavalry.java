@@ -14,16 +14,21 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.portal.TeleportTransition;
@@ -139,6 +144,99 @@ public final class Cavalry {
             releaseMount(h);
             s.stopRiding();
         }
+    }
+
+    /** Finds the closest fence post near {@code nearBed} that has a safe standing spot for a horse beside it. */
+    public static @Nullable BlockPos findNearestFence(ServerLevel level, BlockPos nearBed, int radius) {
+        BlockPos best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(
+                nearBed.offset(-radius, -3, -radius),
+                nearBed.offset(radius, 3, radius))) {
+            if (!level.isLoaded(p)) continue;
+            BlockState st = level.getBlockState(p);
+            if (!st.is(BlockTags.FENCES)) continue;
+            if (safeSpotAdjacentTo(level, p) == null) continue;
+            double distSq = p.distSqr(nearBed);
+            double indoorPenalty = level.canSeeSky(p.above()) ? 0.0 : 120.0;
+            double score = distSq + indoorPenalty;
+            if (score < bestScore) {
+                bestScore = score;
+                best = p.immutable();
+            }
+        }
+        return best;
+    }
+
+    private static @Nullable BlockPos safeSpotAdjacentTo(ServerLevel level, BlockPos fencePos) {
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            for (int dy : new int[]{0, -1, 1}) {
+                BlockPos adj = fencePos.relative(d).offset(0, dy, 0);
+                if (SmartRouting.isSafeStandPos(level, adj, false)) return adj.immutable();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Dismounts the cavalryman, consumes one Lead from his pockets, ties his horse to a fence knot
+     * near his bed, and remembers the tethered horse + fence for morning untying.
+     */
+    public static boolean tieHorseToFence(SettlerEntity s, Horse h, BlockPos fencePos) {
+        if (!(s.level() instanceof ServerLevel sl) || !h.isAlive()) return false;
+        if (!sl.isLoaded(fencePos) || !sl.getBlockState(fencePos).is(BlockTags.FENCES)) return false;
+        if (!s.takeItem(Items.LEAD, 1)) return false;
+
+        dismount(s);
+        if (h.blockPosition().distSqr(fencePos) > 16) {
+            BlockPos spot = safeSpotAdjacentTo(sl, fencePos);
+            if (spot != null) {
+                h.teleportTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5);
+            }
+        }
+        LeashFenceKnotEntity knot = LeashFenceKnotEntity.getOrCreateKnot(sl, fencePos);
+        knot.playPlacementSound();
+        h.setLeashedTo(knot, true);
+        s.setTetheredHorse(h.getUUID(), fencePos.immutable());
+        return h.isLeashed();
+    }
+
+    /** Unties a previously tethered horse, removes the empty knot cleanly, and puts the Lead back in pockets. */
+    public static boolean untieAndReclaimLead(SettlerEntity s, Horse h) {
+        boolean reclaimed = false;
+        if (h.isLeashed()) {
+            Entity holder = h.getLeashHolder();
+            h.removeLeash();
+            s.store(new ItemStack(Items.LEAD));
+            reclaimed = true;
+            if (holder instanceof LeashFenceKnotEntity knot && knot.isAlive()
+                    && Leashable.leashableLeashedTo(knot).isEmpty()) {
+                knot.discard();
+            }
+        }
+        s.clearTetheredHorse();
+        return reclaimed;
+    }
+
+    /** Releases any horse still tied by {@code s} (on death, dismissal, or profession change). */
+    public static void releaseTetheredHorse(ServerLevel sl, SettlerEntity s, boolean reclaimLead) {
+        var horseId = s.tetheredHorseId();
+        if (horseId == null) return;
+        if (sl.getEntity(horseId) instanceof Horse h && h.isAlive()) {
+            if (reclaimLead) {
+                untieAndReclaimLead(s, h);
+                return;
+            }
+            if (h.isLeashed()) {
+                Entity holder = h.getLeashHolder();
+                h.removeLeash();
+                if (holder instanceof LeashFenceKnotEntity knot && knot.isAlive()
+                        && Leashable.leashableLeashedTo(knot).isEmpty()) {
+                    knot.discard();
+                }
+            }
+        }
+        s.clearTetheredHorse();
     }
 
     /**
@@ -311,17 +409,24 @@ public final class Cavalry {
         private static final int MAX_TICKS = 260;
 
         private final Horse horse;
+        private final boolean reclaimOwnLeash;
         private int ticks;
         private int repath;
 
         public MountHorseTask(Horse horse) {
+            this(horse, false);
+        }
+
+        public MountHorseTask(Horse horse, boolean reclaimOwnLeash) {
             this.horse = horse;
+            this.reclaimOwnLeash = reclaimOwnLeash;
         }
 
         @Override
         public Status tick(SettlerEntity s) {
             if (s.isCavalryMounted()) return Status.DONE;
-            if (!horse.isAlive() || horse.isVehicle() || horse.isLeashed() || horse.level() != s.level()) {
+            if (!horse.isAlive() || horse.isVehicle() || horse.level() != s.level()
+                    || (!reclaimOwnLeash && horse.isLeashed())) {
                 return Status.FAILED;
             }
             if (!saddled(horse) && !s.has(Items.SADDLE)) {
@@ -331,6 +436,9 @@ public final class Cavalry {
             if (s.distanceToSqr(horse) <= MOUNT_REACH_SQR) {
                 s.getNavigation().stop();
                 s.getLookControl().setLookAt(horse, 30f, 30f);
+                if (reclaimOwnLeash) {
+                    untieAndReclaimLead(s, horse);
+                }
                 if (saddleFromPockets(s, horse) && mount(s, horse)) {
                     return Status.DONE;
                 }

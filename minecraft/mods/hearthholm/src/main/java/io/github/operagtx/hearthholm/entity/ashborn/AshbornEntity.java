@@ -69,7 +69,8 @@ public class AshbornEntity extends Monster {
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, AshbornEntity.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, SettlerEntity.class, 10, true, false, (e, lvl) -> !ignores(e)));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, SettlerEntity.class, 10, true, false,
+                (e, lvl) -> !ignores(e) && io.github.operagtx.hearthholm.combat.CombatTargeting.canTargetSettler(this, e)));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
     }
 

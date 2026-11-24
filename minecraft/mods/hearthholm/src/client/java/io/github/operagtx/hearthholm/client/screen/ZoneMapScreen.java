@@ -115,44 +115,49 @@ public final class ZoneMapScreen extends HhScreen {
             b.setTooltip(Tooltip.create(Component.translatable("gui.hearthholm.zone.tool." + keys[i] + ".tip")));
             toolButtons.add(b);
         }
-        clearButton = button(fitLabel(Component.translatable(confirmClear ? "gui.hearthholm.zone.clear_confirm" : "gui.hearthholm.zone.clear"), 168), x0, y + 40, RW, 16, b -> {
+        clearButton = button(fitLabel(Component.translatable(confirmClear ? "gui.hearthholm.zone.clear_confirm" : "gui.hearthholm.zone.clear"), 168), x0, y + 38, RW, 16, b -> {
             long now = minecraft.level == null ? 0 : minecraft.level.getGameTime();
             if (confirmClear && now <= confirmUntil) { map.clearAll(); confirmClear = false; }
             else { confirmClear = true; confirmUntil = now + 80; }
             rebuildWidgets();
         });
         clearButton.setTooltip(Tooltip.create(Component.translatable("gui.hearthholm.zone.clear.tip")));
-        y += 62;
+        y += 58;
         // brush size
-        button(Component.literal("-"), x0, y, 16, 16, b -> { map.setBrush(map.brush() - 1); });
-        button(Component.literal("+"), x0 + RW - 16, y, 16, 16, b -> { map.setBrush(map.brush() + 1); });
-        y += 20;
+        button(Component.literal("-"), x0, y, 16, 15, b -> { map.setBrush(map.brush() - 1); });
+        button(Component.literal("+"), x0 + RW - 16, y, 16, 15, b -> { map.setBrush(map.brush() + 1); });
+        y += 18;
         // zoom: fit / 2x / 4x
         String[] zl = {"gui.hearthholm.zone.zoom_fit", "gui.hearthholm.zone.zoom_2", "gui.hearthholm.zone.zoom_4"};
         for (int i = 0; i < 3; i++) {
             int lv = i;
-            zoomButtons[i] = button(Component.translatable(zl[i]), x0 + i * 60, y, 56, 16, b -> map.setZoom(lv));
+            zoomButtons[i] = button(Component.translatable(zl[i]), x0 + i * 60, y, 56, 15, b -> map.setZoom(lv));
             zoomButtons[i].setTooltip(Tooltip.create(Component.translatable("gui.hearthholm.zone.zoom.tip")));
         }
-        y += 22;
-        // the site's options (auto radius, replant, plant in zone ...)
+        y += 20;
+        // the site's options (auto radius, replant, plant in zone, seed limit ...)
         for (SiteOption o : type.options()) {
             int value = view.values().getOrDefault(o.key(), o.def());
             if (o.kind() == SiteOption.Kind.TOGGLE) {
                 Component label = Component.empty().append(o.label()).append(": ").append(o.valueLabel(value));
-                Button b = button(fitLabel(label, 168), x0, y, RW, 16, bb -> sendOption(o.key(), o.next(value, 1)));
+                Button b = button(fitLabel(label, 168), x0, y, RW, 15, bb -> sendOption(o.key(), o.next(value, 1)));
                 if (language("option.hearthholm." + o.key() + ".tip")) b.setTooltip(Tooltip.create(Component.translatable("option.hearthholm." + o.key() + ".tip")));
             } else if (o.kind() == SiteOption.Kind.RANGE) {
-                button(Component.literal("<"), x0, y, 16, 16, bb -> sendOption(o.key(), o.next(value, -1)));
-                button(Component.literal(">"), x0 + RW - 16, y, 16, 16, bb -> sendOption(o.key(), o.next(value, 1)));
+                Button lb = button(Component.literal("<"), x0, y, 16, 15, bb -> sendOption(o.key(), o.next(value, -1)));
+                Button rb = button(Component.literal(">"), x0 + RW - 16, y, 16, 15, bb -> sendOption(o.key(), o.next(value, 1)));
+                if (language("option.hearthholm." + o.key() + ".tip")) {
+                    Tooltip tip = Tooltip.create(Component.translatable("option.hearthholm." + o.key() + ".tip"));
+                    lb.setTooltip(tip);
+                    rb.setTooltip(tip);
+                }
             } else {   // choices: left/right arrows + cycle button in the middle
-                button(Component.literal("<"), x0, y, 16, 16, bb -> sendOption(o.key(), o.next(value, -1)));
+                button(Component.literal("<"), x0, y, 16, 15, bb -> sendOption(o.key(), o.next(value, -1)));
                 Component label = Component.empty().append(o.label()).append(": ").append(o.valueLabel(value));
-                Button b = button(fitLabel(label, RW - 36), x0 + 18, y, RW - 36, 16, bb -> sendOption(o.key(), o.next(value, 1)));
+                Button b = button(fitLabel(label, RW - 36), x0 + 18, y, RW - 36, 15, bb -> sendOption(o.key(), o.next(value, 1)));
                 if (language("option.hearthholm." + o.key() + ".tip")) b.setTooltip(Tooltip.create(Component.translatable("option.hearthholm." + o.key() + ".tip")));
-                button(Component.literal(">"), x0 + RW - 16, y, 16, 16, bb -> sendOption(o.key(), o.next(value, 1)));
+                button(Component.literal(">"), x0 + RW - 16, y, 16, 15, bb -> sendOption(o.key(), o.next(value, 1)));
             }
-            y += 18;
+            y += 17;
         }
         if (spec.layered()) {
             button(Component.literal("<"), x0, y, 16, 16, b -> changeLayer(-1));
@@ -438,33 +443,37 @@ public final class ZoneMapScreen extends HhScreen {
             g.text(font, s, bx + 3, by + 2, WARN, false);
         }
         // brush size row (between the - and + buttons)
-        int by = top + 16 + 62;
+        int by = top + 16 + 58;
         String bs = fit(Component.translatable("gui.hearthholm.zone.brush_size", map.brush()), RW - 40);
-        g.text(font, bs, x0 + (RW - font.width(bs)) / 2, by + 4, TEXT, false);
+        g.text(font, bs, x0 + (RW - font.width(bs)) / 2, by + 3, TEXT, false);
         // range option rows: label between the arrows
-        int oy = top + 16 + 62 + 20 + 22;
+        int oy = top + 16 + 58 + 18 + 20;
         for (SiteOption o : type.options()) {
             if (o.kind() == SiteOption.Kind.RANGE) {
                 int value = view.values().getOrDefault(o.key(), o.def());
                 Component lab = language("gui.hearthholm.zone." + o.key()) ? Component.translatable("gui.hearthholm.zone." + o.key(), value)
                         : Component.empty().append(o.label()).append(": " + value);
                 String s = fit(lab, RW - 40);
-                g.text(font, s, x0 + (RW - font.width(s)) / 2, oy + 4, TITLE, false);
+                g.text(font, s, x0 + (RW - font.width(s)) / 2, oy + 3, TITLE, false);
             }
-            oy += 18;
+            oy += 17;
         }
         if (spec.layered()) {
             String s = fit(Component.translatable("gui.hearthholm.zone.layer", layerY), RW - 40);
-            g.text(font, s, x0 + (RW - font.width(s)) / 2, oy + 4, TITLE, false);
-            oy += 18;
+            g.text(font, s, x0 + (RW - font.width(s)) / 2, oy + 3, TITLE, false);
+            oy += 17;
         }
         // legend
         int ly = oy + 2;
-        legend(g, x0, ly, ZoneMapWidget.zoneRgb(), "gui.hearthholm.zone.legend.zone");
-        legend(g, x0 + 90, ly, ZoneMapWidget.trunkRgb(), "gui.hearthholm.zone.legend.tree");
-        legend(g, x0, ly + 10, ZoneMapWidget.legendColor(0), "gui.hearthholm.zone.legend.site");
-        legend(g, x0 + 90, ly + 10, ZoneMapWidget.legendColor(1), "gui.hearthholm.zone.legend.chest");
-        if (ly + 30 <= top + panelH - 22) legend(g, x0, ly + 20, ZoneMapWidget.legendColor(2), "gui.hearthholm.zone.legend.warehouse");
+        if (ly + 8 <= top + panelH - 22) {
+            legend(g, x0, ly, ZoneMapWidget.zoneRgb(), "gui.hearthholm.zone.legend.zone");
+            legend(g, x0 + 90, ly, ZoneMapWidget.trunkRgb(), "gui.hearthholm.zone.legend.tree");
+        }
+        if (ly + 18 <= top + panelH - 22) {
+            legend(g, x0, ly + 10, ZoneMapWidget.legendColor(0), "gui.hearthholm.zone.legend.site");
+            legend(g, x0 + 90, ly + 10, ZoneMapWidget.legendColor(1), "gui.hearthholm.zone.legend.chest");
+        }
+        if (ly + 28 <= top + panelH - 22) legend(g, x0, ly + 20, ZoneMapWidget.legendColor(2), "gui.hearthholm.zone.legend.warehouse");
 
         // worker and cursor
         fitText(g, Component.translatable("gui.hearthholm.worker").append(": ").append(view.worker()), x0, top + panelH - 21, RW, TEXT, mx, my);

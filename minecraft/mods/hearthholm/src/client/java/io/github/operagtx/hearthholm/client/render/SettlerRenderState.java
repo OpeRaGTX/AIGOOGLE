@@ -15,4 +15,6 @@ public class SettlerRenderState extends HumanoidRenderState {
     public int requestBadge;
     /** Mentorship overhead marker: 0 = none, 1 = apprentice ("★×2"), 2 = Lv5+ master ("★"). */
     public int mentorState;
+    /** Wave 8: Lv3+ archer/crossbowman stealth (50% translucent visual for players, ignored by hostile mobs). */
+    public boolean stealthed;
 }

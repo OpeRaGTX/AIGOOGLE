@@ -29,7 +29,8 @@ public final class EatActivity implements Activity {
     @Override
     public boolean wants() {
         if (s.isLeaving() || !s.hasArrived()) return false;
-        boolean hungry = s.food() < 8 || (s.isLunchTime() && s.food() < 15);
+        boolean woundedNeedsFood = s.getHealth() < s.getMaxHealth() * 0.85f && s.food() < 14;
+        boolean hungry = s.food() < 8 || (s.isLunchTime() && s.food() < 15) || woundedNeedsFood;
         if (!hungry) return false;
         if (s.count(Storage::isFood) > 0) return true;
         return s.level().getGameTime() >= noFoodUntil && findFood() != null;

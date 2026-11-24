@@ -67,6 +67,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> DATA_REQUEST_BADGE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
     /** Mentorship badge: 0 = none, 1 = apprentice (2x XP near master), 2 = Lv5+ master mentoring a novice. */
     private static final EntityDataAccessor<Integer> DATA_MENTOR_STATE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
+    /** True when a shooter reaches Archer Stealth level (ignored by hostiles, 50% translucent to players). */
+    private static final EntityDataAccessor<Boolean> DATA_STEALTH = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final Codec<Map<String, Integer>> AFFINITY_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     private static final Codec<Map<String, Integer>> XP_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     public static final int[] LEVEL_XP = io.github.operagtx.hearthholm.core.Balance.LEVEL_XP;   // wave I1: one curve for all professions, tunable
@@ -120,6 +122,8 @@ public class SettlerEntity extends PathfinderMob {
     private Component memorialVisitHeroName = Component.empty();
     private boolean memorialVisitDefender;
     private long memorialVisitDeadline;
+    private @Nullable UUID tetheredHorseId;
+    private @Nullable BlockPos tetheredFencePos;
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -169,6 +173,7 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(DATA_BUBBLE, Component.empty());
         builder.define(DATA_REQUEST_BADGE, 0);
         builder.define(DATA_MENTOR_STATE, 0);
+        builder.define(DATA_STEALTH, false);
     }
 
     // ---- identity -------------------------------------------------------------------------
@@ -317,6 +322,32 @@ public class SettlerEntity extends PathfinderMob {
         this.memorialVisitHeroName = Component.empty();
         this.memorialVisitDefender = false;
         this.memorialVisitDeadline = 0L;
+    }
+
+    public @Nullable UUID tetheredHorseId() { return tetheredHorseId; }
+    public @Nullable BlockPos tetheredFencePos() { return tetheredFencePos; }
+
+    public void setTetheredHorse(@Nullable UUID horseId, @Nullable BlockPos fencePos) {
+        this.tetheredHorseId = horseId;
+        this.tetheredFencePos = fencePos;
+    }
+
+    public void clearTetheredHorse() {
+        this.tetheredHorseId = null;
+        this.tetheredFencePos = null;
+    }
+
+    public boolean isArcherStealthed() {
+        return Professions.isShooter(professionId()) && level(professionId()) >= io.github.operagtx.hearthholm.core.Balance.ARCHER_STEALTH_LEVEL;
+    }
+
+    public boolean isStealthed() {
+        return entityData.get(DATA_STEALTH);
+    }
+
+    public boolean hasImmediateThreat(double radius) {
+        return !level().getEntitiesOfClass(Mob.class, getBoundingBox().inflate(radius, 4, radius),
+                m -> m instanceof net.minecraft.world.entity.monster.Enemy && m.isAlive()).isEmpty();
     }
 
     /**
@@ -628,6 +659,7 @@ public class SettlerEntity extends PathfinderMob {
         Objects.requireNonNull(getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(Math.max(64, role.distressRadius() + 8));   // full-settlement A* pathing without premature cutoffs
         Objects.requireNonNull(getAttribute(Attributes.ARMOR)).setBaseValue(armor);
         Objects.requireNonNull(getAttribute(Attributes.ARMOR_TOUGHNESS)).setBaseValue(toughness);
+        entityData.set(DATA_STEALTH, isArcherStealthed());
     }
 
     /** Test hook and promotion: sets the experience of a profession. */
@@ -677,7 +709,16 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     public boolean wantsRetreat() {
-        return isCombatant() && !inParty() && getHealth() < getMaxHealth() * 0.3f && retreatSpot() != null;
+        BlockPos spot = retreatSpot();
+        if (!isCombatant() || inParty() || getHealth() >= getMaxHealth() * 0.3f || spot == null) return false;
+        boolean atRecovery = inBarracks() || spot.distSqr(blockPosition()) <= 9;
+        return !(atRecovery && !hasImmediateThreat(10.0));
+    }
+
+    /** True while a wounded fighter (< 70 % HP) is safely recovering unless an enemy breaches within 6 blocks. */
+    public boolean isWoundedRecovering() {
+        return isCombatant() && !inParty() && getHealth() < getMaxHealth() * 0.7f
+                && retreatSpot() != null && !hasImmediateThreat(6.0);
     }
 
     /** Wave J1: a melee weapon (sword or axe) in the pockets or the off hand that an archer without arrows could fall back on. */
@@ -719,12 +760,18 @@ public class SettlerEntity extends PathfinderMob {
         // wave L1: a cavalryman gets off his horse when the shift is over (unless on raid alarm or in a war-horn party), when he retreats, sleeps, or is no cavalryman any more
         Settlement stNow = settlement();
         boolean emergency = inParty() || (stNow != null && (stNow.alarm || stNow.rift.open()));
+        BlockPos myBed = bed();
+        boolean canTetherForSleep = myBed != null && has(Items.LEAD)
+                && io.github.operagtx.hearthholm.combat.Cavalry.findNearestFence(sl, myBed, io.github.operagtx.hearthholm.core.Balance.CAVALRY_TETHER_RADIUS) != null;
         if (isPassenger() && io.github.operagtx.hearthholm.combat.Cavalry.mountOf(this) != null
                 && (isRetreating() || isSleeping() || !professionId().equals(Professions.CAVALRYMAN_ID)
-                    || (!isWorkTime() && getTarget() == null && !emergency)))
+                    || (!isWorkTime() && getTarget() == null && !emergency && !canTetherForSleep)))
             io.github.operagtx.hearthholm.combat.Cavalry.dismount(this);
         boolean barracks = isCombatant() && inBarracks();
-        if (getHealth() < getMaxHealth() && food > 4 && now - lastHurt > 100) heal(barracks ? 1.25f : 0.25f);
+        if (getHealth() < getMaxHealth() && now - lastHurt > 100) {
+            if (food > 4) heal(barracks ? 1.25f : 0.25f);
+            else if (barracks) heal(io.github.operagtx.hearthholm.core.Balance.BARRACKS_HUNGRY_HEAL_X100 / 100f);
+        }
         if (barracks && !isSleeping()) {
             addThought("comrades", io.github.operagtx.hearthholm.core.Balance.MOOD_COMRADES, 6000);
             if (getHealth() < getMaxHealth() && getRandom().nextInt(8) == 0)
@@ -1409,6 +1456,9 @@ public class SettlerEntity extends PathfinderMob {
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel sl && !isRemoved()) {
             endMemorialVisit();
+            if (tetheredHorseId != null) {
+                io.github.operagtx.hearthholm.combat.Cavalry.releaseTetheredHorse(sl, this, false);
+            }
             Settlement s = settlement();
             if (s != null) {
                 boolean nearHome = sl.dimension().equals(s.dimension)
@@ -1471,6 +1521,8 @@ public class SettlerEntity extends PathfinderMob {
         out.putInt("Shift", shift);
         out.storeNullable("PersonalRequest", io.github.operagtx.hearthholm.social.PersonalRequest.CODEC, personalRequest);
         out.putLong("NextPersonalRequest", nextPersonalRequestTick);
+        out.storeNullable("TetheredHorse", UUIDUtil.CODEC, tetheredHorseId);
+        out.storeNullable("TetheredFence", BlockPos.CODEC, tetheredFencePos);
         inventory.storeAsItemList(out.list("Inventory", ItemStack.CODEC));
     }
 
@@ -1502,6 +1554,8 @@ public class SettlerEntity extends PathfinderMob {
         shift = in.getIntOr("Shift", SHIFT_POST);
         personalRequest = in.read("PersonalRequest", io.github.operagtx.hearthholm.social.PersonalRequest.CODEC).orElse(null);
         nextPersonalRequestTick = in.getLongOr("NextPersonalRequest", 0L);
+        tetheredHorseId = in.read("TetheredHorse", UUIDUtil.CODEC).orElse(null);
+        tetheredFencePos = in.read("TetheredFence", BlockPos.CODEC).orElse(null);
         entityData.set(DATA_REQUEST_BADGE, personalRequest == null ? 0 : (personalRequest.isReady() ? 2 : 1));
         inventory.fromItemList(in.listOrEmpty("Inventory", ItemStack.CODEC));
         refreshCombatStats();

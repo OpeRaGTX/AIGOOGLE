@@ -2,6 +2,7 @@ package io.github.operagtx.hearthholm.entity.ai.jobs;
 
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
+import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
 import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
 import io.github.operagtx.hearthholm.settlement.Settlement;
@@ -14,25 +15,43 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Set;
 
-/** Tills the field around the farm marker, sows, harvests ripe crops and replants. */
+/**
+ * Tills the field around the farm marker, sows, harvests ripe crops, replants,
+ * composts seeds above the marker's {@code seed_limit} into bone meal, and fertilizes growing crops.
+ */
 public final class FarmerJob extends SiteJob {
     private static final List<Item> SEEDS = List.of(Items.WHEAT_SEEDS, Items.CARROT, Items.POTATO, Items.BEETROOT_SEEDS);
     private static final Set<Item> SEED_SET = Set.copyOf(SEEDS);
+    private static final List<Item> COMPOSTABLE_SEEDS = List.of(
+            Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.PUMPKIN_SEEDS,
+            Items.MELON_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD);
+    private static final Set<Item> COMPOSTABLE_SET = Set.copyOf(COMPOSTABLE_SEEDS);
     private enum Action { HARVEST, PLANT, TILL }
     private long nextSeedFetch;
+
+    private List<BlockPos> grounds = List.of();
+    private long nextGroundScan;
+    private int groundZoneHash;
+
+    private @Nullable BlockPos cachedComposter;
+    private long nextComposterScan;
 
     public FarmerJob(SettlerEntity settler) {
         super(settler, WorkSiteTypes.FARM_ID);
@@ -42,17 +61,60 @@ public final class FarmerJob extends SiteJob {
     protected String toolKey() { return "hoe"; }
 
     @Override
+    public int shiftEndKeep(SettlerEntity s, ItemStack st, int alreadyKept) {
+        if (st.is(Items.BONE_MEAL)) return Math.max(0, 64 - alreadyKept);
+        WorkSiteBlockEntity w = site();
+        int limit = w != null ? w.option("seed_limit") : 32;
+        if (COMPOSTABLE_SET.contains(st.getItem())) {
+            return Math.max(0, limit - alreadyKept);
+        }
+        return 0;
+    }
+
+    @Override
     public @Nullable Task next(SettlerEntity s) {
         WorkSiteBlockEntity w = claim();
         if (w == null) return new Wait(100);
         Task tool = toolTrip();
         if (tool != null) return tool;
+
+        ServerLevel level = (ServerLevel) s.level();
+        int seedLimit = w.option("seed_limit");
+        BlockPos composter = findComposter(level, w);
+
+        // 1. Harvest ready composter immediately if one sits in the farm zone
+        if (composter != null) {
+            BlockState cs = level.getBlockState(composter);
+            if (cs.is(Blocks.COMPOSTER) && cs.getValue(ComposterBlock.LEVEL) == ComposterBlock.READY) {
+                s.setStatus("composting");
+                return new CompostTask(composter, w);
+            }
+        }
+
+        // 2. Fertilize growing crops using obtained bone meal via vanilla BoneMealItem.growCrop
+        if (s.has(Items.BONE_MEAL)) {
+            BlockPos immature = findImmatureCrop(level, w);
+            if (immature != null) {
+                s.setStatus("fertilizing");
+                return new FertilizeTask(immature);
+            }
+        }
+
+        // 3. Feed any excess compostable seeds in pockets above seed_limit into the composter
+        if (composter != null) {
+            BlockState cs = level.getBlockState(composter);
+            if (cs.is(Blocks.COMPOSTER) && cs.getValue(ComposterBlock.LEVEL) < 7 && excessCompostSeed(s, seedLimit) != null) {
+                s.setStatus("composting");
+                return new CompostTask(composter, w);
+            }
+        }
+
         if (pocketsFull()) {
             int[] kept = {0};
-            Task dep = depositTrip(st -> SEED_SET.contains(st.getItem()) && kept[0]++ < 2);
+            Task dep = depositTrip(st -> st.is(Items.BONE_MEAL) || (SEED_SET.contains(st.getItem()) && kept[0]++ < 2));
             return dep == null ? new Wait(200) : dep;
         }
-        ServerLevel level = (ServerLevel) s.level();
+
         Item seed = chooseSeed(w);
         if (seed == null && level.getGameTime() >= nextSeedFetch) {
             nextSeedFetch = level.getGameTime() + 1200;
@@ -75,18 +137,122 @@ public final class FarmerJob extends SiteJob {
             double d = ground.distSqr(s.blockPosition()) + (a == Action.HARVEST ? 0 : 6);
             if (d < bestDist) { bestDist = d; bestPos = ground.immutable(); best = a; }
         }
-        if (best == null) {
-            if (!hoe && w.flag("till")) complainNoTool();   // wave I1: nothing to do without a hoe (tilling): say so
-            else s.setStatus(seed == null ? "need_seeds" : "field_tended");
-            return new Wait(160, Vec3.atCenterOf(center));
+        if (best != null) {
+            s.setStatus("farming");
+            return new Work(bestPos, best, seed);
         }
-        s.setStatus("farming");
-        return new Work(bestPos, best, seed);
+
+        // 4. Field tended: pull excess compostable seeds from marker chests if (chest + pockets) > seed_limit
+        if (composter != null) {
+            BlockState cs = level.getBlockState(composter);
+            if (cs.is(Blocks.COMPOSTER) && cs.getValue(ComposterBlock.LEVEL) < 7) {
+                Task pull = pullExcessSeedsFromChests(level, center, seedLimit);
+                if (pull != null) return pull;
+            }
+        }
+
+        if (!hoe && w.flag("till")) complainNoTool();   // wave I1: nothing to do without a hoe (tilling): say so
+        else s.setStatus(seed == null ? "need_seeds" : "field_tended");
+        return new Wait(160, Vec3.atCenterOf(center));
     }
 
-    private List<BlockPos> grounds = List.of();
-    private long nextGroundScan;
-    private int groundZoneHash;
+    private @Nullable Task pullExcessSeedsFromChests(ServerLevel level, BlockPos marker, int seedLimit) {
+        List<BlockPos> nearChests = chestsNear(marker);
+        if (nearChests.isEmpty()) return null;
+        for (Item item : COMPOSTABLE_SEEDS) {
+            int inPockets = settler.count(st -> st.is(item));
+            int inChests = 0;
+            BlockPos chosenChest = null;
+            for (BlockPos cp : nearChests) {
+                if (!(level.getBlockEntity(cp) instanceof Container c)) continue;
+                int count = Storage.count(List.of(c), st -> st.is(item));
+                if (count > 0) {
+                    inChests += count;
+                    if (chosenChest == null) chosenChest = cp;
+                }
+            }
+            int excess = inPockets + inChests - seedLimit;
+            if (excess > 0 && chosenChest != null) {
+                int toTake = Math.min(32, Math.min(inChests, excess));
+                settler.setStatus("composting");
+                return new ContainerTrip(chosenChest, (s, c) -> s.store(Storage.take(List.of(c), st -> st.is(item), toTake)));
+            }
+        }
+        return null;
+    }
+
+    private static @Nullable Item excessCompostSeed(SettlerEntity s, int seedLimit) {
+        for (Item item : COMPOSTABLE_SEEDS) {
+            if (s.count(st -> st.is(item)) > seedLimit) return item;
+        }
+        return null;
+    }
+
+    /** Finds the nearest composter block inside the farmer's active zone (or radius), cached for 60 ticks. */
+    private @Nullable BlockPos findComposter(ServerLevel level, WorkSiteBlockEntity w) {
+        long now = level.getGameTime();
+        if (now < nextComposterScan) {
+            if (cachedComposter != null && level.isLoaded(cachedComposter) && level.getBlockState(cachedComposter).is(Blocks.COMPOSTER)) {
+                return cachedComposter;
+            }
+            return null;
+        }
+        nextComposterScan = now + 60;
+        BlockPos center = w.getBlockPos();
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        if (w.hasZone()) {
+            WorkZone zone = w.zone();
+            BlockPos.MutableBlockPos mp = new BlockPos.MutableBlockPos();
+            BlockPos[] bestRef = {null};
+            double[] distRef = {Double.MAX_VALUE};
+            zone.forEachCell(WorkZone.SURFACE, (ix, iz) -> {
+                for (int ox = 0; ox < zone.cell(); ox++) for (int oz = 0; oz < zone.cell(); oz++) {
+                    int x = zone.blockX(ix) + ox, z = zone.blockZ(iz) + oz;
+                    if (!level.hasChunkAt(mp.set(x, center.getY(), z))) continue;
+                    for (int dy = -1; dy <= 2; dy++) {
+                        mp.set(x, center.getY() + dy, z);
+                        if (level.getBlockState(mp).is(Blocks.COMPOSTER)) {
+                            double d = mp.distSqr(settler.blockPosition());
+                            if (d < distRef[0]) { distRef[0] = d; bestRef[0] = mp.immutable(); }
+                        }
+                    }
+                }
+            });
+            best = bestRef[0];
+        } else {
+            int r = w.option("radius");
+            for (BlockPos p : BlockPos.betweenClosed(center.offset(-r, -1, -r), center.offset(r, 2, r))) {
+                if (level.isLoaded(p) && level.getBlockState(p).is(Blocks.COMPOSTER)) {
+                    double d = p.distSqr(settler.blockPosition());
+                    if (d < bestDist) { bestDist = d; best = p.immutable(); }
+                }
+            }
+        }
+        cachedComposter = best;
+        return best;
+    }
+
+    /** Finds the nearest growing (not yet mature) crop in the farm work area for bone-meal fertilization. */
+    private @Nullable BlockPos findImmatureCrop(ServerLevel level, WorkSiteBlockEntity w) {
+        BlockPos center = w.getBlockPos();
+        int r = w.option("radius");
+        Iterable<BlockPos> candidates = w.hasZone()
+                ? zoneGrounds(level, center, w.zone())
+                : BlockPos.betweenClosed(center.offset(-r, -1, -r), center.offset(r, -1, r));
+        BlockPos best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos ground : candidates) {
+            BlockPos above = ground.above();
+            if (!level.isLoaded(above)) continue;
+            BlockState top = level.getBlockState(above);
+            if (top.getBlock() instanceof CropBlock cb && !cb.isMaxAge(top)) {
+                double d = above.distSqr(settler.blockPosition());
+                if (d < bestDist) { bestDist = d; best = above.immutable(); }
+            }
+        }
+        return best;
+    }
 
     /**
      * Wave L2: the soil of every drawn column: farmland, dirt, grass or path at the marker's level (one below, two below or level with it), found at most every
@@ -138,6 +304,108 @@ public final class FarmerJob extends SiteJob {
         if (g.getBlock() instanceof FarmlandBlock) return haveSeed && top.isAir() ? Action.PLANT : null;
         if (till && freeAbove && (g.is(Blocks.DIRT) || g.is(Blocks.GRASS_BLOCK) || g.is(Blocks.DIRT_PATH))) return Action.TILL;
         return null;
+    }
+
+    /** Inserts seeds above {@code seed_limit} into the farm composter and collects produced Bone Meal. */
+    private final class CompostTask implements Task {
+        private final BlockPos pos;
+        private final WorkSiteBlockEntity workSite;
+        private final MoveTo walk;
+        private int actionCooldown;
+        private int waitReadyTicks;
+
+        CompostTask(BlockPos pos, WorkSiteBlockEntity workSite) {
+            this.pos = pos;
+            this.workSite = workSite;
+            this.walk = new MoveTo(Vec3.atBottomCenterOf(pos), 2.1, 0.6);
+        }
+
+        @Override
+        public Status tick(SettlerEntity s) {
+            ServerLevel level = (ServerLevel) s.level();
+            BlockState cs = level.getBlockState(pos);
+            if (!cs.is(Blocks.COMPOSTER)) return Status.FAILED;
+            Status move = walk.tick(s);
+            if (move != Status.DONE) return move;
+
+            s.getLookControl().setLookAt(Vec3.atCenterOf(pos));
+            int lvl = cs.getValue(ComposterBlock.LEVEL);
+            if (lvl == ComposterBlock.READY) {
+                s.swingArm(InteractionHand.MAIN_HAND);
+                ComposterBlock.extractProduce(s, cs, level, pos);
+                for (ItemEntity drop : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1.5))) {
+                    if (drop.isAlive() && drop.getItem().is(Items.BONE_MEAL)) {
+                        s.store(drop.getItem().copy());
+                        drop.discard();
+                    }
+                }
+                s.gainXp(1);
+                return Status.DONE;
+            }
+            if (lvl == 7) {
+                // Vanilla insertItem schedules a 20-tick ferment transition (level 7 -> 8)
+                return ++waitReadyTicks <= 35 ? Status.RUNNING : Status.DONE;
+            }
+            if (--actionCooldown > 0) return Status.RUNNING;
+            actionCooldown = 5;
+
+            int limit = workSite.option("seed_limit");
+            Item seed = excessCompostSeed(s, limit);
+            if (seed == null) return Status.DONE;
+
+            ItemStack one = s.takeFirst(st -> st.is(seed), 1);
+            if (one.isEmpty()) return Status.DONE;
+            s.swingArm(InteractionHand.MAIN_HAND);
+            BlockState updated = ComposterBlock.insertItem(s, cs, level, one, pos);
+            if (!one.isEmpty()) s.store(one);
+            if (updated.getValue(ComposterBlock.LEVEL) == 7) {
+                waitReadyTicks = 0;
+            }
+            return Status.RUNNING;
+        }
+
+        @Override
+        public void stop(SettlerEntity s) { walk.stop(s); }
+    }
+
+    /** Walks to an immature crop and applies Bone Meal using vanilla {@link BoneMealItem#growCrop}. */
+    private final class FertilizeTask implements Task {
+        private final BlockPos cropPos;
+        private final MoveTo walk;
+        private int ticks;
+
+        FertilizeTask(BlockPos cropPos) {
+            this.cropPos = cropPos;
+            this.walk = new MoveTo(Vec3.atBottomCenterOf(cropPos), 2.1, 0.6);
+        }
+
+        @Override
+        public Status tick(SettlerEntity s) {
+            Status move = walk.tick(s);
+            if (move != Status.DONE) return move;
+            s.getLookControl().setLookAt(Vec3.atCenterOf(cropPos));
+            if (++ticks % 6 == 1) s.swingArm(InteractionHand.MAIN_HAND);
+            if (ticks < 10) return Status.RUNNING;
+
+            ServerLevel level = (ServerLevel) s.level();
+            BlockState st = level.getBlockState(cropPos);
+            if (!(st.getBlock() instanceof CropBlock cb) || cb.isMaxAge(st)) return Status.DONE;
+
+            ItemStack boneMeal = s.takeFirst(x -> x.is(Items.BONE_MEAL), 1);
+            if (boneMeal.isEmpty()) return Status.DONE;
+
+            if (BoneMealItem.growCrop(boneMeal, level, cropPos)) {
+                level.levelEvent(1505, cropPos, 15);
+                level.playSound(null, cropPos, SoundEvents.BONE_MEAL_USE, SoundSource.BLOCKS, 0.9f, 1.0f);
+                s.gainXp(1);
+            } else if (!boneMeal.isEmpty()) {
+                s.store(boneMeal);
+            }
+            return Status.DONE;
+        }
+
+        @Override
+        public void stop(SettlerEntity s) { walk.stop(s); }
     }
 
     private final class Work implements Task {
@@ -210,5 +478,4 @@ public final class FarmerJob extends SiteJob {
         @Override
         public void stop(SettlerEntity s) { walk.stop(s); }
     }
-
 }

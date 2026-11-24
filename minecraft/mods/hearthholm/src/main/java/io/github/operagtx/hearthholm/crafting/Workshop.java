@@ -38,12 +38,44 @@ public enum Workshop {
                     Items.COBBLESTONE_STAIRS, Items.COBBLESTONE_SLAB, Items.COBBLESTONE_WALL, Items.STONE_STAIRS,
                     Items.STONE_SLAB, Items.FURNACE, Items.TERRACOTTA, Items.DYED_TERRACOTTA.white(), Items.GLASS_PANE, deco(ModBlocks.WELL), deco(ModBlocks.SIGNS.get(1)),
                     deco(ModBlocks.BOTTLES), deco(ModBlocks.CANDLES), deco(ModBlocks.CHIMNEY_CAP), deco(ModBlocks.MEMORIAL_STONE))),
-    // wave L1: the smithy also makes shields and crossbows for the fighters (Items.SHIELD, Items.CROSSBOW in its list)
-    SMITHY("smithy", 32, "smith", false, List.of(RecipeType.CRAFTING, RecipeType.BLASTING, RecipeType.SMELTING),
-            () -> List.of(Items.IRON_INGOT, Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE, Items.IRON_SWORD,
-                    Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS, Items.SHEARS,
-                    Items.BUCKET, Items.LANTERN, Items.IRON_BARS, Items.SHIELD, Items.CROSSBOW, deco(ModBlocks.LAMP_POST), deco(ModBlocks.SIGNS.get(2)),
-                    deco(ModBlocks.CANDLESTICK), deco(ModBlocks.HANGING_LANTERN), io.github.operagtx.hearthholm.registry.ModItems.OBSIDIAN_PICKAXE)),
+    // wave L1 + wave 8: full catalog of ingots, nuggets, metal blocks, tools, weapons (incl. spears & mace), armor, mechanisms & copper/iron craftables
+    SMITHY("smithy", 32, "smith", false, List.of(RecipeType.CRAFTING, RecipeType.BLASTING, RecipeType.SMELTING, RecipeType.SMITHING),
+            () -> List.of(
+                    // Ingots, nuggets & storage blocks
+                    Items.IRON_INGOT, Items.COPPER_INGOT, Items.GOLD_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_INGOT,
+                    Items.IRON_NUGGET, Items.COPPER_NUGGET, Items.GOLD_NUGGET,
+                    Items.IRON_BLOCK, Items.COPPER_BLOCK.weathering().unaffected(), Items.GOLD_BLOCK, Items.DIAMOND_BLOCK, Items.NETHERITE_BLOCK,
+                    // Copper tools & armor & spear
+                    Items.COPPER_PICKAXE, Items.COPPER_AXE, Items.COPPER_SHOVEL, Items.COPPER_HOE, Items.COPPER_SWORD, Items.COPPER_SPEAR,
+                    Items.COPPER_HELMET, Items.COPPER_CHESTPLATE, Items.COPPER_LEGGINGS, Items.COPPER_BOOTS,
+                    // Iron tools & armor & spear
+                    Items.IRON_PICKAXE, Items.IRON_AXE, Items.IRON_SHOVEL, Items.IRON_HOE, Items.IRON_SWORD, Items.IRON_SPEAR,
+                    Items.IRON_HELMET, Items.IRON_CHESTPLATE, Items.IRON_LEGGINGS, Items.IRON_BOOTS,
+                    // Gold tools & armor & spear
+                    Items.GOLDEN_PICKAXE, Items.GOLDEN_AXE, Items.GOLDEN_SHOVEL, Items.GOLDEN_HOE, Items.GOLDEN_SWORD, Items.GOLDEN_SPEAR,
+                    Items.GOLDEN_HELMET, Items.GOLDEN_CHESTPLATE, Items.GOLDEN_LEGGINGS, Items.GOLDEN_BOOTS,
+                    // Diamond tools & armor & spear
+                    Items.DIAMOND_PICKAXE, Items.DIAMOND_AXE, Items.DIAMOND_SHOVEL, Items.DIAMOND_HOE, Items.DIAMOND_SWORD, Items.DIAMOND_SPEAR,
+                    Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS,
+                    // Netherite tools & armor & spear
+                    Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE, Items.NETHERITE_SWORD, Items.NETHERITE_SPEAR,
+                    Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS,
+                    // Special weapons, tools & metal gear
+                    io.github.operagtx.hearthholm.registry.ModItems.OBSIDIAN_PICKAXE, Items.MACE, Items.SHIELD, Items.CROSSBOW,
+                    Items.SHEARS, Items.FLINT_AND_STEEL, Items.BUCKET, Items.BRUSH, Items.SPYGLASS,
+                    Items.COMPASS, Items.RECOVERY_COMPASS, Items.CLOCK, Items.LODESTONE, Items.GOLDEN_APPLE, Items.GOLDEN_CARROT,
+                    // Stations, iron/copper architecture, mechanisms, rails & lighting
+                    Items.ANVIL, Items.SMITHING_TABLE, Items.BLAST_FURNACE, Items.CAULDRON, Items.HOPPER, Items.ENCHANTING_TABLE, Items.JUKEBOX,
+                    Items.LANTERN, Items.SOUL_LANTERN, Items.COPPER_LANTERN.weathering().unaffected(), Items.COPPER_TORCH,
+                    Items.IRON_BARS, Items.COPPER_BARS.weathering().unaffected(), Items.IRON_CHAIN, Items.COPPER_CHAIN.weathering().unaffected(),
+                    Items.IRON_DOOR, Items.IRON_TRAPDOOR, Items.COPPER_DOOR.weathering().unaffected(), Items.COPPER_TRAPDOOR.weathering().unaffected(),
+                    Items.LIGHTNING_ROD.weathering().unaffected(), Items.COPPER_GRATE.weathering().unaffected(),
+                    Items.COPPER_BULB.weathering().unaffected(), Items.COPPER_CHEST.weathering().unaffected(),
+                    Items.HEAVY_WEIGHTED_PRESSURE_PLATE, Items.LIGHT_WEIGHTED_PRESSURE_PLATE, Items.TRIPWIRE_HOOK,
+                    Items.RAIL, Items.POWERED_RAIL, Items.DETECTOR_RAIL, Items.ACTIVATOR_RAIL,
+                    Items.MINECART, Items.CHEST_MINECART, Items.HOPPER_MINECART, Items.FURNACE_MINECART,
+                    // Mod metal decor
+                    deco(ModBlocks.LAMP_POST), deco(ModBlocks.SIGNS.get(2)), deco(ModBlocks.CANDLESTICK), deco(ModBlocks.HANGING_LANTERN))),
     KITCHEN("kitchen", 64, "cook", true, List.of(RecipeType.CRAFTING, RecipeType.SMOKING, RecipeType.SMELTING, RecipeType.CAMPFIRE_COOKING),
             () -> {
                 List<Item> l = new ArrayList<>(List.of(Items.BREAD, Items.BAKED_POTATO, Items.COOKED_BEEF, Items.COOKED_PORKCHOP, Items.COOKED_CHICKEN,
@@ -140,7 +172,7 @@ public enum Workshop {
     }
 
     public static boolean cooking(RecipeType<?> type) {
-        return type != RecipeType.CRAFTING && type != RecipeType.STONECUTTING;
+        return type != RecipeType.CRAFTING && type != RecipeType.STONECUTTING && type != RecipeType.SMITHING;
     }
 
     /** Ready meals: they give the "Tasty meal" mood bonus when eaten. */

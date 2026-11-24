@@ -1668,5 +1668,13 @@
   "bubble.hearthholm.memorial_visit.0": "Светлая память тебе, %s...",
   "bubble.hearthholm.memorial_visit.1": "Не хватает тебя в деревне, %s.",
   "bubble.hearthholm.memorial_visit.2": "Заглянул проведать тебя, %s...",
-  "bubble.hearthholm.memorial_visit.3": "Помним твои добрые руки, %s."
+  "bubble.hearthholm.memorial_visit.3": "Помним твои добрые руки, %s.",
+  "option.hearthholm.seed_limit": "Лимит семян",
+  "option.hearthholm.seed_limit.tip": "Сколько семян оставлять для посева; всё, что сверх лимита, фермер переработает в компостнице в костную муку",
+  "status.hearthholm.tethering_horse": "Привязывает коня",
+  "status.hearthholm.fetching_lead": "Идёт за поводком",
+  "status.hearthholm.composting": "Загружает компостницу",
+  "status.hearthholm.fertilizing": "Удобряет грядки",
+  "gui.hearthholm.stealth.badge": "◈ Невидимость",
+  "gui.hearthholm.stealth.tip": "Способность 3+ уровня: враждебные мобы полностью не замечают стрелка, а игрок видит его полупрозрачным (50%)"
 }

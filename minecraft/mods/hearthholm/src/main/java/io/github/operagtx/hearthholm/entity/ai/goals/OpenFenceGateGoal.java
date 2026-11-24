@@ -2,9 +2,12 @@ package io.github.operagtx.hearthholm.entity.ai.goals;
 
 import io.github.operagtx.hearthholm.block.PalisadeGateBlock;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
+import io.github.operagtx.hearthholm.entity.master.TavernMasterEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -16,27 +19,40 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
- * Unified proactive door &amp; palisade-gate opener for settlers.
+ * Unified proactive door &amp; palisade-gate opener/closer for settlers.
  *
  * <p>Handles Hearthholm {@link PalisadeGateBlock} and all hand-openable wooden {@link DoorBlock}s
- * — including paired double doors and double palisade gates.
+ * — including paired double doors and double palisade gates — and reliably closes every leaf
+ * behind settlers (including adopting already-open barriers when walking in groups).
  *
  * <p><strong>Vanilla {@code FenceGateBlock} is intentionally NOT supported:</strong> settlers must
  * never open classic Minecraft fence gates so livestock pens remain 100% sealed (herders and
  * beekeepers instead work over fences up to 6 blocks away).
  */
 public class OpenFenceGateGoal extends Goal {
+    private static final class TrackedDoor {
+        final BlockPos lower;
+        @Nullable BlockPos pair;
+        int ticks;
+        boolean passed;
+        int closeWait;
+
+        TrackedDoor(BlockPos lower, @Nullable BlockPos pair, boolean passed) {
+            this.lower = lower;
+            this.pair = pair;
+            this.passed = passed;
+        }
+    }
+
     private final SettlerEntity mob;
     private final boolean shouldClose;
-    private final List<BlockPos> openedPositions = new ArrayList<>(2);
-    private @Nullable BlockPos anchorPos;
-    private boolean reachedBarrier;
-    private int timer;
+    private final Map<BlockPos, TrackedDoor> tracked = new LinkedHashMap<>();
 
     public OpenFenceGateGoal(SettlerEntity mob, boolean shouldClose) {
         this.mob = mob;
@@ -46,16 +62,18 @@ public class OpenFenceGateGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!mob.isAlive() || mob.isSleeping()) return false;
-        BlockPos pos = findClosedBarrier();
-        if (pos != null) {
-            this.anchorPos = pos;
-            return true;
-        }
-        return false;
+        if (!mob.isAlive()) return false;
+        if (!tracked.isEmpty()) return true;
+        if (mob.isSleeping()) return false;
+        return findClosedBarrier() != null || findPassingOpenBarrier() != null;
     }
 
-    private net.minecraft.world.entity.Entity mover() {
+    @Override
+    public boolean canContinueToUse() {
+        return mob.isAlive() && !tracked.isEmpty();
+    }
+
+    private Entity mover() {
         return mob.isCavalryMounted() && mob.getVehicle() != null ? mob.getVehicle() : mob;
     }
 
@@ -68,6 +86,31 @@ public class OpenFenceGateGoal extends Goal {
 
     /** Finds a closed wooden door or palisade gate immediately along the settler's path or ahead. */
     private @Nullable BlockPos findClosedBarrier() {
+        return findBarrierMatching(false);
+    }
+
+    /** Adopts an already-open wooden door / palisade gate currently being walked through so the tail settler closes it. */
+    private @Nullable BlockPos findPassingOpenBarrier() {
+        if (!shouldClose || !isActivelyMoving()) return null;
+        Level level = mob.level();
+        var m = mover();
+        BlockPos mobPos = m.blockPosition();
+        Direction facing = m.getDirection();
+        double reach = mob.isCavalryMounted() ? 3.24 : 1.82;
+        BlockPos[] checks = {mobPos, mobPos.above(), mobPos.relative(facing), mobPos.relative(facing).above()};
+        for (BlockPos p : checks) {
+            BlockState st = level.getBlockState(p);
+            if (!isSupportedBarrier(st) || !isBarrierOpen(st)) continue;
+            BlockPos norm = normalizeBarrierPos(p, st);
+            if (isTracked(level, norm, st)) continue;
+            if (m.position().distanceToSqr(Vec3.atBottomCenterOf(norm)) <= reach) {
+                return norm;
+            }
+        }
+        return null;
+    }
+
+    private @Nullable BlockPos findBarrierMatching(boolean wantOpen) {
         Level level = mob.level();
         Path path = mob.getNavigation().getPath();
         double pathReach = mob.isCavalryMounted() ? 9.0 : 6.25;
@@ -76,14 +119,13 @@ public class OpenFenceGateGoal extends Goal {
             int end = Math.min(path.getNodeCount(), nextIdx + 3);
             for (int i = Math.max(0, nextIdx - 1); i < end; i++) {
                 BlockPos nodePos = path.getNode(i).asBlockPos();
-                BlockPos found = checkBarrierAt(level, nodePos, pathReach);
+                BlockPos found = checkBarrierAt(level, nodePos, pathReach, wantOpen);
                 if (found != null) return found;
-                BlockPos foundAbove = checkBarrierAt(level, nodePos.above(), pathReach);
+                BlockPos foundAbove = checkBarrierAt(level, nodePos.above(), pathReach, wantOpen);
                 if (foundAbove != null) return foundAbove;
             }
         }
 
-        // Only probe around facing/body if the settler is actually trying to move (prevents idle clacking spam)
         if (!isActivelyMoving()) return null;
 
         var m = mover();
@@ -101,20 +143,27 @@ public class OpenFenceGateGoal extends Goal {
         };
         double probeReach = mob.isCavalryMounted() ? 6.25 : 4.5;
         for (BlockPos p : checks) {
-            BlockPos found = checkBarrierAt(level, p, probeReach);
+            BlockPos found = checkBarrierAt(level, p, probeReach, wantOpen);
             if (found != null) return found;
         }
         return null;
     }
 
-    private @Nullable BlockPos checkBarrierAt(Level level, BlockPos pos, double maxDistSqr) {
+    private @Nullable BlockPos checkBarrierAt(Level level, BlockPos pos, double maxDistSqr, boolean wantOpen) {
         BlockState st = level.getBlockState(pos);
-        if (!isSupportedBarrier(st) || isBarrierOpen(st)) return null;
+        if (!isSupportedBarrier(st) || isBarrierOpen(st) != wantOpen) return null;
         BlockPos normalized = normalizeBarrierPos(pos, st);
+        if (isTracked(level, normalized, st)) return null;
         if (mover().position().distanceToSqr(Vec3.atBottomCenterOf(normalized)) <= maxDistSqr) {
             return normalized;
         }
         return null;
+    }
+
+    private boolean isTracked(Level level, BlockPos normalized, BlockState st) {
+        if (tracked.containsKey(normalized)) return true;
+        BlockPos pair = findPairedDoorLeaf(level, normalized, level.getBlockState(normalized));
+        return pair != null && tracked.containsKey(pair);
     }
 
     /** True ONLY for Hearthholm palisade gates and hand-openable wooden doors — never vanilla fence gates. */
@@ -147,7 +196,6 @@ public class OpenFenceGateGoal extends Goal {
         }
         Direction facing = lowerState.getValue(DoorBlock.FACING);
         DoorHingeSide hinge = lowerState.getValue(DoorBlock.HINGE);
-        // Check BOTH perpendicular sides so double doors & double palisade gates always open both leaves cleanly
         for (Direction side : new Direction[]{facing.getClockWise(), facing.getCounterClockWise()}) {
             BlockPos neighbor = lowerPos.relative(side);
             BlockState ns = level.getBlockState(neighbor);
@@ -163,70 +211,96 @@ public class OpenFenceGateGoal extends Goal {
     }
 
     @Override
-    public boolean canContinueToUse() {
-        if (anchorPos == null || timer >= 70) return false;
-        if (reachedBarrier) {
-            double distSq = mover().position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
-            if (distSq > (mob.isCavalryMounted() ? 6.25 : 4.0)) return false;
-        }
-        return true;
-    }
-
-    @Override
     public void start() {
-        timer = 0;
-        reachedBarrier = false;
-        openedPositions.clear();
-        if (anchorPos != null) {
-            openWithPair(anchorPos);
-        }
+        probeBarriers();
     }
 
-    private void openWithPair(BlockPos pos) {
+    private void probeBarriers() {
+        if (mob.isSleeping()) return;
         Level level = mob.level();
-        BlockState st = level.getBlockState(pos);
-        if (setBarrier(pos, true)) {
-            openedPositions.add(pos);
-        }
-        BlockPos pair = findPairedDoorLeaf(level, pos, st);
-        if (pair != null && !isBarrierOpen(level.getBlockState(pair))) {
-            if (setBarrier(pair, true)) {
-                openedPositions.add(pair);
+        BlockPos closed = findClosedBarrier();
+        if (closed != null) {
+            BlockState st = level.getBlockState(closed);
+            BlockPos pair = findPairedDoorLeaf(level, closed, st);
+            setBarrier(closed, true);
+            if (pair != null && !isBarrierOpen(level.getBlockState(pair))) {
+                setBarrier(pair, true);
             }
+            if (!isTracked(level, closed, st)) {
+                tracked.put(closed, new TrackedDoor(closed, pair, false));
+            }
+        }
+        BlockPos openPass = findPassingOpenBarrier();
+        if (openPass != null) {
+            BlockState st = level.getBlockState(openPass);
+            BlockPos pair = findPairedDoorLeaf(level, openPass, st);
+            tracked.put(openPass, new TrackedDoor(openPass, pair, true));
         }
     }
 
     @Override
     public void tick() {
-        timer++;
-        if (anchorPos != null) {
-            double distSq = mover().position().distanceToSqr(Vec3.atBottomCenterOf(anchorPos));
-            if (distSq <= (mob.isCavalryMounted() ? 3.24 : 2.25)) {
-                reachedBarrier = true;
+        probeBarriers();
+        if (!shouldClose) {
+            tracked.clear();
+            return;
+        }
+        Level level = mob.level();
+        boolean mounted = mob.isCavalryMounted();
+        double enterDistSq = mounted ? 3.24 : 2.25;
+        double exitDistSq = mounted ? 4.84 : 2.56;
+        Vec3 pos = mover().position();
+
+        Iterator<TrackedDoor> it = tracked.values().iterator();
+        while (it.hasNext()) {
+            TrackedDoor d = it.next();
+            d.ticks++;
+            double distSq = pos.distanceToSqr(Vec3.atBottomCenterOf(d.lower));
+            if (distSq <= enterDistSq) d.passed = true;
+
+            boolean readyToClose = (d.passed && distSq > exitDistSq)
+                    || (mob.isSleeping() && distSq > 1.21)
+                    || (d.ticks >= 45 && distSq > 1.96)
+                    || d.ticks >= 90;
+            if (!readyToClose) continue;
+
+            if (isThresholdOccupied(d.lower) || (d.pair != null && isThresholdOccupied(d.pair))) {
+                if (++d.closeWait >= 60) it.remove();
+                continue;
             }
+            closeEntry(level, d);
+            it.remove();
         }
     }
 
     @Override
     public void stop() {
-        if (shouldClose && !openedPositions.isEmpty()) {
-            for (BlockPos pos : openedPositions) {
-                if (!anotherSettlerInBarrier(pos)) {
-                    setBarrier(pos, false);
+        if (shouldClose && !tracked.isEmpty()) {
+            Level level = mob.level();
+            for (TrackedDoor d : tracked.values()) {
+                if (!isThresholdOccupied(d.lower) && (d.pair == null || !isThresholdOccupied(d.pair))) {
+                    closeEntry(level, d);
                 }
             }
         }
-        openedPositions.clear();
-        anchorPos = null;
-        reachedBarrier = false;
-        timer = 0;
+        tracked.clear();
     }
 
-    private boolean anotherSettlerInBarrier(BlockPos pos) {
-        AABB box = new AABB(pos).inflate(1.3, 1.0, 1.3);
-        List<SettlerEntity> nearby = mob.level().getEntitiesOfClass(SettlerEntity.class, box,
-                other -> other != mob && other.isAlive());
-        return !nearby.isEmpty();
+    private void closeEntry(Level level, TrackedDoor d) {
+        BlockPos pair = d.pair != null ? d.pair : findPairedDoorLeaf(level, d.lower, level.getBlockState(d.lower));
+        setBarrier(d.lower, false);
+        if (pair != null) {
+            setBarrier(pair, false);
+        }
+    }
+
+    private boolean isThresholdOccupied(BlockPos pos) {
+        AABB box = new AABB(pos).inflate(0.55, 0.2, 0.55);
+        return !mob.level().getEntitiesOfClass(Entity.class, box,
+                e -> e != mob && e.isAlive()
+                        && ((e instanceof SettlerEntity se && !se.isSleeping())
+                            || e instanceof TavernMasterEntity
+                            || e instanceof Player)).isEmpty();
     }
 
     private boolean setBarrier(BlockPos pos, boolean open) {

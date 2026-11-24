@@ -1,38 +1,85 @@
 package io.github.operagtx.hearthholm.entity.ai.activity;
 
+import io.github.operagtx.hearthholm.combat.Cavalry;
+import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Activity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
-/** Goes to the assigned bed and sleeps until morning; without a bed it dozes near the hall. */
+/** Goes to the assigned bed and sleeps until morning; ties a cavalry mount to a nearby fence first when holding a lead. */
 public final class SleepActivity implements Activity {
     private final SettlerEntity s;
     private MoveTo walk;
+    private @Nullable BlockPos tetherFence;
     private boolean slept;
     private int retry;
 
     public SleepActivity(SettlerEntity s) { this.s = s; }
 
-    @Override public boolean wants() { return s.isSleepTime() && !s.isLeaving() && s.hasArrived(); }
+    @Override
+    public boolean wants() {
+        return !s.isLeaving() && s.hasArrived() && (s.isSleepTime() || wantsTether());
+    }
+
+    private boolean wantsTether() {
+        if (!s.isCavalryMounted() || s.isWorkTime() || s.getTarget() != null || s.inParty()) return false;
+        Settlement st = s.settlement();
+        if (st != null && (st.alarm || st.rift.open())) return false;
+        BlockPos bed = s.bed();
+        return bed != null && s.has(Items.LEAD) && s.level() instanceof ServerLevel sl
+                && Cavalry.findNearestFence(sl, bed, Balance.CAVALRY_TETHER_RADIUS) != null;
+    }
 
     @Override
     public void start() {
-        if (s.isCavalryMounted()) io.github.operagtx.hearthholm.combat.Cavalry.dismount(s);
+        tetherFence = null;
+        if (s.isCavalryMounted()) {
+            BlockPos bed = s.bed();
+            if (s.level() instanceof ServerLevel sl && bed != null && s.has(Items.LEAD)) {
+                tetherFence = Cavalry.findNearestFence(sl, bed, Balance.CAVALRY_TETHER_RADIUS);
+            }
+            if (tetherFence == null) {
+                Cavalry.dismount(s);
+            }
+        }
         walk = null;
         slept = false;
     }
 
     @Override
     public boolean tick() {
-        if (!s.isSleepTime()) return false;
+        if (!s.isSleepTime() && !(s.isCavalryMounted() && tetherFence != null)) return false;
         if (s.isSleeping()) {
             slept = true;
             s.setStatus("sleeping");
+            return true;
+        }
+        if (s.isCavalryMounted()) {
+            if (tetherFence != null && s.level() instanceof ServerLevel sl && sl.getBlockState(tetherFence).is(BlockTags.FENCES)) {
+                s.setStatus("tethering_horse");
+                if (walk == null) walk = MoveTo.block(tetherFence, 2.8);
+                if (Cavalry.feet(s).distSqr(tetherFence) > 12 && walk.tick(s) == Task.Status.RUNNING) {
+                    return true;
+                }
+                Horse h = Cavalry.mountOf(s);
+                if (h == null || !Cavalry.tieHorseToFence(s, h, tetherFence)) {
+                    Cavalry.dismount(s);
+                }
+            } else {
+                Cavalry.dismount(s);
+            }
+            tetherFence = null;
+            walk = null;
             return true;
         }
         BlockPos bed = s.bed();

@@ -106,6 +106,11 @@ public final class Balance {
     public static int FALLEN_COMRADES_DMG_PERCENT = 12, FALLEN_COMRADES_ARMOR = 2, MEMORIAL_RENOWN = 15;
     public static int MEMORIAL_VISIT_MIN_DAYS = 1, MEMORIAL_VISIT_MAX_DAYS = 4, MEMORIAL_VISIT_DURATION_TICKS = 140, MEMORIAL_VISIT_REACH_X10 = 30;
 
+    // ---- wave 8: archer kiting/stealth, cavalry tethering, barracks recovery
+    public static int ARCHER_KITE_TRIGGER_X10 = 22, ARCHER_KITE_DISTANCE = 6, ARCHER_STEALTH_LEVEL = 3;
+    public static int CAVALRY_TETHER_RADIUS = 12;
+    public static int BARRACKS_HUNGRY_HEAL_X100 = 40;
+
     // ---- bulletin board rewards
     public static int QUEST_BRING_MARKS_BASE = 3, QUEST_BRING_MARKS_DIV = 4;
     public static int QUEST_BRING_RENOWN_BASE = 12, QUEST_BRING_RENOWN_DIV = 2;

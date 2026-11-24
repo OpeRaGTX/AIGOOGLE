@@ -135,6 +135,17 @@ public final class SettlerScreen extends HhScreen {
             if (inside(mx, my, x + 52, y + 24, 86, 7)) g.setTooltipForNextFrame(font, Component.literal("XP " + view.xp() + " / " + view.nextXp()), mx, my);
         }
         int badgeX = x + 144;
+        boolean stealthed = Professions.isShooter(view.profession())
+                && view.level() >= io.github.operagtx.hearthholm.core.Balance.ARCHER_STEALTH_LEVEL;
+        if (stealthed && rightEdge - badgeX > 24) {
+            Component sLbl = Component.translatable("gui.hearthholm.stealth.badge");
+            int sw = Math.min(rightEdge - badgeX, font.width(sLbl) + 4);
+            fitText(g, sLbl, badgeX, y + 23, sw, 0xFF7FD9E6, mx, my);
+            if (inside(mx, my, badgeX, y + 22, sw, 10)) {
+                g.setTooltipForNextFrame(font, Component.translatable("gui.hearthholm.stealth.tip"), mx, my);
+            }
+            badgeX += sw + 6;
+        }
         int badgeRoom = rightEdge - badgeX;
         if (view.mentorState() > 0 && badgeRoom > 24) {
             boolean app = view.mentorState() == 1;
@@ -144,19 +155,10 @@ public final class SettlerScreen extends HhScreen {
             if (inside(mx, my, badgeX, y + 22, mw, 10)) {
                 g.setTooltipForNextFrame(font, Component.translatable(app ? "gui.hearthholm.mentorship.apprentice_tip" : "gui.hearthholm.mentorship.mentor_tip", view.mentorPartner()), mx, my);
             }
-            if (view.fallenMorale() && badgeRoom - mw - 6 > 40) {
-                int fx = badgeX + mw + 6;
-                int fRoom = rightEdge - fx;
-                Component fLbl = Component.translatable("gui.hearthholm.fallen_morale.badge");
-                fitText(g, fLbl, fx, y + 23, fRoom, 0xFFFFD35A, mx, my);
-                if (inside(mx, my, fx, y + 22, fRoom, 10)) {
-                    g.setTooltipForNextFrame(font, Component.translatable("gui.hearthholm.fallen_morale.tip",
-                            io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_DMG_PERCENT,
-                            io.github.operagtx.hearthholm.core.Balance.FALLEN_COMRADES_ARMOR,
-                            io.github.operagtx.hearthholm.core.Balance.MOOD_FOR_THE_FALLEN), mx, my);
-                }
-            }
-        } else if (view.fallenMorale() && badgeRoom > 24) {
+            badgeX += mw + 6;
+            badgeRoom = rightEdge - badgeX;
+        }
+        if (view.fallenMorale() && badgeRoom > 24) {
             Component fLbl = Component.translatable("gui.hearthholm.fallen_morale.badge");
             fitText(g, fLbl, badgeX, y + 23, badgeRoom, 0xFFFFD35A, mx, my);
             if (inside(mx, my, badgeX, y + 22, badgeRoom, 10)) {

@@ -13,6 +13,6 @@ public final class SettlerDefendGoal extends HurtByTargetGoal {
 
     @Override
     public boolean canUse() {
-        return settler.isCombatant() && super.canUse();
+        return settler.isCombatant() && !settler.isWoundedRecovering() && super.canUse();
     }
 }

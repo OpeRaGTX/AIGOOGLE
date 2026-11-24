@@ -61,6 +61,16 @@ public final class OrdersScreen extends HhScreen {
         return -1;
     }
 
+    public void selectTab(Workshop w) {
+        tab = w;
+        lastTab = w;
+        page = 0;
+        selected = w.catalog().getFirst();
+        int ex = existing(selected);
+        amount = ex > 0 ? ex : 64;
+        rebuildWidgets();
+    }
+
     @Override
     protected void init() {
         super.init();
@@ -68,21 +78,13 @@ public final class OrdersScreen extends HhScreen {
         for (int i = 0; i < kinds.length; i++) {
             Workshop w = kinds[i];
             Profession p = Professions.get(w.profession());
-            Button b = button(p.label(), px() + (i % 2) * 68, top + 20 + (i / 2) * 16, 66, 14, x -> {
-                tab = w;
-                lastTab = w;
-                page = 0;
-                selected = w.catalog().getFirst();
-                int ex = existing(selected);
-                amount = ex > 0 ? ex : 64;
-                rebuildWidgets();
-            });
+            Button b = button(p.label(), px() + (i % 2) * 68, top + 20 + (i / 2) * 16, 66, 14, x -> selectTab(w));
             b.active = w != tab;
         }
         if (tab.catalog().size() > PAGE_ITEMS) {
             int pages = (tab.catalog().size() + PAGE_ITEMS - 1) / PAGE_ITEMS;
             page = Math.min(page, pages - 1);
-            button(Component.literal("<"), px() + 100, top + 110, 12, 12, b -> { page = (page + pages - 1) % pages; rebuildWidgets(); });
+            button(Component.literal("<"), px() + 80, top + 110, 12, 12, b -> { page = (page + pages - 1) % pages; rebuildWidgets(); });
             button(Component.literal(">"), px() + 114, top + 110, 12, 12, b -> { page = (page + 1) % pages; rebuildWidgets(); });
         } else {
             page = 0;
@@ -166,7 +168,12 @@ public final class OrdersScreen extends HhScreen {
             if (inside(mx, my, ix, iy, 17, 17)) g.setTooltipForNextFrame(font, st.getHoverName(), mx, my);
         }
         Component name = new ItemStack(selected).getHoverName();
-        text(g, font.plainSubstrByWidth(name.getString(), items.size() > PAGE_ITEMS ? w - 34 : w), x, top + 113, TITLE);
+        text(g, font.plainSubstrByWidth(name.getString(), items.size() > PAGE_ITEMS ? Math.max(24, w - 52) : w), x, top + 113, TITLE);
+        if (items.size() > PAGE_ITEMS) {
+            int pages = (items.size() + PAGE_ITEMS - 1) / PAGE_ITEMS;
+            String pStr = (Math.min(page, pages - 1) + 1) + "/" + pages;
+            text(g, pStr, px() + 103 - font.width(pStr) / 2, top + 113, DIM);
+        }
         String a = String.valueOf(amount);
         text(g, a, x + 63 - font.width(a) / 2, top + 127, TEXT);
         g.textWithWordWrap(font, Component.translatable("gui.hearthholm.order_explain", amount, name), x, top + 162, w, DIM);

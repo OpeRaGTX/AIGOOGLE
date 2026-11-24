@@ -47,6 +47,7 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         state.bubble = entity.hasBubble() ? entity.bubble() : null;
         state.requestBadge = entity.requestBadge();
         state.mentorState = entity.mentorState();
+        state.stealthed = entity.isStealthed();
         if (entity.isUsingItem() && entity.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
             // archers drawing the bow
             if (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) state.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
@@ -128,6 +129,20 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
     @Override
     public Identifier getTextureLocation(SettlerRenderState state) {
         return state.texture;
+    }
+
+    @Override
+    protected net.minecraft.client.renderer.rendertype.RenderType getRenderType(
+            SettlerRenderState state, boolean bodyVisible, boolean translucent, boolean glowing) {
+        if (state.stealthed) {
+            return net.minecraft.client.renderer.rendertype.RenderTypes.entityTranslucent(getTextureLocation(state));
+        }
+        return super.getRenderType(state, bodyVisible, translucent, glowing);
+    }
+
+    @Override
+    protected int getModelTint(SettlerRenderState state) {
+        return state.stealthed ? 0x80FFFFFF : super.getModelTint(state);
     }
 
     @Override

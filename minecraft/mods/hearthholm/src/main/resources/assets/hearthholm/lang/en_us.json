@@ -1668,5 +1668,13 @@
   "bubble.hearthholm.memorial_visit.0": "Fondly remembered, %s...",
   "bubble.hearthholm.memorial_visit.1": "The village still misses you, %s.",
   "bubble.hearthholm.memorial_visit.2": "Stopped by to visit you, %s...",
-  "bubble.hearthholm.memorial_visit.3": "We remember your kindness, %s."
+  "bubble.hearthholm.memorial_visit.3": "We remember your kindness, %s.",
+  "option.hearthholm.seed_limit": "Seed limit",
+  "option.hearthholm.seed_limit.tip": "Number of seeds to keep for sowing; any surplus above this limit is composted into bone meal",
+  "status.hearthholm.tethering_horse": "Tethering horse",
+  "status.hearthholm.fetching_lead": "Fetching a lead",
+  "status.hearthholm.composting": "Composting seeds",
+  "status.hearthholm.fertilizing": "Fertilizing crops",
+  "gui.hearthholm.stealth.badge": "◈ Stealth",
+  "gui.hearthholm.stealth.tip": "Level 3+ ability: hostile mobs completely ignore this marksman, and players see them at 50% opacity"
 }

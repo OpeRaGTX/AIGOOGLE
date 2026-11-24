@@ -30,7 +30,7 @@ public final class AlarmActivity implements Activity {
     @Override
     public boolean wants() {
         Settlement st = s.settlement();
-        return st != null && !s.isLeaving() && s.hasArrived() && (st.alarm || riftDuty(st));
+        return st != null && !s.isLeaving() && s.hasArrived() && !s.isWoundedRecovering() && (st.alarm || riftDuty(st));
     }
 
     @Override
@@ -62,6 +62,15 @@ public final class AlarmActivity implements Activity {
             if (ms == Task.Status.FAILED) mountCooldown = 120;
         } else if (mountCooldown == 0 && !s.isPassenger() && s.getTarget() == null
                 && s.professionId().equals(io.github.operagtx.hearthholm.core.Professions.CAVALRYMAN_ID)) {
+            if (s.tetheredHorseId() != null && s.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+                if (sl.getEntity(s.tetheredHorseId()) instanceof net.minecraft.world.entity.animal.equine.Horse owned
+                        && owned.isAlive() && !owned.isVehicle()) {
+                    if (walk != null) { walk.stop(s); walk = null; }
+                    mountTask = new io.github.operagtx.hearthholm.combat.Cavalry.MountHorseTask(owned, true);
+                    return true;
+                }
+                s.clearTetheredHorse();
+            }
             var horse = io.github.operagtx.hearthholm.combat.Cavalry.findSaddledHorse(s, st, 24);
             if (horse != null) {
                 if (walk != null) { walk.stop(s); walk = null; }
