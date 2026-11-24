@@ -363,7 +363,7 @@ final class Wave8FixesAndFeaturesTest {
                     .setValue(FenceGateBlock.OPEN, false), 3);
             vanillaGateRef[0] = vGate;
 
-            SettlerEntity walker = spawnResident(sl, st, 5, true, 1, Professions.HAULER, base.offset(0, 0, -5));
+            SettlerEntity walker = spawnResident(sl, st, 5, true, 1, Professions.UNEMPLOYED, base.offset(0, 0, -5));
             walkerRef[0] = walker;
             walker.getNavigation().moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 5.5, 1.0);
         });
@@ -417,7 +417,7 @@ final class Wave8FixesAndFeaturesTest {
                 boolean wOpen = sl.getBlockState(woodDoorRef[0]).getValue(DoorBlock.OPEN);
                 boolean gLOpen = sl.getBlockState(gateLeftRef[0]).getValue(DoorBlock.OPEN);
                 boolean gROpen = sl.getBlockState(gateRightRef[0]).getValue(DoorBlock.OPEN);
-                return !wOpen && !gLOpen && !gROpen && w.blockPosition().distSqr(woodDoorRef[0]) > 4;
+                return !wOpen && !gLOpen && !gROpen && w.blockPosition().getZ() <= northTarget.getZ() + 2;
             });
             if (done) break;
         }
@@ -439,8 +439,8 @@ final class Wave8FixesAndFeaturesTest {
 
             BlockPos base = O.offset(6, 0, -24);
             aimCamera(player(server), sl,
-                    base.getX() + 4.8, base.getY() + 1.6, base.getZ() + 6.8,
-                    base.getX() + 0.5, base.getY() + 1.0, base.getZ() + 0.2);
+                    base.getX() + 1.0, base.getY() + 2.1, base.getZ() + 7.2,
+                    base.getX() + 1.0, base.getY() + 1.0, base.getZ() + 1.2);
         });
         cleanWorldShot(ctx, sp, "hh_w8_02_doors_closed_world");
         sp.getServer().runOnServer(server -> {
