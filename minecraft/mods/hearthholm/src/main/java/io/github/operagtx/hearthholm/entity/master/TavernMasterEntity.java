@@ -460,6 +460,9 @@ public class TavernMasterEntity extends PathfinderMob {
                 int t = trackedTicks.getOrDefault(lower, 0) + 1;
                 trackedTicks.put(lower, t);
                 double dSq = position().distanceToSqr(Vec3.atBottomCenterOf(lower));
+                if (pair != null) {
+                    dSq = Math.min(dSq, position().distanceToSqr(Vec3.atBottomCenterOf(pair)));
+                }
                 if (dSq <= 2.25) passedSet.add(lower);
                 boolean ready = (passedSet.contains(lower) && dSq > 2.56) || (t >= 45 && dSq > 1.96) || t >= 80;
                 if (!ready) continue;

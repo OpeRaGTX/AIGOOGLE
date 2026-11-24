@@ -256,6 +256,9 @@ public class OpenFenceGateGoal extends Goal {
             TrackedDoor d = it.next();
             d.ticks++;
             double distSq = pos.distanceToSqr(Vec3.atBottomCenterOf(d.lower));
+            if (d.pair != null) {
+                distSq = Math.min(distSq, pos.distanceToSqr(Vec3.atBottomCenterOf(d.pair)));
+            }
             if (distSq <= enterDistSq) d.passed = true;
 
             boolean readyToClose = (d.passed && distSq > exitDistSq)

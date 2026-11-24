@@ -347,8 +347,8 @@ final class Wave8FixesAndFeaturesTest {
             }
             BlockPos gLeft = base.offset(0, 0, 2);
             BlockPos gRight = base.offset(1, 0, 2);
-            placeDoor(sl, gLeft, ModBlocks.PALISADE_GATE, Direction.SOUTH, DoorHingeSide.LEFT);
-            placeDoor(sl, gRight, ModBlocks.PALISADE_GATE, Direction.SOUTH, DoorHingeSide.RIGHT);
+            placeDoor(sl, gLeft, ModBlocks.PALISADE_GATE, Direction.SOUTH, DoorHingeSide.RIGHT);
+            placeDoor(sl, gRight, ModBlocks.PALISADE_GATE, Direction.SOUTH, DoorHingeSide.LEFT);
             gateLeftRef[0] = gLeft;
             gateRightRef[0] = gRight;
 
@@ -400,30 +400,61 @@ final class Wave8FixesAndFeaturesTest {
             check(vanillaStillClosed, "Vanilla FenceGateBlock must remain strictly closed");
 
             // Test adopting & closing an ALREADY-OPEN wooden door when a settler passes through
-            BlockState openDoor = sl.getBlockState(woodDoorRef[0]).setValue(DoorBlock.OPEN, true);
-            sl.setBlock(woodDoorRef[0], openDoor, 3);
+            ((DoorBlock) Blocks.OAK_DOOR).setOpen(null, sl, sl.getBlockState(woodDoorRef[0]), woodDoorRef[0], true);
             SettlerEntity w = walkerRef[0];
             BlockPos northTarget = O.offset(6, 0, -29);
             w.getNavigation().moveTo(northTarget.getX() + 0.5, northTarget.getY(), northTarget.getZ() + 0.5, 1.0);
         });
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < 80; i++) {
             ctx.waitTicks(4);
-            boolean done = sp.getServer().computeOnServer(s ->
-                    !s.overworld().getBlockState(woodDoorRef[0]).getValue(DoorBlock.OPEN)
-                            && walkerRef[0].blockPosition().distSqr(woodDoorRef[0]) > 4);
+            boolean done = sp.getServer().computeOnServer(s -> {
+                ServerLevel sl = s.overworld();
+                SettlerEntity w = walkerRef[0];
+                BlockPos northTarget = O.offset(6, 0, -29);
+                if (w.getNavigation().isDone() && w.blockPosition().distSqr(northTarget) > 4) {
+                    w.getNavigation().moveTo(northTarget.getX() + 0.5, northTarget.getY(), northTarget.getZ() + 0.5, 1.0);
+                }
+                boolean wOpen = sl.getBlockState(woodDoorRef[0]).getValue(DoorBlock.OPEN);
+                boolean gLOpen = sl.getBlockState(gateLeftRef[0]).getValue(DoorBlock.OPEN);
+                boolean gROpen = sl.getBlockState(gateRightRef[0]).getValue(DoorBlock.OPEN);
+                return !wOpen && !gLOpen && !gROpen && w.blockPosition().distSqr(woodDoorRef[0]) > 4;
+            });
             if (done) break;
         }
         sp.getServer().runOnServer(server -> {
             ServerLevel sl = server.overworld();
-            check(!sl.getBlockState(woodDoorRef[0]).getValue(DoorBlock.OPEN),
-                    "Already-open door passed by settler must be adopted and closed behind him");
+            SettlerEntity w = walkerRef[0];
+            w.getNavigation().stop();
+            w.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 6, false, false));
+
+            boolean woodOpen = sl.getBlockState(woodDoorRef[0]).getValue(DoorBlock.OPEN);
+            boolean gateLeftOpen = sl.getBlockState(gateLeftRef[0]).getValue(DoorBlock.OPEN);
+            boolean gateRightOpen = sl.getBlockState(gateRightRef[0]).getValue(DoorBlock.OPEN);
+            boolean vanillaOpen = sl.getBlockState(vanillaGateRef[0]).getValue(FenceGateBlock.OPEN);
+            log("WAVE8 C2 pre-shot state: woodOpen=" + woodOpen + " gateLeftOpen=" + gateLeftOpen
+                    + " gateRightOpen=" + gateRightOpen + " vanillaOpen=" + vanillaOpen);
+            check(!woodOpen, "Already-open wooden door passed by settler must be adopted and closed behind him");
+            check(!gateLeftOpen && !gateRightOpen, "Paired double palisade gates must remain closed on return");
+            check(!vanillaOpen, "Vanilla FenceGateBlock must remain strictly closed before shot");
+
             BlockPos base = O.offset(6, 0, -24);
             aimCamera(player(server), sl,
                     base.getX() + 4.8, base.getY() + 1.6, base.getZ() + 6.8,
                     base.getX() + 0.5, base.getY() + 1.0, base.getZ() + 0.2);
         });
         cleanWorldShot(ctx, sp, "hh_w8_02_doors_closed_world");
-        sp.getServer().runOnServer(server -> stCleanup(server, walkerRef[0]));
+        sp.getServer().runOnServer(server -> {
+            ServerLevel sl = server.overworld();
+            boolean woodOpen = sl.getBlockState(woodDoorRef[0]).getValue(DoorBlock.OPEN);
+            boolean gateLeftOpen = sl.getBlockState(gateLeftRef[0]).getValue(DoorBlock.OPEN);
+            boolean gateRightOpen = sl.getBlockState(gateRightRef[0]).getValue(DoorBlock.OPEN);
+            boolean vanillaOpen = sl.getBlockState(vanillaGateRef[0]).getValue(FenceGateBlock.OPEN);
+            log("WAVE8 C2 post-shot state: woodOpen=" + woodOpen + " gateLeftOpen=" + gateLeftOpen
+                    + " gateRightOpen=" + gateRightOpen + " vanillaOpen=" + vanillaOpen);
+            check(!woodOpen && !gateLeftOpen && !gateRightOpen && !vanillaOpen,
+                    "All doors and gates on Screenshot 2 must still be closed right after capture");
+            stCleanup(server, walkerRef[0]);
+        });
 
         // =========================================================================
         // 3. Farmer Composter, Separate seed_limit Option & Bone Meal Fertilization
