@@ -32,6 +32,10 @@ public final class TavernActivity implements Activity {
 
     @Override
     public boolean wants() {
+        if (s.isCavalryMounted() && s.level() instanceof ServerLevel sl
+                && io.github.operagtx.hearthholm.combat.Cavalry.canTetherNow(sl, s)) {
+            return false;
+        }
         return !s.isLeaving() && s.hasArrived() && !s.isSleeping() && !s.inParty() && s.getTarget() == null
                 && Tavern.offDuty(s) && keg() != null;
     }

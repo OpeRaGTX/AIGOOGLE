@@ -64,7 +64,8 @@ final class CombatGear {
         return (io.github.operagtx.hearthholm.core.Professions.isShooter(s.professionId()) && st.is(Items.ARROW))
                 || s.profession().isTool(st)
                 || st.is(Items.SHIELD)
-                || (s.professionId().equals(io.github.operagtx.hearthholm.core.Professions.CAVALRYMAN_ID) && st.is(Items.SADDLE))
+                || (s.professionId().equals(io.github.operagtx.hearthholm.core.Professions.CAVALRYMAN_ID)
+                        && (st.is(Items.SADDLE) || st.is(Items.LEAD)))
                 || st.has(DataComponents.EQUIPPABLE)
                 || (st.has(DataComponents.FOOD) && !isMobFoodDrop(st))
                 || st.is(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE);

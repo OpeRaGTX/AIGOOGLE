@@ -760,9 +760,7 @@ public class SettlerEntity extends PathfinderMob {
         // wave L1: a cavalryman gets off his horse when the shift is over (unless on raid alarm or in a war-horn party), when he retreats, sleeps, or is no cavalryman any more
         Settlement stNow = settlement();
         boolean emergency = inParty() || (stNow != null && (stNow.alarm || stNow.rift.open()));
-        BlockPos myBed = bed();
-        boolean canTetherForSleep = myBed != null && has(Items.LEAD)
-                && io.github.operagtx.hearthholm.combat.Cavalry.findNearestFence(sl, myBed, io.github.operagtx.hearthholm.core.Balance.CAVALRY_TETHER_RADIUS) != null;
+        boolean canTetherForSleep = io.github.operagtx.hearthholm.combat.Cavalry.canTetherNow(sl, this);
         if (isPassenger() && io.github.operagtx.hearthholm.combat.Cavalry.mountOf(this) != null
                 && (isRetreating() || isSleeping() || !professionId().equals(Professions.CAVALRYMAN_ID)
                     || (!isWorkTime() && getTarget() == null && !emergency && !canTetherForSleep)))

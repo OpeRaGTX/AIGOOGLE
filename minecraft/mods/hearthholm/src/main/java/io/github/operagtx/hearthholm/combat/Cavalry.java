@@ -5,8 +5,11 @@ import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.navigation.SmartRouting;
+import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
+import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
 import io.github.operagtx.hearthholm.mixin.MobAccessor;
 import io.github.operagtx.hearthholm.settlement.Settlement;
+import io.github.operagtx.hearthholm.settlement.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -146,26 +149,45 @@ public final class Cavalry {
         }
     }
 
-    /** Finds the closest fence post near {@code nearBed} that has a safe standing spot for a horse beside it. */
-    public static @Nullable BlockPos findNearestFence(ServerLevel level, BlockPos nearBed, int radius) {
+    /** Finds the closest fence post near {@code nearPos} that has a safe standing spot for a horse beside it. */
+    public static @Nullable BlockPos findNearestFence(ServerLevel level, BlockPos nearPos, int radius) {
         BlockPos best = null;
         double bestScore = Double.MAX_VALUE;
         for (BlockPos p : BlockPos.betweenClosed(
-                nearBed.offset(-radius, -3, -radius),
-                nearBed.offset(radius, 3, radius))) {
+                nearPos.offset(-radius, -8, -radius),
+                nearPos.offset(radius, 4, radius))) {
             if (!level.isLoaded(p)) continue;
             BlockState st = level.getBlockState(p);
             if (!st.is(BlockTags.FENCES)) continue;
             if (safeSpotAdjacentTo(level, p) == null) continue;
-            double distSq = p.distSqr(nearBed);
+            double distSq = p.distSqr(nearPos);
+            double closedWindowPenalty = level.getBlockState(p.above()).isAir() ? 0.0 : 80.0;
             double indoorPenalty = level.canSeeSky(p.above()) ? 0.0 : 120.0;
-            double score = distSq + indoorPenalty;
+            double score = distSq + closedWindowPenalty + indoorPenalty;
             if (score < bestScore) {
                 bestScore = score;
                 best = p.immutable();
             }
         }
         return best;
+    }
+
+    /** Finds a hitching fence near the cavalryman's bed, else near his position, else near the settlement center. */
+    public static @Nullable BlockPos findTetherFence(ServerLevel level, SettlerEntity s) {
+        BlockPos bed = s.bed();
+        if (bed != null) {
+            BlockPos nearBed = findNearestFence(level, bed, Balance.CAVALRY_TETHER_RADIUS);
+            if (nearBed != null) return nearBed;
+        }
+        BlockPos nearSelf = findNearestFence(level, s.blockPosition(), Balance.CAVALRY_TETHER_RADIUS);
+        if (nearSelf != null) return nearSelf;
+        Settlement st = s.settlement();
+        return st != null ? findNearestFence(level, st.center, Balance.CAVALRY_TETHER_RADIUS) : null;
+    }
+
+    /** True when the cavalryman carries a Lead and a safe hitching fence is available. */
+    public static boolean canTetherNow(ServerLevel level, SettlerEntity s) {
+        return s.has(Items.LEAD) && findTetherFence(level, s) != null;
     }
 
     private static @Nullable BlockPos safeSpotAdjacentTo(ServerLevel level, BlockPos fencePos) {
@@ -479,6 +501,50 @@ public final class Cavalry {
             if (!s.isCavalryMounted()) {
                 s.getNavigation().stop();
             }
+        }
+    }
+
+    /**
+     * Fetches a Lead from {@code chestPos}: if already mounted, rides to the building perimeter first,
+     * dismounts outside narrow warehouse doors, collects 1 Lead on foot, and lets {@code CavalrymanJob} remount.
+     */
+    public static final class FetchLeadTask implements Task {
+        private final BlockPos chestPos;
+        private @Nullable MoveTo rideOutside;
+        private @Nullable ContainerTrip trip;
+
+        public FetchLeadTask(BlockPos chestPos) {
+            this.chestPos = chestPos.immutable();
+        }
+
+        @Override
+        public Status tick(SettlerEntity s) {
+            if (s.has(Items.LEAD)) return Status.DONE;
+            if (s.isCavalryMounted()) {
+                s.setStatus("fetching_lead");
+                if (feet(s).distSqr(chestPos) <= 36) {
+                    dismount(s);
+                    rideOutside = null;
+                } else {
+                    if (rideOutside == null) rideOutside = MoveTo.block(chestPos, 4.5);
+                    Status r = rideOutside.tick(s);
+                    if (r == Status.RUNNING) return Status.RUNNING;
+                    dismount(s);
+                    rideOutside = null;
+                }
+            }
+            if (trip == null) {
+                s.setStatus("fetching_lead");
+                trip = new ContainerTrip(chestPos, (who, c) ->
+                        who.store(Storage.take(java.util.List.of(c), st -> st.is(Items.LEAD), 1)));
+            }
+            return trip.tick(s);
+        }
+
+        @Override
+        public void stop(SettlerEntity s) {
+            if (rideOutside != null) rideOutside.stop(s);
+            if (trip != null) trip.stop(s);
         }
     }
 }

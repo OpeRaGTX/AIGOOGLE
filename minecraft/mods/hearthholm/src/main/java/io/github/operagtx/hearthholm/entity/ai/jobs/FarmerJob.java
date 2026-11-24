@@ -43,6 +43,9 @@ public final class FarmerJob extends SiteJob {
             Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.PUMPKIN_SEEDS,
             Items.MELON_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD);
     private static final Set<Item> COMPOSTABLE_SET = Set.copyOf(COMPOSTABLE_SEEDS);
+    private static final int COMPOST_BATCH_TRIGGER = 16;
+    private static final int COMPOST_BONE_MEAL_CAP = 16;
+
     private enum Action { HARVEST, PLANT, TILL }
     private long nextSeedFetch;
 
@@ -52,6 +55,7 @@ public final class FarmerJob extends SiteJob {
 
     private @Nullable BlockPos cachedComposter;
     private long nextComposterScan;
+    private boolean compostingBatch;
 
     public FarmerJob(SettlerEntity settler) {
         super(settler, WorkSiteTypes.FARM_ID);
@@ -80,32 +84,48 @@ public final class FarmerJob extends SiteJob {
 
         ServerLevel level = (ServerLevel) s.level();
         int seedLimit = w.option("seed_limit");
+        BlockPos center = w.getBlockPos();
         BlockPos composter = findComposter(level, w);
+        int boneMealInPockets = s.count(st -> st.is(Items.BONE_MEAL));
+        int totalExcess = composter != null ? totalExcessSeeds(level, center, composter, seedLimit) : 0;
 
-        // 1. Harvest ready composter immediately if one sits in the farm zone
+        // 1. Top priority: batched composting & harvesting ready Bone Meal so fast crops never starve composting
         if (composter != null) {
             BlockState cs = level.getBlockState(composter);
-            if (cs.is(Blocks.COMPOSTER) && cs.getValue(ComposterBlock.LEVEL) == ComposterBlock.READY) {
-                s.setStatus("composting");
-                return new CompostTask(composter, w);
+            if (cs.is(Blocks.COMPOSTER)) {
+                int cLvl = cs.getValue(ComposterBlock.LEVEL);
+                if (cLvl == ComposterBlock.READY) {
+                    s.setStatus("composting");
+                    return new CompostTask(composter, w);
+                }
+                if (boneMealInPockets >= COMPOST_BONE_MEAL_CAP || totalExcess <= 0) {
+                    compostingBatch = false;
+                } else if (totalExcess >= COMPOST_BATCH_TRIGGER
+                        || (pocketsFull() && excessCompostSeed(s, seedLimit) != null)) {
+                    compostingBatch = true;
+                }
+                if (compostingBatch && cLvl <= 7) {
+                    if (excessCompostSeed(s, seedLimit) != null) {
+                        s.setStatus("composting");
+                        return new CompostTask(composter, w);
+                    }
+                    if (!pocketsFull()) {
+                        Task pull = pullExcessSeedsFromChests(level, center, composter, seedLimit);
+                        if (pull != null) return pull;
+                    }
+                    compostingBatch = false;
+                }
             }
+        } else {
+            compostingBatch = false;
         }
 
         // 2. Fertilize growing crops using obtained bone meal via vanilla BoneMealItem.growCrop
-        if (s.has(Items.BONE_MEAL)) {
+        if (boneMealInPockets > 0) {
             BlockPos immature = findImmatureCrop(level, w);
             if (immature != null) {
                 s.setStatus("fertilizing");
                 return new FertilizeTask(immature);
-            }
-        }
-
-        // 3. Feed any excess compostable seeds in pockets above seed_limit into the composter
-        if (composter != null) {
-            BlockState cs = level.getBlockState(composter);
-            if (cs.is(Blocks.COMPOSTER) && cs.getValue(ComposterBlock.LEVEL) < 7 && excessCompostSeed(s, seedLimit) != null) {
-                s.setStatus("composting");
-                return new CompostTask(composter, w);
             }
         }
 
@@ -123,7 +143,6 @@ public final class FarmerJob extends SiteJob {
             if (f != null) return f;
         }
         boolean hoe = ToolKit.hasTool(s, ToolKit.Kind.HOE);
-        BlockPos center = w.getBlockPos();
         int r = w.option("radius");
         BlockPos bestPos = null;
         Action best = null;
@@ -142,11 +161,16 @@ public final class FarmerJob extends SiteJob {
             return new Work(bestPos, best, seed);
         }
 
-        // 4. Field tended: pull excess compostable seeds from marker chests if (chest + pockets) > seed_limit
-        if (composter != null) {
+        // 3. Field completely tended: clear small (< COMPOST_BATCH_TRIGGER) leftover excess seeds too
+        if (composter != null && totalExcess > 0 && boneMealInPockets < COMPOST_BONE_MEAL_CAP) {
             BlockState cs = level.getBlockState(composter);
-            if (cs.is(Blocks.COMPOSTER) && cs.getValue(ComposterBlock.LEVEL) < 7) {
-                Task pull = pullExcessSeedsFromChests(level, center, seedLimit);
+            if (cs.is(Blocks.COMPOSTER) && cs.getValue(ComposterBlock.LEVEL) <= 7) {
+                compostingBatch = true;
+                if (excessCompostSeed(s, seedLimit) != null) {
+                    s.setStatus("composting");
+                    return new CompostTask(composter, w);
+                }
+                Task pull = pullExcessSeedsFromChests(level, center, composter, seedLimit);
                 if (pull != null) return pull;
             }
         }
@@ -156,8 +180,32 @@ public final class FarmerJob extends SiteJob {
         return new Wait(160, Vec3.atCenterOf(center));
     }
 
-    private @Nullable Task pullExcessSeedsFromChests(ServerLevel level, BlockPos marker, int seedLimit) {
-        List<BlockPos> nearChests = chestsNear(marker);
+    private List<BlockPos> farmChests(BlockPos marker, @Nullable BlockPos composter) {
+        java.util.LinkedHashSet<BlockPos> set = new java.util.LinkedHashSet<>(chestsNear(marker, 2));
+        if (composter != null) set.addAll(chestsNear(composter, 2));
+        return List.copyOf(set);
+    }
+
+    private int totalExcessSeeds(ServerLevel level, BlockPos marker, @Nullable BlockPos composter, int seedLimit) {
+        List<BlockPos> nearChests = farmChests(marker, composter);
+        int total = 0;
+        for (Item item : COMPOSTABLE_SEEDS) {
+            int inPockets = settler.count(st -> st.is(item));
+            int inChests = 0;
+            for (BlockPos cp : nearChests) {
+                if (level.getBlockEntity(cp) instanceof Container c) {
+                    inChests += Storage.count(List.of(c), st -> st.is(item));
+                }
+            }
+            if (inPockets + inChests > seedLimit) {
+                total += (inPockets + inChests - seedLimit);
+            }
+        }
+        return total;
+    }
+
+    private @Nullable Task pullExcessSeedsFromChests(ServerLevel level, BlockPos marker, @Nullable BlockPos composter, int seedLimit) {
+        List<BlockPos> nearChests = farmChests(marker, composter);
         if (nearChests.isEmpty()) return null;
         for (Item item : COMPOSTABLE_SEEDS) {
             int inPockets = settler.count(st -> st.is(item));
@@ -173,7 +221,7 @@ public final class FarmerJob extends SiteJob {
             }
             int excess = inPockets + inChests - seedLimit;
             if (excess > 0 && chosenChest != null) {
-                int toTake = Math.min(32, Math.min(inChests, excess));
+                int toTake = Math.min(64, Math.min(inChests, excess));
                 settler.setStatus("composting");
                 return new ContainerTrip(chosenChest, (s, c) -> s.store(Storage.take(List.of(c), st -> st.is(item), toTake)));
             }
@@ -340,6 +388,12 @@ public final class FarmerJob extends SiteJob {
                     }
                 }
                 s.gainXp(1);
+                if (s.count(x -> x.is(Items.BONE_MEAL)) < COMPOST_BONE_MEAL_CAP
+                        && excessCompostSeed(s, workSite.option("seed_limit")) != null) {
+                    waitReadyTicks = 0;
+                    actionCooldown = 3;
+                    return Status.RUNNING;
+                }
                 return Status.DONE;
             }
             if (lvl == 7) {
@@ -347,7 +401,7 @@ public final class FarmerJob extends SiteJob {
                 return ++waitReadyTicks <= 35 ? Status.RUNNING : Status.DONE;
             }
             if (--actionCooldown > 0) return Status.RUNNING;
-            actionCooldown = 5;
+            actionCooldown = 3;
 
             int limit = workSite.option("seed_limit");
             Item seed = excessCompostSeed(s, limit);
@@ -384,8 +438,8 @@ public final class FarmerJob extends SiteJob {
             Status move = walk.tick(s);
             if (move != Status.DONE) return move;
             s.getLookControl().setLookAt(Vec3.atCenterOf(cropPos));
-            if (++ticks % 6 == 1) s.swingArm(InteractionHand.MAIN_HAND);
-            if (ticks < 10) return Status.RUNNING;
+            if (++ticks % 4 == 1) s.swingArm(InteractionHand.MAIN_HAND);
+            if (ticks < 6) return Status.RUNNING;
 
             ServerLevel level = (ServerLevel) s.level();
             BlockState st = level.getBlockState(cropPos);

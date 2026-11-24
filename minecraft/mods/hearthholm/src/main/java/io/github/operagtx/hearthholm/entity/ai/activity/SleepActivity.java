@@ -35,18 +35,15 @@ public final class SleepActivity implements Activity {
         if (!s.isCavalryMounted() || s.isWorkTime() || s.getTarget() != null || s.inParty()) return false;
         Settlement st = s.settlement();
         if (st != null && (st.alarm || st.rift.open())) return false;
-        BlockPos bed = s.bed();
-        return bed != null && s.has(Items.LEAD) && s.level() instanceof ServerLevel sl
-                && Cavalry.findNearestFence(sl, bed, Balance.CAVALRY_TETHER_RADIUS) != null;
+        return s.level() instanceof ServerLevel sl && Cavalry.canTetherNow(sl, s);
     }
 
     @Override
     public void start() {
         tetherFence = null;
         if (s.isCavalryMounted()) {
-            BlockPos bed = s.bed();
-            if (s.level() instanceof ServerLevel sl && bed != null && s.has(Items.LEAD)) {
-                tetherFence = Cavalry.findNearestFence(sl, bed, Balance.CAVALRY_TETHER_RADIUS);
+            if (s.level() instanceof ServerLevel sl && s.has(Items.LEAD)) {
+                tetherFence = Cavalry.findTetherFence(sl, s);
             }
             if (tetherFence == null) {
                 Cavalry.dismount(s);

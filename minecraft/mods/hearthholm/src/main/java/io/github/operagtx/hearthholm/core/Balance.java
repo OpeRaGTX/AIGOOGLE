@@ -108,7 +108,7 @@ public final class Balance {
 
     // ---- wave 8: archer kiting/stealth, cavalry tethering, barracks recovery
     public static int ARCHER_KITE_TRIGGER_X10 = 22, ARCHER_KITE_DISTANCE = 6, ARCHER_STEALTH_LEVEL = 3;
-    public static int CAVALRY_TETHER_RADIUS = 12;
+    public static int CAVALRY_TETHER_RADIUS = 24;
     public static int BARRACKS_HUNGRY_HEAL_X100 = 40;
 
     // ---- bulletin board rewards

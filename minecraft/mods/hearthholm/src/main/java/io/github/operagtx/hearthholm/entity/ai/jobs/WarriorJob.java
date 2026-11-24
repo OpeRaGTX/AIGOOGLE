@@ -98,7 +98,9 @@ public class WarriorJob extends SiteJob {
     public int shiftEndKeep(SettlerEntity settler, net.minecraft.world.item.ItemStack stack, int keptSoFar) {
         if (stack.is(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE)) return Math.max(0, 4 - keptSoFar);
         if (settler.professionId().equals(io.github.operagtx.hearthholm.core.Professions.CAVALRYMAN_ID)
-                && stack.is(net.minecraft.world.item.Items.SADDLE)) return Math.max(0, 1 - keptSoFar);
+                && (stack.is(net.minecraft.world.item.Items.SADDLE) || stack.is(net.minecraft.world.item.Items.LEAD))) {
+            return Math.max(0, 1 - keptSoFar);
+        }
         return 0;
     }
 }

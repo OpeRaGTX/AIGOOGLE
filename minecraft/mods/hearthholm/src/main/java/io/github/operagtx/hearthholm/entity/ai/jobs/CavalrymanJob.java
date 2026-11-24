@@ -26,6 +26,7 @@ public final class CavalrymanJob extends WarriorJob {
     @Override
     public @Nullable Task next(SettlerEntity s) {
         Settlement st = s.settlement();
+        long now = s.level().getGameTime();
         if (st != null && !s.isPassenger() && s.getTarget() == null) {
             if (s.tetheredHorseId() != null && s.level() instanceof net.minecraft.server.level.ServerLevel sl) {
                 if (sl.getEntity(s.tetheredHorseId()) instanceof Horse owned && owned.isAlive() && !owned.isVehicle()) {
@@ -33,6 +34,16 @@ public final class CavalrymanJob extends WarriorJob {
                     return new Cavalry.MountHorseTask(owned, true);
                 }
                 s.clearTetheredHorse();
+            }
+            // Fetch a Lead on foot BEFORE mounting so narrow 1-block warehouse doors never block the horse
+            if (!s.has(Items.LEAD) && now >= nextLeadFetch) {
+                net.minecraft.core.BlockPos leadChest = findWith(storage(), x -> x.is(Items.LEAD));
+                if (leadChest != null) {
+                    nextLeadFetch = now + 400;
+                    s.setStatus("fetching_lead");
+                    return new Cavalry.FetchLeadTask(leadChest);
+                }
+                nextLeadFetch = now + 400;
             }
             Horse horse = Cavalry.findHorse(s, st);
             if (horse != null) {
@@ -45,12 +56,14 @@ public final class CavalrymanJob extends WarriorJob {
                 }
             }
         }
-        long now = s.level().getGameTime();
-        if (st != null && s.getTarget() == null && s.tetheredHorseId() == null
-                && !s.has(Items.LEAD) && now >= nextLeadFetch) {
-            nextLeadFetch = now + 600;
-            Task f = fetch(x -> x.is(Items.LEAD), 1, "fetching_lead");
-            if (f != null) return f;
+        // If already mounted (e.g. loaded from an older save without a Lead), dismount near chest to pick up a Lead
+        if (st != null && s.isCavalryMounted() && s.getTarget() == null && !s.has(Items.LEAD) && now >= nextLeadFetch) {
+            nextLeadFetch = now + 400;
+            net.minecraft.core.BlockPos leadChest = findWith(storage(), x -> x.is(Items.LEAD));
+            if (leadChest != null) {
+                s.setStatus("fetching_lead");
+                return new Cavalry.FetchLeadTask(leadChest);
+            }
         }
         return super.next(s);
     }

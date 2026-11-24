@@ -250,6 +250,11 @@ final class Wave8FixesAndFeaturesTest {
             cav.store(new ItemStack(Items.LEAD, 1));
             cavRef[0] = cav;
 
+            // Verify end-of-shift & combat loot gear retention NEVER strips the Cavalryman's Lead
+            check(io.github.operagtx.hearthholm.entity.ai.jobs.BaseJob.keepPlan(cav, cav.brain().job())[0] >= 1
+                            && !io.github.operagtx.hearthholm.entity.ai.jobs.BaseJob.hasUnloadable(cav, cav.brain().job()),
+                    "Cavalryman must keep his Lead in both shift-end unload and CombatGear retention");
+
             Horse horse = EntityTypes.HORSE.spawn(sl, yard.offset(6, 0, 6), EntitySpawnReason.SPAWN_ITEM_USE);
             horse.setPersistenceRequired();
             horse.setTamed(true);
@@ -259,8 +264,8 @@ final class Wave8FixesAndFeaturesTest {
             check(Cavalry.mount(cav, horse), "Cavalryman test setup must mount horse cleanly");
         });
 
-        // Switch to dusk/night -> Cavalryman keeps LEAD, rides to fence, ties horse before sleeping!
-        sp.getServer().runCommand("time set 14000");
+        // Evening off-duty / tavern window (t = 12000, BEFORE bedtime 12600) -> Cavalryman must STILL tether before going to tavern/sleep!
+        sp.getServer().runCommand("time set 12000");
         final boolean[] tetheredOk = {false};
         for (int i = 0; i < 80; i++) {
             ctx.waitTicks(5);
@@ -311,6 +316,14 @@ final class Wave8FixesAndFeaturesTest {
             log("WAVE8 C1 morning: remountedOk=" + remountedOk[0] + " hasLead=" + cav.has(Items.LEAD)
                     + " leashed=" + h.isLeashed());
             check(remountedOk[0], "Cavalryman must untie horse, reclaim Lead, and remount in the morning");
+            // Also verify CombatLoot doesn't strip Lead even if Cavalryman holds extra cobble loot
+            cav.store(new ItemStack(Items.COBBLESTONE, 2));
+            boolean keepsLeadOverCobble = false;
+            int[] plan = io.github.operagtx.hearthholm.entity.ai.jobs.BaseJob.keepPlan(cav, cav.brain().job());
+            for (int idx = 0; idx < cav.inventory().getContainerSize(); idx++) {
+                if (cav.inventory().getItem(idx).is(Items.LEAD) && plan[idx] >= 1) keepsLeadOverCobble = true;
+            }
+            check(keepsLeadOverCobble, "BaseJob keepPlan must preserve Lead alongside mob/stone loot");
             stCleanup(server, cavRef[0]);
             horseRef[0].discard();
         });
@@ -457,10 +470,11 @@ final class Wave8FixesAndFeaturesTest {
         });
 
         // =========================================================================
-        // 3. Farmer Composter, Separate seed_limit Option & Bone Meal Fertilization
+        // 3. Farmer Batched Composter Priority, seed_limit & Bone Meal Fertilization
         // =========================================================================
         final BlockPos[] composterRef = new BlockPos[1];
         final BlockPos[] cropRef = new BlockPos[1];
+        final BlockPos[] ripeCropRef = new BlockPos[1];
         final SettlerEntity[] farmerRef = new SettlerEntity[1];
 
         sp.getServer().runOnServer(server -> {
@@ -471,10 +485,10 @@ final class Wave8FixesAndFeaturesTest {
             SettlementService.onWorkSitePlaced(sl, FARM, player(server));
 
             BlockPos chest = FARM.west();
-            placeChest(sl, chest, new ItemStack(Items.WHEAT_SEEDS, 64));
+            placeChest(sl, chest, new ItemStack(Items.WHEAT_SEEDS, 16));
 
             BlockPos composter = FARM.east();
-            sl.setBlock(composter, Blocks.COMPOSTER.defaultBlockState().setValue(ComposterBlock.LEVEL, 5), 3);
+            sl.setBlock(composter, Blocks.COMPOSTER.defaultBlockState().setValue(ComposterBlock.LEVEL, 4), 3);
             composterRef[0] = composter;
 
             BlockPos water = FARM.south(2);
@@ -483,6 +497,11 @@ final class Wave8FixesAndFeaturesTest {
             sl.setBlock(crop.below(), Blocks.FARMLAND.defaultBlockState(), 3);
             sl.setBlock(crop, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 0), 3);
             cropRef[0] = crop;
+
+            BlockPos ripe = FARM.offset(-1, 0, 2);
+            sl.setBlock(ripe.below(), Blocks.FARMLAND.defaultBlockState(), 3);
+            sl.setBlock(ripe, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7), 3);
+            ripeCropRef[0] = ripe;
 
             if (sl.getBlockEntity(FARM) instanceof WorkSiteBlockEntity be) {
                 check(be.option("seed_limit") == 32, "Farm marker default seed_limit must be 32");
@@ -510,29 +529,48 @@ final class Wave8FixesAndFeaturesTest {
         ctx.takeScreenshot("hh_w8_03_farmer_seed_limit_gui");
         ctx.setScreen(() -> null);
 
-        // Let farmer compost excess seeds (>16), produce Bone Meal, and fertilize wheat -> Screenshot 4
-        final boolean[] compostedOk = {false}, fertilizedOk = {false};
-        for (int i = 0; i < 90; i++) {
+        // Let farmer prioritize batched seed composting FIRST, then fertilize young wheat and harvest ripe wheat -> Screenshot 4
+        final boolean[] compostedFirstOk = {false}, sawBatchCompost = {false}, fertilizedOk = {false}, harvestedRipeOk = {false}, drainedBatch = {false};
+        for (int i = 0; i < 160; i++) {
             ctx.waitTicks(5);
             sp.getServer().runOnServer(server -> {
                 ServerLevel sl = server.overworld();
                 SettlerEntity f = farmerRef[0];
-                int seeds = f.count(st -> st.is(Items.WHEAT_SEEDS));
-                if (seeds < 64) compostedOk[0] = true;
+                int pocketSeeds = f.count(st -> st.is(Items.WHEAT_SEEDS));
+                int chestSeeds = sl.getBlockEntity(FARM.west()) instanceof Container c
+                        ? Storage.count(List.of(c), st -> st.is(Items.WHEAT_SEEDS)) : 0;
+                int totalSeeds = pocketSeeds + chestSeeds;
+                BlockState ripeState = sl.getBlockState(ripeCropRef[0]);
+                boolean ripeStillStanding = ripeState.getBlock() instanceof CropBlock cb && cb.isMaxAge(ripeState);
+                if (totalSeeds < 80 && !sawBatchCompost[0]) {
+                    sawBatchCompost[0] = true;
+                    if (ripeStillStanding) compostedFirstOk[0] = true;
+                }
+                if (totalSeeds <= 40) drainedBatch[0] = true;
+                if (!ripeStillStanding) harvestedRipeOk[0] = true;
                 BlockState cs = sl.getBlockState(cropRef[0]);
                 if (cs.getBlock() instanceof CropBlock && cs.getValue(CropBlock.AGE) > 0) {
                     fertilizedOk[0] = true;
                 }
             });
-            if (compostedOk[0] && fertilizedOk[0]) break;
+            if (sawBatchCompost[0] && drainedBatch[0] && fertilizedOk[0] && harvestedRipeOk[0]) break;
         }
         sp.getServer().runOnServer(server -> {
+            ServerLevel sl = server.overworld();
             SettlerEntity f = farmerRef[0];
-            int remaining = f.count(st -> st.is(Items.WHEAT_SEEDS));
-            log("WAVE8 C3 farmer: remainingSeeds=" + remaining + " composted=" + compostedOk[0]
-                    + " fertilized=" + fertilizedOk[0] + " status='" + f.status().getString() + "'");
-            check(compostedOk[0], "Farmer must feed excess seeds (>16) into composter");
+            int pocketSeeds = f.count(st -> st.is(Items.WHEAT_SEEDS));
+            int chestSeeds = sl.getBlockEntity(FARM.west()) instanceof Container c
+                    ? Storage.count(List.of(c), st -> st.is(Items.WHEAT_SEEDS)) : 0;
+            int totalSeeds = pocketSeeds + chestSeeds;
+            log("WAVE8 C3 farmer: pocketSeeds=" + pocketSeeds + " chestSeeds=" + chestSeeds
+                    + " totalSeeds=" + totalSeeds + " compostedFirst=" + compostedFirstOk[0]
+                    + " fertilized=" + fertilizedOk[0] + " harvestedRipe=" + harvestedRipeOk[0]
+                    + " status='" + f.status().getString() + "'");
+            check(sawBatchCompost[0] && compostedFirstOk[0],
+                    "Farmer must prioritize batched seed composting BEFORE chopping ripe wheat");
+            check(totalSeeds <= 40, "Farmer batched composting should drain bulk surplus seeds toward seed_limit (got total=" + totalSeeds + ")");
             check(fertilizedOk[0], "Farmer must apply harvested Bone Meal onto immature wheat crops");
+            check(harvestedRipeOk[0], "Farmer must proceed to harvest ripe wheat once composting/fertilizing is done");
 
             aimCamera(player(server), server.overworld(),
                     FARM.getX() + 3.8, FARM.getY() + 1.3, FARM.getZ() - 2.6,
