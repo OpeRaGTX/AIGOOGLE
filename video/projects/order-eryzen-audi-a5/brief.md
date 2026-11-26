@@ -1,0 +1,224 @@
+# Заказ Eryzen22 (FunPay #NA4LGE7C) — эдит Audi A5 Sportback «Ночной дождь»
+
+Превью с водяным знаком — **сб 28.11**. Продажа машины, аудитория Молдова. Финал MP4 1080×1920, 14–15 с.
+Референс @alxbtwfx (BMW E34, 420K просмотров, 67K лайков): горизонталь 2880×1080, 9 с, трек «MIRROR (Slowed)» —
+ASTXR, !NFNX, MC ETERNA.
+
+## Решения режиссёра
+- **Формат: гибрид.** Хук (шоты 01–02) идёт с полосами 2.39:1, а на дропе (1,5 с) полосы разъезжаются и до конца кадр
+  полноэкранный 9:16. Полосы на весь ролик съедают ~45 % экрана телефона и дают крошечную машину. Гибрид сохраняет
+  кино-вход референса и даёт полный экран на продающих кадрах. Финальная плашка — снова в полосах (место под текст).
+- **Машина стоит во всех кадрах.** Движение даёт камера, дождь, пар и отражения. Едущая машина в Veo почти всегда
+  ломает диски и кольца, а покупатель увидит «другие» колёса.
+- **Номер «MD TFF 574» оставляем.** Это реальное объявление, номер подтверждает «та самая машина». ИИ номер искажает, поэтому
+  в монтаже поверх кадров 02, 05, 14 кладём настоящий номер, вырезанный из `ext_10`/`ext_07` (трекинг или статичная
+  накладка + лёгкий блюр). Если заказчик захочет скрыть номер — заменить в промптах на «a plain blank plate».
+- **Честность продажи:** в салоне не показываем крупно приборку с горящими контрольными лампами (на `int_03` горит
+  красная) — шот 11 генерируем «no warning lights», и это только подсветка. Царапины на заднем бампере (`ext_08`) не
+  подчёркиваем, но и не «лечим» (в макро 09 бампер вне кадра). Диски, цвет, салон — строго как на фото.
+- **Второй вариант концепции (если заказчику нужен ещё ролик):** мокрый подземный паркинг с белыми LED-полосами
+  на потолке, холодный бело-синий свет. Сильнее показывает графитовый цвет, современнее для молодёжи, но слабее как
+  «кино». Основной — дождь в старом городе.
+
+## Мастер-стиль (уже вставлен в каждый промпт ниже)
+```
+Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16.
+```
+## Consistency rules (машина)
+```
+Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather.
+No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+Для салона — свой блок, тоже вставлен в промпты 10–13.
+
+## Как генерировать (важно для качества)
+1. **ChatGPT: один чат на всю машину.** Первым сообщением приложи `ext_10`, `ext_04`, `ext_05` и напиши: «This is the car for a
+   whole series of images. Remember it exactly.» Дальше каждый шот — новое сообщение с приложенным исходником шота и промптом.
+2. Генерируй **2–3 варианта на шот**, выбирай по чек-листу: кольца круглые и одинаковые · фары с той же LED-полосой ·
+   диски того же рисунка · шильдик «A5» читается · кузов лифтбек (5 дверей, покатая крыша), не седан и не купе.
+3. **Veo (Gemini): 4/6/8 с** — как в таблице. В монтаже из каждого клипа берёшь лучшие 0,6–1,2 с (часто середину).
+   Генерируй по 2 версии кадров 01, 04, 14 — это хук, фирменный кадр и финал.
+
+## Шот-лист (BPM ориентир 140: доля ≈ 0,43 с, такт ≈ 1,71 с)
+| № | Тайминг | Тип кадра | Камера | Исходник | Переход | Акцент в бит |
+|---|---|---|---|---|---|---|
+| 01 | 0.0–1.5 | Хук: фара в темноте, макро | статика → микро-наезд | `ext_02_front34_right_low` | из чёрного; на 1,5 с вспышка | дроп: фары вспыхивают |
+| 02 | 1.5–2.6 | Общий перед 3/4, низко | медленный наезд | `ext_06_front34_left_low` | склейка в бит | бочка |
+| 03 | 2.6–3.4 | Фара, блум линзы | резкий zoom-in | `ext_02_front34_right_low` | zoom-in переход | бочка+снейр |
+| 04 | 3.4–4.6 | Макро колец на решётке | медленный облёт | `ext_10_front_wide` | склейка | 2 доли |
+| 05 | 4.6–5.3 | Анфас, сверхнизко, слепящие фары | статика + speed ramp | `ext_07_front_straight` | whip pan вправо | акцент |
+| 06 | 5.3–6.2 | Макро колеса | медленный трекинг вдоль | `ext_05_side_left_doors` | склейка | бочка |
+| 07 | 6.2–7.2 | Профиль, трекинг вдоль машины | боковой трекинг | `ext_03_side_front_left_vertical` | склейка | 2 доли |
+| 08 | 7.2–8.0 | Задняя 3/4, фонари горят | медленный наезд | `ext_01_rear34_left` | склейка | бочка |
+| 09 | 8.0–8.8 | Макро фонаря и шильдика A5 | облёт | `ext_08_taillight_detail` | whip pan в салон | снейр + рык мотора |
+| 10 | 8.8–9.6 | Салон: руль | медленный наезд | `int_01_steering_wheel` | склейка | бочка |
+| 11 | 9.6–10.3 | Приборка подсвечена | статика | `int_03_dashboard_cluster` | склейка | 2 доли |
+| 12 | 10.3–11.0 | Селектор и MMI | медленный облёт | `int_04_gear_shifter_mmi` | склейка | бочка |
+| 13 | 11.0–11.6 | Бежевая кожа сидений | трекинг | `int_02_front_seats` | whip pan наружу | снейр |
+| 14 | 11.6–15.0 | Финал: общий план в дожде + плашка | медленный отъезд | `ext_04_front34_right` | вспышка → плашка | последний удар, затем дождь |
+
+## Промпты ChatGPT (ключевые кадры, 9:16)
+**01 · Хук: фара в темноте, макро** — приложи `ext_02_front34_right_low.jpg`
+```
+Attach: ext_02_front34_right_low.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Extreme close-up of the right headlight from a very low angle, total darkness around, only raindrops on the headlight glass catch faint lamp light, the lights are OFF at this moment, 85mm macro lens, very shallow depth of field. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+**02 · Общий перед 3/4, низко** — приложи `ext_06_front34_left_low.jpg`
+```
+Attach: ext_06_front34_left_low.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Front three-quarter view from the left at bumper height, the car parked on the wet cobblestone street, headlights ON with warm reflections stretching in the puddle in front, historic houses with lit windows behind, 24mm lens, deep focus on the car. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+**03 · Фара, блум линзы** — приложи `ext_02_front34_right_low.jpg`
+```
+Attach: ext_02_front34_right_low.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Close-up of the right headlight with the LED strip glowing, strong lens bloom and glow, raindrops on the lens of the camera, 50mm lens, background in soft bokeh of street lamps. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+**04 · Макро колец на решётке** — приложи `ext_10_front_wide.jpg`
+```
+Attach: ext_10_front_wide.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Macro of the chrome four rings on the grille, rain droplets beading on the chrome and the grey paint of the bumper, warm lamp highlight sliding across the rings, 100mm macro, very shallow depth of field. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+**05 · Анфас, сверхнизко, слепящие фары** — приложи `ext_07_front_straight.jpg`
+```
+Attach: ext_07_front_straight.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Straight-on front view from ground level, the camera almost touching the wet cobblestones, both headlights ON and glaring toward the lens, the number plate readable, rain sheets in the light, leaves on the ground in the foreground, 35mm lens. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+**06 · Макро колеса** — приложи `ext_05_side_left_doors.jpg`
+```
+Attach: ext_05_side_left_doors.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Close-up of the front left wheel from low height, the exact silver multi-spoke alloy wheel from the photo, raindrops on the tyre and rim, puddle reflection under it, a warm lamp reflection on the door, 50mm lens. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+**07 · Профиль, трекинг вдоль машины** — приложи `ext_03_side_front_left_vertical.jpg`
+```
+Attach: ext_03_side_front_left_vertical.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Side profile of the car from the left at door-handle height, the whole car in frame, lit windows of old houses and street lamps reflected along the wet doors, rain streaks, 35mm lens. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+**08 · Задняя 3/4, фонари горят** — приложи `ext_01_rear34_left.jpg`
+```
+Attach: ext_01_rear34_left.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Rear three-quarter view from the left, low angle, red tail lights glowing and reflecting in the puddle, light steam drifting from the exhaust, wet cobblestone street behind with lamps, 28mm lens. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+**09 · Макро фонаря и шильдика A5** — приложи `ext_08_taillight_detail.jpg`
+```
+Attach: ext_08_taillight_detail.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Macro of the glowing left tail light and the chrome "A5" badge on the boot lid, rain droplets on the paint and lens, red glow on wet metal, 100mm macro, very shallow depth of field. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+**10 · Салон: руль** — приложи `int_01_steering_wheel.jpg`
+```
+Attach: int_01_steering_wheel.jpg. Use the attached photo as the exact reference for this interior and keep it the SAME: Audi A5 8T interior, light beige leather, black dashboard, aluminium trim, the same steering wheel, gear selector, MMI controls and buttons in the same places. Change ONLY the light and the view outside the windows. Scene: Driver's view of the steering wheel with the four-rings logo, dashboard backlight glowing, rain streaks on the windshield with blurred warm street lamps outside at night, soft ambient light on the beige leather, 35mm lens. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No people, no text on screens beyond what is in the photo, no warning lights, no added features, no changed materials or colours.
+```
+**11 · Приборка подсвечена** — приложи `int_03_dashboard_cluster.jpg`
+```
+Attach: int_03_dashboard_cluster.jpg. Use the attached photo as the exact reference for this interior and keep it the SAME: Audi A5 8T interior, light beige leather, black dashboard, aluminium trim, the same steering wheel, gear selector, MMI controls and buttons in the same places. Change ONLY the light and the view outside the windows. Scene: Close-up of the instrument cluster at night, the gauges glowing white and red, the centre screen lit, no warning lights, reflection of rain on the glass, 50mm lens, shallow depth of field. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No people, no text on screens beyond what is in the photo, no warning lights, no added features, no changed materials or colours.
+```
+**12 · Селектор и MMI** — приложи `int_04_gear_shifter_mmi.jpg`
+```
+Attach: int_04_gear_shifter_mmi.jpg. Use the attached photo as the exact reference for this interior and keep it the SAME: Audi A5 8T interior, light beige leather, black dashboard, aluminium trim, the same steering wheel, gear selector, MMI controls and buttons in the same places. Change ONLY the light and the view outside the windows. Scene: Close-up of the automatic gear selector and the MMI control knob with aluminium trim, soft warm light, beige leather seats at the edges of the frame, no cables, 50mm lens, shallow depth of field. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No people, no text on screens beyond what is in the photo, no warning lights, no added features, no changed materials or colours.
+```
+**13 · Бежевая кожа сидений** — приложи `int_02_front_seats.jpg`
+```
+Attach: int_02_front_seats.jpg. Use the attached photo as the exact reference for this interior and keep it the SAME: Audi A5 8T interior, light beige leather, black dashboard, aluminium trim, the same steering wheel, gear selector, MMI controls and buttons in the same places. Change ONLY the light and the view outside the windows. Scene: Front seats in light beige leather, clean and well kept, warm street light through the rain-covered side window casting soft moving rain shadows on the leather, 35mm lens. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No people, no text on screens beyond what is in the photo, no warning lights, no added features, no changed materials or colours.
+```
+**14 · Финал: общий план в дожде + плашка** — приложи `ext_04_front34_right.jpg`
+```
+Attach: ext_04_front34_right.jpg. Use the attached photo as the exact reference for the car and keep it the SAME car: grey metallic Audi A5 Sportback (8T facelift), 5-door liftback, identical body shape and proportions, the same paint colour, headlight shape with the LED daytime-running-light strip, single-frame grille with the four rings, bumpers and fog lights, the same silver multi-spoke alloy wheels, chrome window trim, badges and the Moldovan number plate "MD TFF 574". Change ONLY the environment, light and weather. Scene: Wide front three-quarter view from the right, the car parked in the middle of the empty rainy cobblestone street under a single warm street lamp, headlights ON, long reflections in the puddles, historic facades, empty dark space in the top third of the frame for a title, 24mm lens. Cinematic night car-commercial still. Cold autumn rain in an old European city street at night (historic Chișinău look), wet dark cobblestones with deep mirror puddles, scattered yellow autumn leaves, warm sodium street lamps (~2000K) against teal-blue shadows, deep rich blacks, light haze, rain streaks backlit by the lamps, raindrops beading on paint and glass. Photoreal, full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range, vertical 9:16. No extra cars, no people, no text, no watermark, no distorted or extra logos, no changed wheels, no body kit, no lowering or widening, no added or removed damage, no CGI or cartoon look.
+```
+
+## Промпты Veo (image-to-video из ключевого кадра)
+**01 · 4 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: The headlight and its LED daytime-running strip switch on at the 1.5-second mark with a bright bloom, lens glare spreads across the frame, rain falls through the light beam, very slow push-in. Duration 4 s.
+```
+**02 · 6 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: Slow dolly-in toward the front of the car, rain falls steadily, ripples move across the puddle, the reflections of the headlights tremble, mist drifts behind. Duration 6 s.
+```
+**03 · 4 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: Fast push-in toward the headlight with slight motion blur, the bloom pulses, raindrops slide down the headlight glass. Duration 4 s.
+```
+**04 · 6 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: Very slow orbit from left to right around the rings, droplets roll down the chrome, a warm highlight glides across the rings. The rings stay perfectly round and identical. Duration 6 s.
+```
+**05 · 4 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: Static camera, rain falls hard through the headlight beams, a puddle in the foreground ripples, light flares pulse slightly. Duration 4 s.
+```
+**06 · 6 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: Slow tracking move along the wheel from front to back, the wheel does NOT rotate and keeps the exact spoke design, rain splashes in the puddle. Duration 6 s.
+```
+**07 · 6 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: Smooth lateral tracking shot from front to rear along the parked car, reflections slide along the doors, rain falls. Duration 6 s.
+```
+**08 · 6 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: Slow push-in, light steam drifts from the exhaust pipes, the red reflections ripple in the puddle, rain falls. Duration 6 s.
+```
+**09 · 4 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: Very slow orbit to the right, the tail light glows, droplets roll down, the "A5" badge stays crisp and correctly spelled. Duration 4 s.
+```
+**10 · 4 с**
+```
+Image-to-video, photoreal, cinematic night. Keep the interior exactly as in the image: no morphing, buttons, logos and materials stay stable. No people, no text. Camera and motion: Slow push-in toward the steering wheel, raindrops run down the windshield, street lights outside blur and flicker. Duration 4 s.
+```
+**11 · 4 с**
+```
+Image-to-video, photoreal, cinematic night. Keep the interior exactly as in the image: no morphing, buttons, logos and materials stay stable. No people, no text. Camera and motion: Static, the gauge needles smoothly sweep up and return (start-up animation), backlight brightens. Duration 4 s.
+```
+**12 · 4 с**
+```
+Image-to-video, photoreal, cinematic night. Keep the interior exactly as in the image: no morphing, buttons, logos and materials stay stable. No people, no text. Camera and motion: Slow orbit around the gear selector, light glints move over the aluminium trim. Duration 4 s.
+```
+**13 · 4 с**
+```
+Image-to-video, photoreal, cinematic night. Keep the interior exactly as in the image: no morphing, buttons, logos and materials stay stable. No people, no text. Camera and motion: Slow lateral tracking across the seats, rain shadows slide over the leather. Duration 4 s.
+```
+**14 · 8 с**
+```
+Image-to-video, photoreal night rain, cinematic. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked and does not move. No new objects, no people, no text. Camera and motion: Slow pull-back and slight crane up, rain falls, leaves drift across the wet cobblestones, the headlights glow. Duration 8 s.
+```
+
+## Монтаж (CapCut / AE)
+- **0–1,5 с:** чёрный + шум дождя и далёкий гром → щелчок включения фар (SFX) ровно на дроп → белая вспышка 2 кадра,
+  полосы 2.39:1 разъезжаются за 6 кадров.
+- **Speed ramp:** 05 (1,0 → 0,3 → 1,0 на акценте), 09 (замедление на шильдике A5 перед whip pan), 14 (замедление 0,5 на
+  последнем ударе).
+- **Whip pan:** 05→06 вправо, 09→10 (снаружи в салон), 13→14 (из салона наружу). **Zoom-in переход:** 02→03.
+- **SFX:** ровный дождь фоном весь ролик (−20 дБ), капли по стеклу в салоне, гром на 0,3 с, щелчок фар на 1,5 с,
+  рык мотора/прогазовка на 8,0 с (09), низкий удар (sub-boom) на финальном ударе, в конце только дождь 1 с.
+- **Цветокор:** тени в бирюзу, света в тёплый натрий, чёрный придавить (lift −), насыщенность красных фонарей +,
+  кожа салона — тёплая и светлая (не уводить в жёлтый: цвет салона продаёт). Halation/bloom на фарах и фонарях.
+- **Зерно:** 35 мм film grain 8–12 %, лёгкая виньетка. **Капли на линзу:** оверлей «rain on lens» (screen/add) на шотах
+  01, 03, 05, 14; в салоне — оверлей капель на стекле.
+- **Номер:** накладка настоящего номера на 02, 05, 14 (см. решения).
+- **Плашка (14):** появление на последнем ударе, держится до конца, внизу ниже UI TikTok не опускать (безопасная зона:
+  не ниже 1500 px по Y, не правее 900 px).
+
+## Музыка (3 варианта)
+| # | Вариант | Темп | Дроп |
+|---|---|---|---|
+| A | **Тот же трек, что у референса: «MIRROR (Slowed)»** (ASTXR, !NFNX, MC ETERNA) — уже доказал 420K на таком же формате | замерь в CapCut (Beat → auto) | на 1,5 с — первый удар после вступления |
+| B | Тёмный phonk (cowbell, дисторшн-808) | 130–145 BPM | на 1,5 с, второй удар на 8,0 с (вход в салон) |
+| C | Slowed + reverb cinematic / drift-trap | 70–80 (slowed) или 140–150 (trap) | slowed: один большой дроп на 1,5 с и тихий салон; trap: дроп 1,5 с + ролл хэтов на 11–11,6 с перед финалом |
+Рекомендация — **A** (узнаваемость тренда) или поиск в TikTok «car edit phonk slowed» с сортировкой по свежести.
+Звук выбираем внутри TikTok при публикации, если трек есть в библиотеке — так ролик попадает в ленту звука.
+
+## Текст на экране
+Финальная плашка (на выбор):
+1. **AUDI A5 SPORTBACK** · De vânzare · Chișinău  /  Продаётся · Кишинёв · [цена €] · [телефон]
+2. **A5 SPORTBACK 2.0 TDI quattro** *(уточнить мотор и привод у заказчика)* · Stare excelentă · Detalii în DM  /  Отличное состояние · Пишите в директ
+3. **Rain doesn't stop her.** · De vânzare · [preț] € · 999.md  /  Продаётся
+Стиль: тонкий белый шрифт с широким трекингом (Montserrat/Helvetica Neue), модель — крупно жирным, серая линия-разделитель.
+
+Подпись к посту (ро + ру):
+«Audi A5 Sportback 🌧️ De vânzare în Chișinău — scrie-mi în DM / Продаётся, пишите в директ
+#audi #audia5 #sportback #moldova #chisinau #caredit #rainedit #masinidevanzare #md»
+
+## Риски генерации и что делать
+| Что портится | Признак | Как спасать |
+|---|---|---|
+| Кольца Audi | овалы, 3 или 5 колец, слиплись | перегенерация; inpaint только зоны решётки; в крайнем случае накладка колец из `ext_10` |
+| Диски | другой рисунок спиц, «вращаются» в Veo | в промпте «does NOT rotate»; если сломались — взять 2.5D-параллакс из `ext_05` (кадр 06) |
+| Номер | каракули вместо TFF 574 | накладка настоящего номера в монтаже |
+| Кузов | становится седаном/купе, меняется линия крыши | приложить ещё `ext_01` как референс силуэта; перегенерировать |
+| Отражения | машина отражается «другой» или отражений нет | промпт «matching reflection of the same car»; в монтаже — зеркальная копия с блюром и волной |
+| Салон | новые кнопки, другой руль, экраны с текстом | inpaint; или 2.5D-параллакс из исходника + свой цветокор и оверлей капель |
+| Veo морфит в конце клипа | последние 1–2 с плывут | брать первые/средние 1–1,2 с, конец отрезать |
+**2.5D-параллакс (запасной путь для любого шота):** исходное фото → отделить машину (CapCut «удалить фон» / Photoshop) →
+фон — сгенерированная пустая улица в дожде → машина и фон двигаются с разной скоростью + оверлей дождя и бликов.
+Машина при этом гарантированно 100 % настоящая.
