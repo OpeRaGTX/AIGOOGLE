@@ -31,7 +31,81 @@ No extra cars, no people, no text, no watermark, no distorted or extra logos, no
 ```
 Для салона — свой блок, тоже вставлен в промпты 10–13.
 
-## Цельное видео: один непрерывный облёт (v2, 26.11 — по присланному референсу)
+## v3 (26.11): генерация клипов от одного кадра — ОСНОВНОЙ способ
+Тест «первый + последний кадр» (C01, `inbox/C01_try1_frames2video.mp4`) провалился: K01 и K02 слишком разные (другая
+точка, другие фонари), модель прячет разрыв за стеной воды и в конце прыгает на последний кадр. Так делают и Veo, и Omni.
+**Решение:** каждый ключевой кадр анимируем отдельно (только первый кадр), камера в клипе движется В СТОРОНУ следующего
+кадра; склейки на долю + motion blur/смаз по направлению движения → глаз читает непрерывный облёт (у референса тоже 3
+склейки). «Первый + последний кадр» пробуй только на близких парах: K02→K03, K06→K07, K08→K09 — если выйдет чисто, возьмём.
+Из теста `C01_try1` можно взять 0,0–1,0 с (фары включаются) как запасной хук.
+
+Модель: Veo 3.1 Quality (или та, что победила в тесте). 9:16. Звук не нужен. В бот: `V01…V11` по порядку.
+
+| Клип | Из кадра | Генерировать | В ролике | Движение камеры |
+|---|---|---|---|---|
+| V01 | K01 | 6 с | 0,00–1,07 + продолжение до 1,60 | The camera glides slowly forward low over the wet cobblestones toward the car |
+| V02 | K02 | 4 с | 1,60–2,72 | The camera slides slowly to the left across the front of the car, from the right headlight toward the grille, staying at bumper height |
+| V03 | K03 | 4 с | 2,72–3,83 | Slow arc to the left around the nose of the car, the four rings pass through the frame; raindrops roll down the chrome |
+| V04 | K04 | 4 с | 3,83–4,90 | The camera moves slowly backward along the left side of the car from the front left corner, low, reflections of lamps slide along the wet paint |
+| V05 | K05 | 6 с | 4,90–6,57 | Slow tracking shot backward past the rear left wheel toward the rear corner of the car; the wheel does not rotate and keeps its exact spoke design |
+| V06 | K06 | 4 с | 6,57–7,66 | Slow push-in toward the glowing left tail light; light steam drifts from the exhaust |
+| V07 | K07 | 4 с | 7,66–9,43 | Very slow push-in on the tail light and the "A5" badge, then the camera starts to rise upward over the boot lid |
+| V08 | K08 | 4 с | 9,43–10,54 | Inside the cabin: the camera glides slowly forward between the front headrests toward the steering wheel; raindrops run down the windshield, street lights blur outside |
+| V09 | K09 | 4 с | 10,54–11,61 | Slow orbit around the gear selector from left to right, light glints move over the aluminium trim |
+| V10 | K10 | 4 с | 11,61–12,17 | Slow lateral move to the right across the beige seats toward the rain-covered passenger window |
+| V11 | K11 | 8 с | 12,17–16,00 | Slow pull-back and a gentle crane up, the car stays centred, leaves drift across the wet cobblestones |
+
+### Промпты Veo v3 (прикладываешь только ключевой кадр)
+**V01** · кадр `K01` · 6 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked, its wheels do not turn. Same street and lamps, reflections ripple gently in the puddles. No new objects, no people, no text. Camera: The camera glides slowly forward low over the wet cobblestones toward the car. At 0.5 seconds the headlights and LED daytime-running lights switch on smoothly (a soft glow, not a blinding flash) and stay on. Keep moving forward slowly.
+```
+**V02** · кадр `K02` · 4 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked, its wheels do not turn. Headlights and tail lights stay on at constant brightness. Same street and lamps, reflections ripple gently in the puddles. No new objects, no people, no text. Camera: The camera slides slowly to the left across the front of the car, from the right headlight toward the grille, staying at bumper height.
+```
+**V03** · кадр `K03` · 4 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked, its wheels do not turn. Headlights and tail lights stay on at constant brightness. Same street and lamps, reflections ripple gently in the puddles. No new objects, no people, no text. Camera: Slow arc to the left around the nose of the car, the four rings pass through the frame; raindrops roll down the chrome.
+```
+**V04** · кадр `K04` · 4 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked, its wheels do not turn. Headlights and tail lights stay on at constant brightness. Same street and lamps, reflections ripple gently in the puddles. No new objects, no people, no text. Camera: The camera moves slowly backward along the left side of the car from the front left corner, low, reflections of lamps slide along the wet paint.
+```
+**V05** · кадр `K05` · 6 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked, its wheels do not turn. Headlights and tail lights stay on at constant brightness. Same street and lamps, reflections ripple gently in the puddles. No new objects, no people, no text. Camera: Slow tracking shot backward past the rear left wheel toward the rear corner of the car; the wheel does not rotate and keeps its exact spoke design.
+```
+**V06** · кадр `K06` · 4 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked, its wheels do not turn. Headlights and tail lights stay on at constant brightness. Same street and lamps, reflections ripple gently in the puddles. No new objects, no people, no text. Camera: Slow push-in toward the glowing left tail light; light steam drifts from the exhaust.
+```
+**V07** · кадр `K07` · 4 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked, its wheels do not turn. Headlights and tail lights stay on at constant brightness. Same street and lamps, reflections ripple gently in the puddles. No new objects, no people, no text. Camera: Very slow push-in on the tail light and the "A5" badge, then the camera starts to rise upward over the boot lid. The badge stays crisp and correctly spelled.
+```
+**V08** · кадр `K08` · 4 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car interior exactly as in the image: rigid body, no morphing, buttons, logos and materials stay sharp and stable. No new objects, no people, no text. Camera: Inside the cabin: the camera glides slowly forward between the front headrests toward the steering wheel; raindrops run down the windshield, street lights blur outside.
+```
+**V09** · кадр `K09` · 4 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car interior exactly as in the image: rigid body, no morphing, buttons, logos and materials stay sharp and stable. No new objects, no people, no text. Camera: Slow orbit around the gear selector from left to right, light glints move over the aluminium trim.
+```
+**V10** · кадр `K10` · 4 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car interior exactly as in the image: rigid body, no morphing, buttons, logos and materials stay sharp and stable. No new objects, no people, no text. Camera: Slow lateral move to the right across the beige seats toward the rain-covered passenger window.
+```
+**V11** · кадр `K11` · 8 с
+```
+Image-to-video, photoreal night car commercial. ONE smooth continuous camera move, constant exposure, no cuts, no scene change, no flashes. Light steady drizzle: thin rain streaks only, no splashes, no spray, no water sheets, nothing hits the lens. Keep the car exactly as in the image: rigid body, no morphing, the four rings, badges, wheels and plate stay sharp and stable, the car is parked, its wheels do not turn. Headlights and tail lights stay on at constant brightness. Same street and lamps, reflections ripple gently in the puddles. No new objects, no people, no text. Camera: Slow pull-back and a gentle crane up, the car stays centred, leaves drift across the wet cobblestones.
+```
+
+**Если в клипе снова «стена воды»:** допиши в начало `No heavy rain, almost no rain in front of the camera.`
+**Если машина плывёт к концу:** бери первые 2–3 с, монтажу этого хватает (в ролике клип идёт ~1 с).
+
+
+## v2 (план и тайминг; переходы «первый+последний кадр» — только для близких пар)
 Референс — по сути один пролёт камеры Blender вокруг машины, всего 3 склейки (1,8 / 3,5 / 7,9 с). Делаем так же:
 **11 ключевых кадров K01–K11 по кругу машины → 10 переходов C01–C10, каждый начинается ровно с последнего кадра
 предыдущего.** Склеек «в лоб» нет: стыки спрятаны в одинаковый кадр, монтажный чат делает speed ramp внутри каждого
