@@ -52,8 +52,12 @@ No extra cars, no people, no text, no watermark, no distorted or extra logos, no
 Хронометраж ролика — **16,0 с**.
 
 ### Как генерировать (порядок важен)
-1. **Сначала локация.** В ChatGPT: «Generate an empty street plate: » + мастер-стиль + «no cars, no people, vertical 9:16».
-   Эту картинку (назови `L00`) прикладывай ко всем внешним кадрам — одна и та же улица и фонари во всех кадрах.
+1. **Сначала локация L00** (без машины). Промпт:
+```
+Create a location plate for a car commercial, vertical 9:16, photoreal. An empty narrow historic street in an old Eastern European city at night in cold autumn rain (old Chișinău centre look): two- and three-storey 19th-century stone houses with ornate facades, wrought-iron balconies and a few warmly lit windows on both sides, dark wet cobblestones with deep mirror-like puddles, scattered yellow and orange fallen leaves stuck to the stones. In the centre of the street, 5 m from the camera, an EMPTY clear spot where a car will be placed later. Three vintage cast-iron street lamps with warm sodium light (~2000K): one behind the empty spot on the right, two further down the street, their light reflecting in long streaks in the puddles. Light haze and fog down the street, visible rain streaks backlit by the lamps, teal-blue shadows and deep rich blacks, warm orange highlights. Camera at knee height (50 cm), 24mm lens, looking straight down the street, slight perspective. Full-frame cinema camera look, subtle anamorphic flare, fine film grain, high dynamic range. No cars, no people, no animals, no text, no signs, no shop names, no modern objects, no watermark.
+```
+   Сгенерируй 2–3 варианта, выбери один и прикладывай его ко всем внешним кадрам как «the location reference».
+
 2. **Ключевые кадры K01–K11 по порядку в одном чате.** К каждому прикладываешь: исходное фото + `L00` + предыдущий K.
    Проверка каждого: кольца, LED-полоса фар, рисунок дисков, «A5», силуэт лифтбека, тот же свет и та же улица.
 3. **Переходы в Veo — режим «первый и последний кадр».** Лучше всего в **Google Flow** (labs.google/flow, та же подписка
