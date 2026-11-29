@@ -274,7 +274,7 @@ public final class SettlementService {
                 people, buildings, List.copyOf(s.candidates), hints(s, storage), defenseStats(level, s),
                 Storage.count(storage, st -> st.is(ModItems.HEARTH_MARK)), Mint.describe(),
                 Festival.daysUntil(level, s), Festival.cost(s), Map.copyOf(s.quests),
-                List.copyOf(s.fallen), List.copyOf(s.chronicle), s.hasHeroMemorial(), s.dedicatedMemorialCount());
+                List.copyOf(s.fallen), List.copyOf(s.chronicle), s.hasHeroMemorial(), s.dedicatedMemorialCount(), TierGoals.compute(s));
     }
 
     /** Saved stats plus the wave C defence figures the town hall shows (not saved). */

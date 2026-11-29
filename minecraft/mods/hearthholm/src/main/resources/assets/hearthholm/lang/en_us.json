@@ -1676,5 +1676,20 @@
   "status.hearthholm.composting": "Composting seeds",
   "status.hearthholm.fertilizing": "Fertilizing crops",
   "gui.hearthholm.stealth.badge": "◈ Stealth",
-  "gui.hearthholm.stealth.tip": "Level 3+ ability: hostile mobs completely ignore this marksman, and players see them at 50% opacity"
+  "gui.hearthholm.stealth.tip": "Level 3+ ability: hostile mobs completely ignore this marksman, and players see them at 50% opacity",
+  "gui.hearthholm.tab.goals": "Goals",
+  "gui.hearthholm.goals.title": "To reach %s:",
+  "gui.hearthholm.goals.unlocks": "It will unlock:",
+  "gui.hearthholm.goals.max": "Highest tier reached: %s",
+  "gui.hearthholm.goals.max_tip": "Nothing left to unlock - keep the settlement safe and happy.",
+  "gui.hearthholm.goals.none": "No goals received from the server.",
+  "goal.hearthholm.renown": "Renown",
+  "goal.hearthholm.residents": "Residents (cap of the new tier)",
+  "goal.hearthholm.residents_tip": "Not required for growth: a higher tier only raises the resident cap.",
+  "goal.hearthholm.unlock.blueprints": "New blueprints: %s",
+  "goal.hearthholm.unlock.radius": "Territory radius: %s → %s blocks",
+  "goal.hearthholm.unlock.cap": "Resident cap: %s → %s",
+  "message.hearthholm.tier_next": "Next goal - %s: %s renown, a working town hall and warehouse.",
+  "message.hearthholm.tier_next_renown": "Next goal - %s: %s renown.",
+  "message.hearthholm.tier_max": "That is the highest tier: the settlement is a legend now."
 }

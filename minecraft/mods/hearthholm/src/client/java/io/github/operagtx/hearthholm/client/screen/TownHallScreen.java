@@ -8,6 +8,7 @@ import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.settlement.BuildingRecord;
 import io.github.operagtx.hearthholm.settlement.SettlerProfile;
+import io.github.operagtx.hearthholm.settlement.TierGoals;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -19,9 +20,12 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-/** The town hall: overview with next steps, residents, hiring, buildings, defense, owners, quests and chronicle. */
+/** The town hall: overview with next steps, tier goals, residents, hiring, buildings, defense, owners, quests and chronicle. */
 public final class TownHallScreen extends HhScreen {
-    private static final int OVERVIEW = 0, PEOPLE = 1, HIRE = 2, BUILDINGS = 3, DEFENSE = 4, OWNERS = 5, QUESTS = 6, CHRONICLE = 7;
+    private static final int OVERVIEW = 0, PEOPLE = 1, HIRE = 2, BUILDINGS = 3, DEFENSE = 4, OWNERS = 5, QUESTS = 6, CHRONICLE = 7, GOALS = 8;
+    /** Tab ids in display order (the numbers stay as they are: tests set {@code lastTab} by number); the label key is {@code gui.hearthholm.tab.<name>}. */
+    private static final int[] ORDER = {OVERVIEW, GOALS, PEOPLE, HIRE, BUILDINGS, DEFENSE, OWNERS, QUESTS, CHRONICLE};
+    private static final String[] NAMES = {"overview", "goals", "people", "hire", "buildings", "defense", "owners", "quests", "chronicle"};
     private static int lastTab = OVERVIEW;
     private Views.Settlement view;
     private int tab = lastTab;
@@ -60,9 +64,9 @@ public final class TownHallScreen extends HhScreen {
     @Override
     protected void init() {
         super.init();
-        String[] tabs = {"overview", "people", "hire", "buildings", "defense", "owners", "quests", "chronicle"};
+        String[] tabs = NAMES;
         int n = tabs.length;
-        int gap = 2;
+        int gap = 1;
         int avail = panelW - 16 - gap * (n - 1);
         int[] widths = new int[n];
         int sum = 0;
@@ -73,7 +77,7 @@ public final class TownHallScreen extends HhScreen {
         int extra = avail - sum;
         int tx = left + 8;
         for (int i = 0; i < n; i++) {
-            int t = i;
+            int t = ORDER[i];
             int share = extra / (n - i);
             extra -= share;
             int w = Math.max(24, widths[i] + share);
@@ -84,7 +88,7 @@ public final class TownHallScreen extends HhScreen {
                 if (t == OWNERS) send(Payloads.TownHallAction.OWNERS, 0, "");
                 rebuildWidgets();
             });
-            b.active = tab != i;
+            b.active = tab != t;
             tx += w + gap;
         }
         button(Component.literal("✎"), left + panelW - 26, top + 6, 18, 14, b -> {
@@ -219,6 +223,7 @@ public final class TownHallScreen extends HhScreen {
         if (inside(mx, my, left + 8, top + 18, panelW - 16, 9)) g.setTooltipForNextFrame(font, renown, mx, my);
         switch (tab) {
             case OVERVIEW -> overview(g);
+            case GOALS -> goals(g, mx, my);
             case PEOPLE -> people(g, mx, my);
             case HIRE -> hire(g, mx, my);
             case BUILDINGS -> buildings(g);
@@ -274,6 +279,72 @@ public final class TownHallScreen extends HhScreen {
 
             y += cardH + 6;
         }
+    }
+
+    /** Wave N1: what the settlement still needs for its next tier (rows from the server, the same rule the tier check uses). */
+    private void goals(GuiGraphicsExtractor g, int mx, int my) {
+        TierGoals.Goals gl = view.goals();
+        int x = left + 10, w = panelW - 20, y = top + 52, maxY = top + panelH - 8;
+        if (gl.maxTier()) {
+            text(g, Component.translatable("gui.hearthholm.goals.max", Component.translatable("tier.hearthholm." + view.tier())), x, y, GOOD);
+            y += 14;
+            y = wrapped(g, Component.translatable("gui.hearthholm.goals.max_tip"), x, y, w, DIM, 3, maxY);
+            return;
+        }
+        if (gl.rows().isEmpty()) {
+            text(g, Component.translatable("gui.hearthholm.goals.none"), x, y, DIM);
+            return;
+        }
+        text(g, Component.translatable("gui.hearthholm.goals.title", Component.translatable("tier.hearthholm." + view.nextTier())), x, y, TITLE);
+        y += 14;
+        for (TierGoals.Row r : gl.rows()) {
+            int color = r.info() ? DIM : r.done() ? GOOD : BAD;
+            String mark = r.info() ? "•" : r.done() ? "✔" : "✖";
+            String prog = r.bar() ? r.current() + "/" + r.required() : "";
+            int progW = font.width(prog);
+            int rowTop = y;
+            text(g, mark, x, y, color);
+            fitText(g, r.label(), x + 12, y, w - 12 - progW - 6, r.info() ? DIM : TEXT, mx, my);
+            if (r.bar()) text(g, prog, x + w - progW, y, color);
+            y += 11;
+            if (r.bar()) {
+                bar(g, x + 12, y, w - 12, 5, r.fraction(), r.info() ? 0xFF6E6250 : r.done() ? GOOD : 0xFFC9A04A);
+                y += 8;
+            }
+            if (!r.done() && !r.info() && !r.tip().getString().isEmpty())
+                y = wrapped(g, r.tip(), x + 12, y, w - 12, DIM, 2, maxY);
+            if (r.info() && inside(mx, my, x, rowTop, w, y - rowTop))
+                g.setTooltipForNextFrame(font, font.split(r.tip(), 220), mx, my);
+            y += 4;
+        }
+        if (!gl.unlocks().isEmpty() && y + 12 < maxY) {
+            y += 2;
+            text(g, Component.translatable("gui.hearthholm.goals.unlocks"), x, y, TITLE);
+            y += 12;
+            for (Component u : gl.unlocks()) {
+                if (y + 9 > maxY) break;
+                text(g, "•", x, y, WARN);
+                y = wrapped(g, u, x + 12, y, w - 12, TEXT, 2, maxY) + 1;
+            }
+        }
+    }
+
+    /** Word-wrapped text of at most {@code maxLines} lines (the last one gets an ellipsis when cut); returns the y below it. */
+    private int wrapped(GuiGraphicsExtractor g, Component c, int x, int y, int w, int color, int maxLines, int maxY) {
+        var lines = font.split(c, w);
+        int n = Math.min(lines.size(), maxLines);
+        for (int i = 0; i < n && y + 9 <= maxY; i++) {
+            if (i == n - 1 && lines.size() > n) {
+                // cut last line with an ellipsis: re-fit the plain text of the remaining words
+                StringBuilder sb = new StringBuilder();
+                lines.get(i).accept((idx, st, cp) -> { sb.appendCodePoint(cp); return true; });
+                g.text(font, fit(sb + "…", w), x, y, color, false);
+            } else {
+                g.text(font, lines.get(i), x, y, color, false);
+            }
+            y += 10;
+        }
+        return y;
     }
 
     private void line(GuiGraphicsExtractor g, String key, Object value, int x, int y, int color) {

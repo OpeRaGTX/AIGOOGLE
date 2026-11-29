@@ -138,6 +138,7 @@ public final class SettlementEvents {
                     io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_TIER,
                             Component.translatable("chronicle.hearthholm.tier_up", s.tier().label()), null);
                     SettlementService.notify(level, s, net.minecraft.network.chat.Component.translatable("message.hearthholm.tier_up", s.tier().label()).withStyle(net.minecraft.ChatFormatting.GOLD));
+                    SettlementService.notify(level, s, TierGoals.nextGoalLine(s).copy().withStyle(net.minecraft.ChatFormatting.YELLOW));   // wave N1: what to aim for next
                 }
             }
             Festival.tick(level, s);

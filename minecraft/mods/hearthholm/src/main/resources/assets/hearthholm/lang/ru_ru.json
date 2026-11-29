@@ -1676,5 +1676,20 @@
   "status.hearthholm.composting": "Загружает компостницу",
   "status.hearthholm.fertilizing": "Удобряет грядки",
   "gui.hearthholm.stealth.badge": "◈ Невидимость",
-  "gui.hearthholm.stealth.tip": "Способность 3+ уровня: враждебные мобы полностью не замечают стрелка, а игрок видит его полупрозрачным (50%)"
+  "gui.hearthholm.stealth.tip": "Способность 3+ уровня: враждебные мобы полностью не замечают стрелка, а игрок видит его полупрозрачным (50%)",
+  "gui.hearthholm.tab.goals": "Цели",
+  "gui.hearthholm.goals.title": "До уровня «%s»:",
+  "gui.hearthholm.goals.unlocks": "Откроется:",
+  "gui.hearthholm.goals.max": "Достигнут высший уровень: %s",
+  "gui.hearthholm.goals.max_tip": "Открывать больше нечего - берегите поселение и жителей.",
+  "gui.hearthholm.goals.none": "Сервер не прислал цели.",
+  "goal.hearthholm.renown": "Слава",
+  "goal.hearthholm.residents": "Жители (лимит нового уровня)",
+  "goal.hearthholm.residents_tip": "Для роста не обязательно: новый уровень лишь поднимает лимит жителей.",
+  "goal.hearthholm.unlock.blueprints": "Новые чертежи: %s",
+  "goal.hearthholm.unlock.radius": "Радиус территории: %s → %s блоков",
+  "goal.hearthholm.unlock.cap": "Лимит жителей: %s → %s",
+  "message.hearthholm.tier_next": "Следующая цель - «%s»: слава %s, рабочие ратуша и склад.",
+  "message.hearthholm.tier_next_renown": "Следующая цель - «%s»: слава %s.",
+  "message.hearthholm.tier_max": "Это высший уровень: поселение стало легендой."
 }

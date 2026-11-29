@@ -869,6 +869,23 @@ T.update({
  "option.hearthholm.animal.frog": ("Frog", "Лягушка"),
  "option.hearthholm.animal.camel": ("Camel", "Верблюд"),
  "option.hearthholm.animal.axolotl": ("Axolotl", "Аксолотль"),
+
+ # Wave N1: settlement tier goals in the town hall
+ "gui.hearthholm.tab.goals": ("Goals", "Цели"),
+ "gui.hearthholm.goals.title": ("To reach %s:", "До уровня «%s»:"),
+ "gui.hearthholm.goals.unlocks": ("It will unlock:", "Откроется:"),
+ "gui.hearthholm.goals.max": ("Highest tier reached: %s", "Достигнут высший уровень: %s"),
+ "gui.hearthholm.goals.max_tip": ("Nothing left to unlock - keep the settlement safe and happy.", "Открывать больше нечего - берегите поселение и жителей."),
+ "gui.hearthholm.goals.none": ("No goals received from the server.", "Сервер не прислал цели."),
+ "goal.hearthholm.renown": ("Renown", "Слава"),
+ "goal.hearthholm.residents": ("Residents (cap of the new tier)", "Жители (лимит нового уровня)"),
+ "goal.hearthholm.residents_tip": ("Not required for growth: a higher tier only raises the resident cap.", "Для роста не обязательно: новый уровень лишь поднимает лимит жителей."),
+ "goal.hearthholm.unlock.blueprints": ("New blueprints: %s", "Новые чертежи: %s"),
+ "goal.hearthholm.unlock.radius": ("Territory radius: %s → %s blocks", "Радиус территории: %s → %s блоков"),
+ "goal.hearthholm.unlock.cap": ("Resident cap: %s → %s", "Лимит жителей: %s → %s"),
+ "message.hearthholm.tier_next": ("Next goal - %s: %s renown, a working town hall and warehouse.", "Следующая цель - «%s»: слава %s, рабочие ратуша и склад."),
+ "message.hearthholm.tier_next_renown": ("Next goal - %s: %s renown.", "Следующая цель - «%s»: слава %s."),
+ "message.hearthholm.tier_max": ("That is the highest tier: the settlement is a legend now.", "Это высший уровень: поселение стало легендой."),
 })
 
 # speech bubbles

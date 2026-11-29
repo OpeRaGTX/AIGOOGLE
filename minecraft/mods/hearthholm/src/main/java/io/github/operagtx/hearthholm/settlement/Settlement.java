@@ -380,10 +380,15 @@ public final class Settlement {
 
     // ---- growth ---------------------------------------------------------------------------
 
+    /** The one growth rule (also explained row by row by {@link TierGoals}): enough renown and, from hamlet on, a valid town hall and warehouse. */
+    public boolean meetsTier(SettlementTier t) {
+        return renown >= t.renown() && (!t.needsBuildings() || (hallValid() && warehouseValid()));
+    }
+
     public SettlementTier tier() {
         SettlementTier best = SettlementTier.TIERS.getFirst();
         for (SettlementTier t : SettlementTier.TIERS) {
-            if (renown >= t.renown() && (!t.needsBuildings() || (hallValid() && warehouseValid()))) best = t;
+            if (meetsTier(t)) best = t;
         }
         return best;
     }

@@ -4,6 +4,7 @@ import io.github.operagtx.hearthholm.entity.MoodEntry;
 import io.github.operagtx.hearthholm.settlement.ChronicleEntry;
 import io.github.operagtx.hearthholm.settlement.FallenHero;
 import io.github.operagtx.hearthholm.settlement.SettlerProfile;
+import io.github.operagtx.hearthholm.settlement.TierGoals;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -52,7 +53,8 @@ public final class Views {
                              boolean hall, boolean warehouse, List<Resident> people, List<Building> buildings,
                              List<SettlerProfile> candidates, List<Component> hints, Map<String, Integer> stats,
                              int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests,
-                             List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount) {
+                             List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
+                             TierGoals.Goals goals) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settlement> CODEC = StreamCodec.of(Settlement::write, Settlement::read);
 
         static void write(RegistryFriendlyByteBuf b, Settlement v) {
@@ -101,6 +103,7 @@ public final class Views {
             for (ChronicleEntry c : v.chronicle) ChronicleEntry.STREAM_CODEC.encode(b, c);
             b.writeBoolean(v.heroMoraleActive);
             b.writeVarInt(v.memorialCount);
+            TierGoals.Goals.CODEC.encode(b, v.goals);   // wave N1, last so older readers simply stop before it
         }
 
         static Settlement read(RegistryFriendlyByteBuf b) {
@@ -134,9 +137,10 @@ public final class Views {
             for (int i = b.readVarInt(); i > 0; i--) chronicle.add(ChronicleEntry.STREAM_CODEC.decode(b));
             boolean heroMorale = b.readBoolean();
             int memCount = b.readVarInt();
+            TierGoals.Goals goals = b.isReadable() ? TierGoals.Goals.CODEC.decode(b) : TierGoals.Goals.NONE;
             return new Settlement(desk, name, tier, renown, next, nextTier, residents, cap, beds, free, food, cost, radius,
                     hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests,
-                    fallen, chronicle, heroMorale, memCount);
+                    fallen, chronicle, heroMorale, memCount, goals);
         }
     }
 
