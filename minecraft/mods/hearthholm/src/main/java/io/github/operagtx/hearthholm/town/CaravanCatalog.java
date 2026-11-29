@@ -18,49 +18,50 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
+import java.util.function.Supplier;
 
 /**
- * Scalable, data-driven catalog for the Hearthholm Caravan Trader.
+ * Data-driven catalog for the Hearthholm Caravan Trader and Fair street vendors.
  *
- * <p>Design goals:
+ * <p>Features:
  * <ul>
- *   <li><b>Fair, tiered selling economy</b>: easy-to-farm/mine items pay 1 mark per large batch
- *       (e.g., 32 cobble = 1 mark, 16 wheat = 1 mark), processed/mod goods pay fair mid prices
- *       (honey pie, mead, iron), and rare treasures pay high value (diamonds, emeralds, debris).</li>
- *   <li><b>Fresh rotating stock with per-item quantity limits</b>: each caravan visit shuffles
- *       saplings, seeds, interesting blocks/resources, vanilla &amp; Hearthholm foods, gear,
- *       a real enchanted book, a rare recruit, and a chance for 1 random collector's mob spawn egg
- *       priced at {@link Balance#PRICE_COLLECTOR_EGG} (100 marks).</li>
- *   <li><b>No blueprints</b>: blueprints are intentionally excluded from caravan offers.</li>
+ *   <li><b>Archetype specialization</b>: 60% of caravan offers (70% for fair vendors) come from the merchant's
+ *       {@link MerchantArchetype}, and 40% from general pools; offer counts scale with {@link Balance#CARAVAN_OFFERS_BY_TIER}.</li>
+ *   <li><b>Price variance</b>: regular offers vary by &plusmn;{@link Balance#CARAVAN_PRICE_VARIANCE_PERCENT}% per visit seed.</li>
+ *   <li><b>Livestock animals</b> ({@code kind = "animal"}): cows, sheep, pigs, chickens, and horses.</li>
+ *   <li><b>Rotating demand</b>: {@link Balance#CARAVAN_DEMAND_COUNT} settlement-producible goods pay +50% on sell.</li>
+ *   <li><b>No blueprints</b>: blueprints are never sold by the caravan or fair vendors.</li>
  * </ul>
  */
 public final class CaravanCatalog {
-    /**
-     * What the trader buys from the player / settlement:
-     * {@code batchSize} items yield {@code marksPerBatch} Hearth Marks; warehouse keeps {@code reserve}.
-     */
     public record SellRate(Item item, int batchSize, int marksPerBatch, int reserve) {}
 
     /**
-     * One offer sold by the caravan on this visit.
-     * {@code kind} is {@code "item"}, {@code "book"}, {@code "egg"}, or {@code "hire"}.
+     * One offer sold by the caravan or a fair vendor.
+     * {@code kind} is {@code "item"}, {@code "animal"}, {@code "book"}, {@code "egg"}, or {@code "hire"}.
      */
-    public record Offer(String kind, ItemStack stack, int price, int maxStock, String ref) {}
+    public record Offer(String kind, ItemStack stack, int price, int maxStock, String ref, int basePrice) {
+        public Offer(String kind, ItemStack stack, int price, int maxStock, String ref) {
+            this(kind, stack, price, maxStock, ref, price);
+        }
+    }
 
-    private record PoolEntry(Item item, int count, int price, int minStock, int maxStock) {}
+    public record PoolItem(String kind, Supplier<ItemStack> stack, int basePrice, int minStock, int maxStock, String ref) {
+        public PoolItem(Item item, int count, int basePrice, int minStock, int maxStock) {
+            this("item", () -> new ItemStack(item, count), basePrice, minStock, maxStock, "");
+        }
+    }
+
     private record BookEntry(ResourceKey<Enchantment> enchantment, int level) {}
 
     private CaravanCatalog() {}
 
-    // ---- 1. Honest, tiered sell rates (easy = 1 mark, crafted/mod = mid, rare = high) ----------------
+    // ---- 1. Tiered sell rates & rotating demand ---------------------------------------------------------
 
     public static List<SellRate> sellRates() {
         List<SellRate> list = new ArrayList<>();
-        // Tier 1: Bulk / easy-to-gather raw goods -> 1 mark per large batch
+        // Tier 1: Bulk raw goods -> 1 mark per large batch
         addSell(list, Items.COBBLESTONE, 32, 1, 64);
         addSell(list, Items.COBBLED_DEEPSLATE, 32, 1, 64);
         addSell(list, Items.SAND, 32, 1, 48);
@@ -142,7 +143,7 @@ public final class CaravanCatalog {
         addSell(list, Items.GLOWSTONE_DUST, 4, 3, 12);
         addSell(list, Items.ENDER_PEARL, 2, 4, 8);
 
-        // Tier 3: Rare & hard-to-get treasures -> high fair mark payouts (sold 1-by-1 for safety)
+        // Tier 3: Rare treasures (sold 1-by-1 for safety)
         addSell(list, Items.EMERALD, 1, 5, 0);
         addSell(list, Items.BLAZE_ROD, 1, 5, 0);
         addSell(list, Items.GHAST_TEAR, 1, 5, 0);
@@ -164,51 +165,165 @@ public final class CaravanCatalog {
         }
     }
 
-    // ---- 2. Rotating buy pools (shuffled every visit, limited stock, NO blueprints!) ----------------
+    /** Settlement-producible items eligible to become a visit's high-demand goods (+50% payout). */
+    public static List<Item> demandCandidates() {
+        List<Item> list = new ArrayList<>();
+        for (Item item : new Item[]{
+                Items.IRON_INGOT, Items.HONEYCOMB, Items.LEATHER, Items.WOOL.white(),
+                Items.COD, Items.SALMON, Items.OAK_LOG, Items.SPRUCE_LOG, Items.COAL, Items.COPPER_INGOT,
+                ModItems.food("cheese_wedge"), ModItems.food("smoked_fish"), ModItems.food("meat_pie"),
+                ModItems.food("mead"), ModItems.food("ale"),
+                Items.WHEAT, Items.CARROT, Items.POTATO, Items.BREAD, ModItems.food("honey_pie")
+        }) {
+            if (item != null && item != Items.AIR) list.add(item);
+        }
+        return list;
+    }
 
-    private static final List<PoolEntry> SAPLINGS_AND_SEEDS = List.of(
-            new PoolEntry(Items.CHERRY_SAPLING, 4, 5, 2, 4),
-            new PoolEntry(Items.MANGROVE_PROPAGULE, 4, 5, 2, 4),
-            new PoolEntry(Items.PALE_OAK_SAPLING, 4, 6, 2, 3),
-            new PoolEntry(Items.DARK_OAK_SAPLING, 4, 4, 2, 4),
-            new PoolEntry(Items.JUNGLE_SAPLING, 4, 4, 2, 4),
-            new PoolEntry(Items.ACACIA_SAPLING, 4, 4, 2, 4),
-            new PoolEntry(Items.FLOWERING_AZALEA, 4, 5, 2, 4),
-            new PoolEntry(Items.BAMBOO, 8, 4, 2, 4),
-            new PoolEntry(Items.MELON_SEEDS, 8, 3, 2, 4),
-            new PoolEntry(Items.PUMPKIN_SEEDS, 8, 3, 2, 4),
-            new PoolEntry(Items.BEETROOT_SEEDS, 16, 2, 2, 4),
-            new PoolEntry(Items.COCOA_BEANS, 8, 4, 2, 4),
-            new PoolEntry(Items.GLOW_BERRIES, 8, 4, 2, 4),
-            new PoolEntry(Items.SWEET_BERRIES, 8, 2, 2, 4),
-            new PoolEntry(Items.TORCHFLOWER_SEEDS, 2, 8, 1, 3),
-            new PoolEntry(Items.PITCHER_POD, 2, 8, 1, 3),
-            new PoolEntry(Items.LILY_PAD, 8, 3, 2, 4)
+    /** Deterministic set of {@link Balance#CARAVAN_DEMAND_COUNT} high-demand items for {@code caravanSeed}. */
+    public static Set<Item> demandedItems(int caravanSeed) {
+        List<Item> pool = demandCandidates();
+        if (pool.isEmpty() || Balance.CARAVAN_DEMAND_COUNT <= 0) return Set.of();
+        Collections.shuffle(pool, new Random(caravanSeed * 48271L + 104729L));
+        int count = Math.min(Balance.CARAVAN_DEMAND_COUNT, pool.size());
+        return Set.copyOf(pool.subList(0, count));
+    }
+
+    /** Final sell payout per batch after applying demand (+50%) and active fair (+20%) bonuses. */
+    public static int effectiveSellMarks(int baseMarks, boolean demanded, boolean fairActive) {
+        int mult = 100
+                + (demanded ? Balance.CARAVAN_DEMAND_BONUS_PERCENT : 0)
+                + (fairActive ? Balance.FAIR_SELL_BONUS_PERCENT : 0);
+        int out = Math.max(1, (baseMarks * mult + 50) / 100);
+        if (demanded && out <= baseMarks) out = baseMarks + 1;
+        return out;
+    }
+
+    // ---- 2. Specialized & general buy pools (NO blueprints!) --------------------------------------------
+
+    public static final List<PoolItem> SAPLINGS_AND_SEEDS = List.of(
+            new PoolItem(Items.CHERRY_SAPLING, 4, 5, 2, 4),
+            new PoolItem(Items.MANGROVE_PROPAGULE, 4, 5, 2, 4),
+            new PoolItem(Items.PALE_OAK_SAPLING, 4, 6, 2, 3),
+            new PoolItem(Items.DARK_OAK_SAPLING, 4, 4, 2, 4),
+            new PoolItem(Items.JUNGLE_SAPLING, 4, 4, 2, 4),
+            new PoolItem(Items.ACACIA_SAPLING, 4, 4, 2, 4),
+            new PoolItem(Items.FLOWERING_AZALEA, 4, 5, 2, 4),
+            new PoolItem(Items.BAMBOO, 8, 4, 2, 4),
+            new PoolItem(Items.MELON_SEEDS, 8, 3, 2, 4),
+            new PoolItem(Items.PUMPKIN_SEEDS, 8, 3, 2, 4),
+            new PoolItem(Items.BEETROOT_SEEDS, 16, 2, 2, 4),
+            new PoolItem(Items.COCOA_BEANS, 8, 4, 2, 4),
+            new PoolItem(Items.GLOW_BERRIES, 8, 4, 2, 4),
+            new PoolItem(Items.SWEET_BERRIES, 8, 2, 2, 4),
+            new PoolItem(Items.TORCHFLOWER_SEEDS, 2, 8, 1, 3),
+            new PoolItem(Items.PITCHER_POD, 2, 8, 1, 3),
+            new PoolItem(Items.LILY_PAD, 8, 3, 2, 4)
     );
 
-    private static final List<PoolEntry> BLOCKS_AND_RESOURCES = List.of(
-            new PoolEntry(Items.MOSS_BLOCK, 16, 4, 2, 4),
-            new PoolEntry(Items.CALCITE, 16, 4, 2, 4),
-            new PoolEntry(Items.TERRACOTTA, 16, 4, 2, 4),
-            new PoolEntry(Items.MUD_BRICKS, 16, 4, 2, 4),
-            new PoolEntry(Items.QUARTZ_BLOCK, 16, 8, 2, 4),
-            new PoolEntry(Items.PRISMARINE_BRICKS, 8, 7, 2, 4),
-            new PoolEntry(Items.SEA_LANTERN, 4, 10, 1, 3),
-            new PoolEntry(Items.AMETHYST_SHARD, 8, 6, 2, 4),
-            new PoolEntry(Items.GILDED_BLACKSTONE, 8, 12, 1, 3),
-            new PoolEntry(Items.GLOWSTONE, 8, 8, 2, 3),
-            new PoolEntry(Items.HONEY_BLOCK, 4, 8, 1, 3),
-            new PoolEntry(Items.SLIME_BALL, 4, 10, 1, 3),
-            new PoolEntry(Items.OBSIDIAN, 4, 10, 1, 3),
-            new PoolEntry(Items.ENDER_PEARL, 2, 10, 1, 3),
-            new PoolEntry(Items.BLAZE_POWDER, 3, 12, 1, 2),
-            new PoolEntry(Items.LANTERN, 8, 5, 2, 4),
-            new PoolEntry(Items.BOOKSHELF, 4, 9, 1, 3),
-            new PoolEntry(Items.RAW_COPPER_BLOCK, 4, 6, 2, 4)
+    public static final List<PoolItem> LIVESTOCK_ANIMALS = List.of(
+            new PoolItem("animal", () -> new ItemStack(Items.CHICKEN_SPAWN_EGG), 8, 1, 3, "chicken"),
+            new PoolItem("animal", () -> new ItemStack(Items.PIG_SPAWN_EGG), 12, 1, 2, "pig"),
+            new PoolItem("animal", () -> new ItemStack(Items.SHEEP_SPAWN_EGG), 14, 1, 2, "sheep"),
+            new PoolItem("animal", () -> new ItemStack(Items.COW_SPAWN_EGG), 16, 1, 2, "cow"),
+            new PoolItem("animal", () -> new ItemStack(Items.HORSE_SPAWN_EGG), 38, 1, 1, "horse")
     );
 
-    private static List<PoolEntry> foodAndModPool() {
-        List<PoolEntry> list = new ArrayList<>();
+    public static final List<PoolItem> HORSE_TACK = List.of(
+            new PoolItem(Items.SADDLE, 1, 14, 1, 2),
+            new PoolItem(Items.LEATHER_HORSE_ARMOR, 1, 12, 1, 2),
+            new PoolItem(Items.COPPER_HORSE_ARMOR, 1, 15, 1, 2),
+            new PoolItem(Items.IRON_HORSE_ARMOR, 1, 20, 1, 2),
+            new PoolItem(Items.LEAD, 4, 4, 2, 3),
+            new PoolItem(Items.HAY_BLOCK, 8, 4, 2, 4)
+    );
+
+    public static final List<PoolItem> BLOCKS_AND_RESOURCES = List.of(
+            new PoolItem(Items.MOSS_BLOCK, 16, 4, 2, 4),
+            new PoolItem(Items.CALCITE, 16, 4, 2, 4),
+            new PoolItem(Items.TERRACOTTA, 16, 4, 2, 4),
+            new PoolItem(Items.MUD_BRICKS, 16, 4, 2, 4),
+            new PoolItem(Items.STONE_BRICKS, 16, 4, 2, 4),
+            new PoolItem(Items.DEEPSLATE_BRICKS, 16, 5, 2, 4),
+            new PoolItem(Items.QUARTZ_BLOCK, 16, 8, 2, 4),
+            new PoolItem(Items.PRISMARINE_BRICKS, 8, 7, 2, 4),
+            new PoolItem(Items.GLOWSTONE, 8, 8, 2, 3),
+            new PoolItem(Items.HONEY_BLOCK, 4, 8, 1, 3),
+            new PoolItem(Items.OBSIDIAN, 4, 10, 1, 3),
+            new PoolItem(Items.LANTERN, 8, 5, 2, 4),
+            new PoolItem(Items.BOOKSHELF, 4, 9, 1, 3),
+            new PoolItem(Items.RAW_COPPER_BLOCK, 4, 6, 2, 4)
+    );
+
+    public static final List<PoolItem> DECOR_AND_DYES = List.of(
+            new PoolItem(Items.DYED_TERRACOTTA.white(), 16, 5, 2, 4),
+            new PoolItem(Items.DYED_TERRACOTTA.red(), 16, 5, 2, 4),
+            new PoolItem(Items.DYED_TERRACOTTA.cyan(), 16, 5, 2, 4),
+            new PoolItem(Items.STAINED_GLASS.white(), 16, 5, 2, 4),
+            new PoolItem(Items.STAINED_GLASS.lightBlue(), 16, 5, 2, 4),
+            new PoolItem(Items.STAINED_GLASS.yellow(), 16, 5, 2, 4),
+            new PoolItem(Items.CONCRETE_POWDER.white(), 16, 5, 2, 4),
+            new PoolItem(Items.CONCRETE_POWDER.red(), 16, 5, 2, 4),
+            new PoolItem(Items.CONCRETE_POWDER.lightBlue(), 16, 5, 2, 4),
+            new PoolItem(Items.DYE.red(), 8, 3, 2, 4),
+            new PoolItem(Items.DYE.blue(), 8, 3, 2, 4),
+            new PoolItem(Items.DYE.yellow(), 8, 3, 2, 4),
+            new PoolItem(Items.DYE.cyan(), 8, 3, 2, 4),
+            new PoolItem(Items.DYE.purple(), 8, 3, 2, 4),
+            new PoolItem(Items.FLOWER_POT, 4, 4, 2, 4),
+            new PoolItem(Items.PAINTING, 2, 4, 1, 3),
+            new PoolItem(Items.ITEM_FRAME, 4, 4, 1, 3),
+            new PoolItem(Items.CANDLE, 8, 4, 2, 4)
+    );
+
+    public static final List<PoolItem> ARMORER_GEAR = List.of(
+            new PoolItem(Items.IRON_SWORD, 1, 9, 1, 2),
+            new PoolItem(Items.IRON_AXE, 1, 9, 1, 2),
+            new PoolItem(Items.IRON_HELMET, 1, 11, 1, 2),
+            new PoolItem(Items.IRON_CHESTPLATE, 1, 16, 1, 2),
+            new PoolItem(Items.IRON_LEGGINGS, 1, 14, 1, 2),
+            new PoolItem(Items.IRON_BOOTS, 1, 10, 1, 2),
+            new PoolItem(Items.SHIELD, 1, 7, 1, 3),
+            new PoolItem(Items.BOW, 1, 8, 1, 2),
+            new PoolItem(Items.CROSSBOW, 1, 10, 1, 2),
+            new PoolItem(Items.ARROW, 32, 6, 2, 4),
+            new PoolItem(Items.SPECTRAL_ARROW, 16, 9, 1, 3),
+            new PoolItem(Items.SADDLE, 1, 14, 1, 2),
+            new PoolItem(Items.IRON_HORSE_ARMOR, 1, 18, 1, 2),
+            new PoolItem(Items.LEATHER_HORSE_ARMOR, 1, 12, 1, 2)
+    );
+
+    /** At most 1 expensive diamond piece may appear per Armorer visit. */
+    public static final List<PoolItem> ARMORER_DIAMOND = List.of(
+            new PoolItem(Items.DIAMOND_SWORD, 1, 34, 1, 1),
+            new PoolItem(Items.DIAMOND_CHESTPLATE, 1, 44, 1, 1),
+            new PoolItem(Items.DIAMOND_HELMET, 1, 32, 1, 1),
+            new PoolItem(Items.DIAMOND_PICKAXE, 1, 34, 1, 1)
+    );
+
+    /** Safe rare curiosities (never echo shards, mob heads, or boss eggs). */
+    public static final List<PoolItem> CURIOSITY_RARES = List.of(
+            new PoolItem(Items.AMETHYST_SHARD, 8, 6, 2, 4),
+            new PoolItem(Items.AMETHYST_BLOCK, 4, 12, 1, 3),
+            new PoolItem(Items.PRISMARINE_SHARD, 8, 6, 2, 4),
+            new PoolItem(Items.PRISMARINE_CRYSTALS, 8, 7, 2, 4),
+            new PoolItem(Items.SEA_LANTERN, 4, 10, 1, 3),
+            new PoolItem(Items.GLOW_BERRIES, 8, 4, 2, 4),
+            new PoolItem(Items.GLOW_INK_SAC, 6, 7, 1, 3),
+            new PoolItem(Items.SPYGLASS, 1, 9, 1, 2),
+            new PoolItem(Items.NAME_TAG, 2, 10, 1, 2),
+            new PoolItem(Items.BUNDLE, 1, 6, 1, 2),
+            new PoolItem(Items.SLIME_BALL, 4, 10, 1, 3),
+            new PoolItem(Items.ENDER_PEARL, 2, 10, 1, 3),
+            new PoolItem(Items.BLAZE_POWDER, 3, 12, 1, 2),
+            new PoolItem(Items.MUSIC_DISC_13, 1, 22, 1, 1),
+            new PoolItem(Items.MUSIC_DISC_CAT, 1, 22, 1, 1),
+            new PoolItem(Items.MUSIC_DISC_BLOCKS, 1, 24, 1, 1),
+            new PoolItem(Items.MUSIC_DISC_CHIRP, 1, 24, 1, 1)
+    );
+
+    public static List<PoolItem> foodAndModPool() {
+        List<PoolItem> list = new ArrayList<>();
         addPool(list, ModItems.food("honey_pie"), 4, 6, 2, 4);
         addPool(list, ModItems.food("meat_pie"), 4, 6, 2, 4);
         addPool(list, ModItems.food("mead"), 3, 7, 2, 3);
@@ -218,7 +333,15 @@ public final class CaravanCatalog {
         addPool(list, ModItems.HEALING_SALVE, 3, 9, 1, 3);
         addPool(list, ModItems.food("cheese_wedge"), 6, 4, 2, 4);
         addPool(list, ModItems.food("smoked_fish"), 6, 4, 2, 4);
+        addPool(list, ModItems.food("fried_fish"), 6, 4, 2, 4);
+        addPool(list, ModItems.food("fish_pie"), 4, 6, 2, 4);
+        addPool(list, ModItems.food("berry_pie"), 4, 5, 2, 4);
+        addPool(list, ModItems.food("apple_pie"), 4, 5, 2, 4);
         addPool(list, ModItems.food("honey_bun"), 4, 4, 2, 4);
+        addPool(list, ModItems.food("sausage"), 6, 5, 2, 4);
+        addPool(list, ModItems.food("rye_loaf"), 6, 4, 2, 4);
+        addPool(list, ModItems.food("porridge"), 6, 4, 2, 4);
+        addPool(list, ModItems.food("roast_vegetables"), 6, 4, 2, 4);
         addPool(list, Items.GOLDEN_CARROT, 8, 7, 2, 4);
         addPool(list, Items.GOLDEN_APPLE, 1, 14, 1, 2);
         addPool(list, Items.CAKE, 1, 4, 1, 3);
@@ -227,26 +350,17 @@ public final class CaravanCatalog {
         return list;
     }
 
-    private static void addPool(List<PoolEntry> list, @Nullable Item item, int count, int price, int minS, int maxS) {
-        if (item != null && item != Items.AIR) list.add(new PoolEntry(item, count, price, minS, maxS));
+    public static List<PoolItem> grocerPool() {
+        List<PoolItem> list = new ArrayList<>(foodAndModPool());
+        addPool(list, Items.COCOA_BEANS, 8, 4, 2, 4);
+        addPool(list, Items.SUGAR, 16, 3, 2, 4);
+        addPool(list, Items.HONEY_BOTTLE, 4, 6, 2, 4);
+        return list;
     }
 
-    private static final List<PoolEntry> GEAR_AND_TOOLS = List.of(
-            new PoolEntry(Items.SADDLE, 1, 14, 1, 2),
-            new PoolEntry(Items.IRON_HORSE_ARMOR, 1, 18, 1, 2),
-            new PoolEntry(Items.GOLDEN_HORSE_ARMOR, 1, 24, 1, 1),
-            new PoolEntry(Items.DIAMOND_HORSE_ARMOR, 1, 40, 1, 1),
-            new PoolEntry(Items.NAME_TAG, 2, 10, 1, 2),
-            new PoolEntry(Items.LEAD, 4, 4, 2, 3),
-            new PoolEntry(Items.SPYGLASS, 1, 9, 1, 2),
-            new PoolEntry(Items.CROSSBOW, 1, 10, 1, 2),
-            new PoolEntry(Items.SHIELD, 1, 7, 1, 2),
-            new PoolEntry(Items.BUNDLE, 1, 6, 1, 2),
-            new PoolEntry(Items.IRON_PICKAXE, 1, 8, 1, 2),
-            new PoolEntry(Items.IRON_SWORD, 1, 8, 1, 2),
-            new PoolEntry(Items.DIAMOND_PICKAXE, 1, 32, 1, 1),
-            new PoolEntry(Items.DIAMOND_SWORD, 1, 28, 1, 1)
-    );
+    private static void addPool(List<PoolItem> list, @Nullable Item item, int count, int basePrice, int minS, int maxS) {
+        if (item != null && item != Items.AIR) list.add(new PoolItem(item, count, basePrice, minS, maxS));
+    }
 
     private static final List<BookEntry> ENCHANTED_BOOKS = List.of(
             new BookEntry(Enchantments.SHARPNESS, 3),
@@ -273,46 +387,154 @@ public final class CaravanCatalog {
             Items.ALLAY_SPAWN_EGG, Items.SNIFFER_SPAWN_EGG
     );
 
-    /** Generates a fresh, seed-deterministic rotating assortment for one caravan visit (NO blueprints). */
+    private static List<PoolItem> archetypePool(MerchantArchetype arch) {
+        return switch (arch) {
+            case FARMER -> {
+                List<PoolItem> list = new ArrayList<>(SAPLINGS_AND_SEEDS);
+                list.addAll(LIVESTOCK_ANIMALS);
+                list.addAll(HORSE_TACK);
+                yield list;
+            }
+            case BUILDER -> {
+                List<PoolItem> list = new ArrayList<>(BLOCKS_AND_RESOURCES);
+                list.addAll(DECOR_AND_DYES);
+                yield list;
+            }
+            case ARMORER -> ARMORER_GEAR;
+            case CURIOSITY -> CURIOSITY_RARES;
+            case GROCER -> grocerPool();
+        };
+    }
+
+    private static List<PoolItem> generalPool() {
+        List<PoolItem> list = new ArrayList<>();
+        list.addAll(SAPLINGS_AND_SEEDS);
+        list.addAll(BLOCKS_AND_RESOURCES);
+        list.addAll(foodAndModPool());
+        list.addAll(HORSE_TACK);
+        list.addAll(DECOR_AND_DYES);
+        return list;
+    }
+
+    /** Applies &plusmn;{@link Balance#CARAVAN_PRICE_VARIANCE_PERCENT}% variance to {@code basePrice} (minimum 1 mark). */
+    public static int applyVariance(int basePrice, Random r) {
+        int v = Math.max(0, Math.min(50, Balance.CARAVAN_PRICE_VARIANCE_PERCENT));
+        int pct = v == 0 ? 100 : (100 - v) + r.nextInt(2 * v + 1);
+        return Math.max(1, (basePrice * pct + 50) / 100);
+    }
+
+    /** Generates a fresh, tier-scaled, archetype-weighted rotating assortment for the main caravan (NO blueprints). */
     public static List<Offer> generateOffers(@Nullable ServerLevel level, Settlement s) {
+        int[] tiers = Balance.CARAVAN_OFFERS_BY_TIER;
+        int tierIdx = Math.max(0, Math.min(tiers.length - 1, s.tier().index()));
+        int targetTotal = tiers[tierIdx];
+        if (targetTotal <= 0) return List.of();
+
         Random r = new Random(s.civic.caravanSeed * 31L + 7919L);
-        List<Offer> out = new ArrayList<>();
+        boolean hasEgg = s.civic.caravanSeed == 100100 || r.nextInt(100) < 45;
+        int specialCount = Math.min(targetTotal, hasEgg ? 3 : 2);
+        int poolSlots = Math.max(0, targetTotal - specialCount);
+        int archSlots = Math.round(poolSlots * 0.6f);
+        int genSlots = poolSlots - archSlots;
 
-        // 2 shuffled saplings/seeds
-        addDistinct(out, SAPLINGS_AND_SEEDS, 2, r);
-        // 2 shuffled building blocks / resources
-        addDistinct(out, BLOCKS_AND_RESOURCES, 2, r);
-        // 2 shuffled foods / mod delicacies
-        addDistinct(out, foodAndModPool(), 2, r);
-        // 1-2 shuffled gear / utility items
-        addDistinct(out, GEAR_AND_TOOLS, r.nextBoolean() ? 2 : 1, r);
+        MerchantArchetype arch = MerchantArchetype.current(s);
+        List<Offer> out = new ArrayList<>(targetTotal);
+        Set<String> seen = new HashSet<>();
 
-        // 1 real enchanted book (50 marks, stock = 1)
-        BookEntry bk = ENCHANTED_BOOKS.get(r.nextInt(ENCHANTED_BOOKS.size()));
-        ItemStack bookStack = makeEnchantedBook(level, bk.enchantment(), bk.level());
-        out.add(new Offer("book", bookStack, Balance.PRICE_ENCHANTED_BOOK, 1, bk.enchantment().identifier().getPath() + "_" + bk.level()));
-
-        // Rare legendary recruit candidate (stock = 1)
-        out.add(new Offer("hire", new ItemStack(Items.NAME_TAG), Balance.PRICE_RARE_HIRE, 1, ""));
-
-        // Collector's rare spawn egg (45% chance per caravan, 100 marks, stock = 1)
-        // Special seed convention: if caravanSeed == 100100 (or r.nextInt(100) < 45), collector egg appears!
-        if (s.civic.caravanSeed == 100100 || r.nextInt(100) < 45) {
-            Item egg = COLLECTOR_SPAWN_EGGS.get(r.nextInt(COLLECTOR_SPAWN_EGGS.size()));
-            out.add(new Offer("egg", new ItemStack(egg, 1), Balance.PRICE_COLLECTOR_EGG, 1, "collector_egg"));
+        if (arch == MerchantArchetype.FARMER && archSlots > 0) {
+            List<PoolItem> animals = new ArrayList<>(LIVESTOCK_ANIMALS);
+            Collections.shuffle(animals, r);
+            addFromPool(out, seen, animals, 1, r);
+        }
+        if (arch == MerchantArchetype.ARMORER && archSlots > 1 && r.nextInt(100) < 55) {
+            List<PoolItem> diamonds = new ArrayList<>(ARMORER_DIAMOND);
+            Collections.shuffle(diamonds, r);
+            addFromPool(out, seen, diamonds, 1, r);
         }
 
+        List<PoolItem> archList = new ArrayList<>(archetypePool(arch));
+        Collections.shuffle(archList, r);
+        int addedArch = out.size();
+        addFromPool(out, seen, archList, Math.max(0, archSlots - addedArch), r);
+
+        List<PoolItem> genList = new ArrayList<>(generalPool());
+        Collections.shuffle(genList, r);
+        int needGen = Math.max(0, poolSlots - out.size());
+        if (genSlots > needGen) needGen = genSlots;
+        addFromPool(out, seen, genList, Math.max(0, poolSlots - out.size()), r);
+
+        if (out.size() < poolSlots) {
+            addFromPool(out, seen, archList, poolSlots - out.size(), r);
+        }
+
+        // Special slots at the end: Enchanted Book (50m), Rare Recruit (30m), optional Collector Spawn Egg (100m)
+        if (out.size() < targetTotal) {
+            BookEntry bk = ENCHANTED_BOOKS.get(r.nextInt(ENCHANTED_BOOKS.size()));
+            ItemStack bookStack = makeEnchantedBook(level, bk.enchantment(), bk.level());
+            out.add(new Offer("book", bookStack, Balance.PRICE_ENCHANTED_BOOK, 1,
+                    bk.enchantment().identifier().getPath() + "_" + bk.level(), Balance.PRICE_ENCHANTED_BOOK));
+        }
+        if (out.size() < targetTotal) {
+            out.add(new Offer("hire", new ItemStack(Items.NAME_TAG), Balance.PRICE_RARE_HIRE, 1, "", Balance.PRICE_RARE_HIRE));
+        }
+        if (hasEgg && out.size() < targetTotal) {
+            Item egg = COLLECTOR_SPAWN_EGGS.get(r.nextInt(COLLECTOR_SPAWN_EGGS.size()));
+            out.add(new Offer("egg", new ItemStack(egg, 1), Balance.PRICE_COLLECTOR_EGG, 1, "collector_egg", Balance.PRICE_COLLECTOR_EGG));
+        }
         return out;
     }
 
-    private static void addDistinct(List<Offer> out, List<PoolEntry> pool, int count, Random r) {
-        List<PoolEntry> copy = new ArrayList<>(pool);
-        Collections.shuffle(copy, r);
-        int take = Math.min(count, copy.size());
-        for (int i = 0; i < take; i++) {
-            PoolEntry e = copy.get(i);
+    /** Generates 5-6 offers for a Fair street vendor using {@code arch} (70% archetype, 30% general). */
+    public static List<Offer> generateVendorOffers(@Nullable ServerLevel level, Settlement s, MerchantArchetype arch, int vendorIndex) {
+        Random r = new Random(s.fair.seed ^ ((vendorIndex + 1L) * 0x9E3779B97F4A7C15L));
+        int total = 5 + r.nextInt(2);
+        int archSlots = Math.round(total * 0.7f);
+        List<Offer> out = new ArrayList<>(total);
+        Set<String> seen = new HashSet<>();
+
+        if (arch == MerchantArchetype.FARMER) {
+            List<PoolItem> animals = new ArrayList<>(LIVESTOCK_ANIMALS);
+            Collections.shuffle(animals, r);
+            addFromPool(out, seen, animals, 1, r);
+        } else if (arch == MerchantArchetype.CURIOSITY && total >= 5) {
+            BookEntry bk = ENCHANTED_BOOKS.get(r.nextInt(ENCHANTED_BOOKS.size()));
+            ItemStack bookStack = makeEnchantedBook(level, bk.enchantment(), bk.level());
+            out.add(new Offer("book", bookStack, applyVariance(Balance.PRICE_ENCHANTED_BOOK, r), 1,
+                    bk.enchantment().identifier().getPath() + "_" + bk.level(), Balance.PRICE_ENCHANTED_BOOK));
+            seen.add("book");
+        } else if (arch == MerchantArchetype.ARMORER && r.nextInt(100) < 40) {
+            List<PoolItem> diamonds = new ArrayList<>(ARMORER_DIAMOND);
+            Collections.shuffle(diamonds, r);
+            addFromPool(out, seen, diamonds, 1, r);
+        }
+
+        List<PoolItem> archList = new ArrayList<>(archetypePool(arch));
+        Collections.shuffle(archList, r);
+        addFromPool(out, seen, archList, Math.max(0, archSlots - out.size()), r);
+
+        List<PoolItem> genList = new ArrayList<>(generalPool());
+        Collections.shuffle(genList, r);
+        addFromPool(out, seen, genList, Math.max(0, total - out.size()), r);
+
+        if (out.size() < total) {
+            addFromPool(out, seen, archList, total - out.size(), r);
+        }
+        return out;
+    }
+
+    private static void addFromPool(List<Offer> out, Set<String> seen, List<PoolItem> pool, int count, Random r) {
+        if (count <= 0) return;
+        int added = 0;
+        for (PoolItem e : pool) {
+            if (added >= count) break;
+            ItemStack st = e.stack().get();
+            if (st == null || st.isEmpty()) continue;
+            String key = e.kind() + ":" + (e.ref().isEmpty() ? st.getItem().toString() : e.ref());
+            if (!seen.add(key)) continue;
             int stock = e.minStock() + (e.maxStock() > e.minStock() ? r.nextInt(e.maxStock() - e.minStock() + 1) : 0);
-            out.add(new Offer("item", new ItemStack(e.item(), e.count()), e.price(), stock, ""));
+            int price = applyVariance(e.basePrice(), r);
+            out.add(new Offer(e.kind(), st, price, stock, e.ref(), e.basePrice()));
+            added++;
         }
     }
 
@@ -348,6 +570,8 @@ public final class CaravanCatalog {
     public static Component offerLabel(Offer o) {
         return switch (o.kind()) {
             case "hire" -> Component.translatable("trade.hearthholm.hire");
+            case "animal" -> Component.translatable("trade.hearthholm.animal." + o.ref())
+                    .withStyle(ChatFormatting.AQUA);
             case "egg" -> Component.translatable("trade.hearthholm.collector_egg", o.stack().getHoverName())
                     .withStyle(ChatFormatting.LIGHT_PURPLE);
             case "book" -> {

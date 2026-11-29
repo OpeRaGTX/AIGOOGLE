@@ -15,26 +15,33 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.equine.Horse;
 import net.minecraft.world.entity.animal.equine.TraderLlama;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 /**
- * The trader caravan: every {@link #PERIOD} in-game days (from hamlet on) a trader with a llama walks to the market,
- * stays a day, buys surplus &amp; player goods at fair tiered rates for Hearth Marks, and offers a freshly shuffled
- * limited-stock assortment (saplings, seeds, resources, blocks, mod &amp; vanilla foods, gear, enchanted books,
- * a rare recruit, and an occasional 100-mark collector's mob spawn egg — never blueprints).
+ * The trader caravan and Fair hub: every {@link #PERIOD} in-game days (from hamlet on) a specialized trader
+ * ({@link MerchantArchetype}) arrives at the market, buys surplus &amp; player goods (with +50% high-demand items
+ * and +20% during a {@link Fair}), and offers a tier-scaled assortment including livestock animals (never blueprints).
  */
 public final class Caravan {
     public static final int PERIOD = 7, STAY = 24000, TRADE_RANGE_SQR = 20 * 20;
@@ -43,7 +50,7 @@ public final class Caravan {
 
     // ---- offers & stock tracking ------------------------------------------------------------------------
 
-    /** The caravan's shuffled goods for this visit: stable across reloads until the next visit. */
+    /** Main caravan offers for this visit. */
     public static List<CaravanCatalog.Offer> offers(@Nullable ServerLevel level, Settlement s) {
         return CaravanCatalog.generateOffers(level, s);
     }
@@ -53,18 +60,37 @@ public final class Caravan {
         return CaravanCatalog.generateOffers(null, s);
     }
 
+    /** Offers for either the main caravan ({@code vendorIndex == -1}) or a Fair street vendor. */
+    public static List<CaravanCatalog.Offer> offersFor(@Nullable ServerLevel level, Settlement s, int vendorIndex) {
+        if (vendorIndex < 0) return offers(level, s);
+        MerchantArchetype arch = Fair.vendorArchetype(s, vendorIndex);
+        return CaravanCatalog.generateVendorOffers(level, s, arch, vendorIndex);
+    }
+
+    private static String stockKey(int vendorIndex, int index) {
+        return vendorIndex < 0 ? Integer.toString(index) : "v" + vendorIndex + ":" + index;
+    }
+
     public static int boughtCount(Settlement s, int index) {
-        int count = s.caravanBought.getOrDefault(Integer.toString(index), 0);
-        if (count == 0 && s.civic.soldOut.contains(index)) return 999; // backwards compatibility with old saves
+        return boughtCount(s, -1, index);
+    }
+
+    public static int boughtCount(Settlement s, int vendorIndex, int index) {
+        int count = s.caravanBought.getOrDefault(stockKey(vendorIndex, index), 0);
+        if (vendorIndex < 0 && count == 0 && s.civic.soldOut.contains(index)) return 999;
         return count;
     }
 
     public static int remainingStock(Settlement s, int index, CaravanCatalog.Offer o) {
-        return Math.max(0, o.maxStock() - boughtCount(s, index));
+        return remainingStock(s, -1, index, o);
     }
 
-    private static boolean soldOut(Settlement s, int index, CaravanCatalog.Offer o) {
-        return remainingStock(s, index, o) <= 0;
+    public static int remainingStock(Settlement s, int vendorIndex, int index, CaravanCatalog.Offer o) {
+        return Math.max(0, o.maxStock() - boughtCount(s, vendorIndex, index));
+    }
+
+    private static boolean soldOut(Settlement s, int vendorIndex, int index, CaravanCatalog.Offer o) {
+        return remainingStock(s, vendorIndex, index, o) <= 0;
     }
 
     /** Sellable items from the settlement warehouse surplus (above reserve). */
@@ -74,20 +100,28 @@ public final class Caravan {
 
     /**
      * Sellable items from BOTH warehouse surplus (above reserve) AND the trading player's inventory,
-     * so players can bring gems/drops/pies directly in their pockets or sell settlement surplus!
+     * applying high-demand (+50%) and active fair (+20%) bonuses, sorted with demanded items first.
      */
     public static List<Views.SellLine> sells(ServerLevel level, Settlement s, @Nullable ServerPlayer player) {
         List<Container> storage = Storage.resolve(level, s.storagePositions());
-        List<Views.SellLine> out = new ArrayList<>();
+        Set<Item> demanded = CaravanCatalog.demandedItems(s.civic.caravanSeed);
+        boolean fair = s.fairActive(level.getGameTime());
+        List<Views.SellLine> highDemand = new ArrayList<>();
+        List<Views.SellLine> normal = new ArrayList<>();
         for (CaravanCatalog.SellRate r : CaravanCatalog.sellRates()) {
             int whSpare = Math.max(0, Storage.count(storage, st -> st.is(r.item())) - r.reserve());
             int invCount = player != null ? countInPlayer(player, r.item()) : 0;
             int total = whSpare + invCount;
             if (total >= r.batchSize()) {
-                out.add(new Views.SellLine(new ItemStack(r.item()), total, r.batchSize(), r.marksPerBatch()));
+                boolean isDemanded = demanded.contains(r.item());
+                int marks = CaravanCatalog.effectiveSellMarks(r.marksPerBatch(), isDemanded, fair);
+                Views.SellLine line = new Views.SellLine(new ItemStack(r.item()), total, r.batchSize(), marks, isDemanded);
+                if (isDemanded) highDemand.add(line);
+                else normal.add(line);
             }
         }
-        return out;
+        highDemand.addAll(normal);
+        return highDemand;
     }
 
     public static int marks(ServerLevel level, Settlement s) {
@@ -126,18 +160,27 @@ public final class Caravan {
     }
 
     public static Views.Trade view(ServerLevel level, Settlement s, BlockPos pos) {
-        return view(level, s, pos, null);
+        return view(level, s, pos, null, -1);
     }
 
     public static Views.Trade view(ServerLevel level, Settlement s, BlockPos pos, @Nullable ServerPlayer player) {
+        return view(level, s, pos, player, -1);
+    }
+
+    public static Views.Trade view(ServerLevel level, Settlement s, BlockPos pos, @Nullable ServerPlayer player, int vendorIndex) {
         List<Views.TradeOffer> offers = new ArrayList<>();
-        List<CaravanCatalog.Offer> all = offers(level, s);
+        List<CaravanCatalog.Offer> all = offersFor(level, s, vendorIndex);
         for (int i = 0; i < all.size(); i++) {
             CaravanCatalog.Offer o = all.get(i);
-            int rem = remainingStock(s, i, o);
+            int rem = remainingStock(s, vendorIndex, i, o);
             offers.add(new Views.TradeOffer(o.stack(), o.price(), CaravanCatalog.offerLabel(o), rem, o.maxStock()));
         }
-        return new Views.Trade(pos, Component.translatable("entity.hearthholm.trader"), marks(level, s, player), offers, sells(level, s, player));
+        MerchantArchetype arch = vendorIndex < 0 ? MerchantArchetype.current(s) : Fair.vendorArchetype(s, vendorIndex);
+        Component title = vendorIndex < 0
+                ? Component.translatable("trade.hearthholm.caravan_title", arch.label())
+                : Component.translatable("trade.hearthholm.vendor_title", arch.label());
+        return new Views.Trade(pos, title, marks(level, s, player), offers, sells(level, s, player),
+                vendorIndex, s.fairActive(level.getGameTime()));
     }
 
     // ---- arrival and departure ---------------------------------------------------------------------------
@@ -157,6 +200,7 @@ public final class Caravan {
     public static void tick(ServerLevel level, Settlement s) {
         Civic c = s.civic;
         long now = level.getGameTime();
+        Fair.tick(level, s);
         if (c.caravanEnd > 0 && now >= c.caravanEnd) {
             depart(level, s);
             return;
@@ -172,16 +216,22 @@ public final class Caravan {
         if (day >= c.lastCaravan + PERIOD && tod >= 1000 && tod < 3000) arrive(level, s);
     }
 
-    /** The caravan comes (also called by tests). Returns the trader, or null when it could not be placed. */
+    /** The caravan arrives (also called by tests). Returns the main trader, or null when it could not be placed. */
     public static @Nullable TraderEntity arrive(ServerLevel level, Settlement s) {
         Civic c = s.civic;
+        if (s.fair.active) Fair.end(level, s);
         BlockPos spot = spot(level, s);
         BlockPos from = spawnPoint(level, spot);
         TraderEntity trader = ModEntities.TRADER.create(level, EntitySpawnReason.EVENT);
         if (trader == null) return null;
+        int seed = MerchantArchetype.consumeNextSeed(s, level.getRandom().nextInt());
+        MerchantArchetype arch = MerchantArchetype.chooseAndRecord(s, seed);
+
         trader.setPos(from.getX() + 0.5, from.getY(), from.getZ() + 0.5);
         trader.setCaravan(s.id, spot);
+        trader.setArchetype(arch.key());
         level.addFreshEntity(trader);
+
         TraderLlama llama = EntityTypes.TRADER_LLAMA.create(level, EntitySpawnReason.EVENT);
         if (llama != null) {
             llama.setPos(from.getX() + 1.5, from.getY(), from.getZ() + 0.5);
@@ -193,12 +243,18 @@ public final class Caravan {
         c.trader = trader.getUUID();
         c.lastCaravan = SettlementService.day(level);
         c.caravanEnd = level.getGameTime() + STAY;
-        c.caravanSeed = level.getRandom().nextInt();
+        c.caravanSeed = seed;
         c.soldOut.clear();
         s.caravanBought.clear();
         s.count("caravans", 1);
         Fx.caravan(level, spot);
-        SettlementService.notify(level, s, Component.translatable("message.hearthholm.caravan_arrived").withStyle(ChatFormatting.GOLD));
+
+        if (Fair.eligible(s)) {
+            Fair.start(level, s, arch);
+        } else {
+            SettlementService.notify(level, s, Component.translatable("message.hearthholm.caravan_arrived_type",
+                    arch.label()).withStyle(ChatFormatting.GOLD));
+        }
         SettlementService.manager(level).setDirty();
         return trader;
     }
@@ -214,10 +270,11 @@ public final class Caravan {
         return spot;
     }
 
-    /** The caravan packs up (end of the day, or a test). */
+    /** The caravan packs up (also ends any running Market Fair). */
     public static void depart(ServerLevel level, Settlement s) {
+        Fair.end(level, s);
         Civic c = s.civic;
-        for (java.util.UUID id : new java.util.UUID[]{c.trader, c.llama}) {
+        for (UUID id : new UUID[]{c.trader, c.llama}) {
             if (id == null) continue;
             Entity e = level.getEntity(id);
             if (e != null) {
@@ -251,34 +308,81 @@ public final class Caravan {
         ServerLevel level = player.level();
         Settlement s = SettlementService.manager(level).at(level.dimension(), pos);
         if (s == null) { SettlementService.say(player, "outside"); return; }
-        open(player, level, s, pos);
+        int vendorIdx = -1;
+        if (s.fairActive(level.getGameTime())) {
+            int stallIdx = s.fair.stalls.indexOf(pos);
+            if (stallIdx >= 0 && Fair.isVendorValid(level, s, stallIdx)) vendorIdx = stallIdx;
+        }
+        open(player, level, s, pos, vendorIdx);
     }
 
     public static void openFromTrader(ServerPlayer player, TraderEntity trader) {
         ServerLevel level = player.level();
-        for (Settlement s : SettlementService.manager(level).all()) {
-            if (trader.getUUID().equals(s.civic.trader)) { open(player, level, s, trader.blockPosition()); return; }
+        SettlementManager mgr = SettlementService.manager(level);
+        Settlement s = trader.settlementId() != null ? mgr.byId(trader.settlementId()) : null;
+        if (s == null) {
+            for (Settlement cand : mgr.all()) {
+                if (trader.getUUID().equals(cand.civic.trader) || cand.fair.vendors.contains(trader.getUUID())) {
+                    s = cand;
+                    break;
+                }
+            }
+        }
+        if (s == null) return;
+        if (trader.isFairVendor()) {
+            if (!Fair.isVendorValid(level, s, trader.vendorIndex())) return;
+            open(player, level, s, trader.blockPosition(), trader.vendorIndex());
+        } else if (trader.getUUID().equals(s.civic.trader)) {
+            open(player, level, s, trader.blockPosition(), -1);
         }
     }
 
-    private static void open(ServerPlayer player, ServerLevel level, Settlement s, BlockPos pos) {
+    private static void open(ServerPlayer player, ServerLevel level, Settlement s, BlockPos pos, int vendorIndex) {
         if (!SettlementService.canManage(player, s)) { SettlementService.say(player, "not_owner", s.ownerName); return; }
         if (!s.civic.caravanHere(level.getGameTime())) {
             long days = Math.max(0, s.civic.lastCaravan + PERIOD - SettlementService.day(level));
             SettlementService.say(player, "caravan_none", days);
             return;
         }
-        ServerPlayNetworking.send(player, new Payloads.OpenTrade(view(level, s, pos, player)));
+        ServerPlayNetworking.send(player, new Payloads.OpenTrade(view(level, s, pos, player, vendorIndex)));
     }
 
     public static void handle(ServerPlayer player, Payloads.TradeAction a) {
+        if (a.action() != Payloads.TradeAction.REFRESH
+                && a.action() != Payloads.TradeAction.BUY
+                && a.action() != Payloads.TradeAction.SELL) {
+            return;
+        }
         ServerLevel level = player.level();
-        if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(a.pos())) > TRADE_RANGE_SQR) return;
+        if (player.distanceToSqr(Vec3.atCenterOf(a.pos())) > TRADE_RANGE_SQR) return;
         Settlement s = SettlementService.manager(level).at(level.dimension(), a.pos());
         if (s == null || !SettlementService.canManage(player, s) || !s.civic.caravanHere(level.getGameTime())) return;
-        if (a.action() == Payloads.TradeAction.BUY) buy(player, level, s, a.index());
-        else if (a.action() == Payloads.TradeAction.SELL) sell(player, level, s, a.index());
-        ServerPlayNetworking.send(player, new Payloads.OpenTrade(view(level, s, a.pos(), player)));
+
+        int vendorIdx = a.vendorIndex();
+        if (vendorIdx < -1) return;
+        if (vendorIdx >= 0) {
+            if (!Fair.isVendorValid(level, s, vendorIdx)) return;
+            BlockPos stall = s.fair.stalls.get(vendorIdx);
+            Entity vendorEnt = level.getEntity(s.fair.vendors.get(vendorIdx));
+            boolean nearStall = player.distanceToSqr(Vec3.atCenterOf(stall)) <= TRADE_RANGE_SQR
+                    && a.pos().distSqr(stall) <= TRADE_RANGE_SQR;
+            boolean nearVendor = vendorEnt != null && player.distanceToSqr(vendorEnt) <= TRADE_RANGE_SQR
+                    && a.pos().distSqr(vendorEnt.blockPosition()) <= TRADE_RANGE_SQR;
+            if (!nearStall && !nearVendor) return;
+        } else {
+            Entity mainTrader = s.civic.trader != null ? level.getEntity(s.civic.trader) : null;
+            boolean validAnchor = s.civic.markets.contains(a.pos())
+                    || a.pos().distSqr(spot(level, s)) <= TRADE_RANGE_SQR
+                    || (mainTrader != null && a.pos().distSqr(mainTrader.blockPosition()) <= TRADE_RANGE_SQR);
+            if (!validAnchor) return;
+        }
+
+        if (a.action() == Payloads.TradeAction.BUY) {
+            buy(player, level, s, vendorIdx, a.index());
+        } else if (a.action() == Payloads.TradeAction.SELL) {
+            sell(player, level, s, a.index());
+        }
+        ServerPlayNetworking.send(player, new Payloads.OpenTrade(view(level, s, a.pos(), player, vendorIdx)));
     }
 
     private static void drop(ServerLevel level, Settlement s, ItemStack rest) {
@@ -299,12 +403,18 @@ public final class Caravan {
         drop(level, s, Storage.insert(storage, stack.copy()));
     }
 
-    /** Buys 1 unit of offer {@code index}; respects per-slot stock limit and spends marks from warehouse + player pockets. */
+    /** Buys 1 unit of offer {@code index} from the main caravan. */
     public static boolean buy(ServerPlayer player, ServerLevel level, Settlement s, int index) {
-        List<CaravanCatalog.Offer> all = offers(level, s);
+        return buy(player, level, s, -1, index);
+    }
+
+    /** Buys 1 unit of offer {@code index} from main caravan ({@code vendorIndex == -1}) or a Fair vendor. */
+    public static boolean buy(ServerPlayer player, ServerLevel level, Settlement s, int vendorIndex, int index) {
+        if (vendorIndex >= 0 && !Fair.isVendorValid(level, s, vendorIndex)) return false;
+        List<CaravanCatalog.Offer> all = offersFor(level, s, vendorIndex);
         if (index < 0 || index >= all.size()) return false;
         CaravanCatalog.Offer o = all.get(index);
-        if (soldOut(s, index, o)) { SettlementService.say(player, "trade_sold_out"); return false; }
+        if (soldOut(s, vendorIndex, index, o)) { SettlementService.say(player, "trade_sold_out"); return false; }
 
         List<Container> storage = Storage.resolve(level, s.storagePositions());
         if (marks(level, s, player) < o.price()) {
@@ -323,10 +433,10 @@ public final class Caravan {
             left -= takeFromPlayer(player, ModItems.HEARTH_MARK, left);
         }
 
-        // Increment per-slot purchase count
-        int nowBought = boughtCount(s, index) + 1;
-        s.caravanBought.put(Integer.toString(index), nowBought);
-        if (nowBought >= o.maxStock() && !s.civic.soldOut.contains(index)) {
+        String key = stockKey(vendorIndex, index);
+        int nowBought = boughtCount(s, vendorIndex, index) + 1;
+        s.caravanBought.put(key, nowBought);
+        if (vendorIndex < 0 && nowBought >= o.maxStock() && !s.civic.soldOut.contains(index)) {
             s.civic.soldOut.add(index);
         }
 
@@ -336,16 +446,72 @@ public final class Caravan {
                 s.candidates.add(0, p);
                 player.sendSystemMessage(Component.translatable("message.hearthholm.trade_hire", p.name()).withStyle(ChatFormatting.GREEN));
             }
-            case "egg", "book" -> {
-                // Rare collector eggs and enchanted books go directly into the player's inventory first!
-                giveOrStore(player, level, s, storage, o.stack(), true);
-            }
+            case "animal" -> spawnPurchasedAnimal(level, s, o.ref(), player);
+            case "egg", "book" -> giveOrStore(player, level, s, storage, o.stack(), true);
             default -> giveOrStore(player, level, s, storage, o.stack(), false);
         }
         s.count("caravan_bought", o.price());
         level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.8f, 1.2f);
         SettlementService.manager(level).setDirty();
         return true;
+    }
+
+    private static void spawnPurchasedAnimal(ServerLevel level, Settlement s, String ref, ServerPlayer player) {
+        EntityType<? extends Mob> type = switch (ref) {
+            case "cow" -> EntityTypes.COW;
+            case "sheep" -> EntityTypes.SHEEP;
+            case "pig" -> EntityTypes.PIG;
+            case "chicken" -> EntityTypes.CHICKEN;
+            case "horse" -> EntityTypes.HORSE;
+            default -> EntityTypes.COW;
+        };
+        BlockPos marketPos = spot(level, s);
+        BlockPos fence = findNearestFence(level, marketPos, 6);
+        BlockPos spawnPos = openAnimalSpot(level, fence != null ? fence : marketPos);
+        Mob mob = type.create(level, EntitySpawnReason.EVENT);
+        if (mob == null) return;
+        mob.snapTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
+        mob.setPersistenceRequired();
+        if (mob instanceof Horse horse) {
+            horse.setTamed(true);
+            horse.setOwner(player);
+        }
+        level.addFreshEntity(mob);
+        if (fence != null) {
+            LeashFenceKnotEntity knot = LeashFenceKnotEntity.getOrCreateKnot(level, fence);
+            mob.setLeashedTo(knot, true);
+        }
+        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, mob.getX(), mob.getY() + 0.8, mob.getZ(), 10, 0.4, 0.3, 0.4, 0.05);
+        player.sendSystemMessage(Component.translatable("message.hearthholm.trade_animal",
+                Component.translatable("trade.hearthholm.animal." + ref)).withStyle(ChatFormatting.GREEN));
+    }
+
+    private static @Nullable BlockPos findNearestFence(ServerLevel level, BlockPos center, int radius) {
+        BlockPos best = null;
+        double bestD = Double.MAX_VALUE;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-radius, -2, -radius), center.offset(radius, 2, radius))) {
+            if (!level.isLoaded(p) || !level.getBlockState(p).is(BlockTags.FENCES)) continue;
+            double d = p.distSqr(center);
+            if (d < bestD) {
+                bestD = d;
+                best = p.immutable();
+            }
+        }
+        return best;
+    }
+
+    private static BlockPos openAnimalSpot(ServerLevel level, BlockPos near) {
+        int[][] offsets = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}};
+        for (int[] o : offsets) {
+            BlockPos p = near.offset(o[0], 0, o[1]);
+            if (level.isLoaded(p)
+                    && level.getBlockState(p).getCollisionShape(level, p).isEmpty()
+                    && level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()
+                    && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) {
+                return p;
+            }
+        }
+        return near.above();
     }
 
     /**

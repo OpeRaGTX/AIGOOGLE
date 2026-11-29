@@ -26,10 +26,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.UUID;
 
-/** The caravan trader: walks to the market, stands there with his llama and trades when right-clicked. Leaves after a day. */
+/** The caravan trader (or a Fair street vendor): walks to the market stall, stands there and trades when right-clicked. */
 public class TraderEntity extends PathfinderMob {
     private @Nullable UUID settlementId;
     private @Nullable BlockPos market;
+    private int vendorIndex = -1;
+    private String archetypeKey = "";
 
     public TraderEntity(EntityType<? extends TraderEntity> type, Level level) {
         super(type, level);
@@ -43,9 +45,25 @@ public class TraderEntity extends PathfinderMob {
     public void setCaravan(UUID settlement, BlockPos market) {
         this.settlementId = settlement;
         this.market = market.immutable();
+        this.vendorIndex = -1;
     }
 
+    public void setFairVendor(UUID settlement, BlockPos stall, int vendorIndex, String archetypeKey) {
+        this.settlementId = settlement;
+        this.market = stall.immutable();
+        this.vendorIndex = vendorIndex;
+        this.archetypeKey = archetypeKey == null ? "" : archetypeKey;
+    }
+
+    public void setArchetype(String archetypeKey) {
+        this.archetypeKey = archetypeKey == null ? "" : archetypeKey;
+    }
+
+    public @Nullable UUID settlementId() { return settlementId; }
     public @Nullable BlockPos market() { return market; }
+    public int vendorIndex() { return vendorIndex; }
+    public boolean isFairVendor() { return vendorIndex >= 0; }
+    public String archetypeKey() { return archetypeKey; }
 
     @Override
     protected void registerGoals() {
@@ -72,7 +90,13 @@ public class TraderEntity extends PathfinderMob {
         super.aiStep();
         if (level() instanceof ServerLevel sl && tickCount % 100 == 50) {
             Settlement st = settlementId == null ? null : SettlementService.manager(sl).byId(settlementId);
-            if (st == null || !st.civic.caravanHere(sl.getGameTime()) || !getUUID().equals(st.civic.trader)) Caravan.discardWithLlama(sl, this);
+            if (vendorIndex >= 0) {
+                if (st == null || !st.fairActive(sl.getGameTime()) || !st.fair.vendors.contains(getUUID())) {
+                    discard();
+                }
+            } else if (st == null || !st.civic.caravanHere(sl.getGameTime()) || !getUUID().equals(st.civic.trader)) {
+                Caravan.discardWithLlama(sl, this);
+            }
         }
     }
 
@@ -81,6 +105,8 @@ public class TraderEntity extends PathfinderMob {
         super.addAdditionalSaveData(out);
         out.storeNullable("Settlement", UUIDUtil.CODEC, settlementId);
         out.storeNullable("Market", BlockPos.CODEC, market);
+        out.putInt("VendorIndex", vendorIndex);
+        out.putString("Archetype", archetypeKey);
     }
 
     @Override
@@ -88,6 +114,8 @@ public class TraderEntity extends PathfinderMob {
         super.readAdditionalSaveData(in);
         settlementId = in.read("Settlement", UUIDUtil.CODEC).orElse(null);
         market = in.read("Market", BlockPos.CODEC).orElse(null);
+        vendorIndex = in.getIntOr("VendorIndex", -1);
+        archetypeKey = in.getStringOr("Archetype", "");
     }
 
     private final class GoToMarketGoal extends Goal {

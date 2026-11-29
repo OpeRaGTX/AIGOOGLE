@@ -98,6 +98,13 @@ public final class Fx {
         l.sendParticles(ParticleTypes.HAPPY_VILLAGER, spot.getX() + 0.5, spot.getY() + 1.5, spot.getZ() + 0.5, 10, 1, 0.6, 1, 0.1);
     }
 
+    /** Wave N4: festive pennants / sparkles fluttering over an active Market Fair stall. */
+    public static void fairFlags(ServerLevel l, BlockPos stall) {
+        hit("fairFlags");
+        sparks(l, stall.getX() + 0.5, stall.getY() + 2.2, stall.getZ() + 0.5, 4, 0.55);
+        l.sendParticles(ParticleTypes.HAPPY_VILLAGER, stall.getX() + 0.5, stall.getY() + 1.9, stall.getZ() + 0.5, 2, 0.45, 0.2, 0.45, 0.05);
+    }
+
     /** A quest is finished or paid out. */
     public static void quest(ServerLevel l, BlockPos pos) {
         hit("quest");
