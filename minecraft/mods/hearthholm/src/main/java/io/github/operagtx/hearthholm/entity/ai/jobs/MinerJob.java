@@ -263,7 +263,7 @@ public final class MinerJob extends SiteJob {
         }
 
         // wave N3: a sword and armour from the storage for the cave mobs
-        Task gear = MinerGear.trip(this, s);
+        Task gear = pocketsFull() ? null : MinerGear.trip(this, s);   // full pockets: unloading comes first (a fetched sword would not even fit)
         if (gear != null) return surface(plan, gear, w);
 
         if (pocketsFull()) {
