@@ -57,10 +57,13 @@
  "trait_sturdy": 4,
  "trait_lucky": 4,
  "trait_night_owl": 4,
+ "need_flowers": 3,
  "trait_devoted": 4,
  "greet_devoted": 4,
  "request_hint": 4,
  "mentor_teach": 4,
  "mentor_learn": 4,
- "for_the_fallen": 4
+ "for_the_fallen": 4,
+ "memorial_visit_hero": 4,
+ "memorial_visit": 4
 }
