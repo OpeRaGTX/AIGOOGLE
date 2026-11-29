@@ -20,6 +20,7 @@
  "tavern": 6,
  "street": 4,
  "trader": 3,
+ "fair": 6,
  "miner_fight": 3,
  "miner_flee": 3,
  "need_pickaxe": 3,

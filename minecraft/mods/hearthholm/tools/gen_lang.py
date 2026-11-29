@@ -1374,6 +1374,39 @@ T.update({
  "message.hearthholm.desk_too_far": ("Too far from the old town hall: place the desk within %s blocks.", "Слишком далеко от старой ратуши: ставьте стол в пределах %s блоков."),
 })
 
+# Wave N4: merchant archetypes, demand, livestock purchases, and market fair
+T.update({
+ "merchant.hearthholm.farmer": ("Farmer", "Фермер"),
+ "merchant.hearthholm.builder": ("Builder", "Строитель"),
+ "merchant.hearthholm.armorer": ("Armorer", "Бронник"),
+ "merchant.hearthholm.curiosity": ("Curiosities", "Диковинки"),
+ "merchant.hearthholm.grocer": ("Grocer", "Бакалейщик"),
+ "trade.hearthholm.caravan_title": ("Caravan: %s", "Караван: %s"),
+ "trade.hearthholm.vendor_title": ("Fair Stall: %s", "Ярмарка: %s"),
+ "trade.hearthholm.animal.cow": ("Live Cow", "Корова (живая)"),
+ "trade.hearthholm.animal.sheep": ("Live Sheep", "Овца (живая)"),
+ "trade.hearthholm.animal.pig": ("Live Pig", "Свинья (живая)"),
+ "trade.hearthholm.animal.chicken": ("Live Chicken", "Курица (живая)"),
+ "trade.hearthholm.animal.horse": ("Tamed Horse", "Лошадь (ручная)"),
+ "message.hearthholm.trade_animal": ("Purchased %s — tied near the market!", "Куплено: %s — привязана у торговой лавки!"),
+ "message.hearthholm.caravan_arrived_type": ("The caravan (%s) has arrived at the market!", "Караван (%s) прибыл на рынок!"),
+ "message.hearthholm.fair_tomorrow": ("Tomorrow the caravan arrives — a Market Fair will open at the market stall!", "Завтра ярмарка у торговой лавки!"),
+ "message.hearthholm.fair_started": ("The Market Fair has begun (%s caravan + %s street stalls, +20%% sell prices)!", "В поселении открылась Ярмарка (%s + %s уличные лавки, +20%% к скупке)!"),
+ "message.hearthholm.fair_ended": ("The Market Fair has ended (+%s renown).", "Ярмарка завершилась (+%s славы)."),
+ "chronicle.hearthholm.fair_ended": ("A bustling Market Fair was held in the settlement (+%s renown).", "В поселении прошла весёлая ярмарка (+%s славы)."),
+ "thought.hearthholm.fair": ("Enjoyed the Market Fair (+4)", "Побывал на ярмарке (+4)"),
+ "status.hearthholm.fair": ("Visiting the fair", "Гуляет на ярмарке"),
+ "gui.hearthholm.trade_fair_badge": ("+%s%%", "+%s%%"),
+ "gui.hearthholm.trade_fair_tip": ("Market Fair bonus: +%s%% sell prices", "Бонус ярмарки: +%s%% к ценам скупки"),
+ "gui.hearthholm.trade_sell_demand_short": ("Demand %s→%sм (%s)", "Спрос %s→%sм (%s)"),
+ "gui.hearthholm.trade_rate_demand_full": ("%s · IN DEMAND (+50%%)! Available: %s · %s for %s Hearth Mark(s)", "%s · СПРОС (+50%%)! Доступно: %s шт · %s шт за %s Знак(ов)"),
+ "gui.hearthholm.caravan_box": ("Caravan & Fair", "Караван и Ярмарка"),
+ "gui.hearthholm.caravan_waiting": ("Caravan: in %s d. (%s)", "Караван: через %s дн. (%s)"),
+ "gui.hearthholm.caravan_here_mins": ("Caravan (%2$s): %1$s min left", "Караван (%2$s): ещё %1$s мин"),
+ "gui.hearthholm.fair_active_mins": ("Fair (%2$s): %1$s min left", "Ярмарка (%2$s): ещё %1$s мин"),
+ "gui.hearthholm.caravan_locked": ("Caravan unlocks at Hamlet tier", "Караван открывается с уровня «Хутор»"),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))

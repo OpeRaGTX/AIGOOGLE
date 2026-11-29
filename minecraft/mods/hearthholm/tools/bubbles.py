@@ -167,6 +167,14 @@ B = {
   ("The caravan has arrived!", "Караван прибыл!"),
   ("Let's see what the trader brought.", "Посмотрим, что привёз торговец."),
  ],
+ "fair": [
+  ("Such a lively market fair today!", "Какая сегодня шумная ярмарка!"),
+  ("Look at all these stalls and banners!", "Сколько лавок и ярких флажков!"),
+  ("I think I will treat myself to a pie.", "Пожалуй, куплю себе кусочек пирога."),
+  ("Everything smells like cinnamon and fresh bread!", "Пахнет корицей и свежей выпечкой!"),
+  ("Good prices at the fair in %1$s!", "Отличные цены на ярмарке в %1$s!"),
+  ("What a bustling crowd at the stalls!", "Как оживлённо у торговых рядов!"),
+ ],
 }
 
 B["miner_fight"] = [("Fighting back!", "Отбиваюсь!"), ("Not on my shift!", "Не в мою смену!"), ("Get out of my mine!", "Вон из моей шахты!")]

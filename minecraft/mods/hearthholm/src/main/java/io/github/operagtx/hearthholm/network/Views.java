@@ -274,14 +274,23 @@ public final class Views {
         public boolean soldOut() { return remaining <= 0; }
     }
 
-    /** A surplus the trader buys: item, total spare (warehouse + player), items per batch, marks paid per batch. */
-    public record SellLine(ItemStack stack, int spare, int batchSize, int marksPerBatch) {
+    /** A surplus the trader buys: item, total spare (warehouse + player), items per batch, marks paid per batch, and whether it is in high demand. */
+    public record SellLine(ItemStack stack, int spare, int batchSize, int marksPerBatch, boolean demanded) {
+        public SellLine(ItemStack stack, int spare, int batchSize, int marksPerBatch) {
+            this(stack, spare, batchSize, marksPerBatch, false);
+        }
+
         /** Legacy helper for 1-mark-per-N-items callers. */
         public int perMark() { return batchSize; }
     }
 
-    public record Trade(BlockPos pos, Component trader, int marks, List<TradeOffer> offers, List<SellLine> sells) {
+    public record Trade(BlockPos pos, Component trader, int marks, List<TradeOffer> offers, List<SellLine> sells,
+                        int vendorIndex, boolean fairActive) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Trade> CODEC = StreamCodec.of(Trade::write, Trade::read);
+
+        public Trade(BlockPos pos, Component trader, int marks, List<TradeOffer> offers, List<SellLine> sells) {
+            this(pos, trader, marks, offers, sells, -1, false);
+        }
 
         static void write(RegistryFriendlyByteBuf b, Trade v) {
             b.writeBlockPos(v.pos);
@@ -301,7 +310,10 @@ public final class Views {
                 b.writeVarInt(l.spare);
                 b.writeVarInt(l.batchSize);
                 b.writeVarInt(l.marksPerBatch);
+                b.writeBoolean(l.demanded);
             }
+            b.writeVarInt(v.vendorIndex);
+            b.writeBoolean(v.fairActive);
         }
 
         static Trade read(RegistryFriendlyByteBuf b) {
@@ -313,8 +325,10 @@ public final class Views {
                 offers.add(new TradeOffer(ItemStack.OPTIONAL_STREAM_CODEC.decode(b), b.readVarInt(), COMP.decode(b), b.readVarInt(), b.readVarInt()));
             List<SellLine> sells = new ArrayList<>();
             for (int i = b.readVarInt(); i > 0; i--)
-                sells.add(new SellLine(ItemStack.OPTIONAL_STREAM_CODEC.decode(b), b.readVarInt(), b.readVarInt(), b.readVarInt()));
-            return new Trade(pos, trader, marks, offers, sells);
+                sells.add(new SellLine(ItemStack.OPTIONAL_STREAM_CODEC.decode(b), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean()));
+            int vendorIdx = b.readVarInt();
+            boolean fair = b.readBoolean();
+            return new Trade(pos, trader, marks, offers, sells, vendorIdx, fair);
         }
     }
 

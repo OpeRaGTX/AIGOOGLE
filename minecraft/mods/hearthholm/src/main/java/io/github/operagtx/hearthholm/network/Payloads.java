@@ -120,15 +120,21 @@ public final class Payloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** Trade with the caravan at {@code pos} (market stall or trader): buy offer {@code index}, or sell spare item {@code index}. */
-    public record TradeAction(BlockPos pos, int action, int index) implements CustomPacketPayload {
+    /** Trade with the caravan or fair vendor at {@code pos} (market stall or trader): buy offer {@code index}, or sell spare item {@code index}. */
+    public record TradeAction(BlockPos pos, int action, int index, int vendorIndex) implements CustomPacketPayload {
         public static final int REFRESH = 0, BUY = 1, SELL = 2;
         public static final Type<TradeAction> TYPE = new Type<>(Hearthholm.id("trade_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TradeAction> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, TradeAction::pos,
                 ByteBufCodecs.VAR_INT, TradeAction::action,
                 ByteBufCodecs.VAR_INT, TradeAction::index,
+                ByteBufCodecs.VAR_INT, TradeAction::vendorIndex,
                 TradeAction::new);
+
+        public TradeAction(BlockPos pos, int action, int index) {
+            this(pos, action, index, -1);
+        }
+
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

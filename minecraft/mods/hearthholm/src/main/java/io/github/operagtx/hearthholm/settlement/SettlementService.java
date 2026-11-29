@@ -10,6 +10,8 @@ import io.github.operagtx.hearthholm.crafting.Mint;
 import io.github.operagtx.hearthholm.crafting.Workshop;
 import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.registry.ModSounds;
+import io.github.operagtx.hearthholm.town.Caravan;
+import io.github.operagtx.hearthholm.town.MerchantArchetype;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -333,6 +335,23 @@ public final class SettlementService {
         int guards = 0;
         for (ResidentRecord rr : s.residents) if (Professions.get(rr.profession).isCombat()) guards++;
         out.put("d.defenders", guards);
+
+        long now = level.getGameTime();
+        boolean fair = s.fairActive(now);
+        boolean here = s.civic.caravanHere(now);
+        int cState = fair ? 3 : here ? 2 : (s.tier().index() >= 1 ? 1 : 0);
+        out.put("c.state", cState);
+        if (fair) {
+            out.put("c.mins", (int) Math.max(1L, (s.fair.endTick - now + 1199L) / 1200L));
+            out.put("c.arch", MerchantArchetype.current(s).ordinal());
+        } else if (here) {
+            out.put("c.mins", (int) Math.max(1L, (s.civic.caravanEnd - now + 1199L) / 1200L));
+            out.put("c.arch", MerchantArchetype.current(s).ordinal());
+        } else {
+            long nextDay = s.civic.lastCaravan < 0 ? 0L : Math.max(0L, s.civic.lastCaravan + Caravan.PERIOD - day(level));
+            out.put("c.days", (int) nextDay);
+            out.put("c.arch", MerchantArchetype.previewNext(s).ordinal());
+        }
         return out;
     }
 

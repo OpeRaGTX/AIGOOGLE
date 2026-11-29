@@ -9,6 +9,7 @@ import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.settlement.BuildingRecord;
 import io.github.operagtx.hearthholm.settlement.SettlerProfile;
 import io.github.operagtx.hearthholm.settlement.TierGoals;
+import io.github.operagtx.hearthholm.town.MerchantArchetype;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -113,7 +114,7 @@ public final class TownHallScreen extends HhScreen {
                 mint.setTooltip(net.minecraft.client.gui.components.Tooltip.create(view.mintInfo()));
                 mint.active = view.warehouse();
                 Button fest = button(Component.translatable("gui.hearthholm.festival_start", view.festivalCost()),
-                        left + 178, top + 177, panelW - 188, 14, b -> send(Payloads.TownHallAction.FESTIVAL, 0, ""));
+                        left + 178, top + 179, panelW - 188, 14, b -> send(Payloads.TownHallAction.FESTIVAL, 0, ""));
                 fest.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.festival_tip")));
                 fest.active = view.festivalDays() >= 0 && view.food() >= view.festivalCost() && view.residents() > 0;
             }
@@ -222,7 +223,7 @@ public final class TownHallScreen extends HhScreen {
                 : Component.translatable("gui.hearthholm.renown", view.renown());
         if (inside(mx, my, left + 8, top + 18, panelW - 16, 9)) g.setTooltipForNextFrame(font, renown, mx, my);
         switch (tab) {
-            case OVERVIEW -> overview(g);
+            case OVERVIEW -> overview(g, mx, my);
             case GOALS -> goals(g, mx, my);
             case PEOPLE -> people(g, mx, my);
             case HIRE -> hire(g, mx, my);
@@ -352,7 +353,7 @@ public final class TownHallScreen extends HhScreen {
         g.text(font, Component.literal(String.valueOf(value)), x + 112, y, color, false);
     }
 
-    private void overview(GuiGraphicsExtractor g) {
+    private void overview(GuiGraphicsExtractor g, int mx, int my) {
         int x = left + 10, y = top + 52;
         line(g, "residents", view.residents() + " / " + view.cap(), x, y, TEXT);
         line(g, "beds", view.freeBeds() + " / " + view.beds(), x, y += 11, view.freeBeds() > 0 ? GOOD : WARN);
@@ -367,22 +368,46 @@ public final class TownHallScreen extends HhScreen {
             line(g, "stat." + k, view.stats().getOrDefault(k, 0), x, y += 10, TEXT);
         }
         int hx = left + 178, hy = top + 54, hw = panelW - 188;
-        inset(g, hx - 4, hy - 4, hw + 8, 100);
+        inset(g, hx - 4, hy - 4, hw + 8, 76);
         text(g, Component.translatable("gui.hearthholm.next_steps"), hx, hy, TITLE);
-        hy += 14;
+        hy += 13;
         if (view.hints().isEmpty()) text(g, Component.translatable("gui.hearthholm.all_good"), hx, hy, GOOD);
         for (Component hint : view.hints()) {
+            if (hy > top + 106) break;
             g.text(font, "•", hx, hy, WARN, false);
-            if (hy > top + 128) break;
-            hy += g.textWithWordWrap(font, hint, hx + 8, hy, hw - 8, TEXT) + 4;
+            hy += g.textWithWordWrap(font, hint, hx + 8, hy, hw - 8, TEXT) + 3;
         }
-        inset(g, hx - 4, top + 150, hw + 8, 46);
-        text(g, Component.translatable("gui.hearthholm.festival"), hx, top + 154, TITLE);
+
+        inset(g, hx - 4, top + 128, hw + 8, 22);
+        text(g, Component.translatable("gui.hearthholm.caravan_box"), hx, top + 130, TITLE);
+        int cState = view.stats().getOrDefault("c.state", 0);
+        int cArchOrd = view.stats().getOrDefault("c.arch", 0);
+        MerchantArchetype[] archs = MerchantArchetype.values();
+        Component archLbl = archs[Math.floorMod(cArchOrd, archs.length)].label();
+        Component caravanLine;
+        int cColor;
+        if (cState == 3) {
+            caravanLine = Component.translatable("gui.hearthholm.fair_active_mins", view.stats().getOrDefault("c.mins", 1), archLbl);
+            cColor = 0xFFFFD35A;
+        } else if (cState == 2) {
+            caravanLine = Component.translatable("gui.hearthholm.caravan_here_mins", view.stats().getOrDefault("c.mins", 1), archLbl);
+            cColor = GOOD;
+        } else if (cState == 1) {
+            caravanLine = Component.translatable("gui.hearthholm.caravan_waiting", view.stats().getOrDefault("c.days", 0), archLbl);
+            cColor = TEXT;
+        } else {
+            caravanLine = Component.translatable("gui.hearthholm.caravan_locked");
+            cColor = DIM;
+        }
+        fitText(g, caravanLine, hx, top + 140, hw, cColor, mx, my);
+
+        inset(g, hx - 4, top + 152, hw + 8, 46);
+        text(g, Component.translatable("gui.hearthholm.festival"), hx, top + 156, TITLE);
         Component fs = view.festivalDays() < 0 ? Component.translatable("gui.hearthholm.festival_active")
                 : view.festivalDays() == 0 ? Component.translatable("gui.hearthholm.festival_due", view.festivalCost())
                 : view.festivalDays() == 1 ? Component.translatable("gui.hearthholm.festival_day1")
                 : Component.translatable("gui.hearthholm.festival_days", view.festivalDays());
-        g.text(font, fs, hx, top + 165, view.festivalDays() < 0 ? GOOD : TEXT, false);
+        g.text(font, fs, hx, top + 167, view.festivalDays() < 0 ? GOOD : TEXT, false);
     }
 
     private int stat(String k) {
@@ -649,6 +674,7 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_WON -> GOOD;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_LOST -> BAD;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED -> 0xFFFF9A76;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR -> 0xFFFFD35A;
             default -> TITLE;
         };
     }
@@ -661,6 +687,7 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MEMORIAL -> "✦";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MENTORSHIP -> "★";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED -> "♥";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR -> "⚑";
             default -> "•";
         };
     }

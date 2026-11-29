@@ -32,6 +32,7 @@ public final class SettlerBrain {
                 new MedicActivity(settler),
                 new BarracksActivity(settler),
                 new FestivalActivity(settler),
+                new FairActivity(settler),
                 new TavernActivity(settler),
                 new ChatActivity(settler),
                 new MemorialVisitActivity(settler),

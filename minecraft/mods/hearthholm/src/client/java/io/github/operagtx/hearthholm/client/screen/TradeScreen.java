@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.client.screen;
 
+import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -11,17 +12,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Reworked Caravan Trade Screen:
+ * Caravan &amp; Fair Trade Screen:
  * <ul>
- *   <li>Left column: shuffled limited-stock offers (saplings, resources, blocks, mod foods, gear, enchanted books,
- *       rare recruit, occasional 100-mark collector's spawn egg) with live remaining stock counters and rich tooltips.</li>
- *   <li>Right column: expanded fair-economy sell list (warehouse surplus + player pockets), supporting both
- *       cheap bulk commodities (1 mark per large batch) and high-value gems/treasures (sold 1-by-1).</li>
- *   <li>Both columns scroll independently via mouse wheel or ▲/▼ buttons.</li>
+ *   <li>Left column: archetype-specialized, tier-scaled limited-stock offers with price variance,
+ *       remaining stock counters, livestock animals, enchanted books, rare recruit, and collector eggs.</li>
+ *   <li>Right column: warehouse + player sell list with high-demand items highlighted at the top (+50%)
+ *       and active Market Fair bonus (+20%).</li>
  * </ul>
  */
 public final class TradeScreen extends HhScreen {
-    private static final int ROWS = 7, ROW_H = 23;
+    private static final int ROWS = 7, ROW_H = 23, GOLD = 0xFFFFD35A;
     private Views.Trade view;
     private int buyScroll;
     private int sellScroll;
@@ -54,7 +54,7 @@ public final class TradeScreen extends HhScreen {
     }
 
     private void send(int action, int index) {
-        ClientPlayNetworking.send(new Payloads.TradeAction(view.pos(), action, index));
+        ClientPlayNetworking.send(new Payloads.TradeAction(view.pos(), action, index, view.vendorIndex()));
     }
 
     @Override
@@ -75,7 +75,7 @@ public final class TradeScreen extends HhScreen {
             b.active = !o.soldOut() && view.marks() >= o.price();
         }
 
-        // Left scroll arrows if more than ROWS offers
+        // Left scroll arrows
         if (view.offers().size() > ROWS) {
             Button up = button(Component.literal("▲"), left + 151, top + 22, 12, 13, b -> { buyScroll--; clampScrolls(); rebuildWidgets(); });
             up.active = buyScroll > 0;
@@ -95,7 +95,7 @@ public final class TradeScreen extends HhScreen {
                     x -> send(Payloads.TradeAction.SELL, idx));
         }
 
-        // Right scroll arrows if more than ROWS sell lines
+        // Right scroll arrows
         if (view.sells().size() > ROWS) {
             Button up = button(Component.literal("▲"), left + 334, top + 22, 12, 13, b -> { sellScroll--; clampScrolls(); rebuildWidgets(); });
             up.active = sellScroll > 0;
@@ -139,11 +139,26 @@ public final class TradeScreen extends HhScreen {
     private void content(GuiGraphicsExtractor g, int mx, int my) {
         int x = left + 8;
         int rx = left + 190;
-        text(g, view.trader(), x, top + 8, TITLE);
         Component marks = Component.translatable("gui.hearthholm.trade_marks", view.marks());
-        text(g, marks, left + panelW - 8 - font.width(marks), top + 8, WARN);
+        int marksX = left + panelW - 8 - font.width(marks);
+        text(g, marks, marksX, top + 8, WARN);
+        fitText(g, view.trader(), x, top + 8, Math.max(80, marksX - x - 6), TITLE, mx, my);
+
         text(g, Component.translatable("gui.hearthholm.trade_buy"), x, top + 25, DIM);
-        text(g, Component.translatable("gui.hearthholm.trade_sell"), rx, top + 25, DIM);
+        Component sellHdr = Component.translatable("gui.hearthholm.trade_sell");
+        text(g, sellHdr, rx, top + 25, DIM);
+        if (view.fairActive()) {
+            int bx = rx + font.width(sellHdr) + 5;
+            int maxBw = (view.sells().size() > ROWS ? left + 332 : left + panelW - 8) - bx;
+            Component badge = Component.translatable("gui.hearthholm.trade_fair_badge", Balance.FAIR_SELL_BONUS_PERCENT);
+            if (maxBw > 18) {
+                fitText(g, badge, bx, top + 25, maxBw, GOLD, mx, my);
+                if (inside(mx, my, bx, top + 23, Math.min(maxBw, font.width(badge)), 11)) {
+                    g.setTooltipForNextFrame(font,
+                            Component.translatable("gui.hearthholm.trade_fair_tip", Balance.FAIR_SELL_BONUS_PERCENT), mx, my);
+                }
+            }
+        }
         g.fill(left + 183, top + 22, left + 184, top + panelH - 28, TRIM_DARK);
 
         int y0 = top + 40;
@@ -186,13 +201,20 @@ public final class TradeScreen extends HhScreen {
             ItemStack st = l.stack();
             inset(g, rx - 1, y, 18, 18);
             g.item(st, rx, y + 1);
-            line(g, st.getHoverName(), rx + 21, y + 1, 100, TEXT);
-            Component rateTxt = Component.translatable("gui.hearthholm.trade_sell_rate_short", l.batchSize(), l.marksPerBatch(), l.spare());
-            line(g, rateTxt, rx + 21, y + 11, 100, DIM);
+
+            Component nameComp = l.demanded()
+                    ? Component.literal("★ ").append(st.getHoverName())
+                    : st.getHoverName();
+            line(g, nameComp, rx + 21, y + 1, 100, l.demanded() ? GOLD : TEXT);
+            Component rateTxt = l.demanded()
+                    ? Component.translatable("gui.hearthholm.trade_sell_demand_short", l.batchSize(), l.marksPerBatch(), l.spare())
+                    : Component.translatable("gui.hearthholm.trade_sell_rate_short", l.batchSize(), l.marksPerBatch(), l.spare());
+            line(g, rateTxt, rx + 21, y + 11, 100, l.demanded() ? GOLD : DIM);
             if (inside(mx, my, rx, y, 122, 19)) {
-                g.setTooltipForNextFrame(font,
-                        Component.translatable("gui.hearthholm.trade_rate_full", st.getHoverName(), l.spare(), l.batchSize(), l.marksPerBatch()),
-                        mx, my);
+                Component tip = l.demanded()
+                        ? Component.translatable("gui.hearthholm.trade_rate_demand_full", st.getHoverName(), l.spare(), l.batchSize(), l.marksPerBatch())
+                        : Component.translatable("gui.hearthholm.trade_rate_full", st.getHoverName(), l.spare(), l.batchSize(), l.marksPerBatch());
+                g.setTooltipForNextFrame(font, tip, mx, my);
             }
         }
 
