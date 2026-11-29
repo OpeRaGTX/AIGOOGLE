@@ -3,6 +3,7 @@ package io.github.operagtx.hearthholm.settlement;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.operagtx.hearthholm.core.Professions;
+import io.github.operagtx.hearthholm.social.FamilyData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
@@ -30,8 +31,9 @@ public final class ResidentRecord {
             Codec.INT.optionalFieldOf("level", 1).forGetter(r -> r.level),
             Codec.INT.optionalFieldOf("hp", 20).forGetter(r -> r.hp),
             Codec.INT.optionalFieldOf("maxhp", 20).forGetter(r -> r.maxHp),
-            Codec.BOOL.optionalFieldOf("has_request", false).forGetter(r -> r.hasRequest)
-    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest) -> {
+            Codec.BOOL.optionalFieldOf("has_request", false).forGetter(r -> r.hasRequest),
+            FamilyData.CODEC.optionalFieldOf("family", FamilyData.EMPTY).forGetter(r -> r.family)
+    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest, family) -> {
         ResidentRecord r = new ResidentRecord(uuid, profile);
         r.profession = prof;
         r.mood = mood;
@@ -43,6 +45,7 @@ public final class ResidentRecord {
         r.hp = hp;
         r.maxHp = maxHp;
         r.hasRequest = hasRequest;
+        r.family = family;
         return r;
     }));
 
@@ -57,6 +60,7 @@ public final class ResidentRecord {
     public int level = 1;
     public int hp = 20, maxHp = 20;
     public boolean hasRequest;
+    public FamilyData family = FamilyData.EMPTY;
 
     public ResidentRecord(UUID uuid, SettlerProfile profile) {
         this.uuid = uuid;

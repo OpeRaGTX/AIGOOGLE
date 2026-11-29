@@ -110,6 +110,12 @@ public final class Balance {
     public static int MOOD_WARM_HOME = 3, MOOD_COLD = -6, MOOD_SPRING = 2, MOOD_WINTER_GLOOM = -1;
     public static int SEASON_HUD_ENABLED = 1, SEASON_SNOW_PARTICLES = 1;
 
+    // ---- wave N8: families, romance, births, children & elders
+    public static int FAMILY_ROMANCE_AFFINITY = 70, FAMILY_ENGAGE_DAYS = 2, FAMILY_BIRTH_CHANCE_PERCENT = 20, FAMILY_MAX_CHILDREN = 3;
+    public static int FAMILY_CHILD_DAYS = 10, FAMILY_ELDER_DAYS = 60, FAMILY_ELDER_CHANCE_PERCENT = 10, FAMILY_ELDER_WORK_PERCENT = 80;
+    public static int FAMILY_BIRTH_FOOD_PER_RESIDENT_DAY = 24;
+    public static int MOOD_MARRIED = 6, MOOD_COURTING = 3, MOOD_HEARTBROKEN = -6, MOOD_GROWN_UP = 6, MOOD_STORIES = 3, MOOD_WIDOWED = -8, MOOD_LOST_PARENT = -6;
+
     // ---- traveling master in tavern (period in days, stay duration in ticks, stat points granted per training = +1 star)
     public static int MASTER_PERIOD_DAYS = 5, MASTER_STAY_TICKS = 18000, MASTER_TRAIN_STAT_BONUS = 2, MASTER_TRAIN_XP = 50;
 

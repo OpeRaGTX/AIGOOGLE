@@ -28,7 +28,12 @@ public final class RoomScanner {
     private RoomScanner() {}
 
     public record Room(boolean enclosed, String problem, Set<BlockPos> interior, Set<BlockPos> boundary,
-                       List<BlockPos> beds, List<BlockPos> containers, int doors, int comfort, boolean furnace) {
+                       List<BlockPos> beds, List<BlockPos> cradles, List<BlockPos> containers, int doors, int comfort, boolean furnace) {
+        public Room(boolean enclosed, String problem, Set<BlockPos> interior, Set<BlockPos> boundary,
+                    List<BlockPos> beds, List<BlockPos> containers, int doors, int comfort, boolean furnace) {
+            this(enclosed, problem, interior, boundary, beds, List.of(), containers, doors, comfort, furnace);
+        }
+
         public boolean contains(BlockPos pos) {
             return interior.contains(pos) || boundary.contains(pos);
         }
@@ -67,6 +72,7 @@ public final class RoomScanner {
         }
 
         List<BlockPos> beds = new ArrayList<>();
+        List<BlockPos> cradles = new ArrayList<>();
         List<BlockPos> containers = new ArrayList<>();
         int doors = 0;
         Set<Block> furniture = new HashSet<>();
@@ -75,6 +81,7 @@ public final class RoomScanner {
             BlockState s = level.getBlockState(p);
             Block b = s.getBlock();
             if (b instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD) beds.add(p.immutable());
+            if (b instanceof io.github.operagtx.hearthholm.block.CradleBlock) cradles.add(p.immutable());
             if (b instanceof DoorBlock && s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER) doors++;
             if (level.getBlockEntity(p) instanceof Container && !(b instanceof BedBlock)) containers.add(p.immutable());
             if (s.getLightEmission() > 0) light = true;
@@ -91,7 +98,7 @@ public final class RoomScanner {
         comfort = Math.min(10, comfort);
 
         String problem = doors == 0 ? "no_door" : "";
-        return new Room(problem.isEmpty(), problem, interior, boundary, beds, containers, doors, comfort, furnace);
+        return new Room(problem.isEmpty(), problem, interior, boundary, beds, cradles, containers, doors, comfort, furnace);
     }
 
     private static boolean isFurniture(Block b) {
@@ -99,7 +106,8 @@ public final class RoomScanner {
                 || b instanceof LanternBlock || b instanceof BarrelBlock || b instanceof ChestBlock
                 || b instanceof LecternBlock || b instanceof CampfireBlock || b instanceof BannerBlock
                 || b instanceof CarpetBlock || b instanceof FlowerPotBlock || b instanceof StairBlock
-                || b instanceof io.github.operagtx.hearthholm.block.WorkshopBlock;
+                || b instanceof io.github.operagtx.hearthholm.block.WorkshopBlock
+                || b instanceof io.github.operagtx.hearthholm.block.CradleBlock;
     }
 
     /** Air-like for room purposes: no collision, or only a thin floor layer (carpet, plate). Doors are walls. */
@@ -111,6 +119,6 @@ public final class RoomScanner {
     }
 
     private static Room fail(String problem) {
-        return new Room(false, problem, Set.of(), Set.of(), List.of(), List.of(), 0, 0, false);
+        return new Room(false, problem, Set.of(), Set.of(), List.of(), List.of(), List.of(), 0, 0, false);
     }
 }

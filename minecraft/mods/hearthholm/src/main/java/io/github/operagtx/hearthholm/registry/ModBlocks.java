@@ -53,7 +53,7 @@ public final class ModBlocks {
     /** Wave H1: coziness. */
     public static Block WELL_PART, ROUND_TABLE, LONG_TABLE, CHAIR, STOOL, BOTTLES, MUG, PLATE_BREAD, PLATE_ROAST, PLATE_FISH, CANDLES, CANDLESTICK,
             WALL_SHELF, HANGING_HERBS, BARREL_RACK, RUG_RED, RUG_BLUE, CRATE, FIREWOOD_PILE, HANGING_LANTERN, CHIMNEY_CAP;
-    public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE;
+    public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE;
 
     private ModBlocks() {}
 
@@ -179,5 +179,7 @@ public final class ModBlocks {
                 .strength(1.5f, 6f).sound(SoundType.STONE).noOcclusion());
         HANGING_LANTERN = register("hanging_lantern", LanternBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f)
                 .sound(SoundType.LANTERN).lightLevel(st -> 13).noOcclusion());
+        CRADLE = register("cradle", CradleBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                .strength(1.0f).sound(SoundType.WOOD).noOcclusion());
     }
 }

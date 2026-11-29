@@ -473,14 +473,28 @@ public final class Settlement {
         return out;
     }
 
+    public List<BlockPos> housingCradles() {
+        List<BlockPos> out = new ArrayList<>();
+        for (BuildingRecord b : buildings) if (b.is(BuildingRecord.HOUSING) && b.valid()) out.addAll(b.cradles());
+        return out;
+    }
+
     public int freeBeds() {
+        List<BlockPos> adultBeds = housingBeds();
         int used = 0;
-        for (ResidentRecord r : residents) if (r.bed != null) used++;
-        return Math.max(0, housingBeds().size() - used);
+        for (ResidentRecord r : residents) if (r.bed != null && adultBeds.contains(r.bed)) used++;
+        return Math.max(0, adultBeds.size() - used);
+    }
+
+    public int freeCradles() {
+        List<BlockPos> cradles = housingCradles();
+        int used = 0;
+        for (ResidentRecord r : residents) if (r.bed != null && cradles.contains(r.bed)) used++;
+        return Math.max(0, cradles.size() - used);
     }
 
     public @Nullable BuildingRecord buildingWithBed(BlockPos bed) {
-        for (BuildingRecord b : buildings) if (b.beds().contains(bed)) return b;
+        for (BuildingRecord b : buildings) if (b.beds().contains(bed) || b.cradles().contains(bed)) return b;
         return null;
     }
 
@@ -590,12 +604,12 @@ public final class Settlement {
         for (int i = 0; i < rooms.size(); i++) {
             RoomScanner.Room room = rooms.get(i);
             int role = roles.get(i)[0];
-            if (!room.beds().isEmpty()) role |= BuildingRecord.HOUSING;
+            if (!room.beds().isEmpty() || !room.cradles().isEmpty()) role |= BuildingRecord.HOUSING;
             String problem = room.problem();
             if (problem.isEmpty() && (role & BuildingRecord.WAREHOUSE) != 0 && room.containers().isEmpty()) problem = "no_containers";
             BuildingRecord rec = new BuildingRecord(role, anchors.get(i), room.beds(), room.containers(),
                     room.comfort(), room.interior().size(), problem, List.copyOf(stations.get(i)),
-                    room.furnace() ? BuildingRecord.FURNACE : 0);
+                    room.furnace() ? BuildingRecord.FURNACE : 0, room.cradles());
             buildings.add(rec);
             if (rec.valid()) {
                 int baseRole = role & ~BuildingRecord.WORKSHOPS;
@@ -617,19 +631,21 @@ public final class Settlement {
         return news;
     }
 
-    /** Bed heads in a chunk; sections whose palette has no bed are skipped cheaply. */
+    /** Bed heads (and baby cradles) in a chunk; sections whose palette has neither are skipped cheaply. */
     private static List<BlockPos> bedHeads(LevelChunk chunk) {
         List<BlockPos> out = new ArrayList<>();
         LevelChunkSection[] sections = chunk.getSections();
         for (int i = 0; i < sections.length; i++) {
             LevelChunkSection sec = sections[i];
-            if (sec.hasOnlyAir() || !sec.maybeHas(st -> st.getBlock() instanceof BedBlock)) continue;
+            if (sec.hasOnlyAir() || !sec.maybeHas(st -> st.getBlock() instanceof BedBlock
+                    || st.getBlock() instanceof io.github.operagtx.hearthholm.block.CradleBlock)) continue;
             int baseY = chunk.getSectionYFromSectionIndex(i) << 4;
             for (int y = 0; y < 16; y++)
                 for (int z = 0; z < 16; z++)
                     for (int x = 0; x < 16; x++) {
                         BlockState st = sec.getBlockState(x, y, z);
-                        if (st.getBlock() instanceof BedBlock && st.getValue(BedBlock.PART) == BedPart.HEAD) {
+                        if ((st.getBlock() instanceof BedBlock && st.getValue(BedBlock.PART) == BedPart.HEAD)
+                                || st.getBlock() instanceof io.github.operagtx.hearthholm.block.CradleBlock) {
                             out.add(new BlockPos(chunk.getPos().getMinBlockX() + x, baseY + y, chunk.getPos().getMinBlockZ() + z));
                         }
                     }
@@ -644,17 +660,130 @@ public final class Settlement {
 
     public void assignBeds() {
         List<BlockPos> beds = housingBeds();
+        List<BlockPos> cradles = housingCradles();
         Set<BlockPos> used = new HashSet<>();
         for (ResidentRecord r : residents) {
-            if (r.bed != null && (!beds.contains(r.bed) || !used.add(r.bed))) r.bed = null;
+            boolean ok = r.bed != null && (r.family.isChild()
+                    ? (cradles.contains(r.bed) || beds.contains(r.bed))
+                    : beds.contains(r.bed));
+            if (!ok || !used.add(r.bed)) r.bed = null;
         }
+        // Wave N8: married couples share a valid housing building when one with >= 2 beds is available.
+        for (ResidentRecord a : residents) {
+            UUID pid = a.family.partner();
+            if (pid == null || a.uuid.compareTo(pid) >= 0) continue;
+            ResidentRecord b = resident(pid);
+            if (b == null || a.family.isChild() || b.family.isChild()) continue;
+            BuildingRecord homeA = a.bed == null ? null : buildingWithBed(a.bed);
+            BuildingRecord homeB = b.bed == null ? null : buildingWithBed(b.bed);
+            if (homeA != null && homeA == homeB && homeA.beds().contains(a.bed) && homeA.beds().contains(b.bed)) continue;
+
+            BuildingRecord target = chooseCoupleHouse(a, b, beds, used);
+            if (target != null) {
+                if (a.bed != null && !target.beds().contains(a.bed)) { used.remove(a.bed); a.bed = null; }
+                if (b.bed != null && !target.beds().contains(b.bed)) { used.remove(b.bed); b.bed = null; }
+                if (a.bed == null) {
+                    BlockPos spot = pickCoupleBed(target, beds, used);
+                    if (spot != null && used.add(spot)) a.bed = spot;
+                }
+                if (b.bed == null) {
+                    BlockPos spot = pickCoupleBed(target, beds, used);
+                    if (spot != null && used.add(spot)) b.bed = spot;
+                }
+            }
+        }
+        cradles.sort(Comparator.comparingDouble(b -> b.distSqr(center)));
         beds.sort(Comparator.comparingDouble(b -> b.distSqr(center)));
         for (ResidentRecord r : residents) {
-            if (r.bed != null) continue;
+            if (!r.family.isChild() || r.bed != null) continue;
+            BlockPos spot = findChildBed(r, cradles, beds, used);
+            if (spot != null && used.add(spot)) r.bed = spot;
+        }
+        for (ResidentRecord r : residents) {
+            if (r.family.isChild() || r.bed != null) continue;
             for (BlockPos b : beds) {
                 if (used.add(b)) { r.bed = b; break; }
             }
         }
+    }
+
+    private @Nullable BuildingRecord chooseCoupleHouse(ResidentRecord a, ResidentRecord b, List<BlockPos> allBeds, Set<BlockPos> used) {
+        BuildingRecord homeA = a.bed == null ? null : buildingWithBed(a.bed);
+        BuildingRecord homeB = b.bed == null ? null : buildingWithBed(b.bed);
+        BuildingRecord best = null;
+        int bestScore = -1;
+        for (BuildingRecord br : buildings) {
+            if (!br.valid() || !br.is(BuildingRecord.HOUSING) || br.beds().size() < 2) continue;
+            int need = ((a.bed != null && br.beds().contains(a.bed)) ? 0 : 1)
+                    + ((b.bed != null && br.beds().contains(b.bed)) ? 0 : 1);
+            int directFree = 0;
+            int displaceable = 0;
+            for (BlockPos p : br.beds()) {
+                if (!used.contains(p)) { directFree++; continue; }
+                ResidentRecord occ = occupantOfBed(p);
+                if (occ != null && occ != a && occ != b && occ.family.partner() == null && !occ.family.isChild()) {
+                    displaceable++;
+                }
+            }
+            int spareOutside = 0;
+            for (BlockPos p : allBeds) {
+                if (br.beds().contains(p)) continue;
+                boolean pUsed = used.contains(p) && !p.equals(a.bed) && !p.equals(b.bed);
+                if (!pUsed) spareOutside++;
+            }
+            int cap = directFree + Math.min(displaceable, spareOutside);
+            if (cap < need) continue;
+            int score = (br == homeA || br == homeB ? 10 : 0) + (directFree >= need ? 5 : 0)
+                    + (!br.is(BuildingRecord.HALL) ? 4 : 0);
+            if (score > bestScore) { bestScore = score; best = br; }
+        }
+        return best;
+    }
+
+    private @Nullable ResidentRecord occupantOfBed(BlockPos pos) {
+        for (ResidentRecord r : residents) if (pos.equals(r.bed)) return r;
+        return null;
+    }
+
+    private @Nullable BlockPos pickCoupleBed(BuildingRecord target, List<BlockPos> allBeds, Set<BlockPos> used) {
+        for (BlockPos p : target.beds()) {
+            if (!used.contains(p)) return p;
+        }
+        BlockPos spare = null;
+        for (BlockPos p : allBeds) {
+            if (!target.beds().contains(p) && !used.contains(p)) { spare = p; break; }
+        }
+        if (spare == null) return null;
+        for (BlockPos p : target.beds()) {
+            ResidentRecord occ = occupantOfBed(p);
+            if (occ != null && occ.family.partner() == null && !occ.family.isChild()) {
+                occ.bed = spare;
+                used.add(spare);
+                used.remove(p);
+                return p;
+            }
+        }
+        return null;
+    }
+
+    private @Nullable BlockPos findChildBed(ResidentRecord child, List<BlockPos> cradles, List<BlockPos> beds, Set<BlockPos> used) {
+        List<BuildingRecord> parentHomes = new ArrayList<>();
+        for (UUID pid : child.family.parents()) {
+            ResidentRecord pr = resident(pid);
+            if (pr != null && pr.bed != null) {
+                BuildingRecord h = buildingWithBed(pr.bed);
+                if (h != null && !parentHomes.contains(h)) parentHomes.add(h);
+            }
+        }
+        for (BuildingRecord h : parentHomes) {
+            for (BlockPos c : h.cradles()) if (!used.contains(c)) return c;
+        }
+        for (BuildingRecord h : parentHomes) {
+            for (BlockPos b : h.beds()) if (!used.contains(b)) return b;
+        }
+        for (BlockPos c : cradles) if (!used.contains(c)) return c;
+        for (BlockPos b : beds) if (!used.contains(b)) return b;
+        return null;
     }
 
     // ---- residents and hiring -------------------------------------------------------------
