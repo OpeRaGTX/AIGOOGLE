@@ -297,7 +297,10 @@ public final class SettlementService {
         List<Views.Resident> people = new ArrayList<>();
         for (ResidentRecord r : s.residents) {
             int flags = (r.family.stage() & 3) | (r.family.partner() != null ? 4 : 0) | (r.family.retired() ? 8 : 0);
-            people.add(new Views.Resident(r.uuid, r.profile, r.profession, r.mood, r.food, r.status, r.bed != null,
+            Component status = r.isAway()
+                    ? io.github.operagtx.hearthholm.expedition.Expeditions.awayStatus(level, s, r)
+                    : r.status;
+            people.add(new Views.Resident(r.uuid, r.profile, r.profession, r.mood, r.food, status, r.bed != null,
                     r.level, r.hp, r.maxHp, r.hasRequest, flags));
         }
         List<Views.Building> buildings = new ArrayList<>();
@@ -439,7 +442,12 @@ public final class SettlementService {
             }
             case Payloads.TownHallAction.OPEN_RESIDENT -> {
                 if (a.arg() >= 0 && a.arg() < s.residents.size()) {
-                    UUID id = s.residents.get(a.arg()).uuid;
+                    ResidentRecord rec = s.residents.get(a.arg());
+                    if (rec.isAway()) {
+                        say(player, "resident_expedition", rec.profile.listName());
+                        return;
+                    }
+                    UUID id = rec.uuid;
                     if (level.getEntity(id) instanceof SettlerEntity e) {
                         openSettler(player, e);
                         return;

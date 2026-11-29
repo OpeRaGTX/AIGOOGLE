@@ -166,6 +166,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.social.Families.tickSettlement(level, s);
             io.github.operagtx.hearthholm.social.PersonalRequests.tickSettlement(level, s);
             io.github.operagtx.hearthholm.town.Memorials.tickSettlement(level, s);
+            io.github.operagtx.hearthholm.expedition.Expeditions.tickSettlement(level, s);
             if (server.getTickCount() % 100 == 0) {
                 ApiaryEcology.tick(level, s);
             }
