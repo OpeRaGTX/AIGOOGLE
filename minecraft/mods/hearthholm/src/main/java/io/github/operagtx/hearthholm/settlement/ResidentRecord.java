@@ -1,6 +1,8 @@
 package io.github.operagtx.hearthholm.settlement;
 
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.social.FamilyData;
@@ -19,7 +21,18 @@ import java.util.UUID;
  * refreshes this record; the record keeps the town hall UI working while the entity is unloaded.
  */
 public final class ResidentRecord {
-    public static final Codec<ResidentRecord> CODEC = RecordCodecBuilder.create(i -> i.group(
+    /**
+     * Wave N7.5: the expedition fields live in their own map codec merged into the same JSON object (keys {@code away_until} and
+     * {@code expedition_id} are unchanged, so old saves decode exactly as before) and the base codec keeps 3 free slots of DFU's 16.
+     */
+    private record AwayInfo(long until, Optional<UUID> expeditionId) {
+        static final MapCodec<AwayInfo> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.LONG.optionalFieldOf("away_until", 0L).forGetter(AwayInfo::until),
+                UUIDUtil.CODEC.optionalFieldOf("expedition_id").forGetter(AwayInfo::expeditionId)
+        ).apply(i, AwayInfo::new));
+    }
+
+    private static final MapCodec<ResidentRecord> BASE_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
             UUIDUtil.CODEC.fieldOf("uuid").forGetter(r -> r.uuid),
             SettlerProfile.CODEC.fieldOf("profile").forGetter(r -> r.profile),
             Identifier.CODEC.optionalFieldOf("profession", Professions.UNEMPLOYED_ID).forGetter(r -> r.profession),
@@ -32,10 +45,8 @@ public final class ResidentRecord {
             Codec.INT.optionalFieldOf("hp", 20).forGetter(r -> r.hp),
             Codec.INT.optionalFieldOf("maxhp", 20).forGetter(r -> r.maxHp),
             Codec.BOOL.optionalFieldOf("has_request", false).forGetter(r -> r.hasRequest),
-            FamilyData.CODEC.optionalFieldOf("family", FamilyData.EMPTY).forGetter(r -> r.family),
-            Codec.LONG.optionalFieldOf("away_until", 0L).forGetter(r -> r.awayUntil),
-            UUIDUtil.CODEC.optionalFieldOf("expedition_id").forGetter(r -> Optional.ofNullable(r.expeditionId))
-    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest, family, awayUntil, expId) -> {
+            FamilyData.CODEC.optionalFieldOf("family", FamilyData.EMPTY).forGetter(r -> r.family)
+    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest, family) -> {
         ResidentRecord r = new ResidentRecord(uuid, profile);
         r.profession = prof;
         r.mood = mood;
@@ -48,10 +59,17 @@ public final class ResidentRecord {
         r.maxHp = maxHp;
         r.hasRequest = hasRequest;
         r.family = family;
-        r.awayUntil = awayUntil;
-        r.expeditionId = expId.orElse(null);
         return r;
     }));
+
+    public static final Codec<ResidentRecord> CODEC = Codec.mapPair(BASE_CODEC, AwayInfo.CODEC).xmap(
+            p -> {
+                ResidentRecord r = p.getFirst();
+                r.awayUntil = p.getSecond().until();
+                r.expeditionId = p.getSecond().expeditionId().orElse(null);
+                return r;
+            },
+            r -> Pair.of(r, new AwayInfo(r.awayUntil, Optional.ofNullable(r.expeditionId)))).codec();
 
     public final UUID uuid;
     public SettlerProfile profile;

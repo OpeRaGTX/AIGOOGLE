@@ -99,6 +99,7 @@ public final class Balance {
     public static int CARAVAN_DEMAND_COUNT = 2, CARAVAN_DEMAND_BONUS_PERCENT = 50;
     public static int FAIR_STAY_PERCENT = 200, FAIR_MAX_VENDORS = 3, FAIR_SELL_BONUS_PERCENT = 20, FAIR_RENOWN = 10;
     public static int MOOD_FAIR = 4;
+    public static int CARAVAN_MAX_ANIMALS_PER_VISIT = 4;     // wave N7.5: animals the player may buy during one caravan visit
 
     // ---- wave N7: four seasons, crop growth multipliers, winter heating, hunger & readiness
     public static int SEASONS_ENABLED = 1, SEASON_LENGTH_DAYS = 7, SEASON_START_OFFSET_DAYS = 0;

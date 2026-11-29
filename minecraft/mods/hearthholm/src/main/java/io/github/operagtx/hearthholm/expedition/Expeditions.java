@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.expedition;
 
+import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.block.ExpeditionTableBlock;
 import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.core.Professions;
@@ -44,7 +45,8 @@ import java.util.*;
  * on return ticks, restores survivors, handles overflow storage, chronicles, and bereavement.
  */
 public final class Expeditions {
-    private static final int GATHER_TIMEOUT_TICKS = 80;
+    /** 20 s: members walk to the table; whoever is still farther than ~5.5 blocks after this is packed anyway. */
+    private static final int GATHER_TIMEOUT_TICKS = 400;
 
     private Expeditions() {}
 
@@ -155,6 +157,11 @@ public final class Expeditions {
             return;
         }
 
+        if (s.alarm || s.raid.phase != io.github.operagtx.hearthholm.threat.RaidState.NONE) {
+            SettlementService.say(player, "expedition_raid");
+            return;
+        }
+
         int activeCount = 0;
         for (Expedition e : s.expeditions) if (e.state() != Expedition.STATE_DONE) activeCount++;
         if (activeCount >= Balance.EXPEDITION_MAX_ACTIVE) {
@@ -230,6 +237,8 @@ public final class Expeditions {
         }
         for (Expedition exp : List.copyOf(s.expeditions)) {
             if (exp.state() == Expedition.STATE_AWAY && now >= exp.returnTick()) {
+                // the party comes home only to a loaded table: otherwise keep the expedition and retry next second
+                if (!level.isLoaded(validTableOrCenter(level, s, exp.tablePos()))) continue;
                 completeExpedition(level, s, exp);
                 dirty = true;
             }
@@ -325,8 +334,16 @@ public final class Expeditions {
     public static void completeExpedition(ServerLevel level, Settlement s, Expedition exp) {
         Destinations.Destination dest = Destinations.byId(exp.destination());
         if (dest == null) dest = Destinations.ABANDONED_MINE;
-        s.expeditions.removeIf(e -> e.id().equals(exp.id()));
+        try {
+            finishExpedition(level, s, exp, dest);
+        } finally {
+            // removed only AFTER the members were processed: an exception must not lose the party, and must not repeat every second
+            s.expeditions.removeIf(e -> e.id().equals(exp.id()));
+            SettlementService.manager(level).setDirty();
+        }
+    }
 
+    private static void finishExpedition(ServerLevel level, Settlement s, Expedition exp, Destinations.Destination dest) {
         ExpeditionResolver.Resolution res = ExpeditionResolver.resolve(level, s, exp, dest);
         BlockPos anchor = validTableOrCenter(level, s, exp.tablePos());
 
@@ -344,10 +361,24 @@ public final class Expeditions {
         for (Expedition.StoredMember m : exp.members()) {
             memberNames.add(m.name());
             if (fallenId != null && fallenId.equals(m.uuid())) {
-                handleExpeditionDeath(level, s, m, dest);
+                try {
+                    handleExpeditionDeath(level, s, m, dest);
+                } catch (RuntimeException ex) {
+                    Hearthholm.LOG.warn("Expedition {}: bereavement of {} failed: {}", exp.id(), m.uuid(), ex.toString());
+                }
                 continue;
             }
-            SettlerEntity e = restoreMember(level, s, m, anchor);
+            SettlerEntity e = null;
+            try {
+                e = restoreMember(level, s, m, anchor);
+            } catch (RuntimeException ex) {
+                Hearthholm.LOG.warn("Expedition {}: restoring {} failed: {}", exp.id(), m.uuid(), ex.toString());
+                ResidentRecord rr = s.resident(m.uuid());
+                if (rr != null) {
+                    rr.expeditionId = null;
+                    rr.awayUntil = 0L;
+                }
+            }
             if (e != null) {
                 int hpPct = res.finalHpPercent().getOrDefault(m.uuid(), 75);
                 float targetHp = Math.max(1f, e.getMaxHealth() * (hpPct / 100f));
@@ -431,13 +462,26 @@ public final class Expeditions {
         SettlerEntity e = ModEntities.SETTLER.create(level, EntitySpawnReason.LOAD);
         if (e == null) return null;
 
+        boolean restored = false;
         if (!m.entityData().isEmpty()) {
-            ValueInput in = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), m.entityData());
-            e.load(in);
-        } else if (rr != null) {
+            try {
+                ValueInput in = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), m.entityData());
+                e.load(in);
+                restored = true;
+            } catch (RuntimeException ex) {
+                // stale / incompatible NBT: forget the half-loaded entity and fall back to a fresh settler of the same profile
+                Hearthholm.LOG.warn("Expedition member {}: stored NBT could not be loaded ({}), creating a fresh settler", m.uuid(), ex.toString());
+            }
+        }
+        if (!restored) {
+            if (rr == null) return null;
+            e = ModEntities.SETTLER.create(level, EntitySpawnReason.LOAD);
+            if (e == null) return null;
             e.setup(rr.profile, s.id);
+            e.setFamily(rr.family);   // a fresh body, but the same family ties as the record
         }
         e.setUUID(m.uuid());
+        Families.applyPending(level, e);   // partner died while this member was away: the stale NBT must not bring the dead spouse back
         e.snapTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
         e.setDeltaMovement(Vec3.ZERO);
         e.setTarget(null);
@@ -463,7 +507,12 @@ public final class Expeditions {
                     rr.awayUntil = 0L;
                 }
                 if (level.getEntity(m.uuid()) == null && m.packed()) {
-                    restoreMember(level, s, m, anchor);
+                    level.getChunkAt(anchor);   // settlement removal: load the table chunk instead of spawning into the void
+                    try {
+                        restoreMember(level, s, m, anchor);
+                    } catch (RuntimeException ex) {
+                        Hearthholm.LOG.warn("Expedition member {}: cancel restore failed: {}", m.uuid(), ex.toString());
+                    }
                 }
             }
         }
