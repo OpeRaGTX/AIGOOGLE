@@ -1,5 +1,16 @@
 # Brief for coding agents working on Hearthholm
 
+## LOCAL WINDOWS SETUP (2026-11-29, overrides every Linux path/command below)
+- Repo `D:\local mode`, mod `D:\local mode\minecraft\mods\hearthholm`. Work LOCALLY: commit, **never `git push`**, never touch `GEMINI.md`.
+- PowerShell toolchain (every call): `$env:JAVA_HOME='D:\local mode\.jdk\jdk-25.0.5+8'; $env:GRADLE_USER_HOME='D:\local mode\.gradle'; Set-Location 'D:\local mode\minecraft\mods\hearthholm'`
+- Compile: `.\gradlew.bat compileJava compileClientJava compileGametestJava --no-daemon *> "$env:TEMP\b.log"; Select-String $env:TEMP\b.log -Pattern 'error:|FAILED' | select -First 30`
+- Client test (opens a window, ~3-7 min): FIRST `if (Get-Process javaw -EA SilentlyContinue) { 'JAVAW_RUNNING'; exit 2 }` (owner is playing → do NOT run, report it);
+  then `$env:HH_FAST_<WAVE>='1'; .\gradlew.bat runClientGameTest --no-daemon *> "$env:TEMP\t.log"` and grep `HHTEST|FAIL|Exception`. Fast-wave pattern: see `HH_FAST_WAVE8` in
+  `src/gametest/.../HearthholmClientTest.java` (add your own `HH_FAST_<WAVE>` branch + `<Wave>Test.run(ctx, sp)` class). Screenshots land in `build/run/clientGameTest/screenshots/`.
+- javap: `D:\local mode\.jdk\jdk-25.0.5+8\bin\javap.exe`; Minecraft/Fabric jars are under `D:\local mode\.gradle\caches\` (find with Glob).
+- Mandatory project rules: `D:\local mode\CLAUDE.md` (wood tags in recipes, regenerate `assets/hearthholm/recipe_book.json` when recipes change, survival-friendly blueprints, doors rule, pathfinding rules).
+- All player-facing strings EN+RU through `tools/gen_lang.py`.
+
 You are extending **Hearthholm**, a Fabric mod for **Minecraft Java 26.3** (unobfuscated, Mojang names)
 in `/home/user/AIGOOGLE/minecraft/mods/hearthholm`. The owner is asleep: never ask questions, decide
 yourself, keep going until your wave is done, built, tested and committed.
