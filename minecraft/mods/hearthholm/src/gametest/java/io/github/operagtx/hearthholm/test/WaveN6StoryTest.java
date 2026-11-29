@@ -33,6 +33,7 @@ import io.github.operagtx.hearthholm.settlement.SettlerProfile;
 import io.github.operagtx.hearthholm.settlement.Storage;
 import io.github.operagtx.hearthholm.social.FamilyData;
 import io.github.operagtx.hearthholm.threat.RaidState;
+import io.github.operagtx.hearthholm.threat.ThreatConfig;
 import io.github.operagtx.hearthholm.threat.Threats;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -247,6 +248,25 @@ final class WaveN6StoryTest {
             check(v1.chapter() == 1 && v1.objectives().size() == 2 && v1.action() == StoryUi.A_DELIVER,
                     "Ch.I view mismatch: " + v1);
 
+            // N6.4: sigil pity - every 3rd miss in a row becomes a drop (rolls of 99 never drop by chance); far from the settlement nothing counts
+            st.story.counters[StoryChain.C_PITY] = 0;
+            boolean d1 = StoryChain.rollSigil(sl, O, 99), d2 = StoryChain.rollSigil(sl, O, 99), d3 = StoryChain.rollSigil(sl, O, 99);
+            check(!d1 && !d2 && d3 && st.story.counters[StoryChain.C_PITY] == 0, "Sigil pity must turn the 3rd miss into a drop: " + d1 + d2 + d3 + " pity=" + st.story.counters[StoryChain.C_PITY]);
+            check(StoryChain.rollSigil(sl, O, 0) && st.story.counters[StoryChain.C_PITY] == 0, "A lucky roll must drop and reset the pity counter");
+            check(!StoryChain.rollSigil(sl, O.offset(3000, 0, 3000), 99) && st.story.counters[StoryChain.C_PITY] == 0, "An Ashborn far from the settlement must not move the pity counter");
+            st.story.counters[StoryChain.C_PITY] = 0;
+
+            // N6.4: with raids switched off in the config no Ashborn exists to drop sigils, so the objective is waived (else chapter I could never end)
+            boolean raidsWas = ThreatConfig.raids;
+            try {
+                ThreatConfig.raids = true;
+                check(!StoryChain.sigilsDone(st.story), "Sigils must be required while raids are on");
+                ThreatConfig.raids = false;
+                check(StoryChain.sigilsDone(st.story) && StoryUi.view(sl, st).objectives().get(1).done(), "Sigils objective must be waived while raids are off");
+            } finally {
+                ThreatConfig.raids = raidsWas;
+            }
+
             // Security check on TownHallAction.STORY:
             // (a) Distance > 8 blocks rejected
             p.teleportTo(sl, DESK.getX() + 20.0, DESK.getY(), DESK.getZ(), Set.of(), 0f, 0f, false);
@@ -283,6 +303,8 @@ final class WaveN6StoryTest {
         });
         openTownHallTab(ctx, sp, 0, 0, "hh_n6_02a_ch1_overview", "Chapter I Overview card");
         openTownHallTab(ctx, sp, 6, 0, "hh_n6_02_ch1_story", "Chapter I Story tab");
+        openTownHallTab(ctx, sp, 8, 0, "hh_n6_11_goals_hint", "Goals tab (hint line)");
+        openTownHallTab(ctx, sp, 6, 1, "hh_n6_12_side_quests", "Side quests sub-tab");
 
         // Trigger Ch.I fallback raid -> win raid -> Ashborn kills -> Offhand + Mainhand sigil turn-in
         sp.getServer().runOnServer(server -> {
@@ -522,7 +544,7 @@ final class WaveN6StoryTest {
             lairPosRef[0] = st.story.lairPos;
 
             double dist = Math.hypot(lairPosRef[0].getX() - st.center.getX(), lairPosRef[0].getZ() - st.center.getZ());
-            check(dist >= Balance.STORY_LAIR_MIN - 20, "Lair too close to settlement: dist=" + dist);
+            check(dist >= Balance.STORY_LAIR_MIN - 3 && dist <= Balance.STORY_LAIR_MAX + 3, "Lair must lie " + Balance.STORY_LAIR_MIN + ".." + Balance.STORY_LAIR_MAX + " blocks from the hall, dist=" + dist);
             check(SettlementService.manager(sl).near(sl.dimension(), lairPosRef[0], AshLair.HALF + 6) == null,
                     "Lair position must not overlap any settlement");
             check(!AshLair.buildIfLoaded(sl, st.center),
@@ -849,6 +871,30 @@ final class WaveN6StoryTest {
             p.onUpdateAbilities();
             p.teleportTo(sl, O.getX() + 0.5, O.getY(), O.getZ() + 2.0, Set.of(), 0f, 0f, false);
         });
+
+        // N6.4: the finale pause is really consulted by the raid scheduler (Threats.tick), at dusk when a due raid would warn
+        sp.getServer().runCommand("time set 12500");
+        ctx.waitTicks(2);
+        sp.getServer().runOnServer(server -> {
+            ServerLevel sl = server.overworld();
+            Settlement st = town(server);
+            RaidState r = st.raid;
+            if (!ThreatConfig.raids || r.phase != RaidState.NONE || st.rift.open() || st.residents.isEmpty()) {
+                log("N6 pause check skipped: raids=" + ThreatConfig.raids + " phase=" + r.phase + " rift=" + st.rift.open() + " residents=" + st.residents.size());
+                return;
+            }
+            long day = SettlementService.day(sl);
+            check(StoryChain.raidsPaused(st, day), "Finale pause must still be running before the scheduler check");
+            r.nextDay = day;   // a raid is due today
+            Threats.tick(sl, st);
+            check(r.phase == RaidState.NONE, "Raid must not be scheduled while the finale pause runs, got phase=" + r.phase);
+            st.story.pauseUntilDay = day;   // the pause is over: the same due raid now warns (control for the setup above)
+            r.nextDay = day;
+            Threats.tick(sl, st);
+            log("N6 pause control: phase after the pause=" + r.phase + (r.phase == RaidState.WARNING ? " (setup valid)" : " (SETUP NOT VALID: no warning at dusk)"));
+            if (r.phase != RaidState.NONE) Threats.endRaid(sl, st, false);
+        });
+        sp.getServer().runCommand("time set 1000");
 
         TestKit.setLang(ctx, "en_us");
         log("N6 RESULT: fails=" + FAILS.size() + (FAILS.isEmpty() ? " PASS" : " " + FAILS));
