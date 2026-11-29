@@ -57,6 +57,7 @@ public final class Families {
 
     /** Executes the once-per-day family pass (births, growing up, natural elderhood). */
     public static void runDaily(ServerLevel level, Settlement s, long day) {
+        sweepDangling(level, s);
         tickDailyGrowth(level, s, day);
         tickDailyBirths(level, s, day);
         tickDailyElders(level, s, day);
@@ -458,8 +459,12 @@ public final class Families {
                 partner.addThought("widowed", Balance.MOOD_WIDOWED, 120000);
                 partner.syncRecord();
             } else {
+                // unloaded or away on an expedition: the record is not enough (the entity NBT would overwrite it), so remember the fix-up
                 ResidentRecord pr = s.resident(pid);
-                if (pr != null) pr.family = pr.family.withPartner(null);
+                if (pr != null) {
+                    pr.family = pr.family.withPartner(null);
+                    if (!s.pendingWidowed.contains(pid)) s.pendingWidowed.add(pid);
+                }
             }
         }
         for (UUID cid : fd.children()) {
@@ -470,12 +475,84 @@ public final class Families {
         // Clear dangling courting link if any resident was courting the deceased
         for (ResidentRecord r : s.residents) {
             if (deadId.equals(r.family.courting())) {
-                if (level.getEntity(r.uuid) instanceof SettlerEntity other && other.isAlive()) {
-                    other.setFamily(other.family().withCourting(null, -1L));
-                } else {
-                    r.family = r.family.withCourting(null, -1L);
-                }
+                editFamily(level, s, r, f -> deadId.equals(f.courting()) ? f.withCourting(null, -1L) : f);
             }
         }
+    }
+
+    // ---- wave N7.5: departures, dangling links and fix-ups for unloaded residents --------------------
+
+    /**
+     * A resident leaves for good (unhappy, dismissed): clears partner/courting on the other side and takes the id out of
+     * the parents' children lists. Parent ids stay in the children's lineage (siblings must stay close relatives).
+     */
+    public static void onResidentGone(ServerLevel level, Settlement s, UUID goneId) {
+        for (ResidentRecord r : List.copyOf(s.residents)) {
+            if (r.uuid.equals(goneId)) continue;
+            boolean wasPartner = goneId.equals(r.family.partner()), wasCourted = goneId.equals(r.family.courting());
+            editFamily(level, s, r, f -> {
+                FamilyData n = f;
+                if (goneId.equals(n.partner())) n = n.withPartner(null);
+                if (goneId.equals(n.courting())) n = n.withCourting(null, -1L);
+                return n.withoutChild(goneId);
+            });
+            if ((wasPartner || wasCourted) && level.getEntity(r.uuid) instanceof SettlerEntity other && other.isAlive()) {
+                if (wasPartner) other.removeThought("married");
+                if (wasCourted) other.removeThought("courting");
+            }
+        }
+        s.pendingWidowed.remove(goneId);
+        s.pendingFamily.remove(goneId);
+    }
+
+    /** Daily: drops partner / courting / children ids that no longer belong to a resident (parents are kept as lineage). */
+    public static void sweepDangling(ServerLevel level, Settlement s) {
+        Set<UUID> ids = new HashSet<>();
+        for (ResidentRecord r : s.residents) ids.add(r.uuid);
+        for (ResidentRecord r : List.copyOf(s.residents)) {
+            editFamily(level, s, r, f -> {
+                FamilyData n = f;
+                if (n.partner() != null && !ids.contains(n.partner())) n = n.withPartner(null);
+                if (n.courting() != null && !ids.contains(n.courting())) n = n.withCourting(null, -1L);
+                for (UUID c : f.children()) if (!ids.contains(c)) n = n.withoutChild(c);
+                return n;
+            });
+        }
+    }
+
+    /** Edits a resident's family: on the entity when it is loaded, else on the record plus a pending fix-up for its next load. */
+    private static void editFamily(ServerLevel level, Settlement s, ResidentRecord r, java.util.function.UnaryOperator<FamilyData> fn) {
+        if (level.getEntity(r.uuid) instanceof SettlerEntity e && e.isAlive()) {
+            FamilyData nf = fn.apply(e.family());
+            if (!nf.equals(e.family())) e.setFamily(nf);
+        } else {
+            FamilyData nf = fn.apply(r.family);
+            if (!nf.equals(r.family)) {
+                r.family = nf;
+                if (!s.pendingFamily.contains(r.uuid)) s.pendingFamily.add(r.uuid);
+            }
+        }
+    }
+
+    /**
+     * First server tick of a settler after load (or right after an expedition restore): the record was corrected while its
+     * entity was unloaded/away, so the stale entity NBT must not win. Widowed residents also get the "widowed" thought now.
+     */
+    public static void applyPending(ServerLevel level, SettlerEntity e) {
+        Settlement s = e.settlement();
+        if (s == null || (s.pendingWidowed.isEmpty() && s.pendingFamily.isEmpty())) return;
+        UUID id = e.getUUID();
+        boolean widowed = s.pendingWidowed.remove(id);
+        boolean fix = s.pendingFamily.remove(id);
+        if (!widowed && !fix) return;
+        ResidentRecord r = s.resident(id);
+        FamilyData base = r != null ? r.family : e.family();
+        if (widowed) base = base.withPartner(null);
+        e.setFamily(base);
+        if (widowed) {
+            e.removeThought("married");
+            e.addThought("widowed", Balance.MOOD_WIDOWED, 120000);
+        }
+        SettlementService.manager(level).setDirty();
     }
 }

@@ -148,7 +148,9 @@ public final class Settlement {
             List<String> expeditionDestinations,
             long expeditionDestSeed,
             long expeditionDestDay,
-            List<io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry> expeditionHistory
+            List<io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry> expeditionHistory,
+            List<UUID> pendingWidowed,
+            List<UUID> pendingFamily
     ) {
         static final MapCodec<Extra3> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 FairState.CODEC.optionalFieldOf("fair").forGetter(e -> Optional.of(e.fair())),
@@ -156,9 +158,11 @@ public final class Settlement {
                 Codec.STRING.listOf().optionalFieldOf("exp_destinations", List.of()).forGetter(Extra3::expeditionDestinations),
                 Codec.LONG.optionalFieldOf("exp_dest_seed", 0L).forGetter(Extra3::expeditionDestSeed),
                 Codec.LONG.optionalFieldOf("exp_dest_day", -1L).forGetter(Extra3::expeditionDestDay),
-                io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry.CODEC.listOf().optionalFieldOf("exp_history", List.of()).forGetter(Extra3::expeditionHistory)
-        ).apply(i, (fair, exps, dests, dSeed, dDay, hist) ->
-                new Extra3(fair.orElseGet(FairState::new), exps, dests, dSeed, dDay, hist)));
+                io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry.CODEC.listOf().optionalFieldOf("exp_history", List.of()).forGetter(Extra3::expeditionHistory),
+                UUIDUtil.CODEC.listOf().optionalFieldOf("pending_widowed", List.of()).forGetter(Extra3::pendingWidowed),
+                UUIDUtil.CODEC.listOf().optionalFieldOf("pending_family", List.of()).forGetter(Extra3::pendingFamily)
+        ).apply(i, (fair, exps, dests, dSeed, dDay, hist, widowed, famFix) ->
+                new Extra3(fair.orElseGet(FairState::new), exps, dests, dSeed, dDay, hist, widowed, famFix)));
     }
 
     public static final Codec<Settlement> CODEC = Codec.mapPair(
@@ -198,6 +202,8 @@ public final class Settlement {
         s.expeditionDestSeed = root.getSecond().expeditionDestSeed();
         s.expeditionDestDay = root.getSecond().expeditionDestDay();
         s.expeditionHistory.addAll(root.getSecond().expeditionHistory());
+        s.pendingWidowed.addAll(root.getSecond().pendingWidowed());
+        s.pendingFamily.addAll(root.getSecond().pendingFamily());
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -205,7 +211,7 @@ public final class Settlement {
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
                     List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick, s.deskGraceUntil)),
             new Extra3(s.fair, List.copyOf(s.expeditions), List.copyOf(s.expeditionDestinations), s.expeditionDestSeed,
-                    s.expeditionDestDay, List.copyOf(s.expeditionHistory)))).codec();
+                    s.expeditionDestDay, List.copyOf(s.expeditionHistory), List.copyOf(s.pendingWidowed), List.copyOf(s.pendingFamily)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -225,6 +231,10 @@ public final class Settlement {
     public long candidatesDay = -1;
     public final Set<Long> awarded = new HashSet<>();
     public final Map<String, Integer> stats = new HashMap<>();
+    /** Wave N7.5: residents whose partner died while they were unloaded or away; applied (partner cleared, "widowed" thought) when they next load. */
+    public final List<UUID> pendingWidowed = new ArrayList<>();
+    /** Wave N7.5: residents whose record family was corrected while they were unloaded; the record wins over their stale entity NBT on load. */
+    public final List<UUID> pendingFamily = new ArrayList<>();
     public final List<BlockPos> workshops = new ArrayList<>();
     public final List<Order> orders = new ArrayList<>();
     /** Tavern Keg menu stock orders (Honey Pie, Mead, Ale, etc.) brewed/baked by the Innkeeper. */
@@ -820,6 +830,8 @@ public final class Settlement {
 
     public void removeResident(UUID uuid) {
         residents.removeIf(r -> r.uuid.equals(uuid));
+        pendingWidowed.remove(uuid);
+        pendingFamily.remove(uuid);
     }
 
     public void ensureCandidates(long day, RandomSource random) {

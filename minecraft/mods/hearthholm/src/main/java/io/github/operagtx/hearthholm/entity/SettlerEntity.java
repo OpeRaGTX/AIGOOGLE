@@ -127,6 +127,11 @@ public class SettlerEntity extends PathfinderMob {
     private @Nullable UUID tetheredHorseId;
     private @Nullable BlockPos tetheredFencePos;
     private io.github.operagtx.hearthholm.social.FamilyData family = io.github.operagtx.hearthholm.social.FamilyData.EMPTY;
+    /** Wave N7.5: pending family fix-ups are applied once on the first server tick after load / restore. */
+    private boolean familyChecked;
+    /** Wave N7.5: winter flag refreshed once a second instead of recomputing the calendar every tick. */
+    private boolean winterCached;
+    private int winterCachedTick = -100;
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -1252,7 +1257,7 @@ public class SettlerEntity extends PathfinderMob {
     public float hungerPerTick() {
         float rate = io.github.operagtx.hearthholm.core.Balance.HUNGER_RATE_PERCENT / 100f / 1800f;
         for (Trait t : profile.traitList()) rate *= t.hungerRate();
-        if (level() instanceof ServerLevel sl && io.github.operagtx.hearthholm.world.Seasons.season(sl) == io.github.operagtx.hearthholm.world.Seasons.Season.WINTER) {
+        if (isWinterCached()) {
             rate *= io.github.operagtx.hearthholm.core.Balance.WINTER_HUNGER_PERCENT / 100f;
         }
         if (hasThought("cold")) {
@@ -1261,6 +1266,16 @@ public class SettlerEntity extends PathfinderMob {
         if (isChild()) rate *= 0.5f;
         if (isSleeping()) rate *= 0.5f;
         return rate;
+    }
+
+    /** The season is looked up at most once per second per settler (it only changes with the day). */
+    private boolean isWinterCached() {
+        if (tickCount - winterCachedTick >= 20 || tickCount < winterCachedTick) {
+            winterCachedTick = tickCount;
+            winterCached = level() instanceof ServerLevel sl
+                    && io.github.operagtx.hearthholm.world.Seasons.season(sl) == io.github.operagtx.hearthholm.world.Seasons.Season.WINTER;
+        }
+        return winterCached;
     }
 
     private void tickNeeds() {
@@ -1331,7 +1346,7 @@ public class SettlerEntity extends PathfinderMob {
         if (!regular) return;
         mood += Mth.clamp(target - mood, -8f, 8f);
 
-        if (mood <= -40) {
+        if (mood <= -40 && !isChild()) {   // wave N7.5: children never walk out of the settlement
             boolean devoted = hasTrait("devoted");
             unhappyTicks += devoted ? 300 : 600;
             if (!warnedUnhappy && unhappyTicks >= 24000) {
@@ -1353,6 +1368,7 @@ public class SettlerEntity extends PathfinderMob {
         Settlement s = settlement();
         if (s != null) {
             SettlementService.notifyOwner(this, message.copy().withStyle(ChatFormatting.RED));
+            if (level() instanceof ServerLevel sl) io.github.operagtx.hearthholm.social.Families.onResidentGone(sl, s, getUUID());   // wave N7.5
             s.removeResident(getUUID());
             SettlementService.markDirty(this);
         }
@@ -1515,6 +1531,10 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (!familyChecked) {   // wave N7.5: fix-ups queued while this settler was unloaded or away (partner died / left)
+            familyChecked = true;
+            io.github.operagtx.hearthholm.social.Families.applyPending(level, this);
+        }
         if (family.bornDay() < 0) {
             setFamily(family.withBornDay(SettlementService.day(level)));
         }

@@ -84,4 +84,12 @@ public record FamilyData(
     public FamilyData withRetired(boolean value) {
         return new FamilyData(partner, parents, children, bornDay, stage, stageSinceDay, courting, courtingSinceDay, value);
     }
+
+    /** Wave N7.5: drops a (gone) child from the children list. */
+    public FamilyData withoutChild(UUID childId) {
+        if (!children.contains(childId)) return this;
+        List<UUID> copy = new ArrayList<>(children);
+        copy.remove(childId);
+        return new FamilyData(partner, parents, List.copyOf(copy), bornDay, stage, stageSinceDay, courting, courtingSinceDay, retired);
+    }
 }
