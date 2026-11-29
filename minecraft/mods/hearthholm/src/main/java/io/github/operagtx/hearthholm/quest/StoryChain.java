@@ -210,7 +210,7 @@ public final class StoryChain {
         StoryChapter ch = st.chapterEnum();
         StoryUi.chapterFinished(level, s, ch, actor);
         st.enter(ch.number() + 1);
-        st.timer = level.getGameTime() + 200;   // the next chapter's title waits ten seconds so it does not paint over this one
+        st.timer = level.getGameTime() + (ch == StoryChapter.CH4 ? Balance.STORY_DESPAWN_TICKS : 200);   // finale guards linger 60s; next chapter title waits 10s
         dirty(level);
     }
 
@@ -240,7 +240,7 @@ public final class StoryChain {
     // ---- chapter II: Корни разлома -----------------------------------------------------------------------------
 
     static boolean hasHerbalist(Settlement s) {
-        for (ResidentRecord r : s.residents) if (r.profession.equals(Professions.HEALER.id())) return true;
+        for (ResidentRecord r : s.residents) if (!r.isAway() && r.profession.equals(Professions.HEALER.id())) return true;
         return false;
     }
 

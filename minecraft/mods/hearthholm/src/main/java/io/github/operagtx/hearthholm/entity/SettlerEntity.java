@@ -885,6 +885,7 @@ public class SettlerEntity extends PathfinderMob {
     public boolean canDefend(LivingEntity target) {
         Settlement s = settlement();
         if (s != null && s.contains(level().dimension(), target.blockPosition())) return true;
+        if (inParty() && distanceToSqr(target) < 28 * 28 && Math.abs(target.getY() - getY()) <= 8.0) return true;
         if (brain.job().defends(this, target)) return true;
         return distanceToSqr(target) < 22 * 22 && Math.abs(target.getY() - getY()) <= 6.0;
     }

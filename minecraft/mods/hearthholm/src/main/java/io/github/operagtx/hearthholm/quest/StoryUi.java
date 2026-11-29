@@ -206,9 +206,10 @@ public final class StoryUi {
             case CH2 -> {
                 o.add(obj("ch2.obj1", Math.min(c[StoryChain.C_RIFTS], Balance.STORY_RIFTS), Balance.STORY_RIFTS, c[StoryChain.C_RIFTS] >= Balance.STORY_RIFTS));
                 o.add(obj("ch2.obj2", 0, 0, false));
-                if (st.stage == StoryChain.S_NEED_HERBALIST) status = t("ch2.need_herbalist");
+                if (!active) status = t("ch2.need_tier");
+                else if (st.stage == StoryChain.S_NEED_HERBALIST) status = t("ch2.need_herbalist");
                 else if (st.stage == StoryChain.S_STUDYING) status = t("ch2.studying", Expeditions.formatEta(st.timer - now));
-                else if (!s.rift.open() && active) status = t("ch2.no_rift");
+                else if (!s.rift.open()) status = t("ch2.no_rift");
             }
             case CH3 -> {
                 o.add(obj("ch3.obj1", 0, 0, StoryChain.scarUnderway(s) || c[StoryChain.C_MAP] == 1));
@@ -242,8 +243,8 @@ public final class StoryUi {
         if (action == A_DELIVER) {
             if (st.chapter != 1 || st.stage != StoryChain.S_ACTIVE || st.counters[StoryChain.C_SIGILS] >= Balance.STORY_SIGILS) return;
             int need = Balance.STORY_SIGILS - st.counters[StoryChain.C_SIGILS], got = 0;
-            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) {
-                if (got >= need) break;
+            for (int i = 0; i < player.getInventory().getContainerSize() && got < need; i++) {
+                ItemStack stack = player.getInventory().getItem(i);
                 if (!stack.is(ModItems.ASH_SIGIL)) continue;
                 int k = Math.min(need - got, stack.getCount());
                 stack.shrink(k);
@@ -264,9 +265,11 @@ public final class StoryUi {
             StoryChain.checkChapter1(level, s);
         } else if (action == A_MAP) {
             if (st.chapter != 4 || st.stage < StoryChain.S_ACTIVE || st.lairPos == null) return;
-            for (ItemStack stack : player.getInventory().getNonEquipmentItems()) if (stack.is(ModItems.LAIR_MAP)) {
-                SettlementService.say(player, "story_has_map");
-                return;
+            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+                if (player.getInventory().getItem(i).is(ModItems.LAIR_MAP)) {
+                    SettlementService.say(player, "story_has_map");
+                    return;
+                }
             }
             give(level, s, new ItemStack(ModItems.LAIR_MAP));
         }

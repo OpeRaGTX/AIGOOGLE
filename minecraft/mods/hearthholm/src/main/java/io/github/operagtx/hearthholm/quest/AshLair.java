@@ -102,6 +102,7 @@ public final class AshLair {
     /** Builds the lair if every chunk of its footprint is loaded; returns whether it was built. */
     public static boolean buildIfLoaded(ServerLevel level, BlockPos pos) {
         if (!level.hasChunksAt(pos.offset(-HALF - 4, 0, -HALF - 4), pos.offset(HALF + 4, 0, HALF + 4))) return false;
+        if (SettlementService.manager(level).near(level.dimension(), pos, HALF + 6) != null) return false;
         build(level, pos);
         return true;
     }
@@ -198,7 +199,7 @@ public final class AshLair {
     /** Per-second tick of chapter IV (stage 1 and up): build when loaded, wake the chieftain, watch the fight. */
     static void tick(ServerLevel level, Settlement s) {
         StoryState st = s.story;
-        if (st.lairPos == null) {
+        if (st.lairPos == null || (!st.lairBuilt && SettlementService.manager(level).near(level.dimension(), st.lairPos, HALF + 6) != null)) {
             st.lairPos = choose(level, s);
             StoryChain.dirty(level);
         }
