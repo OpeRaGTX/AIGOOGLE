@@ -40,6 +40,7 @@ public final class SettlementEvents {
             }
             io.github.operagtx.hearthholm.town.Memorials.syncPlayer(sp);
             io.github.operagtx.hearthholm.world.Seasons.syncPlayer(sp);
+            io.github.operagtx.hearthholm.world.Seasons.announceJoin(sp);   // wave N7.5: action bar "Season: Winter, day 3 of 7"
 
             // Sync or clear active quest waypoints
             boolean wolfAmbush = false;

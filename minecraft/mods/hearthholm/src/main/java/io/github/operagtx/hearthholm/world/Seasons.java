@@ -11,13 +11,17 @@ import io.github.operagtx.hearthholm.settlement.SettlementService;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -66,6 +70,8 @@ public final class Seasons {
     public static void reset() {
         lastDay = Long.MIN_VALUE;
         lastSeason = null;
+        SeasonHooks.resetServer();
+        WinterWeather.reset();
     }
 
     public static int lengthDays() {
@@ -161,19 +167,26 @@ public final class Seasons {
         }
     }
 
-    /** Called once per second from {@code SettlementEvents.tick}: broadcasts day sync and season transitions. */
+    /** Called once per second from {@code SettlementEvents.tick}: broadcasts day sync and season transitions, drives the winter weather. */
     public static void tickServer(MinecraftServer server) {
         ServerLevel ow = server.overworld();
         long day = SettlementService.day(ow);
         Season nowSeason = seasonForDay(day);
+        boolean winter = Balance.SEASONS_ENABLED != 0 && nowSeason == Season.WINTER;
+        SeasonHooks.setServerSeason(winter);                                 // wave N7.5: vanilla biomes see winter from now on
+        WinterWeather.tickWeather(ow, winter);
+        if (Balance.SEASONS_ENABLED != 0 && !winter) WinterWeather.meltPlayers(server, nowSeason);
         if (lastDay == day && lastSeason == nowSeason) return;
 
         boolean seasonChanged = lastSeason != null && lastSeason != nowSeason;
+        boolean newDay = lastDay != Long.MIN_VALUE && lastDay != day;
         lastDay = day;
         lastSeason = nowSeason;
         syncAll(server);
+        if (winter && newDay) WinterWeather.rollDay(ow);
 
-        if (seasonChanged && Balance.SEASONS_ENABLED != 0) {
+        if (Balance.SEASONS_ENABLED == 0) return;
+        if (seasonChanged) {
             int yr = yearForDay(day);
             int d = dayOfSeasonForDay(day);
             int len = lengthDays();
@@ -181,14 +194,54 @@ public final class Seasons {
                     nowSeason.label(), yr).withStyle(nowSeason.chatColor(), ChatFormatting.BOLD);
             Component sub = Component.translatable("message.hearthholm.season_subtitle", d, len)
                     .withStyle(ChatFormatting.GRAY);
+            Component tip = Component.translatable("message.hearthholm.season_tip." + nowSeason.key())
+                    .withStyle(nowSeason.chatColor());
             for (ServerPlayer sp : ow.players()) {
                 sp.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
                 sp.connection.send(new ClientboundSetTitleTextPacket(title));
                 sp.connection.send(new ClientboundSetSubtitleTextPacket(sub));
-                ow.playSound(null, sp.blockPosition(), ModSounds.BELL, SoundSource.AMBIENT,
-                        0.7f, nowSeason == Season.WINTER ? 0.8f : 1.15f);
+                if (Balance.SEASON_ANNOUNCE_ENABLED != 0) sp.sendSystemMessage(tip);
+                playTo(sp, ModSounds.BELL, 0.7f, nowSeason == Season.WINTER ? 0.8f : 1.15f);   // only this player hears it
             }
+        } else if (newDay && Balance.SEASON_ANNOUNCE_ENABLED != 0 && daysUntil(day, Season.WINTER) == 1) {
+            for (ServerPlayer sp : ow.players()) winterEve(sp);
         }
+    }
+
+    /** Plays {@code sound} to one player only (a world sound at the player's position would be heard by everybody nearby). */
+    public static void playTo(ServerPlayer sp, SoundEvent sound, float volume, float pitch) {
+        Holder<SoundEvent> holder = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound);
+        sp.connection.send(new ClientboundSoundPacket(holder, SoundSource.AMBIENT,
+                sp.getX(), sp.getY(), sp.getZ(), volume, pitch, sp.level().getRandom().nextLong()));
+    }
+
+    /** The warning one day before winter: remaining time, and the fuel of the player's own settlement if there is one. */
+    public static void winterEve(ServerPlayer sp) {
+        ServerLevel ow = sp.level().getServer().overworld();
+        Settlement own = null;
+        for (Settlement s : SettlementService.manager(ow).all()) {
+            if (s.dimension.equals(Level.OVERWORLD) && SettlementService.isOwnerOrCoOwner(s, sp.getUUID())) { own = s; break; }
+        }
+        Component msg;
+        if (own != null) {
+            var wr = Heating.readiness(ow, own);
+            msg = Component.translatable("message.hearthholm.winter_eve", wr.fuelHave() / 300, (wr.fuelNeed() + 299) / 300);
+        } else {
+            msg = Component.translatable("message.hearthholm.winter_eve_nosettlement");
+        }
+        sp.sendSystemMessage(msg.copy().withStyle(ChatFormatting.AQUA));
+        playTo(sp, ModSounds.BELL, 0.4f, 0.7f);
+    }
+
+    /** On join: one action-bar line with the current season, day and the length of the season. */
+    public static void announceJoin(ServerPlayer sp) {
+        if (Balance.SEASONS_ENABLED == 0 || Balance.SEASON_ANNOUNCE_ENABLED == 0) return;
+        ServerLevel ow = sp.level().getServer().overworld();
+        long day = overworldDay(ow);
+        Season s = seasonForDay(day);
+        sp.sendOverlayMessage(Component.translatable("message.hearthholm.season_join",
+                s.label(), dayOfSeasonForDay(day), lengthDays()).withStyle(s.chatColor()));
+        if (s == Season.AUTUMN && daysUntil(day, Season.WINTER) == 1) winterEve(sp);
     }
 
     /** Once per second per Overworld settlement: runs winter heating and updates seasonal thoughts. */
@@ -197,6 +250,8 @@ public final class Seasons {
         if (Balance.SEASONS_ENABLED == 0 || !level.dimension().equals(Level.OVERWORLD)) return;
 
         Season season = season(level);
+        if (season == Season.WINTER) WinterWeather.boostSettlement(level, s);   // wave N7.5: extra snow layers while it snows
+        else WinterWeather.meltSettlement(level, s, season);                    // wave N7.5: spring melt
         if ((level.getGameTime() / 20) % 10 != 0) return;
         for (ResidentRecord r : s.residents) {
             if (!(level.getEntity(r.uuid) instanceof SettlerEntity e) || !e.isAlive()) continue;

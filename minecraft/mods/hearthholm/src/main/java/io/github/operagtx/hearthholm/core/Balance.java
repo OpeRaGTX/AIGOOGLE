@@ -108,7 +108,13 @@ public final class Balance {
     public static int WINTER_HUNGER_PERCENT = 115, COLD_HUNGER_PERCENT = 130;
     public static int WINTER_HERD_BREED_PERCENT = 50, WINTER_FISH_CATCH_PERCENT = 70;
     public static int MOOD_WARM_HOME = 3, MOOD_COLD = -6, MOOD_SPRING = 2, MOOD_WINTER_GLOOM = -1;
-    public static int SEASON_HUD_ENABLED = 1, SEASON_SNOW_PARTICLES = 1;
+    // wave N7.5: vanilla winter (snowfall + snow layers) instead of HUD/particles
+    public static int WINTER_TEMP_DROP = 80;                       // hundredths of a degree: biome temperature minus 0.80 in winter (only biomes with precipitation)
+    public static int WINTER_SNOW_DAY_CHANCE_PERCENT = 60;         // chance per winter day that a snowfall starts when it is not raining
+    public static int WINTER_SNOW_MIN_TICKS = 6000, WINTER_SNOW_MAX_TICKS = 12000;
+    public static int WINTER_SNOW_COLUMNS_PER_SECOND = 6, WINTER_SNOW_MAX_LAYERS = 2;   // settlement boost on top of vanilla accumulation
+    public static int SPRING_MELT_COLUMNS_PER_SECOND = 24, SPRING_MELT_RADIUS = 48;     // per settlement and per player
+    public static int SEASON_ANNOUNCE_ENABLED = 1;                 // chat tip + warning one day before winter + join action bar
 
     // ---- wave N8: families, romance, births, children & elders
     public static int FAMILY_ROMANCE_AFFINITY = 70, FAMILY_ENGAGE_DAYS = 2, FAMILY_BIRTH_CHANCE_PERCENT = 20, FAMILY_MAX_CHILDREN = 3;

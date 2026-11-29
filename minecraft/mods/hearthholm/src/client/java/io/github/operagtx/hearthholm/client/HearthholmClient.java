@@ -80,10 +80,8 @@ public final class HearthholmClient implements ClientModInitializer {
         io.github.operagtx.hearthholm.item.ChronicleItem.OPENER = io.github.operagtx.hearthholm.client.screen.ChronicleScreen::open;
         io.github.operagtx.hearthholm.item.ConstructionHammerItem.CLIENT_RIGHT_CLICK = HammerPlacement::onRightClick;
         io.github.operagtx.hearthholm.client.particle.HearthParticles.register();   // wave L3
-        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Hearthholm.id("season_hud"), ClientSeason::renderHud);
         ClientTickEvents.END_CLIENT_TICK.register(ZonePreview::tick);
         ClientTickEvents.END_CLIENT_TICK.register(HammerPlacement::tick);
-        ClientTickEvents.END_CLIENT_TICK.register(ClientSeason::tickClient);
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer.update(null, null, net.minecraft.network.chat.Component.empty());
             io.github.operagtx.hearthholm.client.render.MemorialRenderer.clear();
