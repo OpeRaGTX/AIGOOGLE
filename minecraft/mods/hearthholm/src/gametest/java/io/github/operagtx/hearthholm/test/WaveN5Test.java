@@ -3,6 +3,7 @@ package io.github.operagtx.hearthholm.test;
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.blueprint.Blueprint;
 import io.github.operagtx.hearthholm.blueprint.BlueprintLibrary;
+import io.github.operagtx.hearthholm.client.screen.ConstructionScreen;
 import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.crafting.Workshop;
@@ -263,6 +264,9 @@ final class WaveN5Test {
         if (!showcaseOnly) {
             builderWoodshed(ctx, sp);
             functional(ctx, sp);
+            constructionList(ctx, sp, "en_us", "hh_n5_construction_list_en");
+            constructionList(ctx, sp, "ru_ru", "hh_n5_construction_list_ru");
+            TestKit.setLang(ctx, "en_us");
         }
         showcase(ctx, sp);
 
@@ -601,6 +605,47 @@ final class WaveN5Test {
         sp.getServer().runCommand("time set 5000");
     }
 
+    // ---------------------------------------------------------------- the blueprint list of the construction screen shows the new plans (names fit) and their description as a tooltip
+    private static void constructionList(ClientGameTestContext ctx, TestSingleplayerContext sp, String lang, String shot) {
+        TestKit.setLang(ctx, lang);
+        TestKit.setWindow(ctx, 854, 480);
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            ServerPlayer p = player(s);
+            p.teleportTo(l, DESK.getX() + 0.5, DESK.getY(), DESK.getZ() - 1.5, Set.of(), 0f, 10f, false);
+            SettlementService.openConstructionMenu(p, false, null);
+        });
+        ctx.waitForScreen(ConstructionScreen.class);
+        ctx.waitTicks(10);
+        final int row = 4;
+        final int[] origin = new int[2];
+        ctx.runOnClient(mc -> {
+            try {
+                var scr = (ConstructionScreen) mc.gui.screen();
+                var scroll = ConstructionScreen.class.getDeclaredField("bpScroll");
+                scroll.setAccessible(true);
+                scroll.setInt(scr, BlueprintLibrary.ids().size() - 9);   // the last nine plans: greenhouse ... manor
+                var sel = ConstructionScreen.class.getDeclaredField("selectedBpIdx");
+                sel.setAccessible(true);
+                sel.setInt(scr, bpIndex("chapel"));
+                var left = io.github.operagtx.hearthholm.client.screen.HhScreen.class.getDeclaredField("left");
+                var top = io.github.operagtx.hearthholm.client.screen.HhScreen.class.getDeclaredField("top");
+                left.setAccessible(true);
+                top.setAccessible(true);
+                origin[0] = left.getInt(scr);
+                origin[1] = top.getInt(scr);
+            } catch (ReflectiveOperationException e) {
+                throw new AssertionError("construction screen not readable: " + e);
+            }
+        });
+        ctx.waitTicks(4);
+        double gui = ctx.computeOnClient(mc -> mc.getWindow().getGuiScale());
+        ctx.getInput().setCursorPos((origin[0] + 8 + 50) * gui, (origin[1] + 42 + row * 18 + 8) * gui);
+        ctx.waitTicks(6);
+        ctx.takeScreenshot(shot);
+        ctx.setScreen(() -> null);
+    }
+
     // ---------------------------------------------------------------- showcase far away: screenshots
     private record Cam(double cx, double cy, double cz, double tx, double ty, double tz) {}
 
@@ -650,24 +695,31 @@ final class WaveN5Test {
         sp.getConnection().waitForChunksRender();
         ctx.getInput().pressKey(o -> o.keyToggleGui);   // hide the GUI for the shots
 
-        // overview: all 13 in a grid (two steep shots; extreme pitch angles are not honoured by the test camera, so stay below 60 degrees)
+        // overview: all 13 in a grid; the whole grid must be inside the view distance, so raise it for these two shots
+        final int[] oldDistance = new int[1];
+        ctx.runOnClient(mc -> {
+            oldDistance[0] = mc.options.renderDistance().get();
+            log("N5 render distance " + oldDistance[0] + " -> 10");
+            mc.options.renderDistance().set(10);
+        });
+        ctx.waitTicks(100);
         sp.getServer().runOnServer(s -> {
             BlockPos c = area[0].offset(52, 0, 34);
-            look(player(s), c.getX() + 0.5, c.getY() + 95, c.getZ() - 45, c.getX() + 0.5, c.getY(), c.getZ() + 4);
+            look(player(s), c.getX() + 0.5, c.getY() + 68, c.getZ() - 34, c.getX() + 0.5, c.getY(), c.getZ() + 2);
         });
-        ctx.waitTicks(40);
-        sp.getConnection().waitForChunksRender();
+        ctx.waitTicks(260);   // no waitForChunksRender here: it times out with a raised view distance
         sp.getServer().runOnServer(s -> log("N5 cam(top): server pitch=" + player(s).getXRot() + " yaw=" + player(s).getYRot() + " pos=" + player(s).position()));
         ctx.runOnClient(mc -> log("N5 cam(top): client pitch=" + mc.player.getXRot() + " yaw=" + mc.player.getYRot() + " pos=" + mc.player.position()));
         ctx.takeScreenshot("hh_n5_00_grid_top");
         sp.getServer().runOnServer(s -> {
             BlockPos c = area[0].offset(52, 0, 34);
-            look(player(s), c.getX() + 0.5, c.getY() + 40, c.getZ() - 80, c.getX() + 0.5, c.getY() + 2, c.getZ() + 8);
+            look(player(s), c.getX() + 0.5, c.getY() + 42, c.getZ() - 48, c.getX() + 0.5, c.getY() + 3, c.getZ() + 12);
         });
-        ctx.waitTicks(40);
-        sp.getConnection().waitForChunksRender();
+        ctx.waitTicks(200);
         ctx.takeScreenshot("hh_n5_00_grid_front");
 
+        ctx.runOnClient(mc -> mc.options.renderDistance().set(oldDistance[0]));
+        ctx.waitTicks(20);
         for (String n : NEW) {
             final String id = n;
             // exterior: front 3/4 from the north-east at roof height

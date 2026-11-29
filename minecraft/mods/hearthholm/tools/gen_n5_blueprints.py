@@ -385,9 +385,8 @@ def greenhouse():
             corner = x in (X0, X1) and z in (Z0, Z1)
             post = (z in (Z0, Z1) and x in posts_x) or (x in (X0, X1) and z in posts_z)
             g.set(x, 0, z, st("stone_bricks"))
-            for y in (1, 2, 3):
+            for y in (1, 2, 3, 4):   # glass from the ground to the roof, only corner and mid posts are wood
                 g.set(x, y, z, log("oak") if (corner or post) else PANE)
-            g.set(x, 4, z, log("oak") if corner else log("oak", "x" if z in (Z0, Z1) else "z"))
     # glass roof: stepped, ridge along x; the gable ends are panes
     for z in range(Z0, Z1 + 1):
         t = min(z - Z0, Z1 - z)
