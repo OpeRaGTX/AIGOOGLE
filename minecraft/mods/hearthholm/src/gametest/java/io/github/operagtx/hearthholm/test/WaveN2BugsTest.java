@@ -112,12 +112,24 @@ final class WaveN2BugsTest {
         e.discard();
     }
 
-    private static void addToChest(ServerLevel sl, BlockPos pos, ItemStack... stacks) {
-        if (!(sl.getBlockEntity(pos) instanceof Container c)) throw new AssertionError("no chest at " + pos);
-        int slot = 0;
-        for (ItemStack s : stacks) {
-            while (slot < c.getContainerSize() && !c.getItem(slot).isEmpty()) slot++;
-            c.setItem(slot, s);
+    /** Puts the stacks into free slots of the warehouse chests (the blueprint stock already fills most of them: bulk blocks are overwritten when needed). */
+    private static void addToWarehouse(ServerLevel sl, Settlement st, ItemStack... stacks) {
+        List<Container> boxes = Storage.resolve(sl, st.storagePositions());
+        for (ItemStack stack : stacks) {
+            boolean placed = false;
+            for (int pass = 0; pass < 2 && !placed; pass++) {
+                for (Container c : boxes) {
+                    for (int i = 0; i < c.getContainerSize() && !placed; i++) {
+                        ItemStack cur = c.getItem(i);
+                        if (pass == 0 ? cur.isEmpty() : (cur.is(Items.COBBLESTONE) || cur.is(Items.OAK_PLANKS) || cur.is(Items.SPRUCE_PLANKS) || cur.is(Items.OAK_LOG))) {
+                            c.setItem(i, stack);
+                            placed = true;
+                        }
+                    }
+                    if (placed) break;
+                }
+            }
+            if (!placed) throw new AssertionError("no room in the warehouse for " + stack);
         }
     }
 
@@ -134,6 +146,12 @@ final class WaveN2BugsTest {
         ctx.waitTicks(6);
         ctx.takeScreenshot(name);
         if (hideChat) ctx.runOnClient(mc -> mc.options.chatVisibility().set(ChatVisiblity.FULL));
+    }
+
+    /** The client's selected hotbar slot (what the first-person hand shows in the screenshot; the client tells the server). */
+    private static void clientSlot(ClientGameTestContext ctx, int slot) {
+        ctx.runOnClient(mc -> mc.player.getInventory().setSelectedSlot(slot));
+        ctx.waitTicks(3);
     }
 
     private static String statusKey(SettlerEntity e) {
@@ -272,7 +290,7 @@ final class WaveN2BugsTest {
             BlockPos anvil = O.offset(17, 0, -10);
             anvilRef[0] = anvil;
             sl.setBlock(anvil, ModBlocks.SMITH_ANVIL.defaultBlockState().setValue(HorizontalBlock.FACING, Direction.SOUTH), 3);
-            sl.setBlock(O.offset(21, 0, -10), Blocks.FURNACE.defaultBlockState(), 3);
+            sl.setBlock(O.offset(21, 0, -10), Blocks.FURNACE.defaultBlockState().setValue(net.minecraft.world.level.block.AbstractFurnaceBlock.LIT, true), 3);   // lit: it is the forge of the screenshot
             sl.setBlock(O.offset(19, 2, -10), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH), 3);
             bed(sl, O.offset(21, 0, -8), Direction.SOUTH);
             SettlementService.onWorkshopPlaced(sl, anvil, p);
@@ -282,9 +300,7 @@ final class WaveN2BugsTest {
             check(shop != null && shop.valid() && shop.has(BuildingRecord.FURNACE), "the smithy room must be a valid building with a furnace");
 
             // the warehouse: ore, fuel and a decoy pile of nuggets
-            addToChest(sl, O.offset(11, 0, 4), new ItemStack(Items.RAW_IRON, 12), new ItemStack(Items.COAL, 8), new ItemStack(Items.IRON_NUGGET, 27));
-            // ore blocks count as well
-            addToChest(sl, O.offset(15, 0, 2), new ItemStack(Items.IRON_ORE, 4));
+            addToWarehouse(sl, st, new ItemStack(Items.RAW_IRON, 12), new ItemStack(Items.COAL, 8), new ItemStack(Items.IRON_NUGGET, 27), new ItemStack(Items.IRON_ORE, 4));
             ing0[0] = stock(server, Items.IRON_INGOT);
             raw0[0] = stock(server, Items.RAW_IRON);
             coal0[0] = stock(server, Items.COAL);
@@ -337,8 +353,9 @@ final class WaveN2BugsTest {
         log("N2 smith at the anvil crafting: " + atAnvil);
         sp.getServer().runOnServer(server -> {
             BlockPos a = anvilRef[0];
-            aimCamera(player(server), server.overworld(), a.getX() + 3.2, a.getY() + 0.2, a.getZ() + 2.4, a.getX() + 0.5, a.getY() + 0.9, a.getZ() + 0.5);
+            aimCamera(player(server), server.overworld(), a.getX() + 3.4, a.getY(), a.getZ() + 3.4, a.getX() + 1.8, a.getY() + 0.7, a.getZ() + 0.5);   // from the room's middle: anvil, smith and furnace in one view
         });
+        clientSlot(ctx, 7);
         shot(ctx, sp, "hh_n2_02_smith_smelting", true);
         sp.getServer().runOnServer(server -> {
             Settlement st = town(server);
@@ -525,8 +542,8 @@ final class WaveN2BugsTest {
             hits++;
             closed = c[0];
             if (!closed && hits == 5) {
-                sp.getServer().runOnServer(server -> player(server).getInventory().setSelectedSlot(1));
-                shot(ctx, sp, "hh_n2_01_rift_sword", false);
+                clientSlot(ctx, 1);   // the sword in the hand
+                shot(ctx, sp, "hh_n2_01_rift_sword", true);
             }
         }
         final int totalHits = hits;
@@ -653,6 +670,7 @@ final class WaveN2BugsTest {
         String chat2 = chatText(ctx);
         final String expectMoved = ctx.computeOnClient(mc -> net.minecraft.locale.Language.getInstance().getOrDefault("message.hearthholm.desk_relocated").split("%s")[0].trim());
         check(chat2.contains(expectMoved), "the player must be told that the hall moved");
+        clientSlot(ctx, 7);
         shot(ctx, sp, "hh_n2_03_townhall_relocated", false);
 
         // after the grace period without a desk: the old behaviour (the hall stops counting), the desk can still be placed back
