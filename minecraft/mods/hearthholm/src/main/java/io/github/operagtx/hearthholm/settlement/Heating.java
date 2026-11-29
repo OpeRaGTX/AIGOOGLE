@@ -36,7 +36,8 @@ public final class Heating {
     public static List<BuildingRecord> validHouses(Settlement s) {
         List<BuildingRecord> out = new ArrayList<>();
         for (BuildingRecord b : s.buildings) {
-            if (b.valid() && b.is(BuildingRecord.HOUSING)) out.add(b);
+            // wave N7.5: a room with only a cradle (no bed) is a nursery, not a house that needs heating
+            if (b.valid() && b.is(BuildingRecord.HOUSING) && !b.beds().isEmpty()) out.add(b);
         }
         return out;
     }
@@ -65,25 +66,30 @@ public final class Heating {
         return b == 300 ? b : 0; // logs and planks
     }
 
-    /** Consumes {@code units} of heating fuel from buffer + warehouse (coal first, then logs/planks). */
+    /**
+     * Consumes {@code units} of heating fuel from buffer + warehouse (coal first, then logs/planks). All or nothing:
+     * when buffer and warehouse together cannot pay the whole cost nothing is taken (wave N7.5, no wasted partial fuel).
+     */
     public static boolean consumeHeatFuel(List<Container> storage, Settlement s, int units) {
         int buffer = s.stats.getOrDefault(BUFFER, 0);
         if (buffer >= units) {
             s.stats.put(BUFFER, buffer - units);
             return true;
         }
+        if (buffer + warehouseFuel(storage) < units) return false;
         while (buffer < units) {
             ItemStack got = Storage.take(storage,
                     st -> st.is(Items.COAL) || st.is(Items.CHARCOAL) || st.is(Items.COAL_BLOCK), 1);
             if (got.isEmpty()) {
                 got = Storage.take(storage, st -> Fuel.burn(st) == 300, 1);
             }
-            if (got.isEmpty()) {
-                s.stats.put(BUFFER, buffer);
-                return false;
-            }
+            if (got.isEmpty()) break;   // cannot happen after the check above; never loop forever
             buffer += Fuel.burn(got);
             s.count(Fuel.USED, 1);
+        }
+        if (buffer < units) {
+            s.stats.put(BUFFER, buffer);   // keep what was already taken (inconsistent storage only)
+            return false;
         }
         s.stats.put(BUFFER, buffer - units);
         return true;
@@ -126,9 +132,8 @@ public final class Heating {
             if (consumeHeatFuel(storage, s, cost)) {
                 heatedSet.add(house);
             } else {
-                int avail = s.stats.getOrDefault(BUFFER, 0);
+                int avail = s.stats.getOrDefault(BUFFER, 0) + warehouseFuel(storage);   // nothing was consumed: the fuel stays for later
                 deficit += Math.max(0, cost - avail);
-                s.stats.put(BUFFER, 0);
             }
         }
 

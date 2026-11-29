@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.town;
 
+import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.trader.TraderEntity;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
@@ -67,6 +68,9 @@ public final class Caravan {
         MerchantArchetype arch = Fair.vendorArchetype(s, vendorIndex);
         return CaravanCatalog.generateVendorOffers(level, s, arch, vendorIndex);
     }
+
+    /** Counts the animals bought during the current visit (cleared together with the stock when a new caravan arrives). */
+    private static final String ANIMALS_KEY = "animals";
 
     private static String stockKey(int vendorIndex, int index) {
         return vendorIndex < 0 ? Integer.toString(index) : "v" + vendorIndex + ":" + index;
@@ -428,6 +432,20 @@ public final class Caravan {
             return false;
         }
 
+        // wave N7.5: animals are created and added to the world BEFORE any mark is taken, with a cap per caravan visit
+        boolean animal = "animal".equals(o.kind());
+        if (animal) {
+            if (s.caravanBought.getOrDefault(ANIMALS_KEY, 0) >= Balance.CARAVAN_MAX_ANIMALS_PER_VISIT) {
+                SettlementService.say(player, "trade_animal_cap", Balance.CARAVAN_MAX_ANIMALS_PER_VISIT);
+                return false;
+            }
+            if (!spawnPurchasedAnimal(level, s, o.ref(), player)) {
+                SettlementService.say(player, "trade_animal_failed");
+                return false;
+            }
+            s.caravanBought.merge(ANIMALS_KEY, 1, Integer::sum);
+        }
+
         // Pay from warehouse first, then player's pockets
         int left = o.price();
         while (left > 0) {
@@ -452,7 +470,7 @@ public final class Caravan {
                 s.candidates.add(0, p);
                 player.sendSystemMessage(Component.translatable("message.hearthholm.trade_hire", p.name()).withStyle(ChatFormatting.GREEN));
             }
-            case "animal" -> spawnPurchasedAnimal(level, s, o.ref(), player);
+            case "animal" -> { /* already spawned above */ }
             case "egg", "book" -> giveOrStore(player, level, s, storage, o.stack(), true);
             default -> giveOrStore(player, level, s, storage, o.stack(), false);
         }
@@ -462,7 +480,7 @@ public final class Caravan {
         return true;
     }
 
-    private static void spawnPurchasedAnimal(ServerLevel level, Settlement s, String ref, ServerPlayer player) {
+    private static boolean spawnPurchasedAnimal(ServerLevel level, Settlement s, String ref, ServerPlayer player) {
         EntityType<? extends Mob> type = switch (ref) {
             case "cow" -> EntityTypes.COW;
             case "sheep" -> EntityTypes.SHEEP;
@@ -475,14 +493,14 @@ public final class Caravan {
         BlockPos fence = findNearestFence(level, marketPos, 6);
         BlockPos spawnPos = openAnimalSpot(level, fence != null ? fence : marketPos);
         Mob mob = type.create(level, EntitySpawnReason.EVENT);
-        if (mob == null) return;
+        if (mob == null) return false;
         mob.snapTo(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
         mob.setPersistenceRequired();
         if (mob instanceof Horse horse) {
             horse.setTamed(true);
             horse.setOwner(player);
         }
-        level.addFreshEntity(mob);
+        if (!level.addFreshEntity(mob)) return false;
         if (fence != null) {
             LeashFenceKnotEntity knot = LeashFenceKnotEntity.getOrCreateKnot(level, fence);
             mob.setLeashedTo(knot, true);
@@ -490,6 +508,7 @@ public final class Caravan {
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, mob.getX(), mob.getY() + 0.8, mob.getZ(), 10, 0.4, 0.3, 0.4, 0.05);
         player.sendSystemMessage(Component.translatable("message.hearthholm.trade_animal",
                 Component.translatable("trade.hearthholm.animal." + ref)).withStyle(ChatFormatting.GREEN));
+        return true;
     }
 
     private static @Nullable BlockPos findNearestFence(ServerLevel level, BlockPos center, int radius) {
