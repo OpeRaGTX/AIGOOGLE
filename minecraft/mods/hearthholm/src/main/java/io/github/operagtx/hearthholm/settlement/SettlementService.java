@@ -1307,8 +1307,10 @@ public final class SettlementService {
     public static void handleSetChestRole(ServerPlayer player, Payloads.SetChestRole p) {
         ServerLevel level = (ServerLevel) player.level();
         Settlement s = manager(level).at(level.dimension(), p.pos());
-        if (s == null) return;
-        s.setChestRole(p.pos(), p.role());
+        if (s == null || !canManage(player, s)) return;
+        if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(p.pos())) > 64) return;
+        if (!(level.getBlockEntity(p.pos()) instanceof net.minecraft.world.Container)) return;
+        s.setChestRole(p.pos().immutable(), ChestRole.byId(p.role()).id());
         manager(level).setDirty();
         syncChestRoles(level, s);
         level.playSound(null, p.pos(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8f, 1.2f);

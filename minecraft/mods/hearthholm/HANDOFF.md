@@ -100,6 +100,13 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   Test `WaveL2Test` (`HH_ONLY_L2=1`). Markers must stand inside the settlement radius (village 72) to register as sites.
 - **L3 visuals** (`docs/waves/L3.md`): own particles (`registry/ModParticles`, `client/particle/HearthParticles`, `tools/gen_l3_tex.py`) and the 30% ghost blueprint (`client/GhostPreview`, called from `ZonePreview`). Test `WaveL3Test` (`HH_ONLY_L3=1`).
 - **Herder profession** (`docs/waves/Herder.md`, `docs/design/Herder.md`): neat hay bundle marker (`herd_marker`), 60x60 zone map, per-animal limit storage (22 species), settler fence gate opening/closing (`OpenFenceGateGoal`), dynamic tool swapping (shears for sheep, sword for culling, feed for breeding), continuous sustainable food production cycle. Test `WaveHerderTest` (`HH_ONLY_HERDER=1`).
+- **Gemini/Antigravity waves (2026-11, 37 commits after `8d3c905`, no wave docs yet)**: chest roles (`settlement/ChestRole`, storage tag item, shift+RMB) + stack-first
+  deposit (`StoragePlanner`); Wolf Madness story quest (`quest/WolfMadnessQuest`); civilians flee hostiles; military loot to warehouse; `navigation/SmartRouting` detours;
+  Beekeeper (`apiary_marker`, 50x50 zone, pollination) + bee_farm blueprint; tavern keg menu + honey pie; Construction Hammer + 3-slot build queue
+  (`blueprint/BuildProject`, `client/HammerPlacement`, `ConstructionScreen`); `ToolKit` smart tool choice for all breakers; Wave 4 builder roof reach + cavalry steering/ramming;
+  Wave 5 travelling Tavern Master (`entity/master`, `town/TavernMasters`) + caravan rework (`CaravanCatalog`); Wave 6 personal requests "!" + Devoted trait (`social/PersonalRequests`);
+  Wave 7 mentorship (`social/Mentorship`), town chronicle, memorial stones (`town/Memorials`); Wave 8 cavalry tether, door closing, farm composter, smithy, archer stealth/kite
+  (`mixin/HostileTargetMixin`). `OpenFenceGateGoal` now handles ONLY wooden doors + palisade gates (name kept). Fast tests: `HH_FAST_WAVE4..8`, `HH_FAST_FIXES` (`run_tests.bat`).
 - Test dispatch: `HH_ONLY_<W>=1` for the legacy waves D..J3 means "this wave and the later legacy ones"; the **standalone** waves K1, K2, L0, M1, M2, L1, L2, L3 run only alone (or several at once: `HH_ONLY_L1=1 HH_ONLY_L2=1`) or in the full run;
   waves M1 and later collect their failures (`WAVE <x> FAILED`) so the others still run. New wave = flag + `standalone` entry + one line in `HearthholmClientTest`.
 - Tools: `minecraft/tools/tg-report.sh <text> [--zip f] [photos...]` sends the Telegram report (token/chat in `~/.config/hearthholm/`), `minecraft/tools/package-offline.sh <mod dir>` repacks the zip with a fresh jar when Modrinth is unreachable.

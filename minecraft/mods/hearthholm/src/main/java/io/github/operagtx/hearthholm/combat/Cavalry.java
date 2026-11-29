@@ -226,7 +226,8 @@ public final class Cavalry {
     /** Unties a previously tethered horse, removes the empty knot cleanly, and puts the Lead back in pockets. */
     public static boolean untieAndReclaimLead(SettlerEntity s, Horse h) {
         boolean reclaimed = false;
-        if (h.isLeashed()) {
+        // Only reclaim our own fence-knot lead; a lead a player attached stays theirs.
+        if (h.isLeashed() && h.getLeashHolder() instanceof LeashFenceKnotEntity) {
             Entity holder = h.getLeashHolder();
             h.removeLeash();
             s.store(new ItemStack(Items.LEAD));
