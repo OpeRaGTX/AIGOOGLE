@@ -266,8 +266,8 @@ public final class Balance {
     // ---- wave N6: story chain "Ash over Hearthholm" (quest/StoryChain). Renown / marks rewards, counts, timers (ticks, 24000 = one in-game day) and the lair
     public static int STORY_RENOWN_CH1 = 30, STORY_MARKS_CH1 = 10, STORY_RENOWN_CH2 = 50, STORY_MARKS_CH2 = 12, STORY_RENOWN_CH3 = 50;
     public static int STORY_RENOWN_FINALE = 150, STORY_MARKS_FINALE = 40, STORY_RAID_PAUSE_DAYS = 5;
-    /** Chapter I: Ashborn killed near the settlement (an alternative to repelling one raid), sigils to hand in, chance in percent that an Ashborn drops a sigil. */
-    public static int STORY_KILLS = 6, STORY_SIGILS = 3, STORY_SIGIL_DROP_PERCENT = 30;
+    /** Chapter I: Ashborn killed near the settlement (an alternative to repelling one raid), sigils to hand in, chance in percent that an Ashborn drops a sigil (every PITY-th Ashborn in a row without a drop is guaranteed to drop one, so chapter I cannot stall on bad luck). */
+    public static int STORY_KILLS = 6, STORY_SIGILS = 3, STORY_SIGIL_DROP_PERCENT = 30, STORY_SIGIL_PITY = 3;
     /** Chapter II: rifts to close; fallback timers: no raid after N days (chapter I) / no rift after N days (chapter II) makes the story spawn one; herbalist study time in ticks. */
     public static int STORY_RIFTS = 2, STORY_RAID_FALLBACK_DAYS = 3, STORY_RIFT_FALLBACK_DAYS = 2, STORY_STUDY_TICKS = 24000;
     /** Chapter III/IV: distance of the lair from the town hall (blocks), expedition duration is set in expedition/Destinations. */

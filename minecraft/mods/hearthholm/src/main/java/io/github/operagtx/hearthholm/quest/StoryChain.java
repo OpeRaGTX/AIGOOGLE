@@ -34,7 +34,7 @@ import java.util.List;
  */
 public final class StoryChain {
     /** {@link StoryState#counters} indices: chapter I. */
-    public static final int C_RAID = 0, C_KILLS = 1, C_SIGILS = 2, C_FALLBACK = 3;
+    public static final int C_RAID = 0, C_KILLS = 1, C_SIGILS = 2, C_FALLBACK = 3, C_PITY = 4;
     /** Chapter II (rifts closed, compass delivered) and chapter III (map brought home). */
     public static final int C_RIFTS = 0, C_COMPASS = 2, C_MAP = 1;
     /** Stages: 1 = the chapter runs; chapter II: 2 = waiting for a herbalist, 3 = studying the shard; chapter IV: 2 = fight, 3 = lost (leftovers vanish soon). */
@@ -220,9 +220,33 @@ public final class StoryChain {
         return st.counters[C_RAID] == 1 || st.counters[C_KILLS] >= Balance.STORY_KILLS || !ThreatConfig.raids;
     }
 
+    /** The sigils objective; with raids switched off in the config no Ashborn ever appears to drop one, so the objective is waived (otherwise the story would be stuck forever). */
+    public static boolean sigilsDone(StoryState st) {
+        return st.counters[C_SIGILS] >= Balance.STORY_SIGILS || !ThreatConfig.raids;
+    }
+
     static void checkChapter1(ServerLevel level, Settlement s) {
         StoryState st = s.story;
-        if (st.chapter == 1 && st.stage == S_ACTIVE && chapter1Fight(st) && st.counters[C_SIGILS] >= Balance.STORY_SIGILS) complete(level, s);
+        if (st.chapter == 1 && st.stage == S_ACTIVE && chapter1Fight(st) && sigilsDone(st)) complete(level, s);
+    }
+
+    /**
+     * Does the Ashborn that just died at {@code at} drop an ash sigil? {@code roll} = 0..99 against {@link Balance#STORY_SIGIL_DROP_PERCENT}; while chapter I runs
+     * near a settlement, every {@link Balance#STORY_SIGIL_PITY}-th miss in a row turns into a drop, so a hamlet never waits for many raids because of bad luck.
+     */
+    public static boolean rollSigil(ServerLevel level, BlockPos at, int roll) {
+        boolean drop = roll < Balance.STORY_SIGIL_DROP_PERCENT;
+        for (Settlement s : SettlementManager.get(level.getServer()).all()) {
+            StoryState st = s.story;
+            if (st.chapter != 1 || st.stage != S_ACTIVE || !s.dimension.equals(level.dimension()) || !near(s, at, s.radius() + 32)) continue;
+            if (drop) st.counters[C_PITY] = 0;
+            else if (++st.counters[C_PITY] >= Balance.STORY_SIGIL_PITY) {
+                drop = true;
+                st.counters[C_PITY] = 0;
+            }
+            dirty(level);
+        }
+        return drop;
     }
 
     private static void tickChapter1(ServerLevel level, Settlement s) {

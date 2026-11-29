@@ -198,10 +198,10 @@ public final class StoryUi {
         switch (st.chapterEnum()) {
             case CH1 -> {
                 o.add(obj("ch1.obj1", Math.min(c[StoryChain.C_KILLS], Balance.STORY_KILLS), Balance.STORY_KILLS, c[StoryChain.C_RAID] == 1 || c[StoryChain.C_KILLS] >= Balance.STORY_KILLS));
-                o.add(obj("ch1.obj2", c[StoryChain.C_SIGILS], Balance.STORY_SIGILS, c[StoryChain.C_SIGILS] >= Balance.STORY_SIGILS));
+                o.add(obj("ch1.obj2", c[StoryChain.C_SIGILS], Balance.STORY_SIGILS, StoryChain.sigilsDone(st)));
                 action = A_DELIVER;
                 label = t("ch1.button");
-                enabled = active && c[StoryChain.C_SIGILS] < Balance.STORY_SIGILS;
+                enabled = active && !StoryChain.sigilsDone(st);
             }
             case CH2 -> {
                 o.add(obj("ch2.obj1", Math.min(c[StoryChain.C_RIFTS], Balance.STORY_RIFTS), Balance.STORY_RIFTS, c[StoryChain.C_RIFTS] >= Balance.STORY_RIFTS));
@@ -271,7 +271,8 @@ public final class StoryUi {
                     return;
                 }
             }
-            give(level, s, new ItemStack(ModItems.LAIR_MAP));
+            ItemStack map = new ItemStack(ModItems.LAIR_MAP);   // to the one who asked (the duplicate check above looked at his inventory, not the owner's)
+            if (!player.getInventory().add(map)) player.spawnAtLocation(level, map);
         }
     }
 
