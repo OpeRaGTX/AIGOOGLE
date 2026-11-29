@@ -21,7 +21,12 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.Container;
@@ -508,10 +513,66 @@ public final class Threats {
             rift.nextWave = now + 400;
             if (rift.mobs.size() < 8) riftWave(level, s);
         }
+        updateRiftBar(level, s);
+        dirty(level);
+    }
+
+    private static void updateRiftBar(ServerLevel level, Settlement s) {
+        RiftState rift = s.rift;
+        BlockPos core = rift.core;
+        if (core == null) return;
         ServerBossEvent bar = bar(s.id + "/rift", Component.translatable("bossbar.hearthholm.rift"), BossEvent.BossBarColor.PURPLE);
         bar.setProgress(Math.max(0f, rift.hp / (float) RiftState.MAX_HP));
         showBar(level, bar, Vec3.atCenterOf(core), 48);
+        // wave N2: the damage shows as cracks on the core itself (re-sent every second so the client keeps drawing them)
+        level.destroyBlockProgress(RIFT_CRACK_ID, core, rift.hp >= RiftState.MAX_HP ? -1 : Math.min(9, (int) ((1f - rift.hp / (float) RiftState.MAX_HP) * 10f)));
+    }
+
+    /** Pseudo entity id the crack overlay of a rift core is registered under. */
+    private static final int RIFT_CRACK_ID = 0x52494654;
+
+    /** The settlement whose open rift has its core at {@code pos}. */
+    public static @Nullable Settlement riftAt(ServerLevel level, BlockPos pos) {
+        for (Settlement s : SettlementManager.get(level.getServer()).all()) {
+            if (pos.equals(s.rift.core) && s.dimension.equals(level.dimension())) return s;
+        }
+        return null;
+    }
+
+    /**
+     * Wave N2: a player's blow on the rift core. Swords (and other real weapons) wear the core's life down by their attack damage, scaled by the
+     * swing cooldown like a normal hit; a pickaxe or anything else only scratches it for 1. The core itself is unbreakable by mining. At zero the
+     * rift closes through {@link #closeRift} exactly as before (shards, renown, state cleanup). Returns true when the blow was a rift hit.
+     */
+    public static boolean hitRiftCore(ServerLevel level, Player player, BlockPos pos) {
+        Settlement s = riftAt(level, pos);
+        if (s == null) return false;
+        ItemStack weapon = player.getMainHandItem();
+        float strength = player.getAttackStrengthScale(0.5f);
+        float scale = 0.2f + strength * strength * 0.8f;
+        double dmg;
+        if (weapon.is(ItemTags.SWORDS)) dmg = Math.max(2.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE)) * scale;
+        else if (weapon.is(ItemTags.AXES) || weapon.is(ItemTags.SPEARS)) dmg = Math.max(2.0, player.getAttributeValue(Attributes.ATTACK_DAMAGE)) * 0.5 * scale;
+        else dmg = 1.0;
+        int d = Math.max(1, (int) Math.round(dmg));
+        RiftState rift = s.rift;
+        rift.hp -= d;
+        player.resetAttackStrengthTicker();
+        if (!weapon.isEmpty() && weapon.isDamageableItem()) weapon.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        double x = pos.getX() + 0.5, y = pos.getY() + 0.6, z = pos.getZ() + 0.5;
+        level.sendParticles(ParticleTypes.CRIT, x, y, z, 12, 0.35, 0.35, 0.35, 0.25);
+        level.sendParticles(ParticleTypes.REVERSE_PORTAL, x, y, z, 14, 0.4, 0.4, 0.4, 0.2);
+        level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.BLOCKS, 1.2f, 0.7f + level.getRandom().nextFloat() * 0.3f);
+        level.playSound(null, pos, SoundEvents.ANVIL_LAND, SoundSource.BLOCKS, 0.35f, 1.6f);
+        if (rift.hp <= 0) {
+            level.destroyBlockProgress(RIFT_CRACK_ID, pos, -1);
+            closeRift(level, s, player, true, true);
+            return true;
+        }
+        player.sendOverlayMessage(Component.translatable("message.hearthholm.rift_hit", rift.hp, RiftState.MAX_HP).withStyle(ChatFormatting.LIGHT_PURPLE));
+        updateRiftBar(level, s);
         dirty(level);
+        return true;
     }
 
     private static void riftWave(ServerLevel level, Settlement s) {
@@ -534,12 +595,8 @@ public final class Threats {
     }
 
     public static void onCoreBroken(ServerLevel level, BlockPos pos, @Nullable Entity by) {
-        for (Settlement s : SettlementManager.get(level.getServer()).all()) {
-            if (pos.equals(s.rift.core) && s.dimension.equals(level.dimension())) {
-                closeRift(level, s, by, true, false);
-                return;
-            }
-        }
+        Settlement s = riftAt(level, pos);
+        if (s != null) closeRift(level, s, by, true, false);
     }
 
     /** Closes the settlement's rift (test hook too). {@code reward}: shards and renown; {@code removeCore}: clear the block. */
@@ -547,6 +604,7 @@ public final class Threats {
         RiftState rift = s.rift;
         BlockPos core = rift.core;
         if (core == null) return;
+        level.destroyBlockProgress(RIFT_CRACK_ID, core, -1);
         if (removeCore && level.getBlockState(core).getBlock() instanceof RiftCoreBlock) level.removeBlock(core, false);
         for (int dx = -1; dx <= 1; dx += 2)
             for (int dz = -1; dz <= 1; dz += 2)

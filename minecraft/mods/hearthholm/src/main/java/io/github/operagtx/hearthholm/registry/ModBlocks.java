@@ -108,7 +108,7 @@ public final class ModBlocks {
         PALISADE_GATE = register("palisade_gate", PalisadeGateBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD).strength(3f, 12f).sound(SoundType.WOOD).noOcclusion());
         RIFT_CORE = register("rift_core", RiftCoreBlock::new, BlockBehaviour.Properties.of()
-                .mapColor(MapColor.COLOR_PURPLE).strength(6f, 1200f).sound(SoundType.AMETHYST).lightLevel(st -> 15).noLootTable());
+                .mapColor(MapColor.COLOR_PURPLE).strength(-1f, 3600000f).sound(SoundType.AMETHYST).lightLevel(st -> 15).noLootTable());
         RIFT_LANTERN = register("rift_lantern", RiftLanternBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_PURPLE).strength(1.5f).sound(SoundType.LANTERN).lightLevel(st -> 15).noOcclusion());
         CHIEFTAIN_BANNER = register("chieftain_banner", ChieftainBannerBlock::new, BlockBehaviour.Properties.of()
