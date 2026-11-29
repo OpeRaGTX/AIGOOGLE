@@ -22,7 +22,7 @@ public final class Shields {
 
     /** Whether this settler fights with a shield (a combat profession with a shield item in the off hand). */
     public static boolean holdsShield(SettlerEntity s) {
-        return s.isCombatant() && s.getOffhandItem().is(Items.SHIELD);
+        return (s.isCombatant() || s.isMiner()) && s.getOffhandItem().is(Items.SHIELD);   // wave N3: the miner may carry one too
     }
 
     /** Whether a blow from {@code source} would be caught: shield held, the blow does not bypass shields and comes from the front. */

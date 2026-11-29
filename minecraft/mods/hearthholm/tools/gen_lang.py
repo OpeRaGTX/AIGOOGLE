@@ -891,6 +891,9 @@ T.update({
 # Wave N2 resync: keys that used to exist only in the generated JSONs, imported verbatim so this script is the source of truth again.
 T.update({
  "status.hearthholm.fleeing": ("Fleeing danger", "Убегает от опасности"),
+ "status.hearthholm.miner_fight": ("Fighting back!", "Отбиваюсь!"),
+ "status.hearthholm.miner_flee": ("Running from the mine!", "Бегу из шахты!"),
+ "status.hearthholm.placing_torch": ("Hanging a torch", "Вешает факел"),
  "status.hearthholm.sorting": ("Sorting chests: %s", "Сортирует сундуки: %s"),
  "item.hearthholm.foreman_hardhat": ("Foreman's Hardhat", "Каска прораба"),
  "message.hearthholm.foreman_mode_box": ("Foreman mode: Area selection (R-Click: 1st corner, R-Click: 2nd corner)", "Режим каски: Выделение зоны (ПКМ: 1-й угол, ПКМ: 2-й угол)"),

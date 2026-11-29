@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.WallTorchBlock;
+import net.minecraft.world.level.block.TorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -154,6 +155,44 @@ public final class MinerJob extends SiteJob {
     @Override
     protected String toolKey() { return "pickaxe"; }
 
+    /** Wave N3: the mine marker he works at (null when he has none or its chunk is not loaded). */
+    public @Nullable WorkSiteBlockEntity currentSite() { return site(); }
+
+    /**
+     * Wave N3: the way out of the mine when he runs from a fight: up the ladder shaft when he is down in one, then to the marker (the mine entrance).
+     * Null without a marker: the escape goal then just runs away from the threat.
+     */
+    public @Nullable Task escapeTask(SettlerEntity s) {
+        WorkSiteBlockEntity w = site();
+        if (w == null) return null;
+        Plan plan = MinePlanner.plan(w);
+        Task toMarker = new MoveTo(Vec3.atBottomCenterOf(w.getBlockPos()), 2.5, 1.3).noHop();
+        if (plan.ladderAt(w.progress()) && s.getY() < plan.topY() - 1.5) return new Sequence(new Climb(plan, plan.topY(), w), toMarker);
+        return toMarker;
+    }
+
+    private long nextLightCheck;
+
+    /**
+     * Wave N3: where monsters could spawn (light 7 or less) and he carries torches, he hangs one at his feet (a wall torch where there is a wall).
+     * Not in the ladder column, not on protected places; a standing torch counts as done for a planned torch cell.
+     */
+    private @Nullable Task extraTorch(ServerLevel level, Plan plan) {
+        long now = level.getGameTime();
+        if (now < nextLightCheck) return null;
+        nextLightCheck = now + 40;
+        if (!settler.has(Items.TORCH)) return null;
+        BlockPos at = settler.blockPosition();
+        if (level.canSeeSky(at) || !level.getBlockState(at).isAir() || level.getMaxLocalRawBrightness(at) > Balance.MINER_TORCH_LIGHT) return null;
+        if (guard.blocked(at)) return null;
+        if (plan.mode() == MinePlanner.LADDER && at.getX() == plan.shaft().getX() && at.getZ() == plan.shaft().getZ()) return null;
+        Direction face = wallFacing(level, at);
+        BlockState torch = face != null ? Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, face) : Blocks.TORCH.defaultBlockState();
+        if (!torch.canSurvive(level, at)) return null;
+        settler.setStatus("placing_torch");
+        return new PlaceBlock(at, torch, Items.TORCH, null);
+    }
+
     @Override
     public @Nullable Task next(SettlerEntity s) {
         WorkSiteBlockEntity w = claim();
@@ -222,6 +261,10 @@ public final class MinerJob extends SiteJob {
             }
         }
 
+        // wave N3: a sword and armour from the storage for the cave mobs
+        Task gear = MinerGear.trip(this, s);
+        if (gear != null) return surface(plan, gear, w);
+
         if (pocketsFull()) {
             int[] keptFiller = {0};
             Predicate<ItemStack> keep = st -> Storage.isFood(st) || st.is(Items.TORCH) || st.is(Items.LADDER)
@@ -231,6 +274,8 @@ public final class MinerJob extends SiteJob {
         }
 
         ServerLevel level = (ServerLevel) s.level();
+        Task lamp = extraTorch(level, plan);
+        if (lamp != null) return lamp;
         // Priority: clearing designated blocks from the Foreman's Hardhat (Каска прораба)
         Settlement settlement = s.settlement();
         if (settlement != null && settlement.hasForemanTasks()) {
@@ -380,7 +425,7 @@ public final class MinerJob extends SiteJob {
         return switch (st.kind()) {
             case DIG -> state.getCollisionShape(level, st.pos()).isEmpty() && state.getFluidState().isEmpty();
             case FLOOR -> state.isFaceSturdy(level, st.pos(), Direction.UP) || state.is(Blocks.LADDER);
-            case TORCH -> !w.flag("torches") || state.getBlock() instanceof WallTorchBlock || (st.dir() == Direction.UP && !state.isAir());
+            case TORCH -> !w.flag("torches") || state.getBlock() instanceof WallTorchBlock || state.getBlock() instanceof TorchBlock || (st.dir() == Direction.UP && !state.isAir());
             case LADDER -> state.is(Blocks.LADDER);
         };
     }

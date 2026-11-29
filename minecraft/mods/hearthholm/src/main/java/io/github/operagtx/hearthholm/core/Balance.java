@@ -202,4 +202,14 @@ public final class Balance {
 
     // ---- wave I2: loot carried home (extra search radius around the post, ticks a drop stays claimable)
     public static int LOOT_EXTRA_RADIUS = 4, LOOT_CLAIM_TICKS = 6000;
+
+    // ---- wave N3: the miner works at any depth with the player far away (his own chunk ticket) and defends himself, weaker than a guard
+    // tickets: simultaneous miner tickets per settlement, ticket radius (3 = his chunk and the 8 around it simulate), ticks the ticket outlives the end of the shift while he walks home, miner range around the marker
+    public static int MINER_TICKETS_MAX = 3, MINER_TICKET_RADIUS = 3, MINER_TICKET_GRACE_TICKS = 1200, MINER_TICKET_RANGE = 160;
+    // defence: a mob this close (blocks) starts the fight-or-flee decision (creepers and other brutes from further away), mobs that make him run when further than the first but within the second,
+    // how far from where the fight began he may chase, most mobs he takes on, health percent he needs to fight, his damage and attack speed in percent of a guard's blow
+    public static int MINER_THREAT_RANGE = 6, MINER_BRUTE_RANGE = 9, MINER_WARY_RANGE = 12, MINER_LEASH = 10, MINER_FIGHT_MAX_MOBS = 2, MINER_FIGHT_MIN_HP_PERCENT = 50;
+    public static int MINER_FIGHT_DAMAGE_PERCENT = 70, MINER_FIGHT_SPEED_PERCENT = 80;
+    /** Light level (block + sky) at or below which monsters spawn: the miner hangs an extra torch there; pause between gear look-ups (sword, armour) in ticks. */
+    public static int MINER_TORCH_LIGHT = 7, MINER_GEAR_RETRY_TICKS = 1200;
 }

@@ -151,6 +151,7 @@ public class SettlerEntity extends PathfinderMob {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new io.github.operagtx.hearthholm.entity.ai.goals.OpenFenceGateGoal(this, true));
         goalSelector.addGoal(1, new SettlerRetreatGoal(this));
+        goalSelector.addGoal(1, new io.github.operagtx.hearthholm.entity.ai.goals.MinerEscapeGoal(this));   // wave N3
         goalSelector.addGoal(2, new SettlerFleeGoal(this));
         goalSelector.addGoal(2, new SettlerRangedGoal(this));
         goalSelector.addGoal(2, new io.github.operagtx.hearthholm.combat.CavalryChargeGoal(this));   // wave L1
@@ -443,6 +444,10 @@ public class SettlerEntity extends PathfinderMob {
 
     public void setProfession(Profession p) {
         if (p.id().equals(professionId())) return;
+        if (isMiner()) {   // wave N3: no fight penalty, no chunk ticket left behind
+            io.github.operagtx.hearthholm.combat.MinerDefence.reset(this);
+            io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.release(this);
+        }
         brain.onProfessionChanged();
         entityData.set(DATA_PROFESSION, p.id().toString());
         if (personalRequest != null) {
@@ -459,6 +464,17 @@ public class SettlerEntity extends PathfinderMob {
     public boolean isCombatant() {
         return profession().isCombat();
     }
+
+    // ---- wave N3: the miner defends himself (weaker than a fighter) ----------------------------
+
+    private final io.github.operagtx.hearthholm.combat.MinerDefence.State minerState = new io.github.operagtx.hearthholm.combat.MinerDefence.State();
+
+    public io.github.operagtx.hearthholm.combat.MinerDefence.State minerState() { return minerState; }
+    public boolean isMiner() { return profession() == Professions.MINER; }
+    public boolean minerFighting() { return minerState.mode() == io.github.operagtx.hearthholm.combat.MinerDefence.Mode.FIGHT && isMiner(); }
+    public boolean minerFleeing() { return minerState.mode() == io.github.operagtx.hearthholm.combat.MinerDefence.Mode.FLEE && isMiner(); }
+    /** Whether the melee goal may swing for this settler: fighters always, a miner while his defence says "fight". */
+    public boolean fightsInMelee() { return isCombatant() || minerFighting(); }
 
     // ---- wave D: party, combat strength, healing, shield, taunt ----------------------------------
 
@@ -1433,6 +1449,10 @@ public class SettlerEntity extends PathfinderMob {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         tickNeeds();
+        if (isMiner()) {   // wave N3: his own chunk ticket and his fight-or-flee decision
+            io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.tick(this, level);
+            if (tickCount % 5 == 0) io.github.operagtx.hearthholm.combat.MinerDefence.tick(this, level);
+        }
         if (tickCount % 10 == 0) sleepSafetyNet();
         if (tickCount % 20 == 0) {
             tickMilitary(level);
@@ -1485,7 +1505,7 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         boolean hit = super.doHurtTarget(level, target);
-        if (hit && isCombatant() && target instanceof LivingEntity le) {
+        if (hit && fightsInMelee() && target instanceof LivingEntity le) {
             gainXp(le.isDeadOrDying() ? 6 : 1);
             ItemStack weapon = getMainHandItem();
             if (weapon.isDamageableItem() && !weapon.is(Items.BOW)) weapon.hurtAndBreak(1, this, EquipmentSlot.MAINHAND);   // wave I2: weapons wear out
@@ -1494,8 +1514,15 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (!level().isClientSide()) io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.release(this);   // wave N3
+        super.remove(reason);
+    }
+
+    @Override
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel sl && !isRemoved()) {
+            io.github.operagtx.hearthholm.combat.MinerDefence.reset(this);   // wave N3
             endMemorialVisit();
             if (tetheredHorseId != null) {
                 io.github.operagtx.hearthholm.combat.Cavalry.releaseTetheredHorse(sl, this, false);

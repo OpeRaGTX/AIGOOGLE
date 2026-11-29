@@ -46,13 +46,13 @@ public final class SettlerFleeGoal extends AvoidEntityGoal<LivingEntity> {
 
     @Override
     public boolean canUse() {
-        if (settler.isCombatant() || !settler.isAlive()) return false;
+        if (settler.isCombatant() || settler.isMiner() || !settler.isAlive()) return false;   // wave N3: the miner decides for himself (MinerDefence, MinerEscapeGoal)
         return super.canUse();
     }
 
     @Override
     public boolean canContinueToUse() {
-        if (settler.isCombatant() || !settler.isAlive()) return false;
+        if (settler.isCombatant() || settler.isMiner() || !settler.isAlive()) return false;
         return super.canContinueToUse();
     }
 

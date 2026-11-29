@@ -39,6 +39,7 @@ public abstract class SiteJob extends BaseJob {
 
     protected @Nullable WorkSiteBlockEntity site() {
         if (sitePos == null) return null;
+        if (!settler.level().isLoaded(sitePos)) return null;   // wave N3: the marker's chunk is not loaded for a moment: keep the claim, read nothing
         if (settler.level().getBlockEntity(sitePos) instanceof WorkSiteBlockEntity w && w.type().id().equals(siteType)) return w;
         sitePos = null;
         return null;
