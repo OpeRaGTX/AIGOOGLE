@@ -197,6 +197,9 @@ public final class Balance {
     public static int CAVALRY_CHARGE_SPEED_X10 = 15, CAVALRY_REACH_X10 = 29, CAVALRY_TURN_DISTANCE = 9, CAVALRY_PASS_TICKS = 75, CAVALRY_BLOW_PAUSE_TICKS = 20, CAVALRY_CHARGE_BONUS_X10 = 30;
     public static int CAVALRY_RAM_KNOCKBACK_X100 = 36, CAVALRY_RAM_LIFT_X100 = 26, CAVALRY_MIN_SPEED_X100 = 24;
 
+    // ---- wave N2: ticks a settlement stays fully active after its town hall desk was removed (36000 = 30 minutes) - place the desk anywhere inside the radius to move the hall
+    public static int DESK_GRACE_TICKS = 36000;
+
     // ---- wave I2: loot carried home (extra search radius around the post, ticks a drop stays claimable)
     public static int LOOT_EXTRA_RADIUS = 4, LOOT_CLAIM_TICKS = 6000;
 }

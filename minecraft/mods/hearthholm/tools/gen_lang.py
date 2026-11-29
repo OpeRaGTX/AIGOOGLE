@@ -389,7 +389,7 @@ T = {
  "message.hearthholm.raid_start": ("The Ashborn attack from the %s!", "Пепельники атакуют с %s!"),
  "message.hearthholm.raid_won": ("We held the line! %s Ashborn fell. +%s renown, %s hearth marks to the warehouse.", "Мы выстояли! Пало пепельников: %s. +%s славы, %s марок на склад."),
  "message.hearthholm.raid_retreat": ("The surviving Ashborn melt back into the night with their plunder.", "Уцелевшие пепельники уходят в ночь с добычей."),
- "message.hearthholm.rift_open": ("A rift has torn open near the %s border! Destroy its core.", "У границы с %s открылся Разлом! Разрушьте его ядро."),
+ "message.hearthholm.rift_open": ("A rift has torn open near the %s border! Strike its core with a sword to close it.", "У границы с %s открылся Разлом! Бейте его ядро мечом, чтобы закрыть."),
  "message.hearthholm.rift_closed": ("The rift is closed. It left %s rift shards behind (+30 renown).", "Разлом закрыт. От него остались осколки: %s (+30 славы)."),
  "message.hearthholm.rift_faded": ("The rift has faded on its own.", "Разлом угас сам."),
  "message.hearthholm.alarm_on": ("ALARM! Civilians hurry indoors, guards gather at the bell.", "ТРЕВОГА! Мирные жители бегут в дома, стража собирается у колокола."),
@@ -1357,6 +1357,18 @@ T.update({
  "status.hearthholm.fertilizing": ("Fertilizing crops", "Удобряет грядки"),
  "gui.hearthholm.stealth.badge": ("◈ Stealth", "◈ Невидимость"),
  "gui.hearthholm.stealth.tip": ("Level 3+ ability: hostile mobs completely ignore this marksman, and players see them at 50% opacity", "Способность 3+ уровня: враждебные мобы полностью не замечают стрелка, а игрок видит его полупрозрачным (50%)"),
+})
+
+# Wave N2: sleep pose, smith smelting, rift sword hits, loot, town hall relocation
+T.update({
+ "message.hearthholm.rift_hit": ("Rift core: %s / %s", "Ядро Разлома: %s / %s"),
+ "message.hearthholm.desk_removed_grace": ("The town hall desk was removed! The settlement stays fully active for %s minutes: place a Town Hall Desk anywhere within %s blocks of the old hall and the settlement moves to it.",
+                                           "Стол ратуши убран! Поселение остаётся полностью активным %s мин: поставьте стол ратуши в любом месте в пределах %s блоков от старой ратуши, и поселение переедет к нему."),
+ "message.hearthholm.desk_grace_bar": ("Town hall removed: place the desk within %s blocks - %s left", "Ратуша убрана: поставьте стол ратуши в пределах %s блоков за %s"),
+ "message.hearthholm.desk_grace_over": ("The grace period is over: the town hall no longer works. Place a Town Hall Desk inside the settlement to restore it.",
+                                        "Время вышло: ратуша больше не работает. Поставьте стол ратуши в пределах поселения, чтобы восстановить её."),
+ "message.hearthholm.desk_relocated": ("The town hall of %s moved to the new desk. Residents, buildings and storage are kept.", "Ратуша поселения %s переехала к новому столу. Жители, здания и склад сохранены."),
+ "message.hearthholm.desk_too_far": ("Too far from the old town hall: place the desk within %s blocks.", "Слишком далеко от старой ратуши: ставьте стол в пределах %s блоков."),
 })
 
 # speech bubbles

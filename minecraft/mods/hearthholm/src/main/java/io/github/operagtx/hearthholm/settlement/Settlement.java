@@ -127,7 +127,7 @@ public final class Settlement {
     private record Extra2(List<Order> tavernOrders, List<io.github.operagtx.hearthholm.blueprint.BuildProject> buildQueue,
                           Map<String, Integer> caravanBought, MasterVisit masterVisit,
                           List<FallenHero> fallen, List<ChronicleEntry> chronicle, List<BlockPos> memorials,
-                          long nextMemorialVisitTick) {
+                          long nextMemorialVisitTick, long deskGraceUntil) {
         static final MapCodec<Extra2> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Order.CODEC.listOf().optionalFieldOf("tavern_orders", List.of()).forGetter(Extra2::tavernOrders),
                 io.github.operagtx.hearthholm.blueprint.BuildProject.CODEC.listOf().optionalFieldOf("build_queue", List.of()).forGetter(Extra2::buildQueue),
@@ -136,8 +136,9 @@ public final class Settlement {
                 FallenHero.CODEC.listOf().optionalFieldOf("fallen", List.of()).forGetter(Extra2::fallen),
                 ChronicleEntry.CODEC.listOf().optionalFieldOf("chronicle", List.of()).forGetter(Extra2::chronicle),
                 BlockPos.CODEC.listOf().optionalFieldOf("memorials", List.of()).forGetter(Extra2::memorials),
-                Codec.LONG.optionalFieldOf("next_memorial_visit", 0L).forGetter(Extra2::nextMemorialVisitTick)
-        ).apply(i, (t, b, cb, mv, f, ch, mem, nextVis) -> new Extra2(t, b, cb, mv.orElseGet(MasterVisit::new), f, ch, mem, nextVis)));
+                Codec.LONG.optionalFieldOf("next_memorial_visit", 0L).forGetter(Extra2::nextMemorialVisitTick),
+                Codec.LONG.optionalFieldOf("desk_grace_until", 0L).forGetter(Extra2::deskGraceUntil)   // wave N2: end of the town hall relocation grace period (game time, 0 = none)
+        ).apply(i, (t, b, cb, mv, f, ch, mem, nextVis, grace) -> new Extra2(t, b, cb, mv.orElseGet(MasterVisit::new), f, ch, mem, nextVis, grace)));
     }
 
     public static final Codec<Settlement> CODEC = Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC).xmap(pair -> {
@@ -167,12 +168,13 @@ public final class Settlement {
         s.chronicle.addAll(pair.getSecond().chronicle());
         s.memorials.addAll(pair.getSecond().memorials());
         s.nextMemorialVisitTick = pair.getSecond().nextMemorialVisitTick();
+        s.deskGraceUntil = pair.getSecond().deskGraceUntil();
         return s;
     }, s -> Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
-                    List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick))).codec();
+                    List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick, s.deskGraceUntil))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -181,6 +183,8 @@ public final class Settlement {
     public String ownerName = "";
     public BlockPos center;
     public boolean deskPresent = true;
+    /** Wave N2: game time until which a settlement whose town hall desk was removed stays fully active (0 = no grace running). */
+    public long deskGraceUntil;
     public int renown;
     public final List<ResidentRecord> residents = new ArrayList<>();
     public final List<BuildingRecord> buildings = new ArrayList<>();
@@ -426,6 +430,11 @@ public final class Settlement {
 
     // ---- buildings ------------------------------------------------------------------------
 
+    /** True while the desk is missing but the relocation grace period still runs (the hall counts as working). */
+    public boolean deskGraceActive(long now) {
+        return !deskPresent && deskGraceUntil > 0 && now < deskGraceUntil;
+    }
+
     public boolean hallValid() {
         return buildings.stream().anyMatch(b -> b.is(BuildingRecord.HALL) && b.valid());
     }
@@ -501,7 +510,7 @@ public final class Settlement {
         List<int[]> roles = new ArrayList<>();
         List<BlockPos> anchors = new ArrayList<>();
 
-        if (deskPresent && level.isLoaded(center)) {
+        if ((deskPresent || deskGraceActive(level.getGameTime())) && level.isLoaded(center)) {
             rooms.add(RoomScanner.scan(level, center));
             roles.add(new int[]{BuildingRecord.HALL});
             anchors.add(center);

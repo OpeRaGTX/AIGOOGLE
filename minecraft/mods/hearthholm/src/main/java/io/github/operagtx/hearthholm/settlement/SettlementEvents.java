@@ -73,6 +73,13 @@ public final class SettlementEvents {
             }
             return net.minecraft.world.InteractionResult.PASS;
         });
+        // wave N2: the rift core is closed by sword hits (a pickaxe only scratches it, mining it is impossible in survival)
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+            if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND || player.isSpectator() || !(level instanceof ServerLevel sl)
+                    || !(sl.getBlockState(pos).getBlock() instanceof io.github.operagtx.hearthholm.block.RiftCoreBlock)) return net.minecraft.world.InteractionResult.PASS;
+            if (player.isCreative() && !player.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)) return net.minecraft.world.InteractionResult.PASS;   // creative insta-break keeps closing it through playerWillDestroy
+            return io.github.operagtx.hearthholm.threat.Threats.hitRiftCore(sl, player, pos) ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS;
+        });
         // Clear chest role when chest block is broken
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
             if (level instanceof ServerLevel sl && be instanceof net.minecraft.world.Container) {
@@ -141,6 +148,7 @@ public final class SettlementEvents {
                     SettlementService.notify(level, s, TierGoals.nextGoalLine(s).copy().withStyle(net.minecraft.ChatFormatting.YELLOW));   // wave N1: what to aim for next
                 }
             }
+            SettlementService.tickDeskGrace(level, s);
             Festival.tick(level, s);
             io.github.operagtx.hearthholm.town.Caravan.tick(level, s);
             io.github.operagtx.hearthholm.town.TavernMasters.tick(level, s);

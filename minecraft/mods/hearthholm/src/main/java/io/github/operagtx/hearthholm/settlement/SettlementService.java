@@ -166,16 +166,24 @@ public final class SettlementService {
         Settlement near = m.near(level.dimension(), pos, 24);
         if (!(level.getBlockEntity(pos) instanceof TownHallDeskBlockEntity desk)) return;
         if (near != null) {
-            if (near.owner.equals(player.getUUID()) && !near.deskPresent && near.contains(level.dimension(), pos)) {
+            if (isOwnerOrCoOwner(near, player.getUUID()) && !near.deskPresent && near.contains(level.dimension(), pos)) {
+                // wave N2: the new desk may stand ANYWHERE inside the current radius; the settlement (residents, buildings, storage, sites) moves with it
+                boolean moved = !pos.equals(near.center);
                 near.center = pos.immutable();
                 near.deskPresent = true;
+                near.deskGraceUntil = 0;
                 desk.setSettlementId(near.id);
                 near.rescan(level);
                 m.setDirty();
-                say(player, "desk_restored", near.displayName());
+                say(player, moved ? "desk_relocated" : "desk_restored", near.displayName());
+                level.playSound(null, pos, ModSounds.BELL, SoundSource.BLOCKS, 2f, 1f);
                 return;
             }
-            say(player, near.owner.equals(player.getUUID()) ? "already_has_desk" : "too_close", near.displayName());
+            if (isOwnerOrCoOwner(near, player.getUUID()) && !near.deskPresent) {
+                say(player, "desk_too_far", near.radius());   // inside the +24 margin but outside the radius
+            } else {
+                say(player, near.owner.equals(player.getUUID()) ? "already_has_desk" : "too_close", near.displayName());
+            }
             level.destroyBlock(pos, true);
             return;
         }
@@ -206,9 +214,34 @@ public final class SettlementService {
         Settlement s = manager(level).byId(id);
         if (s == null || !s.center.equals(pos)) return;
         s.deskPresent = false;
-        s.buildings.removeIf(b -> b.is(BuildingRecord.HALL));
+        // wave N2: the settlement stays fully active (the hall record is kept) while the owners find a new building for the hall
+        s.deskGraceUntil = level.getGameTime() + Math.max(1, io.github.operagtx.hearthholm.core.Balance.DESK_GRACE_TICKS);
         manager(level).setDirty();
-        notify(level, s, Component.translatable("message.hearthholm.desk_removed").withStyle(ChatFormatting.RED));
+        notify(level, s, Component.translatable("message.hearthholm.desk_removed_grace", graceMinutes(), s.radius()).withStyle(ChatFormatting.RED));
+    }
+
+    private static long graceMinutes() {
+        return Math.max(1, io.github.operagtx.hearthholm.core.Balance.DESK_GRACE_TICKS / 1200);
+    }
+
+    /**
+     * Wave N2, once a second per settlement: counts the town hall relocation grace period down on the owners' action bar and, when it runs out
+     * without a new desk, falls back to the old behaviour (the hall stops counting) with a chat message.
+     */
+    public static void tickDeskGrace(ServerLevel level, Settlement s) {
+        if (s.deskPresent || s.deskGraceUntil <= 0) return;
+        long left = s.deskGraceUntil - level.getGameTime();
+        if (left <= 0) {
+            s.deskGraceUntil = 0;
+            s.buildings.removeIf(b -> b.is(BuildingRecord.HALL));
+            manager(level).setDirty();
+            notify(level, s, Component.translatable("message.hearthholm.desk_grace_over").withStyle(ChatFormatting.RED));
+            return;
+        }
+        long secs = left / 20;
+        Component bar = Component.translatable("message.hearthholm.desk_grace_bar", s.radius(), String.format("%d:%02d", secs / 60, secs % 60))
+                .withStyle(ChatFormatting.GOLD);
+        for (ServerPlayer p : onlineManagers(level, s)) p.sendOverlayMessage(bar);
     }
 
     /** Called by a builder finishing a town hall blueprint: the desk moves into the new hall. */
