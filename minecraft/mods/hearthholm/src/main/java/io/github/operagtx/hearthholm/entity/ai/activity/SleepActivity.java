@@ -81,13 +81,23 @@ public final class SleepActivity implements Activity {
         }
         BlockPos bed = s.bed();
         BlockState state = bed == null ? null : s.level().getBlockState(bed);
-        if (bed == null || !(state.getBlock() instanceof BedBlock)) {
+        boolean isCradle = bed != null && s.isChild() && state.getBlock() instanceof io.github.operagtx.hearthholm.block.CradleBlock;
+        boolean isBed = bed != null && state.getBlock() instanceof BedBlock;
+        if (bed == null || (!isBed && !isCradle)) {
             s.setStatus("no_bed");
             Settlement st = s.settlement();
             if (st != null && walk == null && s.blockPosition().distSqr(st.center) > 36) {
                 walk = MoveTo.block(st.center, 4);
             }
             if (walk != null && walk.tick(s) != Task.Status.RUNNING) walk = null;
+            return true;
+        }
+        if (isCradle && bed.distSqr(s.blockPosition()) <= 3) {
+            walk = null;
+            s.getNavigation().stop();
+            slept = true;
+            s.setSleptLastNight(true);
+            s.setStatus("sleeping");
             return true;
         }
         if (retry > 0) { retry--; return true; }
@@ -98,7 +108,15 @@ public final class SleepActivity implements Activity {
             return true;
         }
         walk = null;
-        if (r == Task.Status.DONE && !state.getValue(BedBlock.OCCUPIED)) {
+        if (isCradle) {
+            if (r == Task.Status.DONE) {
+                slept = true;
+                s.setSleptLastNight(true);
+                s.setStatus("sleeping");
+            } else {
+                retry = 100;
+            }
+        } else if (r == Task.Status.DONE && !state.getValue(BedBlock.OCCUPIED)) {
             s.startSleeping(bed);
             slept = true;
         } else {

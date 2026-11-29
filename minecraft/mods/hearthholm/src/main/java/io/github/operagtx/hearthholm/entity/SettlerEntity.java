@@ -69,6 +69,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> DATA_MENTOR_STATE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
     /** True when a shooter reaches Archer Stealth level (ignored by hostiles, 50% translucent to players). */
     private static final EntityDataAccessor<Boolean> DATA_STEALTH = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Wave N8: life stage synced to client (0 = child, 1 = adult, 2 = elder). */
+    private static final EntityDataAccessor<Byte> DATA_STAGE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
     private static final Codec<Map<String, Integer>> AFFINITY_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     private static final Codec<Map<String, Integer>> XP_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     public static final int[] LEVEL_XP = io.github.operagtx.hearthholm.core.Balance.LEVEL_XP;   // wave I1: one curve for all professions, tunable
@@ -124,6 +126,7 @@ public class SettlerEntity extends PathfinderMob {
     private long memorialVisitDeadline;
     private @Nullable UUID tetheredHorseId;
     private @Nullable BlockPos tetheredFencePos;
+    private io.github.operagtx.hearthholm.social.FamilyData family = io.github.operagtx.hearthholm.social.FamilyData.EMPTY;
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -175,6 +178,7 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(DATA_REQUEST_BADGE, 0);
         builder.define(DATA_MENTOR_STATE, 0);
         builder.define(DATA_STEALTH, false);
+        builder.define(DATA_STAGE, (byte) io.github.operagtx.hearthholm.social.FamilyData.STAGE_ADULT);
     }
 
     // ---- identity -------------------------------------------------------------------------
@@ -183,11 +187,47 @@ public class SettlerEntity extends PathfinderMob {
         this.profile = profile;
         this.settlementId = settlementId;
         this.arrived = false;
+        if (level() instanceof ServerLevel sl && family.bornDay() < 0) {
+            this.family = io.github.operagtx.hearthholm.social.FamilyData.adult(SettlementService.day(sl));
+            entityData.set(DATA_STAGE, (byte) this.family.stage());
+        }
         entityData.set(DATA_LOOK, profile.appearance());
         entityData.set(DATA_NAME, profile.nameIndex() | (profile.female() ? 1 << 16 : 0));
         refreshCombatStats();
         setHealth(getMaxHealth());
         refreshName();
+    }
+
+    public io.github.operagtx.hearthholm.social.FamilyData family() { return family; }
+
+    public void setFamily(io.github.operagtx.hearthholm.social.FamilyData f) {
+        this.family = f == null ? io.github.operagtx.hearthholm.social.FamilyData.EMPTY : f;
+        entityData.set(DATA_STAGE, (byte) this.family.stage());
+        refreshCombatStats();
+        refreshName();
+        syncRecord();
+    }
+
+    public int stage() {
+        return level().isClientSide() ? entityData.get(DATA_STAGE) : family.stage();
+    }
+
+    public boolean isChild() { return stage() == io.github.operagtx.hearthholm.social.FamilyData.STAGE_CHILD; }
+    public boolean isAdult() { return stage() == io.github.operagtx.hearthholm.social.FamilyData.STAGE_ADULT; }
+    public boolean isElder() { return stage() == io.github.operagtx.hearthholm.social.FamilyData.STAGE_ELDER; }
+    public boolean isRetired() { return !level().isClientSide() && family.retired(); }
+
+    public void applyElderAppearance() {
+        Appearance ap = profile.look();
+        if (!ap.elder()) {
+            Appearance aged = new Appearance(ap.skin(), ap.hairStyle(), ap.hairColor(), ap.eyes(),
+                    ap.beard(), ap.shirt(), ap.pants(), ap.female(), ap.outfit(), ap.headwear(), true);
+            int packed = aged.pack();
+            this.profile = new SettlerProfile(profile.nameIndex(), profile.female(), packed,
+                    profile.stats(), profile.traits(), profile.legendary(), profile.title());
+            entityData.set(DATA_LOOK, packed);
+            syncRecord();
+        }
     }
 
     public SettlerProfile profile() { return profile; }
@@ -443,6 +483,7 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     public void setProfession(Profession p) {
+        if ((isChild() || isRetired()) && p != Professions.UNEMPLOYED) return;
         if (p.id().equals(professionId())) return;
         if (isMiner()) {   // wave N3: no fight penalty, no chunk ticket left behind
             io.github.operagtx.hearthholm.combat.MinerDefence.reset(this);
@@ -482,6 +523,7 @@ public class SettlerEntity extends PathfinderMob {
     public boolean inParty() { return partyOwner != null; }
 
     public void joinParty(UUID owner) {
+        if (isChild() || isRetired()) return;
         partyOwner = owner;
         io.github.operagtx.hearthholm.party.Party.markOwner(owner);
         io.github.operagtx.hearthholm.party.Party.remember(this);
@@ -671,7 +713,13 @@ public class SettlerEntity extends PathfinderMob {
         Objects.requireNonNull(getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(atk);
         // wave I2: movement attribute = chasing speed of a sprinting player; walking is derived in setSpeed
         Objects.requireNonNull(getAttribute(Attributes.MOVEMENT_SPEED)).setBaseValue(isCombatant()
-                ? Math.sqrt(io.github.operagtx.hearthholm.core.Balance.COMBAT_SPRINT_BPS_X10 * role.speedPercent() / 100.0 / 10.0 / io.github.operagtx.hearthholm.core.Balance.COMBAT_BPS_PER_ATTR_SQ) : 0.5);   // wave L1: guard 80%, warrior and archer 100%
+                ? Math.sqrt(io.github.operagtx.hearthholm.core.Balance.COMBAT_SPRINT_BPS_X10 * role.speedPercent() / 100.0 / 10.0 / io.github.operagtx.hearthholm.core.Balance.COMBAT_BPS_PER_ATTR_SQ)
+                : (isChild() ? 0.5 * 0.9 : 0.5));   // wave L1: guard 80%, warrior and archer 100%; wave N8: child 0.9x
+        var scaleAttr = getAttribute(Attributes.SCALE);
+        if (scaleAttr != null) {
+            scaleAttr.setBaseValue(isChild() ? 0.55 : 1.0);
+            refreshDimensions();
+        }
         Objects.requireNonNull(getAttribute(Attributes.FOLLOW_RANGE)).setBaseValue(Math.max(64, role.distressRadius() + 8));   // full-settlement A* pathing without premature cutoffs
         Objects.requireNonNull(getAttribute(Attributes.ARMOR)).setBaseValue(armor);
         Objects.requireNonNull(getAttribute(Attributes.ARMOR_TOUGHNESS)).setBaseValue(toughness);
@@ -857,9 +905,12 @@ public class SettlerEntity extends PathfinderMob {
 
     public void refreshName() {
         Profession p = profession();
+        Component roleLbl = isChild()
+                ? Component.translatable("gui.hearthholm.stage.child").withStyle(ChatFormatting.AQUA)
+                : p.label().copy().withColor(p.color());
         setCustomName(Component.empty().append(profile.fullName())
                 .append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
-                .append(p.label().copy().withColor(p.color())));
+                .append(roleLbl));
         setCustomNameVisible(false);
     }
 
@@ -893,6 +944,7 @@ public class SettlerEntity extends PathfinderMob {
         r.hp = Math.round(getHealth());
         r.maxHp = Math.round(getMaxHealth());
         r.hasRequest = personalRequest != null;
+        r.family = family;
     }
 
     /**
@@ -980,6 +1032,7 @@ public class SettlerEntity extends PathfinderMob {
         float moodF = 1f + Mth.clamp(mood, -100, 100) / 200f;
         float trait = 1f;
         for (Trait t : profile.traitList()) trait *= t.workSpeed();
+        if (isElder()) trait *= io.github.operagtx.hearthholm.core.Balance.FAMILY_ELDER_WORK_PERCENT / 100f;
         float hunger = food <= 0 ? 0.6f : 1f;
         return Math.max(0.2f, apt * lvl * moodF * trait * hunger);
     }
@@ -1012,6 +1065,7 @@ public class SettlerEntity extends PathfinderMob {
         float vanilla = hardness * (harvest ? 30f : 100f) / speed;
         float skill = 1f + io.github.operagtx.hearthholm.core.Balance.BREAK_SKILL_PERCENT_PER_LEVEL / 100f * (level(professionId()) - 1);
         for (Trait t : profile.traitList()) skill *= t.workSpeed();
+        if (isElder()) skill *= io.github.operagtx.hearthholm.core.Balance.FAMILY_ELDER_WORK_PERCENT / 100f;
         if (food <= 0) skill *= 0.6f;
         float ticks = vanilla * io.github.operagtx.hearthholm.core.Balance.BREAK_PACE_PERCENT / 100f / Math.max(0.3f, skill);
         ticks *= minerSlowdown();
@@ -1165,6 +1219,7 @@ public class SettlerEntity extends PathfinderMob {
     public void markUnloaded() { lastUnloadTick = level().getGameTime(); }
 
     public boolean isWorkTime() {
+        if (isChild() || isRetired()) return false;
         return workAt(dayTime());
     }
 
@@ -1199,12 +1254,13 @@ public class SettlerEntity extends PathfinderMob {
         if (hasThought("cold")) {
             rate *= io.github.operagtx.hearthholm.core.Balance.COLD_HUNGER_PERCENT / 100f;
         }
+        if (isChild()) rate *= 0.5f;
         if (isSleeping()) rate *= 0.5f;
         return rate;
     }
 
     private void tickNeeds() {
-        food = Math.max(0f, food - hungerPerTick());
+        food = Math.max(isChild() ? 4f : 0f, food - hungerPerTick());
         if (tickCount % 600 == 0) updateMood(true);
         else if (moodDirty && tickCount % 20 == 0) updateMood(false);
         if (tickCount % 20 == 0) checkQuestProgress();
@@ -1251,8 +1307,9 @@ public class SettlerEntity extends PathfinderMob {
         }
         entries.add(sleptLastNight ? MoodEntry.of("rested", 5) : MoodEntry.of("tired", -15));
         Profession p = profession();
-        if (p == Professions.UNEMPLOYED) entries.add(MoodEntry.of("idle", -5));
-        else if (p.aptitude(profile) >= 7) entries.add(MoodEntry.of("loves_job", 10));
+        if (p == Professions.UNEMPLOYED) {
+            if (!isChild() && !isRetired()) entries.add(MoodEntry.of("idle", -5));
+        } else if (p.aptitude(profile) >= 7) entries.add(MoodEntry.of("loves_job", 10));
         else if (p.aptitude(profile) <= 3) entries.add(MoodEntry.of("hates_job", -8));
         if (level().getGameTime() - lastHurt < 2400) entries.add(MoodEntry.of("hurt", -10));
         if (level().isRainingAt(blockPosition())) putThought("wet", -3, 1800);
@@ -1454,6 +1511,9 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (family.bornDay() < 0) {
+            setFamily(family.withBornDay(SettlementService.day(level)));
+        }
         tickNeeds();
         if (isMiner()) {   // wave N3: his own chunk ticket and his fight-or-flee decision
             io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.tick(this, level);
@@ -1499,12 +1559,13 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     public boolean canAttack(LivingEntity target) {
+        if (isChild() || (target instanceof SettlerEntity se && se.isChild())) return false;
         return !isProtectedOwner(target) && super.canAttack(target);
     }
 
     @Override
     public void setTarget(@Nullable LivingEntity target) {
-        if (isProtectedOwner(target)) target = null;
+        if (isProtectedOwner(target) || isChild() || (target instanceof SettlerEntity se && se.isChild())) target = null;
         super.setTarget(target);
     }
 
@@ -1546,6 +1607,7 @@ public class SettlerEntity extends PathfinderMob {
                 }
                 SettlementService.notifyOwner(this, Component.translatable("message.hearthholm.died", getName(),
                         source.getLocalizedDeathMessage(this)).withStyle(ChatFormatting.RED));
+                io.github.operagtx.hearthholm.social.Families.onSettlerDied(sl, s, this);
                 s.removeResident(getUUID());
                 SettlementService.markDirty(this);
             }
@@ -1598,6 +1660,7 @@ public class SettlerEntity extends PathfinderMob {
         out.putLong("NextPersonalRequest", nextPersonalRequestTick);
         out.storeNullable("TetheredHorse", UUIDUtil.CODEC, tetheredHorseId);
         out.storeNullable("TetheredFence", BlockPos.CODEC, tetheredFencePos);
+        out.store("Family", io.github.operagtx.hearthholm.social.FamilyData.CODEC, family);
         inventory.storeAsItemList(out.list("Inventory", ItemStack.CODEC));
     }
 
@@ -1631,6 +1694,9 @@ public class SettlerEntity extends PathfinderMob {
         nextPersonalRequestTick = in.getLongOr("NextPersonalRequest", 0L);
         tetheredHorseId = in.read("TetheredHorse", UUIDUtil.CODEC).orElse(null);
         tetheredFencePos = in.read("TetheredFence", BlockPos.CODEC).orElse(null);
+        family = in.read("Family", io.github.operagtx.hearthholm.social.FamilyData.CODEC)
+                .orElse(io.github.operagtx.hearthholm.social.FamilyData.EMPTY);
+        entityData.set(DATA_STAGE, (byte) family.stage());
         entityData.set(DATA_REQUEST_BADGE, personalRequest == null ? 0 : (personalRequest.isReady() ? 2 : 1));
         inventory.fromItemList(in.listOrEmpty("Inventory", ItemStack.CODEC));
         refreshCombatStats();

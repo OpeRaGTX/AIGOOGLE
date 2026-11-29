@@ -37,7 +37,7 @@ public final class SettlerTargetGoal extends NearestAttackableTargetGoal<Mob> {
 
     @Override
     public boolean canUse() {
-        return settler.isCombatant() && !settler.isSleeping() && !settler.isRetreating()
+        return !settler.isChild() && settler.isCombatant() && !settler.isSleeping() && !settler.isRetreating()
                 && !settler.isWoundedRecovering() && super.canUse();
     }
 }

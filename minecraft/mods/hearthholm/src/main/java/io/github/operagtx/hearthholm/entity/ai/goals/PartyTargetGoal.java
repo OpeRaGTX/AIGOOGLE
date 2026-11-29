@@ -28,7 +28,7 @@ public final class PartyTargetGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!settler.inParty() || !settler.isCombatant() || settler.isRetreating() || settler.tickCount % 5 != 0) return false;
+        if (settler.isChild() || settler.isRetired() || !settler.inParty() || !settler.isCombatant() || settler.isRetreating() || settler.tickCount % 5 != 0) return false;
         if (!(settler.level() instanceof ServerLevel sl)) return false;
         ServerPlayer owner = sl.getServer().getPlayerList().getPlayer(settler.partyOwner());
         if (owner == null || owner.level() != settler.level()) return false;

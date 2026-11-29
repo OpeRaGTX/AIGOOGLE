@@ -26,6 +26,7 @@ public final class SettlementEvents {
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.clear();   // wave N3
             io.github.operagtx.hearthholm.world.Seasons.reset();
+            io.github.operagtx.hearthholm.social.Families.reset();
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -162,6 +163,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.TavernMasters.tick(level, s);
             io.github.operagtx.hearthholm.threat.Threats.tick(level, s);
             Social.tickSettlement(level, s);
+            io.github.operagtx.hearthholm.social.Families.tickSettlement(level, s);
             io.github.operagtx.hearthholm.social.PersonalRequests.tickSettlement(level, s);
             io.github.operagtx.hearthholm.town.Memorials.tickSettlement(level, s);
             if (server.getTickCount() % 100 == 0) {

@@ -76,7 +76,7 @@ public final class Party {
     public static int call(ServerLevel level, ServerPlayer player) {
         List<SettlerEntity> near = new ArrayList<>();
         for (SettlerEntity e : level.getEntitiesOfClass(SettlerEntity.class, new AABB(player.blockPosition()).inflate(48, 24, 48),
-                x -> x.isAlive() && x.isCombatant() && !x.isLeaving() && x.hasArrived() && !x.inParty())) {
+                x -> x.isAlive() && x.isCombatant() && !x.isChild() && !x.isRetired() && !x.isLeaving() && x.hasArrived() && !x.inParty())) {
             Settlement st = e.settlement();
             if (st != null && (player.getUUID().equals(st.owner) || player.isCreative())) near.add(e);
         }

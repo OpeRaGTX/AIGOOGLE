@@ -36,6 +36,7 @@ public final class SettlerBrain {
                 new TavernActivity(settler),
                 new ChatActivity(settler),
                 new MemorialVisitActivity(settler),
+                new ChildPlayActivity(settler),
                 new WorkActivity(settler),
                 new IdleActivity(settler));
     }

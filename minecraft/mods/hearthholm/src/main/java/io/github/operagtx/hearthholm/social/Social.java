@@ -98,7 +98,8 @@ public final class Social {
     // ---- relationships ----------------------------------------------------------------------
 
     private static boolean calm(String activity) {
-        return activity.equals("IdleActivity") || activity.equals("EatActivity") || activity.equals("FestivalActivity");
+        return activity.equals("IdleActivity") || activity.equals("EatActivity")
+                || activity.equals("FestivalActivity") || activity.equals("ChildPlayActivity");
     }
 
     /** Every 10 s per settler: idling or eating next to someone slowly builds affinity; grumpy ones may quarrel. */
@@ -138,6 +139,7 @@ public final class Social {
             for (SettlerEntity x : new SettlerEntity[]{a, b})
                 sl.sendParticles(ParticleTypes.ANGRY_VILLAGER, x.getX(), x.getY() + 2.1, x.getZ(), 3, 0.25, 0.15, 0.25, 0.0);
         }
+        Families.onQuarrel(a, b);
     }
 
     // ---- evening chats ----------------------------------------------------------------------

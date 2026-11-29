@@ -15,12 +15,12 @@ public final class WorkActivity implements Activity {
 
     @Override
     public boolean wants() {
-        return !s.isLeaving() && s.hasArrived() && s.isWorkTime() && s.profession() != Professions.UNEMPLOYED;
+        return !s.isLeaving() && s.hasArrived() && !s.isChild() && !s.isRetired() && s.isWorkTime() && s.profession() != Professions.UNEMPLOYED;
     }
 
     @Override
     public boolean tick() {
-        if (!s.isWorkTime()) return false;
+        if (s.isChild() || s.isRetired() || !s.isWorkTime()) return false;
         s.markWorked();
         if (task == null) {
             if (cooldown > 0) { cooldown--; return true; }

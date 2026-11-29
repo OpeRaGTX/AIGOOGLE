@@ -36,7 +36,7 @@ public final class TavernActivity implements Activity {
                 && io.github.operagtx.hearthholm.combat.Cavalry.canTetherNow(sl, s)) {
             return false;
         }
-        return !s.isLeaving() && s.hasArrived() && !s.isSleeping() && !s.inParty() && s.getTarget() == null
+        return !s.isLeaving() && s.hasArrived() && !s.isChild() && !s.isSleeping() && !s.inParty() && s.getTarget() == null
                 && Tavern.offDuty(s) && keg() != null;
     }
 
@@ -53,7 +53,7 @@ public final class TavernActivity implements Activity {
     public boolean tick() {
         BlockPos keg = keg();
         Settlement st = s.settlement();
-        if (keg == null || st == null || !Tavern.offDuty(s) || s.isSleeping() || !(s.level() instanceof ServerLevel sl)) return false;
+        if (keg == null || st == null || s.isChild() || !Tavern.offDuty(s) || s.isSleeping() || !(s.level() instanceof ServerLevel sl)) return false;
         boolean keeper = s.profession() == Professions.INNKEEPER;
 
         if (keeper) {

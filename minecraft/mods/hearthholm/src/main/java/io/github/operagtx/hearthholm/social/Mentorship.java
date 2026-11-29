@@ -57,14 +57,17 @@ public final class Mentorship {
         if (myLevel > Balance.MENTOR_APPRENTICE_MAX_LEVEL) return;
 
         SettlerEntity bestMentor = null;
-        double bestDistSq = (double) Balance.MENTOR_RADIUS * Balance.MENTOR_RADIUS;
+        double maxRadius = Balance.MENTOR_RADIUS * 1.5;
+        double bestDistSq = maxRadius * maxRadius;
         for (SettlerEntity cand : level.getEntitiesOfClass(SettlerEntity.class,
-                settler.getBoundingBox().inflate(Balance.MENTOR_RADIUS, 5, Balance.MENTOR_RADIUS),
+                settler.getBoundingBox().inflate(Math.ceil(maxRadius), 5, Math.ceil(maxRadius)),
                 x -> x != settler && settler.settlementId().equals(x.settlementId()) && isWorkingState(x))) {
-            if (cand.level(cand.professionId()) < Balance.MENTOR_MIN_LEVEL) continue;
+            int reqLevel = cand.isElder() ? Math.min(4, Balance.MENTOR_MIN_LEVEL) : Balance.MENTOR_MIN_LEVEL;
+            double candRange = cand.isElder() ? Balance.MENTOR_RADIUS * 1.5 : Balance.MENTOR_RADIUS;
+            if (cand.level(cand.professionId()) < reqLevel) continue;
             if (!sameDiscipline(cand.professionId(), myProf)) continue;
             double dSq = settler.distanceToSqr(cand);
-            if (dSq <= bestDistSq) {
+            if (dSq <= candRange * candRange && dSq <= bestDistSq) {
                 bestDistSq = dSq;
                 bestMentor = cand;
             }
