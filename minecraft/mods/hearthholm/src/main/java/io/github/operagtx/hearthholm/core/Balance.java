@@ -260,4 +260,6 @@ public final class Balance {
     public static int BATH_WATER_MIN = 4, BATH_RADIUS = 6, MOOD_CLEAN = 6;
     /** Library: bookshelves the room needs, how far from it a resident's bed may stand, extra profession XP in percent. */
     public static int LIBRARY_SHELVES_MIN = 12, LIBRARY_RADIUS = 24, LIBRARY_XP_PERCENT = 10;
+    /** Woodshed: a chest outside the warehouse with at least this many firewood piles within this many blocks is a fuel store (its logs and coal heat the houses in winter). */
+    public static int WOODSHED_PILES_MIN = 3, WOODSHED_RADIUS = 5;
 }

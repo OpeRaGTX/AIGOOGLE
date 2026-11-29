@@ -14,6 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.AbstractCauldronBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -39,11 +40,13 @@ import java.util.UUID;
  *   <li>school: children who spend a school day there grow up {@link Balance#SCHOOL_GROWTH_PERCENT} percent faster (an elder in the room counts as a
  *       mentor and adds {@link Balance#SCHOOL_ELDER_EXTRA_PERCENT}); the credit is a number in {@code Settlement.stats} ("school_" + child id);</li>
  *   <li>library: residents whose bed is within {@link Balance#LIBRARY_RADIUS} blocks gain {@link Balance#LIBRARY_XP_PERCENT} percent more profession XP
- *       (hook in {@code SettlerEntity.addXp}).</li>
+ *       (hook in {@code SettlerEntity.addXp});</li>
+ *   <li>woodshed (no room needed): the chests that stand among at least {@link Balance#WOODSHED_PILES_MIN} firewood piles are listed as the settlement's fuel store
+ *       (the anchors are the chest cells, chests of closed rooms are left alone); {@code Heating} burns their logs and coal in winter together with the warehouse.</li>
  * </ul>
  */
 public final class BuildingBonuses {
-    public static final String CHAPEL = "chapel", SCHOOL = "school", BATHHOUSE = "bathhouse", LIBRARY = "library";
+    public static final String CHAPEL = "chapel", SCHOOL = "school", BATHHOUSE = "bathhouse", LIBRARY = "library", WOODSHED = "woodshed";
 
     private record Cache(long computedAt, Map<String, List<BlockPos>> found) {}
 
@@ -95,11 +98,12 @@ public final class BuildingBonuses {
 
     private static boolean interesting(BlockState st) {
         return st.getBlock() instanceof MemorialStoneBlock || st.is(Blocks.LECTERN) || st.is(Blocks.BOOKSHELF) || st.is(Blocks.CHISELED_BOOKSHELF)
-                || st.getBlock() instanceof AbstractCauldronBlock;
+                || st.getBlock() instanceof AbstractCauldronBlock || st.is(ModBlocks.FIREWOOD_PILE) || st.getBlock() instanceof ChestBlock;
     }
 
     private static Map<String, List<BlockPos>> detect(ServerLevel level, Settlement s) {
         List<BlockPos> stones = new ArrayList<>(), lecterns = new ArrayList<>(), shelves = new ArrayList<>(), cauldrons = new ArrayList<>();
+        List<BlockPos> piles = new ArrayList<>(), chests = new ArrayList<>();
         int r = s.radius();
         for (int cx = (s.center.getX() - r) >> 4; cx <= (s.center.getX() + r) >> 4; cx++) {
             for (int cz = (s.center.getZ() - r) >> 4; cz <= (s.center.getZ() + r) >> 4; cz++) {
@@ -120,26 +124,30 @@ public final class BuildingBonuses {
                                 if (st.getBlock() instanceof MemorialStoneBlock) stones.add(p);
                                 else if (st.is(Blocks.LECTERN)) lecterns.add(p);
                                 else if (st.getBlock() instanceof AbstractCauldronBlock) cauldrons.add(p);
+                                else if (st.is(ModBlocks.FIREWOOD_PILE)) piles.add(p);
+                                else if (st.getBlock() instanceof ChestBlock) chests.add(p);
                                 else shelves.add(p);
                             }
                 }
             }
         }
         Map<String, List<BlockPos>> out = new HashMap<>();
-        List<RoomScanner.Room> claimed = new ArrayList<>();
 
+        List<RoomScanner.Room> claimed = new ArrayList<>();   // rooms already examined for this kind (one flood fill per room, not per block)
         for (BlockPos p : stones) {
             if (claimedBy(claimed, p)) continue;
             RoomScanner.Room room = RoomScanner.scan(level, p);
             claimed.add(room);
             if (room.enclosed() && candles(level, room) >= Balance.CHAPEL_CANDLES_MIN) add(out, CHAPEL, p);
         }
+        claimed = new ArrayList<>();
         for (BlockPos p : lecterns) {
             if (claimedBy(claimed, p)) continue;
             RoomScanner.Room room = RoomScanner.scan(level, p);
             claimed.add(room);
             if (room.enclosed() && !room.cradles().isEmpty()) add(out, SCHOOL, p);
         }
+        claimed = new ArrayList<>();
         for (BlockPos p : cauldrons) {
             if (claimedBy(claimed, p)) continue;
             RoomScanner.Room room = RoomScanner.scan(level, p);
@@ -148,6 +156,7 @@ public final class BuildingBonuses {
             BlockPos pool = poolAnchor(level, room);
             if (pool != null) add(out, BATHHOUSE, pool);
         }
+        claimed = new ArrayList<>();
         for (BlockPos p : shelves) {
             if (claimedBy(claimed, p)) continue;
             RoomScanner.Room room = RoomScanner.scan(level, p);
@@ -159,6 +168,20 @@ public final class BuildingBonuses {
                 if (st.is(Blocks.BOOKSHELF) || st.is(Blocks.CHISELED_BOOKSHELF)) n++;
             }
             if (n >= Balance.LIBRARY_SHELVES_MIN) add(out, LIBRARY, centre(room));
+        }
+        if (piles.size() >= Balance.WOODSHED_PILES_MIN) {   // woodshed: chests (not the warehouse's) among enough firewood piles
+            Set<BlockPos> inRooms = new HashSet<>();   // chests of finished rooms (warehouse, workshops, houses) keep their own job
+            for (var b : s.buildings) if (b.valid()) inRooms.addAll(b.containers());
+            long r2 = (long) Balance.WOODSHED_RADIUS * Balance.WOODSHED_RADIUS;
+            for (BlockPos c : chests) {
+                if (inRooms.contains(c)) continue;
+                int n = 0;
+                for (BlockPos pile : piles) {
+                    long dx = pile.getX() - c.getX(), dz = pile.getZ() - c.getZ();
+                    if (dx * dx + dz * dz <= r2 && Math.abs(pile.getY() - c.getY()) <= 3) n++;
+                }
+                if (n >= Balance.WOODSHED_PILES_MIN) add(out, WOODSHED, c);
+            }
         }
         out.replaceAll((k, v) -> List.copyOf(v));
         return Map.copyOf(out);

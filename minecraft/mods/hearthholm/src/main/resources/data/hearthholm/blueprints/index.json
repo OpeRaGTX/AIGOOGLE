@@ -16,6 +16,19 @@
   "townhouse",
   "fisher_hut",
   "l_house",
-  "bee_farm"
+  "bee_farm",
+  "woodshed",
+  "bakery",
+  "smithy",
+  "carpenter_shop",
+  "herbalist_hut",
+  "greenhouse",
+  "mason_yard",
+  "stable",
+  "chapel",
+  "school",
+  "bathhouse",
+  "library",
+  "manor"
  ]
 }

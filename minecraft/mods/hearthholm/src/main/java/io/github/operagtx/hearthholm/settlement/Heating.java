@@ -46,6 +46,13 @@ public final class Heating {
         return validHouses(s).size();
     }
 
+    /** Containers whose fuel heats the houses: the chests of a woodshed (wave N5) first, then the warehouse. */
+    public static List<Container> fuelStorage(ServerLevel level, Settlement s) {
+        List<Container> out = Storage.resolve(level, io.github.operagtx.hearthholm.town.BuildingBonuses.found(s, io.github.operagtx.hearthholm.town.BuildingBonuses.WOODSHED));
+        out.addAll(Storage.resolve(level, s.storagePositions()));
+        return out;
+    }
+
     /** Total burn units of solid heating fuel (coal/charcoal/coal block/logs/planks) in {@code storage}. */
     public static int warehouseFuel(List<Container> storage) {
         int total = 0;
@@ -123,7 +130,7 @@ public final class Heating {
     /** Executes one day's winter heating pass for {@code s} (also callable directly by tests). */
     public static HeatingResult runDailyHeating(ServerLevel level, Settlement s) {
         List<BuildingRecord> houses = validHouses(s);
-        List<Container> storage = Storage.resolve(level, s.storagePositions());
+        List<Container> storage = fuelStorage(level, s);   // wave N5: woodshed chests + warehouse
         Set<BuildingRecord> heatedSet = new HashSet<>();
         int cost = Math.max(0, Balance.HEAT_PER_HOUSE_PER_DAY);
         int deficit = 0;
@@ -175,7 +182,7 @@ public final class Heating {
         List<Container> storage = Storage.resolve(level, s.storagePositions());
         int foodHave = Storage.totalNutrition(storage);
         int foodNeed = s.residents.size() * winterDays * Balance.WINTER_FOOD_PER_RESIDENT_DAY;
-        int fuelHave = s.stats.getOrDefault(BUFFER, 0) + warehouseFuel(storage);
+        int fuelHave = s.stats.getOrDefault(BUFFER, 0) + warehouseFuel(fuelStorage(level, s));
         int fuelNeed = validHouseCount(s) * winterDays * Balance.HEAT_PER_HOUSE_PER_DAY;
         return new Views.WinterReadiness(visible, foodHave, foodNeed, fuelHave, fuelNeed);
     }

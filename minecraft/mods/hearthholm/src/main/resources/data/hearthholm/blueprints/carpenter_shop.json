@@ -1,0 +1,113 @@
+{
+ "palette": {
+  "L": "minecraft:oak_planks",
+  "P": "minecraft:cobblestone",
+  "R": "hearthholm:lamp_post[facing=north]",
+  "c": "hearthholm:flower_box[facing=north]",
+  "D": "minecraft:oak_fence",
+  "d": "hearthholm:firewood_pile[facing=west]",
+  "G": "minecraft:oak_log[axis=y]",
+  "T": "minecraft:oak_door[facing=north,half=lower,hinge=left,open=false]",
+  "C": "minecraft:oak_log[axis=z]",
+  "K": "hearthholm:stool[facing=south]",
+  "b": "hearthholm:rug_red[facing=north]",
+  "B": "hearthholm:crate",
+  "l": "hearthholm:barrel_rack[facing=east]",
+  "p": "hearthholm:long_table[axis=x]",
+  "M": "hearthholm:flower_box[facing=east]",
+  "f": "hearthholm:barrel_rack[facing=west]",
+  "h": "hearthholm:firewood_pile[facing=north]",
+  "t": "minecraft:chest[facing=north]",
+  "F": "hearthholm:carpenter_bench[facing=north]",
+  "g": "minecraft:crafting_table",
+  "S": "minecraft:oak_trapdoor[facing=north,half=bottom,open=true]",
+  "s": "hearthholm:sign_carpenter[facing=north]",
+  "W": "minecraft:lantern[hanging=false]",
+  "w": "minecraft:birch_planks",
+  "X": "minecraft:glass_pane",
+  "x": "minecraft:oak_door[facing=north,half=upper,hinge=left,open=false]",
+  "Y": "minecraft:oak_trapdoor[facing=east,half=bottom,open=true]",
+  "y": "hearthholm:mug[facing=north,count=1,on_table=true]",
+  "Z": "hearthholm:candlestick[facing=north,count=1,on_table=true]",
+  "z": "hearthholm:wall_shelf[facing=north]",
+  "A": "minecraft:oak_slab[type=bottom]",
+  "a": "minecraft:spruce_stairs[facing=south,half=bottom,shape=straight]",
+  "E": "minecraft:oak_log[axis=x]",
+  "e": "minecraft:lantern[hanging=true]",
+  "H": "minecraft:spruce_stairs[facing=north,half=bottom,shape=straight]",
+  "I": "minecraft:spruce_planks",
+  "i": "minecraft:spruce_slab[type=bottom]"
+ },
+ "layers": [
+  [
+   "~~~~LLL~~~~",
+   "~PPPPPPPPP~",
+   "~PLLLLLLLP~",
+   "~PLLLLLLLP~",
+   "~PLLLLLLLP~",
+   "~PLLLLLLLP~",
+   "~PPPPPPPPP~",
+   "~~~~~~~~~~~"
+  ],
+  [
+   "R..cD.Dc...",
+   "dGPPPTPPPG.",
+   "CP..K.b..PB",
+   "CPl.ppb.BPM",
+   "CPl...b.fP.",
+   "CPhhtFgBBPL",
+   ".GPPPPPPPGB",
+   "..........."
+  ],
+  [
+   "..S.s.W.S..",
+   ".GwXwxwXwG.",
+   ".w.......wY",
+   "CG..yZ...X.",
+   "Cw.......wY",
+   ".w.z...zzwA",
+   ".GGwwwGwwGB",
+   "...X......."
+  ],
+  [
+   "aaaaaaaaaaa",
+   ".GEEEEEEEG.",
+   ".C.......C.",
+   ".C.e...e.C.",
+   ".C.......C.",
+   ".C.......C.",
+   ".GEEEEEEEG.",
+   "HHHHHHHHHHH"
+  ],
+  [
+   "...........",
+   "aaaaaaaaaaa",
+   ".wLLLLLLLw.",
+   ".wLLLLLLLw.",
+   ".wLLLLLLLw.",
+   ".wLLLLLLLw.",
+   "HHHHHHHHHHH",
+   "..........."
+  ],
+  [
+   "...........",
+   "...........",
+   "aaaaaaaaaaa",
+   "IIIIIIIIIII",
+   "IIIIIIIIIII",
+   "HHHHHHHHHHH",
+   "...........",
+   "..........."
+  ],
+  [
+   "...........",
+   "...........",
+   "...........",
+   "iiiiiiiiiii",
+   "iiiiiiiiiii",
+   "...........",
+   "...........",
+   "..........."
+  ]
+ ]
+}

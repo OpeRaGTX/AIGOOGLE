@@ -1,0 +1,85 @@
+{
+ "palette": {
+  "L": "minecraft:gravel",
+  "P": "minecraft:spruce_planks",
+  "R": "hearthholm:lamp_post[facing=north]",
+  "c": "minecraft:spruce_log[axis=y]",
+  "D": "hearthholm:firewood_pile[facing=west]",
+  "d": "minecraft:chest[facing=east]",
+  "G": "minecraft:stripped_oak_log[axis=y]",
+  "T": "hearthholm:crate",
+  "C": "minecraft:oak_log[axis=z]",
+  "K": "hearthholm:firewood_pile[facing=north]",
+  "b": "minecraft:lantern[hanging=true]",
+  "B": "minecraft:spruce_stairs[facing=east,half=bottom,shape=straight]",
+  "l": "minecraft:spruce_stairs[facing=west,half=bottom,shape=straight]",
+  "p": "minecraft:spruce_log[axis=x]",
+  "M": "minecraft:spruce_log[axis=z]",
+  "f": "minecraft:spruce_slab[type=bottom]"
+ },
+ "layers": [
+  [
+   "~~LLL~~",
+   "~PPPPP~",
+   "~PPPPP~",
+   "~PPPPP~",
+   "~PPPPP~",
+   "~PPPPP~",
+   "~~~~~~~"
+  ],
+  [
+   "R......",
+   ".c...cD",
+   ".Pd.GPT",
+   ".cd.Cc.",
+   ".PKKKPC",
+   ".cPPPcC",
+   "......."
+  ],
+  [
+   ".......",
+   ".c...c.",
+   ".......",
+   ".c.bCc.",
+   "..K.K..",
+   ".cPPPcC",
+   "......."
+  ],
+  [
+   "B.....l",
+   "Bcpppcl",
+   "BM...Ml",
+   "Bcpppcl",
+   "BM...Ml",
+   "Bcpppcl",
+   "B.....l"
+  ],
+  [
+   ".B...l.",
+   ".B...l.",
+   ".B...l.",
+   ".B...l.",
+   ".B...l.",
+   ".BPPPl.",
+   ".B...l."
+  ],
+  [
+   "..BPl..",
+   "..BPl..",
+   "..BPl..",
+   "..BPl..",
+   "..BPl..",
+   "..BPl..",
+   "..BPl.."
+  ],
+  [
+   "...f...",
+   "...f...",
+   "...f...",
+   "...f...",
+   "...f...",
+   "...f...",
+   "...f..."
+  ]
+ ]
+}

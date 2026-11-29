@@ -725,20 +725,25 @@ def watchtower():
     done("watchtower", g)
 
 
-for fn in (small_house, farmhouse, cottage, workshop, barracks, townhouse, fisher_hut, l_house, tavern, market_stall, watchtower):
-    fn()
+def main():
+    for fn in (small_house, farmhouse, cottage, workshop, barracks, townhouse, fisher_hut, l_house, tavern, market_stall, watchtower):
+        fn()
 
-if len(sys.argv) > 2 and sys.argv[1] == "--dump":
-    dump(sys.argv[2], OUT[sys.argv[2]])
-    raise SystemExit
-for n, g in OUT.items():
-    g.save(n)
-idx = os.path.join(D, "index.json")
-data = json.load(open(idx))
-for n in ("cottage", "townhouse", "fisher_hut", "l_house"):
-    if n not in data["blueprints"]:
-        data["blueprints"].append(n)
-with open(idx, "w", encoding="utf-8") as f:
-    json.dump(data, f, indent=1)
-    f.write("\n")
-print("blueprints:", data["blueprints"])
+    if len(sys.argv) > 2 and sys.argv[1] == "--dump":
+        dump(sys.argv[2], OUT[sys.argv[2]])
+        return
+    for n, g in OUT.items():
+        g.save(n)
+    idx = os.path.join(D, "index.json")
+    data = json.load(open(idx))
+    for n in ("cottage", "townhouse", "fisher_hut", "l_house"):
+        if n not in data["blueprints"]:
+            data["blueprints"].append(n)
+    with open(idx, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1)
+        f.write("\n")
+    print("blueprints:", data["blueprints"])
+
+
+if __name__ == "__main__":
+    main()
