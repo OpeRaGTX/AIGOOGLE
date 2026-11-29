@@ -11,12 +11,12 @@ import java.util.List;
 
 /**
  * Hook for rare blueprint rewards from world expeditions.
- * Wave N5 (BlueprintLibrary) fills {@link #RARE_BLUEPRINT_IDS}; while empty, expeditions
+ * Wave N5 (BlueprintLibrary) filled {@link #RARE_BLUEPRINT_IDS}; once every rare plan is unlocked (by tier or by scroll), expeditions
  * grant bonus Hearth Marks instead of a blueprint scroll.
  */
 public final class ExpeditionRewards {
-    /** Populated by N5; intentionally empty in N9 so N5/N6 zones remain untouched. */
-    public static final List<String> RARE_BLUEPRINT_IDS = List.of();
+    /** Wave N5: the rare plans a blueprint scroll can unlock before the town tier does. */
+    public static final List<String> RARE_BLUEPRINT_IDS = List.of("bathhouse", "library", "manor");
 
     private ExpeditionRewards() {}
 
@@ -31,7 +31,7 @@ public final class ExpeditionRewards {
         if (!RARE_BLUEPRINT_IDS.isEmpty()) {
             List<String> locked = new ArrayList<>();
             for (String id : RARE_BLUEPRINT_IDS) {
-                if (!s.civic.unlocked.contains(id)) locked.add(id);
+                if (!io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.isUnlocked(io.github.operagtx.hearthholm.Hearthholm.id(id), s.tier().index(), s.civic.unlocked)) locked.add(id);   // wave N5: a plan the tier already opens is no reward
             }
             if (!locked.isEmpty()) {
                 String picked = locked.get(rng.nextInt(locked.size()));

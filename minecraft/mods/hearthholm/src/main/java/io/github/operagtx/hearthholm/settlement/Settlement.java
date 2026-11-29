@@ -663,6 +663,7 @@ public final class Settlement {
             }
         }
         assignBeds();
+        if (!news.isEmpty()) io.github.operagtx.hearthholm.town.BuildingBonuses.invalidate(id);   // wave N5
         return news;
     }
 

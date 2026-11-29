@@ -25,6 +25,7 @@ public final class SettlementEvents {
         ServerTickEvents.END_SERVER_TICK.register(SettlementEvents::tick);
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
             io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.clear();   // wave N3
+            io.github.operagtx.hearthholm.town.BuildingBonuses.clear();   // wave N5
             io.github.operagtx.hearthholm.world.Seasons.reset();
             io.github.operagtx.hearthholm.social.Families.reset();
         });
@@ -167,6 +168,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.social.Families.tickSettlement(level, s);
             io.github.operagtx.hearthholm.social.PersonalRequests.tickSettlement(level, s);
             io.github.operagtx.hearthholm.town.Memorials.tickSettlement(level, s);
+            io.github.operagtx.hearthholm.town.BuildingBonuses.tickSettlement(level, s);   // wave N5
             io.github.operagtx.hearthholm.expedition.Expeditions.tickSettlement(level, s);
             if (server.getTickCount() % 100 == 0) {
                 ApiaryEcology.tick(level, s);

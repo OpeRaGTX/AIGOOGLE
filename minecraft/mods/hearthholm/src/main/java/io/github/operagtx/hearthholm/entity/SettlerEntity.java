@@ -1015,7 +1015,16 @@ public class SettlerEntity extends PathfinderMob {
         if (amount > 0) addXp(amount);
     }
 
+    /** Wave N5: remainder (percent points) of the library's extra XP. */
+    private int libraryXpFraction;
+
     private void addXp(int amount) {
+        int libraryPct = io.github.operagtx.hearthholm.town.BuildingBonuses.libraryXpPercent(this);   // wave N5: a library within reach of the bed
+        if (libraryPct > 0 && amount > 0) {
+            libraryXpFraction += amount * libraryPct;
+            amount += libraryXpFraction / 100;
+            libraryXpFraction %= 100;
+        }
         Identifier p = professionId();
         int before = level(p);
         boolean wasMentored = isBeingMentored();

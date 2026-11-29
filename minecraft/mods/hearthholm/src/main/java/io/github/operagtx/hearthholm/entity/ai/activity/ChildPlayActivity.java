@@ -67,6 +67,8 @@ public final class ChildPlayActivity implements Activity {
     }
 
     private BlockPos pickPlayTarget(ServerLevel sl, Settlement st) {
+        BlockPos school = io.github.operagtx.hearthholm.town.BuildingBonuses.strollTarget(s, st, s.getRandom());   // wave N5: by day the children go to the school
+        if (school != null) return school;
         // Play tag with another loaded child when one is nearby
         List<SettlerEntity> playmates = sl.getEntitiesOfClass(SettlerEntity.class,
                 s.getBoundingBox().inflate(18.0),

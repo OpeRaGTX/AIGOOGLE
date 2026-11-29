@@ -337,8 +337,9 @@ public final class Families {
     public static void tickDailyGrowth(ServerLevel level, Settlement s, long day) {
         for (ResidentRecord r : List.copyOf(s.residents)) {
             if (r.family.stage() != FamilyData.STAGE_CHILD) continue;
+            io.github.operagtx.hearthholm.town.BuildingBonuses.closeSchoolDay(s, r.uuid);   // wave N5: a day at the school counts as extra growth
             long since = r.family.stageSinceDay() >= 0 ? r.family.stageSinceDay() : r.family.bornDay();
-            if (since >= 0 && day - since >= Balance.FAMILY_CHILD_DAYS
+            if (since >= 0 && day - since + io.github.operagtx.hearthholm.town.BuildingBonuses.schoolBonusDays(s, r.uuid) >= Balance.FAMILY_CHILD_DAYS
                     && level.getEntity(r.uuid) instanceof SettlerEntity e && e.isAlive()) {
                 growUp(level, s, e, day);
             }
@@ -346,6 +347,7 @@ public final class Families {
     }
 
     public static void growUp(ServerLevel level, Settlement s, SettlerEntity child, long day) {
+        io.github.operagtx.hearthholm.town.BuildingBonuses.forgetChild(s, child.getUUID());   // wave N5
         child.setFamily(child.family().withStage(FamilyData.STAGE_ADULT, day));
         child.setProfession(Professions.UNEMPLOYED);
         child.addThought("grown_up", Balance.MOOD_GROWN_UP, 48000);

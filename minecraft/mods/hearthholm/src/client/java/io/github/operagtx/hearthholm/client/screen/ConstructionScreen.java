@@ -256,6 +256,11 @@ public final class ConstructionScreen extends HhScreen {
             g.fill(lx, y, lx + BP_LIST_W, y + BP_ROW_H - 1, sel ? 0xFF423222 : (hover ? 0xFF3A2D20 : BG2));
             String name = (locked ? "🔒 " : "") + bp.label().getString();
             text(g, font.plainSubstrByWidth(name, BP_LIST_W - 8), lx + 4, y + 4, locked ? DIM : (sel ? TITLE : TEXT));
+            if (hover) {   // wave N5: the short description of the plan as a tooltip (only plans that have one)
+                String descKey = bp.labelKey() + ".desc";
+                if (net.minecraft.locale.Language.getInstance().has(descKey))
+                    g.setTooltipForNextFrame(font, font.split(Component.translatable(descKey), 190), mx, my);
+            }
         }
         if (ids.size() > BP_ROWS) {
             text(g, (bpScroll + 1) + "-" + Math.min(ids.size(), bpScroll + BP_ROWS) + " / " + ids.size(),

@@ -1569,6 +1569,38 @@ T.update({
  "message.hearthholm.resident_expedition": ("%s is currently away on an expedition.", "%s сейчас в экспедиции."),
 })
 
+# ---- wave N5: the 13 village buildings (blueprint names + short descriptions shown as a tooltip in the blueprint list) and the bonus thoughts
+T.update({
+ "blueprint.hearthholm.woodshed": ("Woodshed", "Дровяник"),
+ "blueprint.hearthholm.woodshed.desc": ("An open shed with firewood piles and chests. Keep the winter fuel of your houses here.", "Открытый навес с поленницами и сундуками. Здесь хранится зимнее топливо для домов."),
+ "blueprint.hearthholm.bakery": ("Bakery (stove inside)", "Пекарня (плита внутри)"),
+ "blueprint.hearthholm.bakery.desc": ("A cook's workplace: stove, furnace and smoker, a shop counter with loaves.", "Рабочее место повара: плита, печь и коптильня, прилавок с хлебом."),
+ "blueprint.hearthholm.smithy": ("Smithy (forge, anvil)", "Кузница (горн, наковальня)"),
+ "blueprint.hearthholm.smithy.desc": ("The smith's forge: furnace, blast furnace and anvil. Smelts ore with coal, forges tools and weapons.", "Кузнечный горн: печь, плавильная печь и наковальня. Плавит руду углём, куёт инструменты и оружие."),
+ "blueprint.hearthholm.carpenter_shop": ("Carpenter's Shop", "Столярная мастерская"),
+ "blueprint.hearthholm.carpenter_shop.desc": ("The carpenter's bench with lumber racks, crates and a saw table. A lumber yard stands outside.", "Верстак плотника со стеллажами для досок, ящиками и пильным столом. Снаружи - склад леса."),
+ "blueprint.hearthholm.herbalist_hut": ("Herbalist's Hut", "Хижина травницы"),
+ "blueprint.hearthholm.herbalist_hut.desc": ("A herbalist's table and drying herbs behind a flower garden. The healer brews salves here.", "Стол травницы и сушёные травы за цветущим садиком. Здесь знахарь варит мази."),
+ "blueprint.hearthholm.greenhouse": ("Greenhouse (grows in winter)", "Теплица (растёт зимой)"),
+ "blueprint.hearthholm.greenhouse.desc": ("A glass house with two planters, water and a farm marker. Crops under glass still grow in winter, at half speed.", "Стеклянный дом с двумя грядками, водой и меткой фермы. Под стеклом посевы растут и зимой, вполовину медленнее."),
+ "blueprint.hearthholm.mason_yard": ("Mason's Yard", "Двор каменщика"),
+ "blueprint.hearthholm.mason_yard.desc": ("A stone workshop with an open yard: mason's table, stonecutter, furnace and heaps of stone.", "Каменная мастерская с открытым двором: стол каменщика, камнерез, печь и груды камня."),
+ "blueprint.hearthholm.stable": ("Stable (horses, herd)", "Конюшня (лошади, стадо)"),
+ "blueprint.hearthholm.stable.desc": ("A barn with open stalls, hay, a water trough and a herd marker. Horses and cavalry mounts live here.", "Амбар с открытыми стойлами, сеном, поилкой и меткой стада. Здесь живут лошади и боевые кони."),
+ "blueprint.hearthholm.chapel": ("Chapel (evening prayer)", "Часовня (вечерняя молитва)"),
+ "blueprint.hearthholm.chapel.desc": ("A small stone chapel with a memorial stone as the altar, candles and pews. At dusk residents nearby pray and feel better.", "Небольшая каменная часовня: памятный камень вместо алтаря, свечи и скамьи. На закате жители рядом молятся и веселеют."),
+ "blueprint.hearthholm.school": ("School (children grow faster)", "Школа (дети растут быстрее)"),
+ "blueprint.hearthholm.school.desc": ("A classroom with desks, a lectern, cradles and bookshelves. Children who spend the day here grow up 20% faster; elders who teach count as mentors.", "Класс с партами, кафедрой, колыбелями и книжными полками. Дети, проводящие день здесь, взрослеют на 20% быстрее; обучающие старейшины считаются наставниками."),
+ "blueprint.hearthholm.bathhouse": ("Bathhouse (rare plan)", "Баня (редкий чертёж)"),
+ "blueprint.hearthholm.bathhouse.desc": ("A stone pool house with cauldrons. Residents who pass through feel clean and happy once a day. Rare plan: town tier or an expedition scroll.", "Каменная баня с бассейном и котлами. Жители, зашедшие сюда, раз в день чувствуют себя чистыми и довольными. Редкий чертёж: уровень «городок» или свиток из похода."),
+ "blueprint.hearthholm.library": ("Library (rare plan)", "Библиотека (редкий чертёж)"),
+ "blueprint.hearthholm.library.desc": ("A tall hall of bookshelves with a lectern and reading tables. Residents who sleep within 24 blocks gain 10% more profession XP. Rare plan.", "Высокий зал с книжными шкафами, кафедрой и читальными столами. Жители, спящие не дальше 24 блоков, получают на 10% больше опыта профессии. Редкий чертёж."),
+ "blueprint.hearthholm.manor": ("Manor (4 beds, rare plan)", "Усадьба (4 кровати, редкий чертёж)"),
+ "blueprint.hearthholm.manor.desc": ("A two-storey house with four beds, a hall with a fireplace and a long table. Very comfortable housing. Rare plan.", "Двухэтажный дом с четырьмя кроватями, залом с камином и длинным столом. Очень уютное жильё. Редкий чертёж."),
+ "thought.hearthholm.prayed": ("Prayed at the chapel at dusk (+5)", "Помолился в часовне на закате (+5)"),
+ "thought.hearthholm.clean": ("Fresh from the bathhouse (+6)", "Хорошо попарился в бане (+6)"),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))

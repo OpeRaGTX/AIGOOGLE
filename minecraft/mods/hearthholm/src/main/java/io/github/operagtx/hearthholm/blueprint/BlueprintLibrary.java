@@ -56,8 +56,14 @@ public final class BlueprintLibrary {
     }
 
     /** Wave E: settlement tier index (camp 0, hamlet 1, village 2, town 3) that unlocks a blueprint; unlisted ones are free. The watchtower needs a village (wave F; already built towers are unaffected). */
-    private static final Map<String, Integer> TIER = Map.of("workshop", 1, "farmhouse", 1, "tavern", 2, "market_stall", 2,
-            "barracks", 3, "wall_section", 3, "watchtower", 2);
+    private static final Map<String, Integer> TIER = Map.ofEntries(
+            Map.entry("workshop", 1), Map.entry("farmhouse", 1), Map.entry("tavern", 2), Map.entry("market_stall", 2),
+            Map.entry("barracks", 3), Map.entry("wall_section", 3), Map.entry("watchtower", 2),
+            // wave N5: the village buildings. Camp: woodshed (listed as 0 for the docs); hamlet: the four workshops; village: greenhouse, mason's yard, stable, chapel, school;
+            // town: bathhouse, library, manor (also the rare scroll rewards of expeditions, see ExpeditionRewards.RARE_BLUEPRINT_IDS)
+            Map.entry("woodshed", 0), Map.entry("bakery", 1), Map.entry("smithy", 1), Map.entry("carpenter_shop", 1), Map.entry("herbalist_hut", 1),
+            Map.entry("greenhouse", 2), Map.entry("mason_yard", 2), Map.entry("stable", 2), Map.entry("chapel", 2), Map.entry("school", 2),
+            Map.entry("bathhouse", 3), Map.entry("library", 3), Map.entry("manor", 3));
 
     public static int requiredTier(Identifier id) {
         return TIER.getOrDefault(id.getPath(), 0);

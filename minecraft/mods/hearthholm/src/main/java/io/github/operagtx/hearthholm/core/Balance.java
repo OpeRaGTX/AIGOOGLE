@@ -249,4 +249,15 @@ public final class Balance {
     public static int MINER_FIGHT_DAMAGE_PERCENT = 70, MINER_FIGHT_SPEED_PERCENT = 80;
     /** Light level (block + sky) at or below which monsters spawn: the miner hangs an extra torch there; pause between gear look-ups (sword, armour) in ticks. */
     public static int MINER_TORCH_LIGHT = 7, MINER_GEAR_RETRY_TICKS = 1200;
+
+    // ---- wave N5: building bonuses (town/BuildingBonuses). Cache refresh in ticks (an in-game hour), chance in percent that an idle stroll goes to such a building
+    public static int BONUS_REFRESH_TICKS = 1000, BONUS_STROLL_PERCENT = 35;
+    /** Chapel: reach in blocks around the memorial stone, candles the room needs, dusk window (day time ticks) and the mood of the thought "prayed" (once a day). */
+    public static int CHAPEL_RADIUS = 8, CHAPEL_CANDLES_MIN = 2, CHAPEL_DUSK_START = 10500, CHAPEL_DUSK_END = 12600, MOOD_PRAYED = 5;
+    /** School: reach around the lectern, seconds of a day a child must spend there, growth credit per school day in percent of a day (elder teaching adds the extra). */
+    public static int SCHOOL_RADIUS = 8, SCHOOL_MIN_SECONDS = 20, SCHOOL_GROWTH_PERCENT = 20, SCHOOL_ELDER_EXTRA_PERCENT = 10;
+    /** Bathhouse: water source blocks the room needs, reach around the pool, mood of the thought "clean" (once a day). */
+    public static int BATH_WATER_MIN = 4, BATH_RADIUS = 6, MOOD_CLEAN = 6;
+    /** Library: bookshelves the room needs, how far from it a resident's bed may stand, extra profession XP in percent. */
+    public static int LIBRARY_SHELVES_MIN = 12, LIBRARY_RADIUS = 24, LIBRARY_XP_PERCENT = 10;
 }

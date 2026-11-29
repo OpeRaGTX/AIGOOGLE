@@ -31,6 +31,11 @@ public final class IdleActivity implements Activity {
         if (--wait > 0) return true;
         wait = 120 + s.getRandom().nextInt(240);
         Settlement st = s.settlement();
+        BlockPos poi = st == null ? null : io.github.operagtx.hearthholm.town.BuildingBonuses.strollTarget(s, st, s.getRandom());   // wave N5: chapel at dusk, bathhouse, school
+        if (poi != null) {
+            walk = new MoveTo(Vec3.atBottomCenterOf(poi), 3, 0.45).noHop();
+            return true;
+        }
         BlockPos home = s.bed() != null ? s.bed() : st != null ? st.center : s.blockPosition();
         Vec3 t = Vec3.atBottomCenterOf(home).add(s.getRandom().nextInt(13) - 6, 0, s.getRandom().nextInt(13) - 6);
         walk = new MoveTo(t, 2, 0.45).noHop();
