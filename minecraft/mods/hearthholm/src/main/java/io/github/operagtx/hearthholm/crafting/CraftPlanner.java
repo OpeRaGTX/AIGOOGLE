@@ -134,16 +134,17 @@ public final class CraftPlanner {
             return new Verdict(item, order.amount(), have, null,
                     Component.translatable(needsFurnace ? "order.hearthholm.needs_furnace" : "order.hearthholm.no_recipe"), BAD);
         }
-        Component lack = null;
+        Component lack = null, fuelLack = null;
+        boolean noFuel = Fuel.available(stock) <= 0 && st.stats.getOrDefault(Fuel.BUFFER, 0) < Fuel.BATCH;
         for (Option o : opts) {
-            if (o.cooking() && Fuel.available(stock) <= 0 && st.stats.getOrDefault(Fuel.BUFFER, 0) < Fuel.BATCH) {
-                if (lack == null) lack = Component.translatable("order.hearthholm.needs_fuel");
-                continue;
-            }
             int perBatch = Math.max(1, o.output().getCount());
             int wantBatches = Math.min(MAX_BATCHES, (order.amount() - have + perBatch - 1) / perBatch);
             Map<Item, Integer> take = new HashMap<>();
             int n = batches(o, stock, wantBatches, take);
+            if (o.cooking() && noFuel && n > 0) {   // wave N2: the ore is there, only the fuel is missing; with no ore the material is reported instead
+                if (fuelLack == null) fuelLack = Component.translatable("order.hearthholm.needs_fuel");
+                continue;
+            }
             if (n > 0) {
                 String who = st.crafting.get(item);
                 Component status = who != null ? Component.translatable("order.hearthholm.crafting", who)
@@ -152,6 +153,7 @@ public final class CraftPlanner {
             }
             if (lack == null) lack = lacking(o, stock);
         }
+        if (fuelLack != null) lack = fuelLack;
         return new Verdict(item, order.amount(), have, null, lack, BAD);
     }
 

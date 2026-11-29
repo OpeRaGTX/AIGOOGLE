@@ -62,7 +62,8 @@ public final class Recipes {
             out.computeIfAbsent(o.result(), k -> new ArrayList<>()).add(o);
             n++;
         }
-        for (List<Option> list : out.values()) list.sort(Comparator.comparingInt(o -> o.cooking() ? 1 : 0));
+        // crafting first, then cooking; among the cooking options the raw materials (raw_iron...) come before the ore blocks
+        for (List<Option> list : out.values()) list.sort(Comparator.<Option>comparingInt(o -> o.cooking() ? 1 : 0).thenComparingInt(o -> startsRaw(o) ? 0 : 1));
         Hearthholm.LOG.info("Hearthholm: indexed {} workshop recipes for {} items", n, out.size());
         return out;
     }
@@ -100,6 +101,8 @@ public final class Recipes {
             return null;
         }
         if (result.isEmpty() || inputs.isEmpty()) return null;
+        // wave N2: metal ingots are smelted from ore with fuel, never packed from nuggets (the smith used to hoard nuggets instead of smelting)
+        if ((r instanceof ShapedRecipe || r instanceof ShapelessRecipe) && path(result.getItem()).endsWith("_ingot") && allNuggets(inputs)) return null;
         for (Ingredient i : inputs) {
             if (i.isEmpty()) return null;
             Optional<Holder<Item>> single = i.items().findFirst();
@@ -107,6 +110,19 @@ public final class Recipes {
             if (inputs.size() == 1 && single.isPresent() && BuiltInRegistries.ITEM.getKey(single.get().value()).getPath().endsWith("_block")) return null;
         }
         return new Option(result.getItem(), result.copy(), inputs, r.getType());
+    }
+
+    private static String path(Item it) {
+        return BuiltInRegistries.ITEM.getKey(it).getPath();
+    }
+
+    private static boolean allNuggets(List<Ingredient> inputs) {
+        for (Ingredient i : inputs) if (!i.items().allMatch(h -> path(h.value()).endsWith("_nugget"))) return false;
+        return true;
+    }
+
+    private static boolean startsRaw(Option o) {
+        return o.inputs().getFirst().items().anyMatch(h -> path(h.value()).startsWith("raw_"));
     }
 
     private static ItemStack first(Ingredient i) {
