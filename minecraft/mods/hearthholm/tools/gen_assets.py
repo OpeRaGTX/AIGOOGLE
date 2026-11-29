@@ -510,6 +510,34 @@ model("cradle", CRD, [
 w(f"assets/{NS}/blockstates/cradle.json", {"variants": facing_variants("cradle")})
 simple_item("cradle")
 
+# ---- expedition_table (Wave N9: Cartographer's table with map top, compass needle and rolled scroll)
+ET = {
+    "particle": f"{NS}:block/chair_wood",
+    "wood": f"{NS}:block/chair_wood",
+    "top": "minecraft:block/cartography_table_top",
+    "brass": f"{NS}:block/alarm_bell_bell",
+    "scroll": f"{NS}:block/cushion",
+}
+model("expedition_table", ET, [
+    # four corner legs
+    box_el([1, 0, 1], [3, 12, 3], "#wood"),
+    box_el([13, 0, 1], [15, 12, 3], "#wood"),
+    box_el([1, 0, 13], [3, 12, 15], "#wood"),
+    box_el([13, 0, 13], [15, 12, 15], "#wood"),
+    # lower stretcher frame
+    box_el([3, 3, 1.5], [13, 4.5, 2.5], "#wood"),
+    box_el([3, 3, 13.5], [13, 4.5, 14.5], "#wood"),
+    box_el([1.5, 3, 3], [2.5, 4.5, 13], "#wood"),
+    box_el([13.5, 3, 3], [14.5, 4.5, 13], "#wood"),
+    # tabletop slab with cartography map top
+    box_el([0, 12, 0], [16, 15, 16], {"up": "#top", "down": "#wood", "north": "#wood", "south": "#wood", "east": "#wood", "west": "#wood"}),
+    # rolled parchment scroll & brass compass weight on desk
+    box_el([2, 15, 2], [6, 16.5, 11], "#scroll"),
+    box_el([10, 15, 10], [13, 16.2, 13], "#brass"),
+])
+w(f"assets/{NS}/blockstates/expedition_table.json", {"variants": facing_variants("expedition_table")})
+simple_item("expedition_table")
+
 # ---- small stacks: bottles, mugs, plates, candles, candlestick
 BT = tx("bottles")
 def bottle_els(pos):
@@ -649,7 +677,7 @@ w(f"assets/{NS}/blockstates/chimney_cap.json", {"variants": facing_variants("chi
 simple_item("chimney_cap")
 
 # ---- loot tables
-for n in ("round_table", "long_table", "chair", "stool", "cradle", "plate_bread", "plate_roast", "plate_fish", "candlestick", "wall_shelf", "hanging_herbs", "barrel_rack", "crate",
+for n in ("round_table", "long_table", "chair", "stool", "cradle", "expedition_table", "plate_bread", "plate_roast", "plate_fish", "candlestick", "wall_shelf", "hanging_herbs", "barrel_rack", "crate",
           "firewood_pile", "rug_red", "rug_blue", "hanging_lantern", "chimney_cap"):
     loot(n)
 for n in ("bottles", "mug", "candles"):
@@ -667,6 +695,7 @@ shaped("long_table", ["PPP", "S S"], {"P": P, "S": S_}, 2)
 shaped("chair", ["S  ", "PPP", "S S"], {"P": P, "S": S_})
 shaped("stool", ["PPP", "S S"], {"P": "#minecraft:wooden_slabs", "S": S_}, 2)
 shaped("cradle", ["P P", "PWP", "PPP"], {"P": P, "W": "#minecraft:wool"})
+shaped("expedition_table", [" C ", "PMP", "P P"], {"C": "minecraft:compass", "M": "minecraft:paper", "P": P})
 shapeless("bottles", ["minecraft:glass_bottle", "minecraft:glass_bottle", "minecraft:glass_bottle"], 3)
 shaped("mug", ["B B", "BBB"], {"B": "minecraft:brick"}, 3)   # K1: was a boat
 shaped("plate_bread", ["B", "C"], {"B": "minecraft:bread", "C": "minecraft:clay_ball"})

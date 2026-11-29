@@ -729,6 +729,7 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_WEDDING -> 0xFFFF9AB8;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_BIRTH -> 0xFF5CE1E6;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> GOOD;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_EXPEDITION -> 0xFF6CD6FF;
             default -> TITLE;
         };
     }
@@ -744,7 +745,8 @@ public final class TownHallScreen extends HhScreen {
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_WEDDING -> "♥";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_BIRTH -> "✿";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> "✦";
-            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR -> "⚑";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_EXPEDITION -> "⚑";
             default -> "•";
         };
     }

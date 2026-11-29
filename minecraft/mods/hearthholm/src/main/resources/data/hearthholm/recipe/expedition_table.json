@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:compass",
+    "M": "minecraft:paper",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    " C ",
+    "PMP",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:expedition_table"
+  }
+}

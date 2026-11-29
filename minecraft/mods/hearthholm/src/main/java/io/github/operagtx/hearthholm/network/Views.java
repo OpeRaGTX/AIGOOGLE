@@ -705,4 +705,145 @@ public final class Views {
             return new Memorial(pos, ded, cur, recent, morale);
         }
     }
+
+    // ---- Wave N9: Expedition Table Screen -------------------------------------------------------
+
+    public record ExpeditionDest(
+            String id,
+            int danger,
+            int durationDays,
+            int recommendedPower,
+            int minTier,
+            int color,
+            boolean unlocked
+    ) {
+        static void write(RegistryFriendlyByteBuf b, ExpeditionDest d) {
+            b.writeUtf(d.id, 64);
+            b.writeVarInt(d.danger);
+            b.writeVarInt(d.durationDays);
+            b.writeVarInt(d.recommendedPower);
+            b.writeVarInt(d.minTier);
+            b.writeInt(d.color);
+            b.writeBoolean(d.unlocked);
+        }
+
+        static ExpeditionDest read(RegistryFriendlyByteBuf b) {
+            return new ExpeditionDest(b.readUtf(64), b.readVarInt(), b.readVarInt(), b.readVarInt(),
+                    b.readVarInt(), b.readInt(), b.readBoolean());
+        }
+    }
+
+    public record ExpeditionCandidate(
+            UUID uuid,
+            SettlerProfile profile,
+            Identifier profession,
+            int level,
+            int equipAndStats,
+            int hp,
+            int maxHp
+    ) {
+        static void write(RegistryFriendlyByteBuf b, ExpeditionCandidate c) {
+            UUIDUtil.STREAM_CODEC.encode(b, c.uuid);
+            SettlerProfile.STREAM_CODEC.encode(b, c.profile);
+            Identifier.STREAM_CODEC.encode(b, c.profession);
+            b.writeVarInt(c.level);
+            b.writeVarInt(c.equipAndStats);
+            b.writeVarInt(c.hp);
+            b.writeVarInt(c.maxHp);
+        }
+
+        static ExpeditionCandidate read(RegistryFriendlyByteBuf b) {
+            return new ExpeditionCandidate(
+                    UUIDUtil.STREAM_CODEC.decode(b),
+                    SettlerProfile.STREAM_CODEC.decode(b),
+                    Identifier.STREAM_CODEC.decode(b),
+                    b.readVarInt(),
+                    b.readVarInt(),
+                    b.readVarInt(),
+                    b.readVarInt());
+        }
+    }
+
+    public record ActiveExpedition(
+            UUID id,
+            String destination,
+            int state,
+            long remainingTicks,
+            long totalTicks,
+            List<String> memberNames
+    ) {
+        static void write(RegistryFriendlyByteBuf b, ActiveExpedition e) {
+            UUIDUtil.STREAM_CODEC.encode(b, e.id);
+            b.writeUtf(e.destination, 64);
+            b.writeVarInt(e.state);
+            b.writeVarLong(e.remainingTicks);
+            b.writeVarLong(e.totalTicks);
+            b.writeVarInt(e.memberNames.size());
+            for (String s : e.memberNames) b.writeUtf(s, 64);
+        }
+
+        static ActiveExpedition read(RegistryFriendlyByteBuf b) {
+            UUID id = UUIDUtil.STREAM_CODEC.decode(b);
+            String dest = b.readUtf(64);
+            int st = b.readVarInt();
+            long rem = b.readVarLong();
+            long tot = b.readVarLong();
+            int n = b.readVarInt();
+            List<String> names = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) names.add(b.readUtf(64));
+            return new ActiveExpedition(id, dest, st, rem, tot, names);
+        }
+    }
+
+    public record ExpeditionBoard(
+            BlockPos tablePos,
+            Component settlementName,
+            int settlementTier,
+            int maxActive,
+            int refreshDaysLeft,
+            List<ExpeditionDest> destinations,
+            List<ExpeditionCandidate> candidates,
+            List<ActiveExpedition> active,
+            List<io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry> history
+    ) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, ExpeditionBoard> CODEC =
+                StreamCodec.of(ExpeditionBoard::write, ExpeditionBoard::read);
+
+        static void write(RegistryFriendlyByteBuf b, ExpeditionBoard v) {
+            b.writeBlockPos(v.tablePos);
+            COMP.encode(b, v.settlementName);
+            b.writeVarInt(v.settlementTier);
+            b.writeVarInt(v.maxActive);
+            b.writeVarInt(v.refreshDaysLeft);
+            b.writeVarInt(v.destinations.size());
+            for (ExpeditionDest d : v.destinations) ExpeditionDest.write(b, d);
+            b.writeVarInt(v.candidates.size());
+            for (ExpeditionCandidate c : v.candidates) ExpeditionCandidate.write(b, c);
+            b.writeVarInt(v.active.size());
+            for (ActiveExpedition a : v.active) ActiveExpedition.write(b, a);
+            b.writeVarInt(v.history.size());
+            for (var h : v.history) io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry.STREAM_CODEC.encode(b, h);
+        }
+
+        static ExpeditionBoard read(RegistryFriendlyByteBuf b) {
+            BlockPos pos = b.readBlockPos();
+            Component name = COMP.decode(b);
+            int tier = b.readVarInt();
+            int maxAct = b.readVarInt();
+            int ref = b.readVarInt();
+            int dn = b.readVarInt();
+            List<ExpeditionDest> dests = new ArrayList<>(dn);
+            for (int i = 0; i < dn; i++) dests.add(ExpeditionDest.read(b));
+            int cn = b.readVarInt();
+            List<ExpeditionCandidate> cands = new ArrayList<>(cn);
+            for (int i = 0; i < cn; i++) cands.add(ExpeditionCandidate.read(b));
+            int an = b.readVarInt();
+            List<ActiveExpedition> act = new ArrayList<>(an);
+            for (int i = 0; i < an; i++) act.add(ActiveExpedition.read(b));
+            int hn = b.readVarInt();
+            List<io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry> hist = new ArrayList<>(hn);
+            for (int i = 0; i < hn; i++) hist.add(io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry.STREAM_CODEC.decode(b));
+            return new ExpeditionBoard(pos, name, tier, maxAct, ref, dests, cands, act, hist);
+        }
+    }
 }

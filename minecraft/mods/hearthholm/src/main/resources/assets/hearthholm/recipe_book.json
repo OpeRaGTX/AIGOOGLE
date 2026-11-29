@@ -373,6 +373,24 @@
     ]
   },
   {
+    "id": "expedition_table",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      null,
+      "minecraft:compass",
+      null,
+      "#minecraft:planks",
+      "minecraft:paper",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      null,
+      "#minecraft:planks"
+    ]
+  },
+  {
     "id": "farm_marker",
     "count": 1,
     "kind": "shapeless",

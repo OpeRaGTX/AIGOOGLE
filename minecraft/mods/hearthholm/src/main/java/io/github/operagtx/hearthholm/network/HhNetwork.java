@@ -36,6 +36,7 @@ public final class HhNetwork {
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenMemorial.TYPE, Payloads.OpenMemorial.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.MemorialsSync.TYPE, Payloads.MemorialsSync.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.SeasonSync.TYPE, Payloads.SeasonSync.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenExpedition.TYPE, Payloads.OpenExpedition.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneMapRequest.TYPE, Payloads.ZoneMapRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneEdit.TYPE, Payloads.ZoneEdit.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.QuestAction.TYPE, Payloads.QuestAction.CODEC);
@@ -47,6 +48,9 @@ public final class HhNetwork {
         PayloadTypeRegistry.serverboundPlay().register(Payloads.MasterAction.TYPE, Payloads.MasterAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.PersonalRequestAction.TYPE, Payloads.PersonalRequestAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.DedicateMemorial.TYPE, Payloads.DedicateMemorial.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.DispatchExpedition.TYPE, Payloads.DispatchExpedition.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.DispatchExpedition.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.expedition.Expeditions.handleDispatch(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.DedicateMemorial.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.Memorials.dedicate(ctx.player(), p.pos(), p.heroId())));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.PersonalRequestAction.TYPE,

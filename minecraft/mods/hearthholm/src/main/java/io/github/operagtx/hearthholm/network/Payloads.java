@@ -614,4 +614,24 @@ public final class Payloads {
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    // ---- Wave N9: World expeditions -----------------------------------------------------------
+
+    public record OpenExpedition(Views.ExpeditionBoard view) implements CustomPacketPayload {
+        public static final Type<OpenExpedition> TYPE = new Type<>(Hearthholm.id("open_expedition"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenExpedition> CODEC =
+                Views.ExpeditionBoard.CODEC.map(OpenExpedition::new, OpenExpedition::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record DispatchExpedition(BlockPos tablePos, String destination, List<java.util.UUID> memberIds) implements CustomPacketPayload {
+        public static final Type<DispatchExpedition> TYPE = new Type<>(Hearthholm.id("dispatch_expedition"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, DispatchExpedition> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, DispatchExpedition::tablePos,
+                ByteBufCodecs.stringUtf8(64), DispatchExpedition::destination,
+                net.minecraft.core.UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list(16)), DispatchExpedition::memberIds,
+                DispatchExpedition::new);
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }
