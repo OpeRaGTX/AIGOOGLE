@@ -1523,6 +1523,7 @@ public class SettlerEntity extends PathfinderMob {
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel sl && !isRemoved()) {
             io.github.operagtx.hearthholm.combat.MinerDefence.reset(this);   // wave N3
+            io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.release(this);
             endMemorialVisit();
             if (tetheredHorseId != null) {
                 io.github.operagtx.hearthholm.combat.Cavalry.releaseTetheredHorse(sl, this, false);
