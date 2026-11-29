@@ -141,8 +141,18 @@ public final class Settlement {
         ).apply(i, (t, b, cb, mv, f, ch, mem, nextVis, grace) -> new Extra2(t, b, cb, mv.orElseGet(MasterVisit::new), f, ch, mem, nextVis, grace)));
     }
 
-    public static final Codec<Settlement> CODEC = Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC).xmap(pair -> {
-        var p = pair.getFirst();
+    /** Wave N4+: third extension map codec so BASE/Extra/Extra2 stay under DFU's 16-field limit. */
+    private record Extra3(FairState fair) {
+        static final MapCodec<Extra3> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                FairState.CODEC.optionalFieldOf("fair").forGetter(e -> Optional.of(e.fair()))
+        ).apply(i, fair -> new Extra3(fair.orElseGet(FairState::new))));
+    }
+
+    public static final Codec<Settlement> CODEC = Codec.mapPair(
+            Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC),
+            Extra3.CODEC).xmap(root -> {
+        var outer = root.getFirst();
+        var p = outer.getFirst();
         Settlement s = p.getFirst();
         s.workshops.addAll(p.getSecond().workshops());
         s.orders.addAll(p.getSecond().orders());
@@ -160,21 +170,23 @@ public final class Settlement {
         s.foremanTasks.addAll(p.getSecond().foremanTasks());
         s.quests.putAll(p.getSecond().quests());
         s.chestRoles.putAll(p.getSecond().chestRoles());
-        s.tavernOrders.addAll(pair.getSecond().tavernOrders());
-        s.buildQueue.addAll(pair.getSecond().buildQueue());
-        s.caravanBought.putAll(pair.getSecond().caravanBought());
-        s.masterVisit = pair.getSecond().masterVisit();
-        s.fallen.addAll(pair.getSecond().fallen());
-        s.chronicle.addAll(pair.getSecond().chronicle());
-        s.memorials.addAll(pair.getSecond().memorials());
-        s.nextMemorialVisitTick = pair.getSecond().nextMemorialVisitTick();
-        s.deskGraceUntil = pair.getSecond().deskGraceUntil();
+        s.tavernOrders.addAll(outer.getSecond().tavernOrders());
+        s.buildQueue.addAll(outer.getSecond().buildQueue());
+        s.caravanBought.putAll(outer.getSecond().caravanBought());
+        s.masterVisit = outer.getSecond().masterVisit();
+        s.fallen.addAll(outer.getSecond().fallen());
+        s.chronicle.addAll(outer.getSecond().chronicle());
+        s.memorials.addAll(outer.getSecond().memorials());
+        s.nextMemorialVisitTick = outer.getSecond().nextMemorialVisitTick();
+        s.deskGraceUntil = outer.getSecond().deskGraceUntil();
+        s.fair = root.getSecond().fair();
         return s;
-    }, s -> Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
+    }, s -> Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
-                    List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick, s.deskGraceUntil))).codec();
+                    List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick, s.deskGraceUntil)),
+            new Extra3(s.fair))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -204,6 +216,8 @@ public final class Settlement {
     public final Map<String, Integer> caravanBought = new HashMap<>();
     /** Active / historical state of the Traveling Master visiting the settlement's tavern. */
     public MasterVisit masterVisit = new MasterVisit();
+    /** Wave N4: active Market Fair state (persisted in Extra3). */
+    public FairState fair = new FairState();
     /** Deceased residents (newest first) for the Town Hall Chronicle and Memorial Stone selection. */
     public final List<FallenHero> fallen = new ArrayList<>();
     /** Historical entries shown in the Town Hall Chronicle tab (newest first). */
@@ -422,6 +436,10 @@ public final class Settlement {
 
     public boolean festivalActive(long gameTime) {
         return festivalEnd > gameTime;
+    }
+
+    public boolean fairActive(long gameTime) {
+        return fair.active && fair.endTick > gameTime;
     }
 
     public int hireCost() {

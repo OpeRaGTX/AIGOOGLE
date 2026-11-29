@@ -93,6 +93,13 @@ public final class Balance {
     public static int PRICE_BLUEPRINT_BASE = 15, PRICE_BLUEPRINT_PER_TIER = 10, PRICE_RARE_HIRE = 30;
     public static int PRICE_ENCHANTED_BOOK = 50, PRICE_COLLECTOR_EGG = 100;
 
+    // ---- wave N4: caravan archetypes, tiered offer counts, price variance, demand & fair
+    public static int[] CARAVAN_OFFERS_BY_TIER = {0, 8, 11, 14, 16};
+    public static int CARAVAN_PRICE_VARIANCE_PERCENT = 15;
+    public static int CARAVAN_DEMAND_COUNT = 2, CARAVAN_DEMAND_BONUS_PERCENT = 50;
+    public static int FAIR_STAY_PERCENT = 200, FAIR_MAX_VENDORS = 3, FAIR_SELL_BONUS_PERCENT = 20, FAIR_RENOWN = 10;
+    public static int MOOD_FAIR = 4;
+
     // ---- traveling master in tavern (period in days, stay duration in ticks, stat points granted per training = +1 star)
     public static int MASTER_PERIOD_DAYS = 5, MASTER_STAY_TICKS = 18000, MASTER_TRAIN_STAT_BONUS = 2, MASTER_TRAIN_XP = 50;
 
