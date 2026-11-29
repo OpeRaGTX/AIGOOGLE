@@ -10,6 +10,7 @@ import io.github.operagtx.hearthholm.settlement.BuildingRecord;
 import io.github.operagtx.hearthholm.settlement.SettlerProfile;
 import io.github.operagtx.hearthholm.settlement.TierGoals;
 import io.github.operagtx.hearthholm.town.MerchantArchetype;
+import io.github.operagtx.hearthholm.world.Seasons;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -282,18 +283,22 @@ public final class TownHallScreen extends HhScreen {
         }
     }
 
-    /** Wave N1: what the settlement still needs for its next tier (rows from the server, the same rule the tier check uses). */
+    /** Wave N1: what the settlement still needs for its next tier, plus Wave N7 Winter Readiness block. */
     private void goals(GuiGraphicsExtractor g, int mx, int my) {
         TierGoals.Goals gl = view.goals();
+        Views.WinterReadiness wr = view.winter();
         int x = left + 10, w = panelW - 20, y = top + 52, maxY = top + panelH - 8;
+        int goalsMaxY = wr.visible() ? maxY - 42 : maxY;
         if (gl.maxTier()) {
             text(g, Component.translatable("gui.hearthholm.goals.max", Component.translatable("tier.hearthholm." + view.tier())), x, y, GOOD);
             y += 14;
-            y = wrapped(g, Component.translatable("gui.hearthholm.goals.max_tip"), x, y, w, DIM, 3, maxY);
+            wrapped(g, Component.translatable("gui.hearthholm.goals.max_tip"), x, y, w, DIM, 3, goalsMaxY);
+            if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 40, w, mx, my);
             return;
         }
         if (gl.rows().isEmpty()) {
             text(g, Component.translatable("gui.hearthholm.goals.none"), x, y, DIM);
+            if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 40, w, mx, my);
             return;
         }
         text(g, Component.translatable("gui.hearthholm.goals.title", Component.translatable("tier.hearthholm." + view.nextTier())), x, y, TITLE);
@@ -313,21 +318,35 @@ public final class TownHallScreen extends HhScreen {
                 y += 8;
             }
             if (!r.done() && !r.info() && !r.tip().getString().isEmpty())
-                y = wrapped(g, r.tip(), x + 12, y, w - 12, DIM, 2, maxY);
+                y = wrapped(g, r.tip(), x + 12, y, w - 12, DIM, 2, goalsMaxY);
             if (r.info() && inside(mx, my, x, rowTop, w, y - rowTop))
                 g.setTooltipForNextFrame(font, font.split(r.tip(), 220), mx, my);
-            y += 4;
+            y += 3;
         }
-        if (!gl.unlocks().isEmpty() && y + 12 < maxY) {
-            y += 2;
+        if (!gl.unlocks().isEmpty() && y + 12 < goalsMaxY) {
+            y += 1;
             text(g, Component.translatable("gui.hearthholm.goals.unlocks"), x, y, TITLE);
-            y += 12;
+            y += 11;
             for (Component u : gl.unlocks()) {
-                if (y + 9 > maxY) break;
+                if (y + 9 > goalsMaxY) break;
                 text(g, "•", x, y, WARN);
-                y = wrapped(g, u, x + 12, y, w - 12, TEXT, 2, maxY) + 1;
+                y = wrapped(g, u, x + 12, y, w - 12, TEXT, 2, goalsMaxY) + 1;
             }
         }
+        if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 40, w, mx, my);
+    }
+
+    private void drawWinterReadiness(GuiGraphicsExtractor g, Views.WinterReadiness wr, int x, int y, int w, int mx, int my) {
+        inset(g, x, y, w, 38);
+        text(g, Component.translatable("gui.hearthholm.winter_readiness"), x + 6, y + 4, TITLE);
+        boolean foodOk = wr.foodHave() >= wr.foodNeed();
+        boolean fuelOk = wr.fuelHave() >= wr.fuelNeed();
+        text(g, foodOk ? "✔" : "✖", x + 6, y + 15, foodOk ? GOOD : BAD);
+        fitText(g, Component.translatable("gui.hearthholm.winter_food", wr.foodHave(), wr.foodNeed()),
+                x + 18, y + 15, w - 24, foodOk ? TEXT : BAD, mx, my);
+        text(g, fuelOk ? "✔" : "✖", x + 6, y + 26, fuelOk ? GOOD : BAD);
+        fitText(g, Component.translatable("gui.hearthholm.winter_fuel", wr.fuelHave(), wr.fuelNeed()),
+                x + 18, y + 26, w - 24, fuelOk ? TEXT : BAD, mx, my);
     }
 
     /** Word-wrapped text of at most {@code maxLines} lines (the last one gets an ellipsis when cut); returns the y below it. */
@@ -356,16 +375,27 @@ public final class TownHallScreen extends HhScreen {
     private void overview(GuiGraphicsExtractor g, int mx, int my) {
         int x = left + 10, y = top + 52;
         line(g, "residents", view.residents() + " / " + view.cap(), x, y, TEXT);
-        line(g, "beds", view.freeBeds() + " / " + view.beds(), x, y += 11, view.freeBeds() > 0 ? GOOD : WARN);
-        line(g, "food", view.food(), x, y += 11, view.food() >= view.hireCost() ? GOOD : WARN);
-        line(g, "marks", view.marks(), x, y += 11, WARN);
-        line(g, "hall", view.hall() ? "✔" : "✖", x, y += 11, view.hall() ? GOOD : BAD);
-        line(g, "warehouse", view.warehouse() ? "✔" : "✖", x, y += 11, view.warehouse() ? GOOD : BAD);
-        line(g, "radius", view.radius(), x, y += 11, TEXT);
-        y += 13;
+        line(g, "beds", view.freeBeds() + " / " + view.beds(), x, y += 10, view.freeBeds() > 0 ? GOOD : WARN);
+        line(g, "food", view.food(), x, y += 10, view.food() >= view.hireCost() ? GOOD : WARN);
+        line(g, "marks", view.marks(), x, y += 10, WARN);
+        line(g, "hall", view.hall() ? "✔" : "✖", x, y += 10, view.hall() ? GOOD : BAD);
+        line(g, "warehouse", view.warehouse() ? "✔" : "✖", x, y += 10, view.warehouse() ? GOOD : BAD);
+        line(g, "radius", view.radius(), x, y += 10, TEXT);
+        if (view.stats().getOrDefault("s.on", 0) == 1) {
+            y += 10;
+            Seasons.Season sea = Seasons.Season.byOrdinal(view.stats().getOrDefault("s.season", 0));
+            Component seaLbl = Component.translatable("gui.hearthholm.season").append(": ");
+            text(g, seaLbl, x, y, DIM);
+            int vx = x + Math.min(112, font.width(seaLbl) + 4);
+            Component seaVal = Component.translatable("gui.hearthholm.season_short", sea.label(),
+                    view.stats().getOrDefault("s.day", 1), view.stats().getOrDefault("s.len", 7),
+                    view.stats().getOrDefault("s.year", 1));
+            fitText(g, seaVal, vx, y, (left + 170) - vx, sea.color(), mx, my);
+        }
+        y += 12;
         text(g, Component.translatable("gui.hearthholm.chronicle"), x, y, TITLE);
         for (String k : new String[]{"mined", "logs", "crops", "fish", "placed", "crafted"}) {
-            line(g, "stat." + k, view.stats().getOrDefault(k, 0), x, y += 10, TEXT);
+            line(g, "stat." + k, view.stats().getOrDefault(k, 0), x, y += 9, TEXT);
         }
         int hx = left + 178, hy = top + 54, hw = panelW - 188;
         inset(g, hx - 4, hy - 4, hw + 8, 76);

@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.client;
 
+import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.client.render.SettlerRenderer;
 import io.github.operagtx.hearthholm.client.screen.OrdersScreen;
 import io.github.operagtx.hearthholm.client.screen.SettlerScreen;
@@ -72,15 +73,20 @@ public final class HearthholmClient implements ClientModInitializer {
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.ChestRoleScreen.show(p.pos(), p.role())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.ChestRolesSync.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer.update(p.roles())));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.SeasonSync.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> ClientSeason.update(p)));
         io.github.operagtx.hearthholm.item.ChronicleItem.OPENER = io.github.operagtx.hearthholm.client.screen.ChronicleScreen::open;
         io.github.operagtx.hearthholm.item.ConstructionHammerItem.CLIENT_RIGHT_CLICK = HammerPlacement::onRightClick;
         io.github.operagtx.hearthholm.client.particle.HearthParticles.register();   // wave L3
+        net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry.addLast(Hearthholm.id("season_hud"), ClientSeason::renderHud);
         ClientTickEvents.END_CLIENT_TICK.register(ZonePreview::tick);
         ClientTickEvents.END_CLIENT_TICK.register(HammerPlacement::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(ClientSeason::tickClient);
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer.update(null, null, net.minecraft.network.chat.Component.empty());
             io.github.operagtx.hearthholm.client.render.MemorialRenderer.clear();
             HammerPlacement.reset();
+            ClientSeason.reset();
         });
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(ForemanPreview::render);
         net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents.BEFORE_GIZMOS.register(HammerPlacement::render);

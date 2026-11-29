@@ -1407,6 +1407,29 @@ T.update({
  "gui.hearthholm.caravan_locked": ("Caravan unlocks at Hamlet tier", "Караван открывается с уровня «Хутор»"),
 })
 
+# Wave N7: seasons, winter heating, winter readiness, HUD
+T.update({
+ "season.hearthholm.spring": ("Spring", "Весна"),
+ "season.hearthholm.summer": ("Summer", "Лето"),
+ "season.hearthholm.autumn": ("Autumn", "Осень"),
+ "season.hearthholm.winter": ("Winter", "Зима"),
+ "gui.hearthholm.season": ("Season", "Сезон"),
+ "gui.hearthholm.season_hud": ("%s, day %s/%s", "%s, день %s/%s"),
+ "gui.hearthholm.season_short": ("%s · d.%s/%s (y.%s)", "%s · д.%s/%s (г.%s)"),
+ "gui.hearthholm.winter_readiness": ("Winter Readiness", "Готовность к зиме"),
+ "gui.hearthholm.winter_food": ("Warehouse food: %s / %s", "Еда на складе: %s / %s"),
+ "gui.hearthholm.winter_fuel": ("Heating fuel: %s / %s", "Топливо: %s / %s"),
+ "message.hearthholm.season_title": ("%s — Year %s", "%s — год %s"),
+ "message.hearthholm.season_subtitle": ("Day %s of %s", "День %s из %s"),
+ "message.hearthholm.houses_cold": ("Cold in %s house(s): missing %s logs of heating fuel!", "Холодно в домах (%s): не хватает %s брёвен для отопления!"),
+ "message.hearthholm.winter_coming": ("Winter is coming! Stockpile %s logs of fuel and %s food.", "Скоро зима: запасите %s брёвен топлива и %s еды."),
+ "status.hearthholm.winter_rest": ("Winter: fields resting", "Зима: поле отдыхает"),
+ "thought.hearthholm.warm_home": ("Warm heated home (+3)", "Тёплый дом (+3)"),
+ "thought.hearthholm.cold": ("Freezing without fuel (-6)", "Мёрзнет без отопления (-6)"),
+ "thought.hearthholm.spring_mood": ("Fresh spring air (+2)", "Весеннее настроение (+2)"),
+ "thought.hearthholm.winter_gloom": ("Winter chill (-1)", "Зимняя хандра (-1)"),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
