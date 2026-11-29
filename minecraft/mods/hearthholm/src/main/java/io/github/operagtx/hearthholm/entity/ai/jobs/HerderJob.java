@@ -1,6 +1,8 @@
 package io.github.operagtx.hearthholm.entity.ai.jobs;
 
+import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
+import io.github.operagtx.hearthholm.world.Seasons;
 import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.navigation.SmartRouting;
 import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
@@ -436,6 +438,12 @@ public final class HerderJob extends SiteJob {
             }
             s.getNavigation().stop();
             s.getLookControl().setLookAt(target, 30f, 30f);
+
+            // Wave N7: winter reduces breeding success to 50% (without wasting feed)
+            if (s.level() instanceof ServerLevel sl && Seasons.season(sl) == Seasons.Season.WINTER
+                    && s.getRandom().nextInt(100) >= Balance.WINTER_HERD_BREED_PERCENT) {
+                return Status.DONE;
+            }
 
             // Strict check: consume an item that the animal ACTUALLY eats in classic Minecraft
             ItemStack hand = s.getMainHandItem();

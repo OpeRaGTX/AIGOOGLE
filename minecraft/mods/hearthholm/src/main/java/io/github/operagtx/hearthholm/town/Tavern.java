@@ -46,8 +46,9 @@ public final class Tavern {
         return s.hasThought("tavern_evening");
     }
 
-    /** A patron arrived: the gathering mood bonus and a line. */
+    /** A patron arrived: the gathering mood bonus, winter gloom relief, and a line. */
     public static void arrive(SettlerEntity s) {
+        s.removeThought("winter_gloom");
         if (!s.hasThought("tavern_evening")) {
             s.addThought("tavern_evening", io.github.operagtx.hearthholm.core.Balance.MOOD_TAVERN_EVENING, 24000);
             Social.say(s, "tavern", 4);

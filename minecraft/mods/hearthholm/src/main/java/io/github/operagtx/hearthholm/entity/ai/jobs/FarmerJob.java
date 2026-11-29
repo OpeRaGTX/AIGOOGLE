@@ -10,6 +10,7 @@ import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.Storage;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
+import io.github.operagtx.hearthholm.world.Seasons;
 import io.github.operagtx.hearthholm.zone.WorkZone;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -176,6 +177,7 @@ public final class FarmerJob extends SiteJob {
         }
 
         if (!hoe && w.flag("till")) complainNoTool();   // wave I1: nothing to do without a hoe (tilling): say so
+        else if (Seasons.season(level) == Seasons.Season.WINTER && !Seasons.isSheltered(level, center.above())) s.setStatus("winter_rest");
         else s.setStatus(seed == null ? "need_seeds" : "field_tended");
         return new Wait(160, Vec3.atCenterOf(center));
     }
@@ -347,6 +349,7 @@ public final class FarmerJob extends SiteJob {
         BlockPos above = ground.above();
         BlockState top = level.getBlockState(above);
         if (top.getBlock() instanceof CropBlock crop) return crop.isMaxAge(top) ? Action.HARVEST : null;
+        if (Seasons.cropGrowthPercent(level, above) <= 0) return null; // Wave N7: do not sow/till outdoor fields in winter
         BlockState g = level.getBlockState(ground);
         boolean freeAbove = top.isAir() || (top.canBeReplaced() && top.getFluidState().isEmpty());
         if (g.getBlock() instanceof FarmlandBlock) return haveSeed && top.isAir() ? Action.PLANT : null;

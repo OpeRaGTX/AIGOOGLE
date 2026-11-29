@@ -782,7 +782,7 @@ public class SettlerEntity extends PathfinderMob {
                     || (!isWorkTime() && getTarget() == null && !emergency && !canTetherForSleep)))
             io.github.operagtx.hearthholm.combat.Cavalry.dismount(this);
         boolean barracks = isCombatant() && inBarracks();
-        if (getHealth() < getMaxHealth() && now - lastHurt > 100) {
+        if (getHealth() < getMaxHealth() && now - lastHurt > 100 && !(isSleeping() && hasThought("cold"))) {
             if (food > 4) heal(barracks ? 1.25f : 0.25f);
             else if (barracks) heal(io.github.operagtx.hearthholm.core.Balance.BARRACKS_HUNGRY_HEAL_X100 / 100f);
         }
@@ -1189,10 +1189,16 @@ public class SettlerEntity extends PathfinderMob {
         swingArm(InteractionHand.MAIN_HAND);
     }
 
-    /** Food points lost per tick: 1/1800 times {@code Balance.HUNGER_RATE_PERCENT} (wave M1: 250 = 2.5x), the traits' hunger factors, halved asleep. */
+    /** Food points lost per tick: 1/1800 times {@code Balance.HUNGER_RATE_PERCENT} (wave M1: 250 = 2.5x), traits, winter/cold modifiers, halved asleep. */
     public float hungerPerTick() {
         float rate = io.github.operagtx.hearthholm.core.Balance.HUNGER_RATE_PERCENT / 100f / 1800f;
         for (Trait t : profile.traitList()) rate *= t.hungerRate();
+        if (level() instanceof ServerLevel sl && io.github.operagtx.hearthholm.world.Seasons.season(sl) == io.github.operagtx.hearthholm.world.Seasons.Season.WINTER) {
+            rate *= io.github.operagtx.hearthholm.core.Balance.WINTER_HUNGER_PERCENT / 100f;
+        }
+        if (hasThought("cold")) {
+            rate *= io.github.operagtx.hearthholm.core.Balance.COLD_HUNGER_PERCENT / 100f;
+        }
         if (isSleeping()) rate *= 0.5f;
         return rate;
     }

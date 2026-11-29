@@ -1,8 +1,11 @@
 package io.github.operagtx.hearthholm.town;
 
 import io.github.operagtx.hearthholm.core.Balance;
+import io.github.operagtx.hearthholm.crafting.Fuel;
 import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.settlement.Settlement;
+import io.github.operagtx.hearthholm.settlement.Storage;
+import io.github.operagtx.hearthholm.world.Seasons;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
@@ -10,6 +13,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -197,6 +201,36 @@ public final class CaravanCatalog {
         int out = Math.max(1, (baseMarks * mult + 50) / 100);
         if (demanded && out <= baseMarks) out = baseMarks + 1;
         return out;
+    }
+
+    /**
+     * Wave N7: single seasonal price modifier in percent (100 = neutral).
+     * Spring: seeds/saplings -20% (80); Autumn: food sold by settlement +20% (120);
+     * Winter: coal/wood fuel &amp; food from trader +30% (130).
+     */
+    public static int seasonPriceModifier(Item item, @Nullable Seasons.Season season) {
+        if (Balance.SEASONS_ENABLED == 0 || season == null || item == null || item == Items.AIR) return 100;
+        return switch (season) {
+            case SPRING -> isSeedOrSapling(item) ? 80 : 100;
+            case AUTUMN -> Storage.nutrition(new ItemStack(item)) > 0 ? 120 : 100;
+            case WINTER -> (Fuel.burn(item) >= 300 || Storage.nutrition(new ItemStack(item)) > 0) ? 130 : 100;
+            default -> 100;
+        };
+    }
+
+    private static boolean isSeedOrSapling(Item item) {
+        if (item.builtInRegistryHolder().is(ItemTags.SAPLINGS)) return true;
+        if (item == Items.WHEAT_SEEDS || item == Items.BEETROOT_SEEDS || item == Items.MELON_SEEDS
+                || item == Items.PUMPKIN_SEEDS || item == Items.TORCHFLOWER_SEEDS || item == Items.PITCHER_POD
+                || item == Items.CARROT || item == Items.POTATO || item == Items.COCOA_BEANS
+                || item == Items.NETHER_WART) {
+            return true;
+        }
+        for (PoolItem p : SAPLINGS_AND_SEEDS) {
+            ItemStack st = p.stack().get();
+            if (!st.isEmpty() && st.is(item)) return true;
+        }
+        return false;
     }
 
     // ---- 2. Specialized & general buy pools (NO blueprints!) --------------------------------------------
@@ -437,6 +471,7 @@ public final class CaravanCatalog {
         int archSlots = Math.round(poolSlots * 0.6f);
         int genSlots = poolSlots - archSlots;
 
+        Seasons.Season season = level != null ? Seasons.season(level) : null;
         MerchantArchetype arch = MerchantArchetype.current(s);
         List<Offer> out = new ArrayList<>(targetTotal);
         Set<String> seen = new HashSet<>();
@@ -444,27 +479,25 @@ public final class CaravanCatalog {
         if (arch == MerchantArchetype.FARMER && archSlots > 0) {
             List<PoolItem> animals = new ArrayList<>(LIVESTOCK_ANIMALS);
             Collections.shuffle(animals, r);
-            addFromPool(out, seen, animals, 1, r);
+            addFromPool(out, seen, animals, 1, r, season);
         }
         if (arch == MerchantArchetype.ARMORER && archSlots > 1 && r.nextInt(100) < 55) {
             List<PoolItem> diamonds = new ArrayList<>(ARMORER_DIAMOND);
             Collections.shuffle(diamonds, r);
-            addFromPool(out, seen, diamonds, 1, r);
+            addFromPool(out, seen, diamonds, 1, r, season);
         }
 
         List<PoolItem> archList = new ArrayList<>(archetypePool(arch));
         Collections.shuffle(archList, r);
         int addedArch = out.size();
-        addFromPool(out, seen, archList, Math.max(0, archSlots - addedArch), r);
+        addFromPool(out, seen, archList, Math.max(0, archSlots - addedArch), r, season);
 
         List<PoolItem> genList = new ArrayList<>(generalPool());
         Collections.shuffle(genList, r);
-        int needGen = Math.max(0, poolSlots - out.size());
-        if (genSlots > needGen) needGen = genSlots;
-        addFromPool(out, seen, genList, Math.max(0, poolSlots - out.size()), r);
+        addFromPool(out, seen, genList, Math.max(0, poolSlots - out.size()), r, season);
 
         if (out.size() < poolSlots) {
-            addFromPool(out, seen, archList, poolSlots - out.size(), r);
+            addFromPool(out, seen, archList, poolSlots - out.size(), r, season);
         }
 
         // Special slots at the end: Enchanted Book (50m), Rare Recruit (30m), optional Collector Spawn Egg (100m)
@@ -492,10 +525,11 @@ public final class CaravanCatalog {
         List<Offer> out = new ArrayList<>(total);
         Set<String> seen = new HashSet<>();
 
+        Seasons.Season season = level != null ? Seasons.season(level) : null;
         if (arch == MerchantArchetype.FARMER) {
             List<PoolItem> animals = new ArrayList<>(LIVESTOCK_ANIMALS);
             Collections.shuffle(animals, r);
-            addFromPool(out, seen, animals, 1, r);
+            addFromPool(out, seen, animals, 1, r, season);
         } else if (arch == MerchantArchetype.CURIOSITY && total >= 5) {
             BookEntry bk = ENCHANTED_BOOKS.get(r.nextInt(ENCHANTED_BOOKS.size()));
             ItemStack bookStack = makeEnchantedBook(level, bk.enchantment(), bk.level());
@@ -505,24 +539,25 @@ public final class CaravanCatalog {
         } else if (arch == MerchantArchetype.ARMORER && r.nextInt(100) < 40) {
             List<PoolItem> diamonds = new ArrayList<>(ARMORER_DIAMOND);
             Collections.shuffle(diamonds, r);
-            addFromPool(out, seen, diamonds, 1, r);
+            addFromPool(out, seen, diamonds, 1, r, season);
         }
 
         List<PoolItem> archList = new ArrayList<>(archetypePool(arch));
         Collections.shuffle(archList, r);
-        addFromPool(out, seen, archList, Math.max(0, archSlots - out.size()), r);
+        addFromPool(out, seen, archList, Math.max(0, archSlots - out.size()), r, season);
 
         List<PoolItem> genList = new ArrayList<>(generalPool());
         Collections.shuffle(genList, r);
-        addFromPool(out, seen, genList, Math.max(0, total - out.size()), r);
+        addFromPool(out, seen, genList, Math.max(0, total - out.size()), r, season);
 
         if (out.size() < total) {
-            addFromPool(out, seen, archList, total - out.size(), r);
+            addFromPool(out, seen, archList, total - out.size(), r, season);
         }
         return out;
     }
 
-    private static void addFromPool(List<Offer> out, Set<String> seen, List<PoolItem> pool, int count, Random r) {
+    private static void addFromPool(List<Offer> out, Set<String> seen, List<PoolItem> pool, int count, Random r,
+                                    @Nullable Seasons.Season season) {
         if (count <= 0) return;
         int added = 0;
         for (PoolItem e : pool) {
@@ -532,8 +567,11 @@ public final class CaravanCatalog {
             String key = e.kind() + ":" + (e.ref().isEmpty() ? st.getItem().toString() : e.ref());
             if (!seen.add(key)) continue;
             int stock = e.minStock() + (e.maxStock() > e.minStock() ? r.nextInt(e.maxStock() - e.minStock() + 1) : 0);
-            int price = applyVariance(e.basePrice(), r);
-            out.add(new Offer(e.kind(), st, price, stock, e.ref(), e.basePrice()));
+            int sMod = (season == Seasons.Season.SPRING || season == Seasons.Season.WINTER)
+                    ? seasonPriceModifier(st.getItem(), season) : 100;
+            int base = Math.max(1, (e.basePrice() * sMod + 50) / 100);
+            int price = applyVariance(base, r);
+            out.add(new Offer(e.kind(), st, price, stock, e.ref(), base));
             added++;
         }
     }

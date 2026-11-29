@@ -6,6 +6,7 @@ import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.settlement.*;
+import io.github.operagtx.hearthholm.world.Seasons;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -106,6 +107,7 @@ public final class Caravan {
         List<Container> storage = Storage.resolve(level, s.storagePositions());
         Set<Item> demanded = CaravanCatalog.demandedItems(s.civic.caravanSeed);
         boolean fair = s.fairActive(level.getGameTime());
+        Seasons.Season season = Seasons.season(level);
         List<Views.SellLine> highDemand = new ArrayList<>();
         List<Views.SellLine> normal = new ArrayList<>();
         for (CaravanCatalog.SellRate r : CaravanCatalog.sellRates()) {
@@ -115,6 +117,10 @@ public final class Caravan {
             if (total >= r.batchSize()) {
                 boolean isDemanded = demanded.contains(r.item());
                 int marks = CaravanCatalog.effectiveSellMarks(r.marksPerBatch(), isDemanded, fair);
+                if (season == Seasons.Season.AUTUMN) {
+                    int sMod = CaravanCatalog.seasonPriceModifier(r.item(), season);
+                    if (sMod != 100) marks = Math.max(1, (marks * sMod + 50) / 100);
+                }
                 Views.SellLine line = new Views.SellLine(new ItemStack(r.item()), total, r.batchSize(), marks, isDemanded);
                 if (isDemanded) highDemand.add(line);
                 else normal.add(line);

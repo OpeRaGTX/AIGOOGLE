@@ -1,6 +1,8 @@
 package io.github.operagtx.hearthholm.entity.ai.jobs;
 
+import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
+import io.github.operagtx.hearthholm.world.Seasons;
 import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
@@ -146,6 +148,10 @@ public final class FisherJob extends SiteJob {
             level.playSound(null, water, SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.NEUTRAL, 0.6f, 1f);
             level.sendParticles(ParticleTypes.FISHING, bob.x, bob.y, bob.z, 12, 0.2, 0.05, 0.2, 0.1);
             s.swingArm(InteractionHand.MAIN_HAND);
+            if (Seasons.season(level) == Seasons.Season.WINTER && s.getRandom().nextInt(100) >= Balance.WINTER_FISH_CATCH_PERCENT) {
+                s.gainXp(1);
+                return Status.DONE;
+            }
             ItemStack rod = s.getMainHandItem();
             LootParams params = new LootParams.Builder(level)
                     .withParameter(LootContextParams.ORIGIN, bob)
