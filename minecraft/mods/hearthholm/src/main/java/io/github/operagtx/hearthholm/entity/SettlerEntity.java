@@ -1385,12 +1385,55 @@ public class SettlerEntity extends PathfinderMob {
         return true;
     }
 
+    // ---- wave N2: sleep-pose safety net -------------------------------------------------------
+
+    private @Nullable Vec3 sleepGuardPos;
+    private int sleepGuardStrikes;
+    private long sleepFixes;
+
+    /** How many times the safety net had to stand a settler up (tests, diagnostics). */
+    public long sleepFixes() { return sleepFixes; }
+
+    /**
+     * Every 10 ticks: a settler must never walk around lying down. Whenever it is "sleeping" (sleeping position or SLEEPING
+     * pose) without a bed under it, away from the bed, moving, or outside the sleep activity (the brain starts fresh after
+     * a chunk reload while vanilla restores the saved sleeping position), it is woken and stood up.
+     */
+    public void sleepSafetyNet() {
+        if (level().isClientSide() || !isAlive()) return;
+        boolean sleeping = isSleeping();
+        if (!sleeping) {
+            sleepGuardStrikes = 0;
+            sleepGuardPos = null;
+            if (getPose() == net.minecraft.world.entity.Pose.SLEEPING) {   // stale pose without a sleeping position
+                setPose(net.minecraft.world.entity.Pose.STANDING);
+                sleepFixes++;
+            }
+            return;
+        }
+        BlockPos bed = getSleepingPos().orElse(null);
+        boolean validBed = bed != null && level().getBlockState(bed).getBlock() instanceof net.minecraft.world.level.block.BedBlock
+                && Math.abs(getX() - (bed.getX() + 0.5)) < 1.9 && Math.abs(getZ() - (bed.getZ() + 0.5)) < 1.9 && Math.abs(getY() - bed.getY()) < 1.6;
+        boolean moved = sleepGuardPos != null && position().distanceToSqr(sleepGuardPos) > 0.0625;   // more than 0.25 block in 10 ticks
+        sleepGuardPos = position();
+        boolean orphan = !brain.currentActivity().equals("SleepActivity");
+        if (orphan) sleepGuardStrikes++; else sleepGuardStrikes = 0;
+        if (!validBed || moved || sleepGuardStrikes >= 3) {
+            stopSleeping();
+            setPose(net.minecraft.world.entity.Pose.STANDING);
+            sleepGuardStrikes = 0;
+            sleepGuardPos = null;
+            sleepFixes++;
+        }
+    }
+
     // ---- vanilla hooks --------------------------------------------------------------------
 
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         tickNeeds();
+        if (tickCount % 10 == 0) sleepSafetyNet();
         if (tickCount % 20 == 0) {
             tickMilitary(level);
             io.github.operagtx.hearthholm.social.Mentorship.tick(level, this);

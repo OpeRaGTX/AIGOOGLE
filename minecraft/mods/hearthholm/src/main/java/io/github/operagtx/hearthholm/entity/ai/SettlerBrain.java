@@ -78,6 +78,12 @@ public final class SettlerBrain {
                 }
             }
         }
+        // wave N2 root cause: vanilla restores the saved sleeping position after a chunk reload while this brain starts empty,
+        // so a settler could keep the SLEEPING pose and walk off to work lying down. Only the sleep activity may hold a bed.
+        if (settler.isSleeping() && !(current instanceof SleepActivity)) {
+            settler.stopSleeping();
+            settler.setPose(net.minecraft.world.entity.Pose.STANDING);
+        }
         if (current != null && !current.tick()) {
             current.stop();
             current = null;
