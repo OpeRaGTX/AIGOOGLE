@@ -144,6 +144,7 @@ public final class MinerJob extends SiteJob {
     public int shiftEndKeep(SettlerEntity s, ItemStack st, int keptSoFar) {
         if (ToolKit.Kind.PICKAXE.matches(st) || ToolKit.Kind.SHOVEL.matches(st) || ToolKit.Kind.AXE.matches(st)) return st.getCount();
         if (st.is(Items.TORCH) || st.is(Items.LADDER)) return st.getCount();
+        if (MinerGear.isSword(st) || st.is(Items.SHIELD)) return st.getCount();   // wave N3: his sword (and shield) stay with him through the night
         if (isFiller(st)) return Math.max(0, Balance.SHIFT_END_KEEP_FILLER_MINER - keptSoFar);
         return 0;
     }
