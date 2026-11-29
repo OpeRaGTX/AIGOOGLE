@@ -12,6 +12,7 @@ import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.registry.ModSounds;
 import io.github.operagtx.hearthholm.town.Caravan;
 import io.github.operagtx.hearthholm.town.MerchantArchetype;
+import io.github.operagtx.hearthholm.world.Seasons;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -309,7 +310,8 @@ public final class SettlementService {
                 people, buildings, List.copyOf(s.candidates), hints(s, storage), defenseStats(level, s),
                 Storage.count(storage, st -> st.is(ModItems.HEARTH_MARK)), Mint.describe(),
                 Festival.daysUntil(level, s), Festival.cost(s), Map.copyOf(s.quests),
-                List.copyOf(s.fallen), List.copyOf(s.chronicle), s.hasHeroMemorial(), s.dedicatedMemorialCount(), TierGoals.compute(s));
+                List.copyOf(s.fallen), List.copyOf(s.chronicle), s.hasHeroMemorial(), s.dedicatedMemorialCount(),
+                TierGoals.compute(s), Heating.readiness(level, s));
     }
 
     /** Saved stats plus the wave C defence figures the town hall shows (not saved). */
@@ -352,6 +354,11 @@ public final class SettlementService {
             out.put("c.days", (int) nextDay);
             out.put("c.arch", MerchantArchetype.previewNext(s).ordinal());
         }
+        out.put("s.on", io.github.operagtx.hearthholm.core.Balance.SEASONS_ENABLED != 0 ? 1 : 0);
+        out.put("s.season", Seasons.season(level).ordinal());
+        out.put("s.day", Seasons.dayOfSeason(level));
+        out.put("s.len", Seasons.lengthDays());
+        out.put("s.year", Seasons.year(level));
         return out;
     }
 

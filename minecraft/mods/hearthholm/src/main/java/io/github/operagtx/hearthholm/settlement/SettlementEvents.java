@@ -23,7 +23,10 @@ public final class SettlementEvents {
 
     public static void init() {
         ServerTickEvents.END_SERVER_TICK.register(SettlementEvents::tick);
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.clear());   // wave N3
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.clear();   // wave N3
+            io.github.operagtx.hearthholm.world.Seasons.reset();
+        });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             unlockRecipes(handler.getPlayer());
@@ -35,6 +38,7 @@ public final class SettlementEvents {
                 SettlementService.syncBuildQueue(sl, s);
             }
             io.github.operagtx.hearthholm.town.Memorials.syncPlayer(sp);
+            io.github.operagtx.hearthholm.world.Seasons.syncPlayer(sp);
 
             // Sync or clear active quest waypoints
             boolean wolfAmbush = false;
@@ -129,6 +133,7 @@ public final class SettlementEvents {
         io.github.operagtx.hearthholm.quest.WolfMadnessQuest.tick(server);
         if (server.getTickCount() % 20 != 0) return;
         io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.sweep(server);   // wave N3
+        io.github.operagtx.hearthholm.world.Seasons.tickServer(server);   // wave N7
         io.github.operagtx.hearthholm.threat.Threats.serverTick(server);
         SettlementManager m = SettlementManager.get(server);
         for (Settlement s : m.all()) {
@@ -151,6 +156,7 @@ public final class SettlementEvents {
                 }
             }
             SettlementService.tickDeskGrace(level, s);
+            io.github.operagtx.hearthholm.world.Seasons.tickSettlement(level, s);   // wave N7
             Festival.tick(level, s);
             io.github.operagtx.hearthholm.town.Caravan.tick(level, s);
             io.github.operagtx.hearthholm.town.TavernMasters.tick(level, s);

@@ -35,6 +35,7 @@ public final class HhNetwork {
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenPersonalRequest.TYPE, Payloads.OpenPersonalRequest.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenMemorial.TYPE, Payloads.OpenMemorial.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.MemorialsSync.TYPE, Payloads.MemorialsSync.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.SeasonSync.TYPE, Payloads.SeasonSync.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneMapRequest.TYPE, Payloads.ZoneMapRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.ZoneEdit.TYPE, Payloads.ZoneEdit.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.QuestAction.TYPE, Payloads.QuestAction.CODEC);

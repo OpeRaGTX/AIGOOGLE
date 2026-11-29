@@ -599,4 +599,19 @@ public final class Payloads {
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    // ---- Wave N7: Season synchronization -------------------------------------------------------
+
+    public record SeasonSync(int season, int dayOfSeason, int year, int lengthDays, boolean enabled) implements CustomPacketPayload {
+        public static final Type<SeasonSync> TYPE = new Type<>(Hearthholm.id("season_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, SeasonSync> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, SeasonSync::season,
+                ByteBufCodecs.VAR_INT, SeasonSync::dayOfSeason,
+                ByteBufCodecs.VAR_INT, SeasonSync::year,
+                ByteBufCodecs.VAR_INT, SeasonSync::lengthDays,
+                ByteBufCodecs.BOOL, SeasonSync::enabled,
+                SeasonSync::new);
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

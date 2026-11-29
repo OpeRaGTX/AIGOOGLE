@@ -48,14 +48,38 @@ public final class Views {
 
     public record Building(int roles, BlockPos anchor, int beds, int containers, int comfort, String problem, int features) {}
 
+    /** Wave N7: winter food & heating fuel readiness summary shown in Town Hall Goals from mid-summer through winter. */
+    public record WinterReadiness(boolean visible, int foodHave, int foodNeed, int fuelHave, int fuelNeed) {
+        public static final WinterReadiness HIDDEN = new WinterReadiness(false, 0, 0, 0, 0);
+        public static final StreamCodec<RegistryFriendlyByteBuf, WinterReadiness> CODEC = StreamCodec.composite(
+                ByteBufCodecs.BOOL, WinterReadiness::visible,
+                ByteBufCodecs.VAR_INT, WinterReadiness::foodHave,
+                ByteBufCodecs.VAR_INT, WinterReadiness::foodNeed,
+                ByteBufCodecs.VAR_INT, WinterReadiness::fuelHave,
+                ByteBufCodecs.VAR_INT, WinterReadiness::fuelNeed,
+                WinterReadiness::new);
+    }
+
     public record Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
                              int residents, int cap, int beds, int freeBeds, int food, int hireCost, int radius,
                              boolean hall, boolean warehouse, List<Resident> people, List<Building> buildings,
                              List<SettlerProfile> candidates, List<Component> hints, Map<String, Integer> stats,
                              int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests,
                              List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
-                             TierGoals.Goals goals) {
+                             TierGoals.Goals goals, WinterReadiness winter) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settlement> CODEC = StreamCodec.of(Settlement::write, Settlement::read);
+
+        public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
+                          int residents, int cap, int beds, int freeBeds, int food, int hireCost, int radius,
+                          boolean hall, boolean warehouse, List<Resident> people, List<Building> buildings,
+                          List<SettlerProfile> cands, List<Component> hints, Map<String, Integer> stats,
+                          int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests,
+                          List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
+                          TierGoals.Goals goals) {
+            this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
+                    hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, WinterReadiness.HIDDEN);
+        }
 
         static void write(RegistryFriendlyByteBuf b, Settlement v) {
             b.writeBlockPos(v.desk);
@@ -103,7 +127,8 @@ public final class Views {
             for (ChronicleEntry c : v.chronicle) ChronicleEntry.STREAM_CODEC.encode(b, c);
             b.writeBoolean(v.heroMoraleActive);
             b.writeVarInt(v.memorialCount);
-            TierGoals.Goals.CODEC.encode(b, v.goals);   // wave N1, last so older readers simply stop before it
+            TierGoals.Goals.CODEC.encode(b, v.goals);   // wave N1
+            WinterReadiness.CODEC.encode(b, v.winter);   // wave N7, last so older readers stop before it
         }
 
         static Settlement read(RegistryFriendlyByteBuf b) {
@@ -138,9 +163,10 @@ public final class Views {
             boolean heroMorale = b.readBoolean();
             int memCount = b.readVarInt();
             TierGoals.Goals goals = b.isReadable() ? TierGoals.Goals.CODEC.decode(b) : TierGoals.Goals.NONE;
+            WinterReadiness winter = b.isReadable() ? WinterReadiness.CODEC.decode(b) : WinterReadiness.HIDDEN;
             return new Settlement(desk, name, tier, renown, next, nextTier, residents, cap, beds, free, food, cost, radius,
                     hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests,
-                    fallen, chronicle, heroMorale, memCount, goals);
+                    fallen, chronicle, heroMorale, memCount, goals, winter);
         }
     }
 

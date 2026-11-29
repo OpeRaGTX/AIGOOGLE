@@ -100,6 +100,16 @@ public final class Balance {
     public static int FAIR_STAY_PERCENT = 200, FAIR_MAX_VENDORS = 3, FAIR_SELL_BONUS_PERCENT = 20, FAIR_RENOWN = 10;
     public static int MOOD_FAIR = 4;
 
+    // ---- wave N7: four seasons, crop growth multipliers, winter heating, hunger & readiness
+    public static int SEASONS_ENABLED = 1, SEASON_LENGTH_DAYS = 7, SEASON_START_OFFSET_DAYS = 0;
+    public static int[] SEASON_GROWTH_PERCENT = {125, 100, 70, 0};
+    public static int SEASON_GREENHOUSE_WINTER_PERCENT = 50;
+    public static int HEAT_PER_HOUSE_PER_DAY = 1200, WINTER_FOOD_PER_RESIDENT_DAY = 32;
+    public static int WINTER_HUNGER_PERCENT = 115, COLD_HUNGER_PERCENT = 130;
+    public static int WINTER_HERD_BREED_PERCENT = 50, WINTER_FISH_CATCH_PERCENT = 70;
+    public static int MOOD_WARM_HOME = 3, MOOD_COLD = -6, MOOD_SPRING = 2, MOOD_WINTER_GLOOM = -1;
+    public static int SEASON_HUD_ENABLED = 1, SEASON_SNOW_PARTICLES = 1;
+
     // ---- traveling master in tavern (period in days, stay duration in ticks, stat points granted per training = +1 star)
     public static int MASTER_PERIOD_DAYS = 5, MASTER_STAY_TICKS = 18000, MASTER_TRAIN_STAT_BONUS = 2, MASTER_TRAIN_XP = 50;
 
