@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -83,6 +84,28 @@ public final class Memorials {
     public static void recordEvent(ServerLevel level, Settlement s, String kind, Component text, @Nullable UUID heroId) {
         s.addChronicle(new ChronicleEntry(SettlementService.day(level.getServer().overworld()) + 1, kind, text, heroId));
         SettlementService.manager(level).setDirty();
+    }
+
+    /** Wave N9: records a resident lost during an off-world expedition (no living entity present). */
+    public static void recordExpeditionDeath(ServerLevel level, Settlement s, UUID id, SettlerProfile profile,
+                                            Identifier profession, int levelVal, Component destTitle) {
+        boolean defender = Professions.get(profession).isCombat();
+        long day = SettlementService.day(level.getServer().overworld()) + 1;
+        Component cause = Component.translatable("chronicle.hearthholm.cause.expedition_at", destTitle);
+        FallenHero hero = new FallenHero(id, profile, profession, levelVal, defender, day, cause, null, false);
+        s.fallen.removeIf(h -> h.id().equals(hero.id()));
+        s.fallen.add(0, hero);
+
+        Component text = Component.translatable(
+                defender ? "chronicle.hearthholm.fallen_hero" : "chronicle.hearthholm.fallen_civilian",
+                profile.listName(), Professions.get(profession).label(), levelVal, cause);
+        s.addChronicle(new ChronicleEntry(day, defender ? ChronicleEntry.KIND_FALLEN_HERO : ChronicleEntry.KIND_FALLEN, text, id));
+        SettlementService.notify(level, s, Component.translatable(
+                defender ? "message.hearthholm.chronicle_fallen_hero" : "message.hearthholm.chronicle_fallen",
+                profile.listName()).withStyle(defender ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+        SettlementService.manager(level).setDirty();
+        ServerLevel home = level.getServer().getLevel(s.dimension);
+        if (home != null) syncAll(home);
     }
 
     public static List<FallenHero> recentFallen(Settlement s, int limit) {

@@ -28,8 +28,16 @@ public final class SettlementManager extends SavedData {
         for (Settlement s : list) byId.put(s.id, s);
     }
 
+    private MinecraftServer server;
+
+    private void attach(MinecraftServer server) {
+        this.server = server;
+    }
+
     public static SettlementManager get(MinecraftServer server) {
-        return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+        SettlementManager m = server.overworld().getDataStorage().computeIfAbsent(TYPE);
+        m.attach(server);
+        return m;
     }
 
     public Collection<Settlement> all() {
@@ -71,6 +79,10 @@ public final class SettlementManager extends SavedData {
     }
 
     public void remove(UUID id) {
-        if (byId.remove(id) != null) setDirty();
+        Settlement removed = byId.remove(id);
+        if (removed != null) {
+            if (server != null) io.github.operagtx.hearthholm.expedition.Expeditions.cancelAllForSettlement(server, removed);
+            setDirty();
+        }
     }
 }

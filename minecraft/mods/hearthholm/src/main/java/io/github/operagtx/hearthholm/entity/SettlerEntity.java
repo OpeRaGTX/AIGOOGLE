@@ -1006,6 +1006,10 @@ public class SettlerEntity extends PathfinderMob {
         }
     }
 
+    public void grantExpeditionXp(int amount) {
+        if (amount > 0) addXp(amount);
+    }
+
     private void addXp(int amount) {
         Identifier p = professionId();
         int before = level(p);

@@ -35,6 +35,7 @@ public record ChronicleEntry(
     public static final String KIND_WEDDING = "wedding";
     public static final String KIND_BIRTH = "birth";
     public static final String KIND_GROWN = "grown";
+    public static final String KIND_EXPEDITION = "expedition";
 
     public static final Codec<ChronicleEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.optionalFieldOf("day", 1L).forGetter(ChronicleEntry::day),

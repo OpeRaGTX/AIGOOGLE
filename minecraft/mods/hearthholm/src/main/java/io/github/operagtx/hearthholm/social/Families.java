@@ -444,8 +444,11 @@ public final class Families {
     // ---- bereavement -----------------------------------------------------------------------------
 
     public static void onSettlerDied(ServerLevel level, Settlement s, SettlerEntity dead) {
-        FamilyData fd = dead.family();
-        UUID deadId = dead.getUUID();
+        onResidentDied(level, s, dead.getUUID(), dead.family());
+    }
+
+    /** Wave N9 helper: applies bereavement effects even when an away resident dies off-map without an entity. */
+    public static void onResidentDied(ServerLevel level, Settlement s, UUID deadId, FamilyData fd) {
 
         if (fd.partner() != null) {
             UUID pid = fd.partner();

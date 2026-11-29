@@ -142,10 +142,23 @@ public final class Settlement {
     }
 
     /** Wave N4+: third extension map codec so BASE/Extra/Extra2 stay under DFU's 16-field limit. */
-    private record Extra3(FairState fair) {
+    private record Extra3(
+            FairState fair,
+            List<io.github.operagtx.hearthholm.expedition.Expedition> expeditions,
+            List<String> expeditionDestinations,
+            long expeditionDestSeed,
+            long expeditionDestDay,
+            List<io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry> expeditionHistory
+    ) {
         static final MapCodec<Extra3> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                FairState.CODEC.optionalFieldOf("fair").forGetter(e -> Optional.of(e.fair()))
-        ).apply(i, fair -> new Extra3(fair.orElseGet(FairState::new))));
+                FairState.CODEC.optionalFieldOf("fair").forGetter(e -> Optional.of(e.fair())),
+                io.github.operagtx.hearthholm.expedition.Expedition.CODEC.listOf().optionalFieldOf("expeditions", List.of()).forGetter(Extra3::expeditions),
+                Codec.STRING.listOf().optionalFieldOf("exp_destinations", List.of()).forGetter(Extra3::expeditionDestinations),
+                Codec.LONG.optionalFieldOf("exp_dest_seed", 0L).forGetter(Extra3::expeditionDestSeed),
+                Codec.LONG.optionalFieldOf("exp_dest_day", -1L).forGetter(Extra3::expeditionDestDay),
+                io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry.CODEC.listOf().optionalFieldOf("exp_history", List.of()).forGetter(Extra3::expeditionHistory)
+        ).apply(i, (fair, exps, dests, dSeed, dDay, hist) ->
+                new Extra3(fair.orElseGet(FairState::new), exps, dests, dSeed, dDay, hist)));
     }
 
     public static final Codec<Settlement> CODEC = Codec.mapPair(
@@ -180,13 +193,19 @@ public final class Settlement {
         s.nextMemorialVisitTick = outer.getSecond().nextMemorialVisitTick();
         s.deskGraceUntil = outer.getSecond().deskGraceUntil();
         s.fair = root.getSecond().fair();
+        s.expeditions.addAll(root.getSecond().expeditions());
+        s.expeditionDestinations.addAll(root.getSecond().expeditionDestinations());
+        s.expeditionDestSeed = root.getSecond().expeditionDestSeed();
+        s.expeditionDestDay = root.getSecond().expeditionDestDay();
+        s.expeditionHistory.addAll(root.getSecond().expeditionHistory());
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
                     List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick, s.deskGraceUntil)),
-            new Extra3(s.fair))).codec();
+            new Extra3(s.fair, List.copyOf(s.expeditions), List.copyOf(s.expeditionDestinations), s.expeditionDestSeed,
+                    s.expeditionDestDay, List.copyOf(s.expeditionHistory)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -218,6 +237,12 @@ public final class Settlement {
     public MasterVisit masterVisit = new MasterVisit();
     /** Wave N4: active Market Fair state (persisted in Extra3). */
     public FairState fair = new FairState();
+    /** Wave N9: active world expeditions and board rotation state (persisted in Extra3). */
+    public final List<io.github.operagtx.hearthholm.expedition.Expedition> expeditions = new ArrayList<>();
+    public final List<String> expeditionDestinations = new ArrayList<>();
+    public long expeditionDestSeed;
+    public long expeditionDestDay = -1L;
+    public final List<io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry> expeditionHistory = new ArrayList<>();
     /** Deceased residents (newest first) for the Town Hall Chronicle and Memorial Stone selection. */
     public final List<FallenHero> fallen = new ArrayList<>();
     /** Historical entries shown in the Town Hall Chronicle tab (newest first). */
@@ -756,7 +781,7 @@ public final class Settlement {
         if (spare == null) return null;
         for (BlockPos p : target.beds()) {
             ResidentRecord occ = occupantOfBed(p);
-            if (occ != null && occ.family.partner() == null && !occ.family.isChild()) {
+            if (occ != null && occ.family.partner() == null && !occ.family.isChild() && !occ.isAway()) {
                 occ.bed = spare;
                 used.add(spare);
                 used.remove(p);

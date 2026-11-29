@@ -32,8 +32,10 @@ public final class ResidentRecord {
             Codec.INT.optionalFieldOf("hp", 20).forGetter(r -> r.hp),
             Codec.INT.optionalFieldOf("maxhp", 20).forGetter(r -> r.maxHp),
             Codec.BOOL.optionalFieldOf("has_request", false).forGetter(r -> r.hasRequest),
-            FamilyData.CODEC.optionalFieldOf("family", FamilyData.EMPTY).forGetter(r -> r.family)
-    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest, family) -> {
+            FamilyData.CODEC.optionalFieldOf("family", FamilyData.EMPTY).forGetter(r -> r.family),
+            Codec.LONG.optionalFieldOf("away_until", 0L).forGetter(r -> r.awayUntil),
+            UUIDUtil.CODEC.optionalFieldOf("expedition_id").forGetter(r -> Optional.ofNullable(r.expeditionId))
+    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest, family, awayUntil, expId) -> {
         ResidentRecord r = new ResidentRecord(uuid, profile);
         r.profession = prof;
         r.mood = mood;
@@ -46,6 +48,8 @@ public final class ResidentRecord {
         r.maxHp = maxHp;
         r.hasRequest = hasRequest;
         r.family = family;
+        r.awayUntil = awayUntil;
+        r.expeditionId = expId.orElse(null);
         return r;
     }));
 
@@ -61,6 +65,14 @@ public final class ResidentRecord {
     public int hp = 20, maxHp = 20;
     public boolean hasRequest;
     public FamilyData family = FamilyData.EMPTY;
+    /** Wave N9: game time when the resident returns from an expedition (0 when present in the world). */
+    public long awayUntil;
+    /** Wave N9: active expedition ID when temporarily removed from the world. */
+    public @Nullable UUID expeditionId;
+
+    public boolean isAway() {
+        return expeditionId != null;
+    }
 
     public ResidentRecord(UUID uuid, SettlerProfile profile) {
         this.uuid = uuid;

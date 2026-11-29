@@ -116,6 +116,13 @@ public final class Balance {
     public static int FAMILY_BIRTH_FOOD_PER_RESIDENT_DAY = 24;
     public static int MOOD_MARRIED = 6, MOOD_COURTING = 3, MOOD_HEARTBROKEN = -6, MOOD_GROWN_UP = 6, MOOD_STORIES = 3, MOOD_WIDOWED = -8, MOOD_LOST_PARENT = -6;
 
+    // ---- wave N9: world expeditions
+    public static int EXPEDITION_REFRESH_DAYS = 3, EXPEDITION_MAX_ACTIVE = 2, EXPEDITION_MAX_PARTY = 4;
+    public static int EXPEDITION_DEATH_CHANCE_PERCENT = 15, EXPEDITION_MIN_CHANCE = 10, EXPEDITION_MAX_CHANCE = 95;
+    public static int EXPEDITION_HP_MIN_PERCENT = 30, EXPEDITION_HP_MAX_PERCENT = 90;
+    public static int EXPEDITION_SUCCESS_XP_BASE = 25, EXPEDITION_FAIL_XP_BASE = 12, EXPEDITION_HISTORY_LIMIT = 5;
+    public static int MOOD_EXPEDITION_VICTORY = 6, MOOD_EXPEDITION_FAIL = -4;
+
     // ---- traveling master in tavern (period in days, stay duration in ticks, stat points granted per training = +1 star)
     public static int MASTER_PERIOD_DAYS = 5, MASTER_STAY_TICKS = 18000, MASTER_TRAIN_STAT_BONUS = 2, MASTER_TRAIN_XP = 50;
 
