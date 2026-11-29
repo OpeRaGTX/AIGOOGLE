@@ -40,7 +40,7 @@ import static io.github.operagtx.hearthholm.test.HearthholmClientTest.*;
  *       plus seasonal caravan modifiers &amp; {@code hh_n7_03_greenhouse};</li>
  *   <li>(c) Daily winter heating with 2 houses &amp; 2 coal (both heated, fuel consumed) vs empty warehouse (cold mood &amp; notice);</li>
  *   <li>(d) Town Hall Goals "Winter Readiness" counts matching formula &amp; {@code hh_n7_02_winter_readiness};</li>
- *   <li>(e) {@code SeasonSync} packet + top-left HUD rendering &amp; {@code hh_n7_01_winter_hud}.</li>
+ *   <li>(e) {@code SeasonSync} packet + winter view &amp; {@code hh_n7_01_winter_hud} (the HUD widget itself was removed in N7.5, the file name stays).</li>
  * </ol>
  */
 final class WaveN7Test {
@@ -313,7 +313,7 @@ final class WaveN7Test {
         ctx.takeScreenshot("hh_n7_02_winter_readiness");
         ctx.setScreen(() -> null);
 
-        // ---- (e) SeasonSync & Top-left HUD screenshot hh_n7_01_winter_hud ----
+        // ---- (e) SeasonSync & winter screenshot hh_n7_01_winter_hud (N7.5: no HUD widget any more, real snowfall instead) ----
         ctx.waitTicks(25);
         ctx.runOnClient(mc -> {
             check(ClientSeason.synced() && ClientSeason.enabled(), "ClientSeason must be synced and enabled");
@@ -327,7 +327,7 @@ final class WaveN7Test {
                     Set.of(), 145f, 16f, false);
         });
         sp.getConnection().waitForChunksRender();
-        ctx.waitTicks(24); // allow winter snowflake particles under open sky
+        ctx.waitTicks(24);
         ctx.takeScreenshot("hh_n7_01_winter_hud");
 
         TestKit.setLang(ctx, "en_us");

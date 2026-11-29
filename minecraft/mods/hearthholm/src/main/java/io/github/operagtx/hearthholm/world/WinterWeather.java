@@ -64,6 +64,7 @@ public final class WinterWeather {
     /** Starts a 6000-12000 tick snowfall unless it already rains, the world has no weather or the weather cycle is frozen. */
     public static boolean startSnow(ServerLevel ow) {
         if (!ow.dimension().equals(Level.OVERWORLD) || !ow.canHaveWeather() || ow.isRaining()) return false;
+        if (ow.getWeatherData().isRaining()) return false;             // already scheduled / just started: the rain level is still ramping up
         if (!ow.getGameRules().get(GameRules.ADVANCE_WEATHER)) return false;
         int lo = Math.max(20, Balance.WINTER_SNOW_MIN_TICKS), hi = Math.max(lo, Balance.WINTER_SNOW_MAX_TICKS);
         int duration = lo + ow.getRandom().nextInt(hi - lo + 1);
