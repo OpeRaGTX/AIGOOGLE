@@ -17,6 +17,7 @@ import java.util.List;
  */
 final class CombatLoot {
     private static final double PERSONAL_LOOT_RADIUS = 14.0;
+    private static final int WIDE_MARGIN = 16;
 
     private CombatLoot() {}
 
@@ -57,6 +58,15 @@ final class CombatLoot {
 
         Entity best = Loot.nearest(s, s.position(), PERSONAL_LOOT_RADIUS);
         double bestDist = best != null ? s.distanceToSqr(best) : Double.MAX_VALUE;
+        // wave N2: raid drops lie at the palisade, far from every post: the whole settlement (and a margin outside the wall) is a loot zone
+        var home = s.settlement();
+        if (home != null) {
+            Entity cand = Loot.nearest(s, Vec3.atBottomCenterOf(home.center), home.radius() + WIDE_MARGIN);
+            if (cand != null && s.distanceToSqr(cand) < bestDist) {
+                best = cand;
+                bestDist = s.distanceToSqr(cand);
+            }
+        }
 
         for (SearchZone z : zones) {
             Entity cand = Loot.nearest(s, z.center(), z.radius() + Balance.LOOT_EXTRA_RADIUS);

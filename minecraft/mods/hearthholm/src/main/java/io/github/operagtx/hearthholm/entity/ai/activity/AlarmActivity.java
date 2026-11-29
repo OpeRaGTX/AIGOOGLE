@@ -20,6 +20,8 @@ public final class AlarmActivity implements Activity {
     private Task mountTask;
     private int recheck;
     private int mountCooldown;
+    private Task lootTask;
+    private int lootCheck;
 
     public AlarmActivity(SettlerEntity s) { this.s = s; }
 
@@ -39,6 +41,8 @@ public final class AlarmActivity implements Activity {
         mountTask = null;
         recheck = 0;
         mountCooldown = 0;
+        lootTask = null;
+        lootCheck = 0;
         if (s.isSleeping()) s.stopSleeping();
     }
 
@@ -79,6 +83,25 @@ public final class AlarmActivity implements Activity {
             }
             mountCooldown = 80;
         }
+        // wave N2: during a long raid the drops of fallen Ashborn used to rot at the palisade (guards never left the bell, the items despawned):
+        // a fighter with nothing to shoot or hit picks up the claimed drops lying around before returning to the bell
+        if (lootTask != null) {
+            Task.Status ls = lootTask.tick(s);
+            if (ls == Task.Status.RUNNING) return true;
+            lootTask.stop(s);
+            lootTask = null;
+            lootCheck = ls == Task.Status.FAILED ? 100 : 0;
+        } else if (s.isCombatant() && s.getTarget() == null && !st.rift.open() && s.freeSlots() > 2 && --lootCheck <= 0) {
+            lootCheck = 40;
+            var drop = io.github.operagtx.hearthholm.town.Loot.nearest(s, s.position(), 30);
+            if (drop != null && s.level().getEntitiesOfClass(io.github.operagtx.hearthholm.entity.ashborn.AshbornEntity.class,
+                    s.getBoundingBox().inflate(10), a -> a.isAlive()).isEmpty()) {
+                if (walk != null) { walk.stop(s); walk = null; }
+                s.setStatus("collecting_loot");
+                lootTask = new io.github.operagtx.hearthholm.entity.ai.tasks.Fetch(drop);
+                return true;
+            }
+        }
         BlockPos post = post(s, st);
         boolean rift = s.isCombatant() && post.equals(st.rift.core);
         s.setStatus(rift ? "rift_duty" : s.isCombatant() ? "at_the_bell" : "sheltering");
@@ -115,5 +138,7 @@ public final class AlarmActivity implements Activity {
         walk = null;
         if (mountTask != null) mountTask.stop(s);
         mountTask = null;
+        if (lootTask != null) lootTask.stop(s);
+        lootTask = null;
     }
 }

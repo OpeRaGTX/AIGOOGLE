@@ -1,6 +1,8 @@
 package io.github.operagtx.hearthholm.town;
 
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
+import io.github.operagtx.hearthholm.entity.ashborn.AshbornEntity;
+import io.github.operagtx.hearthholm.entity.ashborn.RiftWispEntity;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
@@ -36,14 +38,24 @@ public final class Loot {
             boolean killedBySettler = source.getEntity() instanceof SettlerEntity
                     || entity.getLastHurtByMob() instanceof SettlerEntity;
             boolean inTown = SettlementService.manager(sl).at(sl.dimension(), entity.blockPosition()) != null;
-            if (killedBySettler || inTown) tagDrops(sl, entity.position());
+            // wave N2: Ashborn raiders fall at the palisade or beyond it and the raid drops are the most valuable loot there is:
+            // claim them whoever struck the blow, anywhere near the settlement, and keep them from despawning during the raid
+            boolean ashborn = entity instanceof AshbornEntity || entity instanceof RiftWispEntity;
+            boolean nearTown = ashborn && SettlementService.manager(sl).near(sl.dimension(), entity.blockPosition(), 48) != null;
+            if (killedBySettler || inTown || nearTown) tagDrops(sl, entity.position(), ashborn);
         });
     }
 
     /** Marks fresh item drops around a point as town loot. */
     public static void tagDrops(ServerLevel level, Vec3 at) {
+        tagDrops(level, at, false);
+    }
+
+    /** {@code valuable}: the drops also get the extended despawn timer (about half an hour instead of five minutes). */
+    public static void tagDrops(ServerLevel level, Vec3 at, boolean valuable) {
         for (ItemEntity i : level.getEntitiesOfClass(ItemEntity.class, new AABB(at, at).inflate(4, 3, 4), e -> e.tickCount < 40)) {
             i.addTag(TAG);
+            if (valuable) i.setExtendedLifetime();
         }
     }
 
