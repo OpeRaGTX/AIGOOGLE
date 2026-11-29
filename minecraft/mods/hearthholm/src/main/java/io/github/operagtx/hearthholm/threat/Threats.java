@@ -84,7 +84,7 @@ public final class Threats {
         return new Vec3(Math.sin(a), 0, -Math.cos(a));
     }
 
-    private static int dirOf(BlockPos center, BlockPos p) {
+    public static int dirOf(BlockPos center, BlockPos p) {
         double a = Math.atan2(p.getX() - center.getX(), -(p.getZ() - center.getZ()));
         return Math.floorMod((int) Math.round(a / (Math.PI / 4)), 8);
     }
@@ -104,7 +104,7 @@ public final class Threats {
     }
 
     /** A standing spot on solid ground near {@code around}, or null. */
-    private static @Nullable BlockPos ground(ServerLevel level, int x, int z) {
+    public static @Nullable BlockPos ground(ServerLevel level, int x, int z) {
         BlockPos probe = new BlockPos(x, level.getMinY() + 1, z);
         if (!level.isLoaded(probe)) return null;
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
@@ -195,7 +195,7 @@ public final class Threats {
             case RaidState.WARNING -> tickWarning(level, s);
             case RaidState.ACTIVE -> tickRaid(level, s);
             default -> {
-                if (ThreatConfig.raids && tierIndex(s) >= 1 && !s.residents.isEmpty()) {
+                if (ThreatConfig.raids && tierIndex(s) >= 1 && !s.residents.isEmpty() && !io.github.operagtx.hearthholm.quest.StoryChain.raidsPaused(s, day)) {   // wave N6: the finale pauses raids
                     if (r.nextDay < 0) {
                         r.nextDay = day + ThreatConfig.graceDays + level.getRandom().nextInt(2);
                         dirty(level);
@@ -373,6 +373,7 @@ public final class Threats {
         r.raiders.clear();
         dropBar(s.id + "/raid");
         if (won) {
+            io.github.operagtx.hearthholm.quest.StoryChain.onRaidRepelled(level, s);   // wave N6
             r.won++;
             int renown = io.github.operagtx.hearthholm.core.Balance.RAID_WIN_RENOWN_BASE + io.github.operagtx.hearthholm.core.Balance.RAID_WIN_RENOWN_PER_STRENGTH * r.strength;
             int marks = io.github.operagtx.hearthholm.core.Balance.RAID_WIN_MARKS_BASE + r.strength;
@@ -464,6 +465,29 @@ public final class Threats {
             }
         }
         if (core == null) return;
+        openRiftAt(level, s, core);
+    }
+
+    /** Wave N6 (story chapter II fallback): opens a rift 40..80 blocks from the town hall on loaded ground; false when no such spot is loaded. */
+    public static boolean openStoryRift(ServerLevel level, Settlement s) {
+        if (s.rift.open()) return true;
+        RandomSource rnd = level.getRandom();
+        int dir = rnd.nextInt(8);
+        for (int k = 0; k < 8; k++) {
+            Vec3 v = dirVector((dir + k) % 8);
+            for (int dist = 70; dist >= 40; dist -= 10) {
+                BlockPos g = ground(level, (int) Math.floor(s.center.getX() + v.x * dist), (int) Math.floor(s.center.getZ() + v.z * dist));
+                if (g != null) {
+                    openRiftAt(level, s, g);
+                    return s.rift.open();
+                }
+            }
+        }
+        return false;
+    }
+
+    private static void openRiftAt(ServerLevel level, Settlement s, BlockPos core) {
+        RandomSource rnd = level.getRandom();
         level.setBlock(core, ModBlocks.RIFT_CORE.defaultBlockState(), 3);
         for (int dx = -1; dx <= 1; dx += 2)
             for (int dz = -1; dz <= 1; dz += 2)
@@ -616,6 +640,7 @@ public final class Threats {
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, core.getX() + 0.5, core.getY() + 0.5, core.getZ() + 0.5, 60, 0.6, 0.6, 0.6, 0.3);
         level.playSound(null, core, ModSounds.RIFT_HUM, SoundSource.HOSTILE, 3f, 1.6f);
         if (reward) {
+            io.github.operagtx.hearthholm.quest.StoryChain.onRiftDestroyed(level, s, core, by);   // wave N6
             int shards = 3 + level.getRandom().nextInt(3);
             level.addFreshEntity(new ItemEntity(level, core.getX() + 0.5, core.getY() + 0.5, core.getZ() + 0.5, new ItemStack(ModItems.RIFT_SHARD, shards)));
             s.addRenown(30);

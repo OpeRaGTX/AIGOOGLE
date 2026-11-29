@@ -85,6 +85,7 @@ public final class Expeditions {
             return;
         }
         ensureBoard(level, s);
+        io.github.operagtx.hearthholm.quest.StoryChain.onTableSeen(level, s, pos);   // wave N6
         ServerPlayNetworking.send(player, new Payloads.OpenExpedition(buildBoardView(level, s, pos.immutable())));
     }
 
@@ -96,7 +97,7 @@ public final class Expeditions {
         int refreshDaysLeft = Math.max(0, (int) (Balance.EXPEDITION_REFRESH_DAYS - Math.max(0L, day - s.expeditionDestDay)));
 
         List<Views.ExpeditionDest> dests = new ArrayList<>();
-        for (String id : s.expeditionDestinations) {
+        for (String id : io.github.operagtx.hearthholm.quest.StoryChain.boardDestinations(s)) {   // wave N6: the ash scar joins the board during chapter III
             Destinations.Destination d = Destinations.byId(id);
             if (d == null) continue;
             dests.add(new Views.ExpeditionDest(d.id(), d.danger(), d.durationDays(),
@@ -148,7 +149,7 @@ public final class Expeditions {
         ensureBoard(level, s);
 
         Destinations.Destination dest = Destinations.byId(p.destination());
-        if (dest == null || !s.expeditionDestinations.contains(dest.id())) {
+        if (dest == null || !(s.expeditionDestinations.contains(dest.id()) || io.github.operagtx.hearthholm.quest.StoryChain.offersDestination(s, dest.id()))) {
             SettlementService.say(player, "expedition_invalid");
             return;
         }
@@ -419,6 +420,7 @@ public final class Expeditions {
         while (s.expeditionHistory.size() > Balance.EXPEDITION_HISTORY_LIMIT) {
             s.expeditionHistory.removeLast();
         }
+        io.github.operagtx.hearthholm.quest.StoryChain.onExpeditionReturned(level, s, exp, survivors.size());   // wave N6
 
         Component chronText = Component.translatable(
                 res.success() ? "chronicle.hearthholm.expedition_won" : "chronicle.hearthholm.expedition_lost",

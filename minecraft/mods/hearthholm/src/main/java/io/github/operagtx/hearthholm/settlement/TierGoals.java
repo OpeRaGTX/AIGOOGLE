@@ -120,10 +120,13 @@ public final class TierGoals {
         List<Component> out = new ArrayList<>();
         List<String> bps = BlueprintLibrary.unlockedAt(next.index());
         if (!bps.isEmpty()) {
+            // wave N6: the Goals tab shows this on ONE line: at most two names, the rest as a count ("... и ещё 6")
+            int shown = Math.min(bps.size(), 2);
             MutableComponent names = Component.empty();
-            for (int i = 0; i < bps.size(); i++)
+            for (int i = 0; i < shown; i++)
                 names.append(i == 0 ? Component.empty() : Component.literal(", ")).append(Component.translatable("blueprint.hearthholm." + bps.get(i)));
-            out.add(Component.translatable("goal.hearthholm.unlock.blueprints", names));
+            out.add(bps.size() > shown ? Component.translatable("goal.hearthholm.unlock.blueprints_more", names, bps.size() - shown)
+                    : Component.translatable("goal.hearthholm.unlock.blueprints", names));
         }
         out.add(Component.translatable("goal.hearthholm.unlock.radius", cur.radius(), next.radius()));
         out.add(Component.translatable("goal.hearthholm.unlock.cap", cur.popCap(), next.popCap()));

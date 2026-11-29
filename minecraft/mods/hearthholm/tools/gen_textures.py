@@ -1269,6 +1269,8 @@ def main():
     gen_l2_tex.run(sys.modules[__name__])   # wave L2: fertilizer heap, fish bucket pieces
     import gen_l3_tex
     gen_l3_tex.run(sys.modules[__name__])   # wave L3: own particle textures
+    import gen_n6_tex
+    gen_n6_tex.run(sys.modules[__name__])   # wave N6: story item icons
     print("textures written to", os.path.normpath(OUT))
 
 if __name__ == "__main__":

@@ -147,7 +147,10 @@ public class AshbornEntity extends Monster {
 
     @Override
     public void die(DamageSource source) {
-        if (level() instanceof ServerLevel sl && !isRemoved()) Threats.onRaiderDied(sl, this);
+        if (level() instanceof ServerLevel sl && !isRemoved()) {
+            Threats.onRaiderDied(sl, this);
+            io.github.operagtx.hearthholm.quest.StoryChain.onAshbornKilled(sl, this, source.getEntity());   // wave N6
+        }
         super.die(source);
     }
 
@@ -159,6 +162,7 @@ public class AshbornEntity extends Monster {
         if (r.nextFloat() < 0.25f) spawnAtLocation(level, new ItemStack(Items.FLINT));
         if (r.nextFloat() < 0.2f) spawnAtLocation(level, new ItemStack(Items.IRON_NUGGET, 1 + r.nextInt(3)));
         if (r.nextFloat() < 0.15f) spawnAtLocation(level, new ItemStack(ModItems.HEARTH_MARK));
+        if (r.nextInt(100) < io.github.operagtx.hearthholm.core.Balance.STORY_SIGIL_DROP_PERCENT) spawnAtLocation(level, new ItemStack(ModItems.ASH_SIGIL));   // wave N6
         extraLoot(level, r);
     }
 

@@ -37,6 +37,14 @@ public final class ModItems {
     public static Item STORAGE_TAG;
     /** Construction Hammer for previewing, nudging, and queuing buildings. */
     public static Item CONSTRUCTION_HAMMER;
+    /** Wave N6 (story chain): dropped by Ashborn, handed in at the town hall in chapter I. */
+    public static Item ASH_SIGIL;
+    /** Wave N6: delivered by the herbalist at the end of chapter II; shows the way to the nearest open rift. */
+    public static Item ASH_SHARD_COMPASS;
+    /** Wave N6: brought by the expedition of chapter III; shows the direction and distance to the Ash Chieftain's lair. */
+    public static Item LAIR_MAP;
+    /** Wave N6: the keepsake for killing the Ash Chieftain (finale). */
+    public static Item CHIEFTAIN_TROPHY;
     public static final net.minecraft.world.item.ToolMaterial OBSIDIAN_TOOL_MATERIAL = new net.minecraft.world.item.ToolMaterial(
             net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
             3122,
@@ -119,6 +127,10 @@ public final class ModItems {
         OBSIDIAN_PICKAXE = reg("obsidian_pickaxe", io.github.operagtx.hearthholm.item.ObsidianPickaxeItem::new, new Item.Properties().pickaxe(OBSIDIAN_TOOL_MATERIAL, 1.0f, -2.8f).rarity(Rarity.RARE));
         STORAGE_TAG = reg("storage_tag", io.github.operagtx.hearthholm.item.StorageTagItem::new, new Item.Properties().stacksTo(64));
         CONSTRUCTION_HAMMER = reg("construction_hammer", io.github.operagtx.hearthholm.item.ConstructionHammerItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON));
+        ASH_SIGIL = reg("ash_sigil", io.github.operagtx.hearthholm.item.StoryItem::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+        ASH_SHARD_COMPASS = reg("ash_shard_compass", io.github.operagtx.hearthholm.item.AshShardCompassItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+        LAIR_MAP = reg("lair_map", io.github.operagtx.hearthholm.item.LairMapItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+        CHIEFTAIN_TROPHY = reg("chieftain_trophy", io.github.operagtx.hearthholm.item.StoryItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
         egg("ash_raider", ModEntities.ASH_RAIDER);
         egg("ash_arsonist", ModEntities.ASH_ARSONIST);
         egg("ash_archer", ModEntities.ASH_ARCHER);

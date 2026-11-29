@@ -79,7 +79,7 @@ public final class Views {
                              List<SettlerProfile> candidates, List<Component> hints, Map<String, Integer> stats,
                              int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests,
                              List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
-                             TierGoals.Goals goals, WinterReadiness winter) {
+                             TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settlement> CODEC = StreamCodec.of(Settlement::write, Settlement::read);
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -91,7 +91,7 @@ public final class Views {
                           TierGoals.Goals goals) {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
-                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, WinterReadiness.HIDDEN);
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, WinterReadiness.HIDDEN, io.github.operagtx.hearthholm.quest.StoryView.NONE);
         }
 
         static void write(RegistryFriendlyByteBuf b, Settlement v) {
@@ -141,7 +141,8 @@ public final class Views {
             b.writeBoolean(v.heroMoraleActive);
             b.writeVarInt(v.memorialCount);
             TierGoals.Goals.CODEC.encode(b, v.goals);   // wave N1
-            WinterReadiness.CODEC.encode(b, v.winter);   // wave N7, last so older readers stop before it
+            WinterReadiness.CODEC.encode(b, v.winter);   // wave N7
+            io.github.operagtx.hearthholm.quest.StoryView.CODEC.encode(b, v.story);   // wave N6, last so older readers stop before it
         }
 
         static Settlement read(RegistryFriendlyByteBuf b) {
@@ -177,9 +178,10 @@ public final class Views {
             int memCount = b.readVarInt();
             TierGoals.Goals goals = b.isReadable() ? TierGoals.Goals.CODEC.decode(b) : TierGoals.Goals.NONE;
             WinterReadiness winter = b.isReadable() ? WinterReadiness.CODEC.decode(b) : WinterReadiness.HIDDEN;
+            io.github.operagtx.hearthholm.quest.StoryView story = b.isReadable() ? io.github.operagtx.hearthholm.quest.StoryView.CODEC.decode(b) : io.github.operagtx.hearthholm.quest.StoryView.NONE;
             return new Settlement(desk, name, tier, renown, next, nextTier, residents, cap, beds, free, food, cost, radius,
                     hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests,
-                    fallen, chronicle, heroMorale, memCount, goals, winter);
+                    fallen, chronicle, heroMorale, memCount, goals, winter, story);
         }
     }
 

@@ -29,6 +29,15 @@ public final class ExpeditionTableBlock extends HorizontalBlock {
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.LivingEntity placer, net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level instanceof net.minecraft.server.level.ServerLevel sl) {   // wave N6: the story chapter III needs a table
+            var s = io.github.operagtx.hearthholm.settlement.SettlementService.manager(sl).at(sl.dimension(), pos);
+            if (s != null) io.github.operagtx.hearthholm.quest.StoryChain.onTableSeen(sl, s, pos);
+        }
+    }
+
+    @Override
     protected boolean isPathfindable(BlockState state, PathComputationType type) {
         return false;
     }

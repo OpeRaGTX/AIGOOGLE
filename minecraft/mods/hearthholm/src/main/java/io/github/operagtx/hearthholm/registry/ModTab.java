@@ -28,6 +28,10 @@ public final class ModTab {
                     output.accept(ModItems.STORAGE_TAG);
                     output.accept(ModItems.WAR_HORN);
                     output.accept(ModItems.HEALING_SALVE);
+                    output.accept(ModItems.ASH_SIGIL);
+                    output.accept(ModItems.ASH_SHARD_COMPASS);
+                    output.accept(ModItems.LAIR_MAP);
+                    output.accept(ModItems.CHIEFTAIN_TROPHY);
                     output.accept(ModItems.FOUNDERS_WHISTLE);
                     for (var egg : ModItems.SPAWN_EGGS) output.accept(egg);
                 })

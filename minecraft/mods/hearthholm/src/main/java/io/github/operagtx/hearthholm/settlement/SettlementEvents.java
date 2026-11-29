@@ -28,6 +28,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.BuildingBonuses.clear();   // wave N5
             io.github.operagtx.hearthholm.world.Seasons.reset();
             io.github.operagtx.hearthholm.social.Families.reset();
+            io.github.operagtx.hearthholm.quest.StoryChain.reset();   // wave N6
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -114,6 +115,7 @@ public final class SettlementEvents {
                 io.github.operagtx.hearthholm.party.Party.remember(se);
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            io.github.operagtx.hearthholm.quest.StoryChain.onEntityLoad(entity);   // wave N6: lair leftovers vanish
             if (entity instanceof Zombie || entity instanceof AbstractSkeleton || entity instanceof Spider || entity instanceof AbstractIllager) {
                 Mob mob = (Mob) entity;
                 ((MobAccessor) mob).hearthholm$targetSelector().addGoal(3, new NearestAttackableTargetGoal<>(
@@ -135,6 +137,7 @@ public final class SettlementEvents {
         io.github.operagtx.hearthholm.party.Party.tick(server);
         io.github.operagtx.hearthholm.quest.WolfMadnessQuest.tick(server);
         if (server.getTickCount() % 20 != 0) return;
+        io.github.operagtx.hearthholm.quest.StoryChain.tick(server);   // wave N6
         io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.sweep(server);   // wave N3
         io.github.operagtx.hearthholm.world.Seasons.tickServer(server);   // wave N7
         io.github.operagtx.hearthholm.threat.Threats.serverTick(server);
@@ -156,6 +159,7 @@ public final class SettlementEvents {
                             Component.translatable("chronicle.hearthholm.tier_up", s.tier().label()), null);
                     SettlementService.notify(level, s, net.minecraft.network.chat.Component.translatable("message.hearthholm.tier_up", s.tier().label()).withStyle(net.minecraft.ChatFormatting.GOLD));
                     SettlementService.notify(level, s, TierGoals.nextGoalLine(s).copy().withStyle(net.minecraft.ChatFormatting.YELLOW));   // wave N1: what to aim for next
+                    io.github.operagtx.hearthholm.quest.StoryChain.onTierChanged(level, s, tierNow - 1);   // wave N6
                 }
             }
             SettlementService.tickDeskGrace(level, s);

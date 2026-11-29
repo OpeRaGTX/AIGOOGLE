@@ -262,4 +262,18 @@ public final class Balance {
     public static int LIBRARY_SHELVES_MIN = 12, LIBRARY_RADIUS = 24, LIBRARY_XP_PERCENT = 10;
     /** Woodshed: a chest outside the warehouse with at least this many firewood piles within this many blocks is a fuel store (its logs and coal heat the houses in winter). */
     public static int WOODSHED_PILES_MIN = 3, WOODSHED_RADIUS = 5;
+
+    // ---- wave N6: story chain "Ash over Hearthholm" (quest/StoryChain). Renown / marks rewards, counts, timers (ticks, 24000 = one in-game day) and the lair
+    public static int STORY_RENOWN_CH1 = 30, STORY_MARKS_CH1 = 10, STORY_RENOWN_CH2 = 50, STORY_MARKS_CH2 = 12, STORY_RENOWN_CH3 = 50;
+    public static int STORY_RENOWN_FINALE = 150, STORY_MARKS_FINALE = 40, STORY_RAID_PAUSE_DAYS = 5;
+    /** Chapter I: Ashborn killed near the settlement (an alternative to repelling one raid), sigils to hand in, chance in percent that an Ashborn drops a sigil. */
+    public static int STORY_KILLS = 6, STORY_SIGILS = 3, STORY_SIGIL_DROP_PERCENT = 30;
+    /** Chapter II: rifts to close; fallback timers: no raid after N days (chapter I) / no rift after N days (chapter II) makes the story spawn one; herbalist study time in ticks. */
+    public static int STORY_RIFTS = 2, STORY_RAID_FALLBACK_DAYS = 3, STORY_RIFT_FALLBACK_DAYS = 2, STORY_STUDY_TICKS = 24000;
+    /** Chapter III/IV: distance of the lair from the town hall (blocks), expedition duration is set in expedition/Destinations. */
+    public static int STORY_LAIR_MIN = 280, STORY_LAIR_MAX = 420;
+    /** Chapter IV: war-horn party size the chieftain waits for, trigger / give-up distance (blocks), retry delay after a lost fight and despawn delay of the leftovers (ticks), Ashborn around the throne. */
+    public static int STORY_PARTY_MIN = 3, STORY_ENGAGE_RANGE = 24, STORY_LEAVE_RANGE = 64, STORY_RETRY_TICKS = 24000, STORY_DESPAWN_TICKS = 1200, STORY_GUARDS = 6;
+    /** Minimum pause (ticks) between two "you need a party" hints and the length of the lair-map particle trail in ticks. */
+    public static int STORY_HINT_TICKS = 600, STORY_TRAIL_TICKS = 200;
 }

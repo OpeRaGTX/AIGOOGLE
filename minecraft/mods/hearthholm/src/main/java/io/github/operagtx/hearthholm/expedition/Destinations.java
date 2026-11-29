@@ -82,6 +82,14 @@ public final class Destinations {
             List.of("guardian", "trap", "collapse", "ritual", "cache"),
             0xFF5CE1E6);
 
+    /** Wave N6: the story destination of chapter III - on the board only while that chapter runs ({@code StoryChain.boardDestinations}), never in the random rotation. */
+    public static final Destination ASH_SCAR = new Destination(
+            "ash_scar", 4, 2, 70, 1,
+            Hearthholm.id("expedition/ash_scar"),
+            List.of(Professions.WARRIOR.id(), Professions.ARCHER.id(), Professions.GUARD.id(), Professions.KNIGHT_ID),
+            List.of("ambush", "guardian", "trap", "cache", "rest"),
+            0xFFC24A32);
+
     private static final List<Destination> ALL = List.of(
             ABANDONED_MINE, FOREST_SHRINE, ASH_CAMP, RUINED_FORT, SUNKEN_CATACOMBS);
 
@@ -89,6 +97,7 @@ public final class Destinations {
 
     static {
         for (Destination d : ALL) BY_ID.put(d.id(), d);
+        BY_ID.put(ASH_SCAR.id(), ASH_SCAR);
     }
 
     public static List<Destination> all() {

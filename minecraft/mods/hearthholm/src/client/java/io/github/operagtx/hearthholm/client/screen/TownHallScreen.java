@@ -33,6 +33,8 @@ public final class TownHallScreen extends HhScreen {
     private int tab = lastTab;
     private int scroll;
     private boolean chronicleHeroesOnly;
+    /** Wave N6: the quests tab shows the main story (0) or the side quests (1); -1 = pick by whether the story has begun. */
+    private static int questSub = -1;
     private EditBox nameBox;
     private Payloads.OwnersView owners;   // wave K1: last "Owners" answer of the server
 
@@ -158,18 +160,32 @@ public final class TownHallScreen extends HhScreen {
                 }
             }
             case QUESTS -> {
-                int y = top + 46;
-                for (io.github.operagtx.hearthholm.quest.Quest q : io.github.operagtx.hearthholm.quest.StoryQuests.all()) {
-                    String state = view.quests().getOrDefault(q.id(), "");
-                    boolean eligible = q.isClientEligible(view.people());
-                    if (state.isEmpty() || state.equals("available")) {
-                        Button take = button(Component.translatable("gui.hearthholm.quest.start"), left + panelW - 100, y + 54, 88, 18, b -> {
-                            send(Payloads.TownHallAction.START_QUEST, 0, q.id());
-                            onClose();
-                        });
-                        take.active = eligible;
+                int sub = questSub();
+                int half = (panelW - 20) / 2;
+                Button storyBtn = button(fitLabel(Component.translatable("gui.hearthholm.story.tab_story"), half - 4), left + 8, top + 49, half, 14, b -> { questSub = 0; rebuildWidgets(); });
+                Button sideBtn = button(fitLabel(Component.translatable("gui.hearthholm.story.tab_side"), half - 4), left + 12 + half, top + 49, half, 14, b -> { questSub = 1; rebuildWidgets(); });
+                storyBtn.active = sub != 0;
+                sideBtn.active = sub != 1;
+                if (sub == 0) {
+                    var st = view.story();
+                    if (st.action() != 0) {
+                        Button act = button(fitLabel(st.actionLabel(), 100), left + panelW - 8 - 6 - 104, top + panelH - 8 - 4 - 18, 104, 18, b -> send(Payloads.TownHallAction.STORY, st.action(), ""));
+                        act.active = st.actionEnabled();
                     }
-                    y += 92;
+                } else {
+                    int y = top + 66;
+                    for (io.github.operagtx.hearthholm.quest.Quest q : io.github.operagtx.hearthholm.quest.StoryQuests.all()) {
+                        String state = view.quests().getOrDefault(q.id(), "");
+                        boolean eligible = q.isClientEligible(view.people());
+                        if (state.isEmpty() || state.equals("available")) {
+                            Button take = button(Component.translatable("gui.hearthholm.quest.start"), left + panelW - 100, y + 48, 88, 18, b -> {
+                                send(Payloads.TownHallAction.START_QUEST, 0, q.id());
+                                onClose();
+                            });
+                            take.active = eligible;
+                        }
+                        y += SIDE_CARD + 4;
+                    }
                 }
             }
             case CHRONICLE -> {
@@ -237,10 +253,65 @@ public final class TownHallScreen extends HhScreen {
         }
     }
 
+    private static final int SIDE_CARD = 78;
+
+    private int questSub() {
+        return questSub >= 0 ? questSub : view.story().chapter() > 0 ? 0 : 1;
+    }
+
+    /** Wave N6: the card of the main story: chapter, text, objectives with progress, what blocks it, the reward. */
+    private void story(GuiGraphicsExtractor g, int mx, int my) {
+        var st = view.story();
+        int x = left + 8, y = top + 66, w = panelW - 16, h = panelH - 8 - 66;
+        inset(g, x, y, w, h);
+        int tx = x + 7, tw = w - 14;
+        if (st.chapter() == 0) {
+            text(g, Component.translatable("story.hearthholm.name"), tx, y + 6, 0xFFFFD35A);
+            wrapped(g, Component.translatable("gui.hearthholm.story.locked"), tx, y + 20, tw, DIM, 4, y + h);
+            return;
+        }
+        var ch = io.github.operagtx.hearthholm.quest.StoryChapter.of(st.chapter());
+        if (ch == io.github.operagtx.hearthholm.quest.StoryChapter.FINALE_DONE) {
+            text(g, Component.translatable("story.hearthholm.title.defender"), tx, y + 6, 0xFFFFD35A);
+            text(g, Component.translatable("story.hearthholm.done.status"), tx, y + 20, GOOD);
+            int cy = y + 40;
+            for (var c : new io.github.operagtx.hearthholm.quest.StoryChapter[]{io.github.operagtx.hearthholm.quest.StoryChapter.CH1, io.github.operagtx.hearthholm.quest.StoryChapter.CH2,
+                    io.github.operagtx.hearthholm.quest.StoryChapter.CH3, io.github.operagtx.hearthholm.quest.StoryChapter.CH4}) {
+                text(g, "✔", tx, cy, GOOD);
+                fitText(g, Component.translatable("story.hearthholm.chapter_n", c.number()).append(": ").append(c.title()), tx + 12, cy, tw - 12, TEXT, mx, my);
+                cy += 12;
+            }
+            return;
+        }
+        Component head = Component.translatable("gui.hearthholm.story.of", ch.number()).append(": ").append(ch.title());
+        boolean waiting = st.stage() == 0;
+        Component badge = Component.translatable(waiting ? "gui.hearthholm.quest.available" : "gui.hearthholm.quest.active");
+        int badgeW = font.width(badge);
+        fitText(g, head, tx, y + 5, tw - badgeW - 8, 0xFFFFD35A, mx, my);
+        g.text(font, badge, x + w - 7 - badgeW, y + 5, waiting ? DIM : WARN, false);
+        int oy = wrapped(g, ch.desc(), tx, y + 18, tw, TEXT, 3, y + h) + 3;
+        for (var o : st.objectives()) {
+            String prog = o.required() > 0 ? o.current() + "/" + o.required() : "";
+            int pw = font.width(prog);
+            int color = o.done() ? GOOD : TEXT;
+            text(g, o.done() ? "✔" : "✖", tx, oy, o.done() ? GOOD : BAD);
+            fitText(g, o.label(), tx + 12, oy, tw - 12 - pw - 6, color, mx, my);
+            if (o.required() > 0) text(g, prog, x + w - 7 - pw, oy, o.done() ? GOOD : WARN);
+            oy += 11;
+        }
+        if (!st.status().getString().isEmpty()) wrapped(g, st.status(), tx, oy + 3, tw, WARN, 2, y + h - 22);
+        int rewardW = st.action() != 0 ? tw - 112 : tw;
+        fitText(g, Component.translatable("gui.hearthholm.story.reward", ch.reward()), tx, y + h - 14, rewardW, 0xFFC9A04A, mx, my);
+    }
+
     private void quests(GuiGraphicsExtractor g, int mx, int my) {
-        int y = top + 46;
+        if (questSub() == 0) {
+            story(g, mx, my);
+            return;
+        }
+        int y = top + 66;
         for (io.github.operagtx.hearthholm.quest.Quest q : io.github.operagtx.hearthholm.quest.StoryQuests.all()) {
-            int cardH = 86;
+            int cardH = SIDE_CARD;
             inset(g, left + 8, y, panelW - 16, cardH);
 
             // Title
@@ -279,7 +350,7 @@ public final class TownHallScreen extends HhScreen {
             // Reward
             text(g, Component.translatable("gui.hearthholm.quest.reward", q.reward()), left + 14, y + cardH - 11, 0xFFC9A04A);
 
-            y += cardH + 6;
+            y += cardH + 4;
         }
     }
 
@@ -730,6 +801,7 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_BIRTH -> 0xFF5CE1E6;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> GOOD;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_EXPEDITION -> 0xFF6CD6FF;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_STORY -> 0xFFFFB347;
             default -> TITLE;
         };
     }
@@ -747,6 +819,7 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> "✦";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_EXPEDITION -> "⚑";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_STORY -> "✠";
             default -> "•";
         };
     }

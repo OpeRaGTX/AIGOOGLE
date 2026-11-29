@@ -237,6 +237,8 @@ for name in ("herbalist_table", "weapon_rack"):
     loot(name)
 gen_item("war_horn")
 gen_item("healing_salve")
+for _n6 in ("ash_sigil", "ash_shard_compass", "lair_map", "chieftain_trophy"):   # wave N6: story items (plain generated models)
+    gen_item(_n6)
 shaped("weapon_rack", ["SIS", "PPP"], {"S": "minecraft:stick", "I": "minecraft:iron_ingot", "P": "#minecraft:planks"})
 shapeless("herbalist_table", ["minecraft:crafting_table", "minecraft:sweet_berries", "minecraft:glass_bottle"])
 shaped("war_horn", ["II ", "IGI", " IL"], {"I": "minecraft:iron_ingot", "G": "minecraft:gold_ingot", "L": "minecraft:leather"})

@@ -316,7 +316,7 @@ public final class SettlementService {
                 Storage.count(storage, st -> st.is(ModItems.HEARTH_MARK)), Mint.describe(),
                 Festival.daysUntil(level, s), Festival.cost(s), Map.copyOf(s.quests),
                 List.copyOf(s.fallen), List.copyOf(s.chronicle), s.hasHeroMemorial(), s.dedicatedMemorialCount(),
-                TierGoals.compute(s), Heating.readiness(level, s));
+                TierGoals.compute(s), Heating.readiness(level, s), io.github.operagtx.hearthholm.quest.StoryUi.view(level, s));
     }
 
     /** Saved stats plus the wave C defence figures the town hall shows (not saved). */
@@ -412,6 +412,11 @@ public final class SettlementService {
         if (a.action() >= Payloads.TownHallAction.OWNERS && a.action() <= Payloads.TownHallAction.REMOVE_OWNER) { handleOwners(player, level, s, a); return; }
         if (a.action() == Payloads.TownHallAction.START_QUEST) {
             startStoryQuest(player, level, s, a.text());
+            return;
+        }
+        if (a.action() == Payloads.TownHallAction.STORY) {   // wave N6: validated inside (desk within 8 blocks, canManage)
+            io.github.operagtx.hearthholm.quest.StoryUi.handleAction(player, level, s, a.desk(), a.arg());
+            ServerPlayNetworking.send(player, new Payloads.OpenTownHall(view(level, s)));
             return;
         }
         switch (a.action()) {
