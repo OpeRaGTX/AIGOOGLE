@@ -52,6 +52,8 @@ public final class AshLair {
     public static final int HALF = 8;
     public static final ResourceKey<LootTable> LOOT = ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, io.github.operagtx.hearthholm.Hearthholm.id("story/ash_lair"));
     private static final Map<UUID, Long> HINTS = new HashMap<>();
+    /** Test statistics: "you need a party" hints sent. */
+    public static int hints;
 
     private AshLair() {}
 
@@ -236,6 +238,7 @@ public final class AshLair {
             Long last = HINTS.get(s.id);
             if (last == null || now - last >= Balance.STORY_HINT_TICKS) {
                 HINTS.put(s.id, now);
+                hints++;
                 p.sendOverlayMessage(Component.translatable("story.hearthholm.msg.need_party", Balance.STORY_PARTY_MIN, party).withStyle(ChatFormatting.GOLD));
             }
         }

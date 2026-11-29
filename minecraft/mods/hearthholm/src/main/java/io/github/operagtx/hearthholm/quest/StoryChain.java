@@ -102,7 +102,7 @@ public final class StoryChain {
 
     /** The settlement changed its tier ({@code SettlementEvents}); the per-second tick would notice too, this just reacts at once. */
     public static void onTierChanged(ServerLevel level, Settlement s, int tierIndex) {
-        tickSettlement(level, s);
+        tickSettlement(level, s, true);
     }
 
     /** An expedition table was placed or used: chapter III needs one in the settlement. */
@@ -153,15 +153,20 @@ public final class StoryChain {
         StoryUi.tickTrails(server);
         for (Settlement s : SettlementManager.get(server).all()) {
             ServerLevel level = server.getLevel(s.dimension);
-            if (level == null || !level.isLoaded(s.center)) continue;
-            tickSettlement(level, s);
+            if (level != null) tickSettlement(level, s, level.isLoaded(s.center));
         }
     }
 
-    static void tickSettlement(ServerLevel level, Settlement s) {
+    /** {@code home}: the town hall's chunk is loaded. The lair is 300+ blocks from it, so the chapter IV fight is ticked even when the hall is far away. */
+    static void tickSettlement(ServerLevel level, Settlement s, boolean home) {
         StoryState st = s.story;
+        if (home) StoryUi.flushDue(level, s);
         if (st.finished()) {
             AshLair.tickCleanup(level, s);
+            return;
+        }
+        if (!home) {
+            if (st.chapter == 4 && st.stage >= S_ACTIVE) AshLair.tick(level, s);
             return;
         }
         int tier = s.tier().index();

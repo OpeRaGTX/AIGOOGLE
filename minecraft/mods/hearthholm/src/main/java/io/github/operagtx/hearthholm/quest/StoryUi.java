@@ -134,21 +134,44 @@ public final class StoryUi {
 
     // ---- items -----------------------------------------------------------------------------------------------------
 
-    /** Hearth marks into the warehouse, the rest on the floor at the desk. */
+    /** Stat key of marks owed to the warehouse while the town hall is far away (the finale happens at the lair); paid by {@link #flushDue}. */
+    public static final String DUE = "story_marks_due";
+
+    /** Hearth marks into the warehouse, the rest on the floor at the desk; when the hall's chunk is not loaded the marks are owed until it is. */
     static void giveMarks(ServerLevel level, Settlement s, int n) {
+        if (!level.isLoaded(s.center)) {
+            s.stats.merge(DUE, n, Integer::sum);
+            return;
+        }
         ItemStack rest = Storage.insert(Storage.resolve(level, s.storagePositions()), new ItemStack(ModItems.HEARTH_MARK, n));
         if (!rest.isEmpty()) level.addFreshEntity(new ItemEntity(level, s.center.getX() + 0.5, s.center.getY() + 1, s.center.getZ() + 0.5, rest));
     }
 
-    /** A story item for the owner (or another online manager); nobody online: into the warehouse. */
+    /** Pays owed marks (called by the per-second tick, which only runs while the hall is loaded). */
+    static void flushDue(ServerLevel level, Settlement s) {
+        Integer due = s.stats.get(DUE);
+        if (due == null) return;
+        s.stats.remove(DUE);
+        giveMarks(level, s, due);
+        StoryChain.dirty(level);
+    }
+
+    /** A story item for the owner (or another online manager); nobody online: into the warehouse (or on the floor at the lair when the hall is far). */
     static void give(ServerLevel level, Settlement s, ItemStack stack) {
         ServerPlayer p = StoryChain.firstManager(level, s);
-        if (p == null) {
+        if (p != null) {
+            if (!p.getInventory().add(stack)) p.spawnAtLocation(level, stack);
+        } else if (level.isLoaded(s.center)) {
             ItemStack rest = Storage.insert(Storage.resolve(level, s.storagePositions()), stack);
             if (!rest.isEmpty()) level.addFreshEntity(new ItemEntity(level, s.center.getX() + 0.5, s.center.getY() + 1, s.center.getZ() + 0.5, rest));
-        } else if (!p.getInventory().add(stack)) {
-            p.spawnAtLocation(level, stack);
+        } else if (s.story.lairPos != null && level.isLoaded(s.story.lairPos)) {
+            level.addFreshEntity(new ItemEntity(level, s.story.lairPos.getX() + 0.5, s.story.lairPos.getY() + 1, s.story.lairPos.getZ() + 0.5, stack));
         }
+    }
+
+    /** Test hook: number of lair-map / compass trails running. */
+    public static int trailCount() {
+        return TRAILS.size();
     }
 
     // ---- the Town Hall data ----------------------------------------------------------------------------------------

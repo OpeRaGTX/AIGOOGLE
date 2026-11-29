@@ -233,6 +233,11 @@ public final class TownHallScreen extends HhScreen {
         if (nameBox == null) text(g, view.name(), left + 8, top + 9, TITLE);
         Component tier = Component.translatable("tier.hearthholm." + view.tier());
         g.text(font, tier, left + panelW - 32 - font.width(tier), top + 9, WARN, false);
+        if (view.story().chapter() >= io.github.operagtx.hearthholm.quest.StoryChapter.FINALE_DONE.number() && nameBox == null) {   // wave N6: the title earned in the finale
+            Component defender = Component.literal("✠ ").append(Component.translatable("story.hearthholm.title.defender"));
+            int tx = left + 8 + font.width(view.name()) + 12, avail = left + panelW - 32 - font.width(tier) - 10 - tx;
+            if (avail >= 40) g.text(font, fit(defender, avail), tx, top + 9, 0xFFFFD35A, false);
+        }
         float frac = view.nextRenown() > 0 ? view.renown() / (float) view.nextRenown() : 1f;
         bar(g, left + 8, top + 20, panelW - 16, 6, frac, 0xFFC9A04A);
         Component renown = view.nextRenown() > 0
