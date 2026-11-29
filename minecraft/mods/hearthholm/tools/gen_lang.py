@@ -1430,6 +1430,52 @@ T.update({
  "thought.hearthholm.winter_gloom": ("Winter chill (-1)", "Зимняя хандра (-1)"),
 })
 
+# Wave N8: families, children, elders
+T.update({
+ "block.hearthholm.cradle": ("Cradle", "Колыбель"),
+ "gui.hearthholm.stage.child": ("Child", "Ребёнок"),
+ "gui.hearthholm.stage.adult": ("Adult", "Взрослый"),
+ "gui.hearthholm.stage.elder": ("Elder", "Старейшина"),
+ "gui.hearthholm.stage.retired": ("Retired", "На покое"),
+ "gui.hearthholm.child_role": ("Child · %sd left", "Ребёнок · %s дн."),
+ "gui.hearthholm.child_grow_full": ("Childhood: grows into adult in %s day(s)", "Детство: вырастет через %s дн."),
+ "gui.hearthholm.child_note": ("Children play, learn from adults, and cannot be assigned work.", "Дети играют, перенимают опыт и пока не работают."),
+ "gui.hearthholm.retired_role": ("Elder · Retired", "Старейшина · На покое"),
+ "gui.hearthholm.retired_note": ("Enjoys a well-earned rest and tells stories by the hearth.", "Отдыхает на заслуженном покое и делится историями у очага."),
+ "status.hearthholm.retired": ("Retired", "На покое"),
+ "gui.hearthholm.retire": ("Retire", "На покой"),
+ "gui.hearthholm.retire_tip": ("Retire this resident as a respected Elder: frees their job and boosts tavern morale.", "Отправить на покой: житель оставит работу, станет старейшиной и сможет рассказывать истории."),
+ "gui.hearthholm.family.header_line": ("%s · %sd", "%s · %s дн."),
+ "gui.hearthholm.family.stage_age": ("Stage: %s (age %s d.)", "Стадия: %s (возраст %s дн.)"),
+ "gui.hearthholm.family.card_title": ("Family · %s (age %s d.)", "Семья · %s (возраст %s дн.)"),
+ "gui.hearthholm.family.partner": ("Spouse: %s", "Пара: %s"),
+ "gui.hearthholm.family.parents": ("Parents: %s", "Родители: %s"),
+ "gui.hearthholm.family.children": ("Children: %s", "Дети: %s"),
+ "gui.hearthholm.family.none": ("none", "нет"),
+ "gui.hearthholm.families_summary": ("Families: %s, children: %s", "Семей: %s, детей: %s"),
+ "gui.hearthholm.resident_child_tip": ("Child", "Ребёнок"),
+ "gui.hearthholm.resident_married_tip": ("Married", "В браке"),
+ "gui.hearthholm.resident_elder_tip": ("Elder", "Старейшина"),
+ "status.hearthholm.child_playing": ("Playing", "Играет"),
+ "thought.hearthholm.courting": ("Sweetheart (+3)", "Влюблён(а) (+3)"),
+ "thought.hearthholm.married": ("Happy marriage (+6)", "Счастливый брак (+6)"),
+ "thought.hearthholm.heartbroken": ("Heartbroken (-6)", "Разбитое сердце (-6)"),
+ "thought.hearthholm.grown_up": ("Grown up (+6)", "Взрослая жизнь (+6)"),
+ "thought.hearthholm.stories": ("Heard elder's tale (+3)", "Слушал(а) байки старейшины (+3)"),
+ "thought.hearthholm.widowed": ("Grieving spouse (-8)", "Тяжёлая утрата (-8)"),
+ "thought.hearthholm.lost_parent": ("Lost a parent (-6)", "Потерял(а) родителя (-6)"),
+ "chronicle.hearthholm.wedding": ("%s and %s celebrated their wedding.", "%s и %s сыграли свадьбу."),
+ "chronicle.hearthholm.birth": ("Child %3$s was born to %1$s and %2$s.", "В семье %1$s и %2$s родился ребёнок — %3$s."),
+ "chronicle.hearthholm.grown_up": ("%s grew up and is ready to help the settlement.", "%s вырос(ла) и теперь может трудиться."),
+ "message.hearthholm.wedding": ("%s and %s got married!", "%s и %s поженились!"),
+ "message.hearthholm.breakup": ("%s and %s drifted apart after a bitter quarrel.", "%s и %s расстались после тяжёлой ссоры."),
+ "message.hearthholm.birth": ("A child was born to %1$s and %2$s: %3$s!", "В семье %1$s и %2$s пополнение: %3$s!"),
+ "message.hearthholm.grown_up": ("%s has grown up and is ready to work!", "%s вырос(ла) и готов(а) работать!"),
+ "message.hearthholm.elder_became": ("%s is now a respected Elder of the settlement!", "%s стал(а) уважаемым старейшиной поселения!"),
+ "message.hearthholm.elder_retired": ("%s has retired and will enjoy a well-earned rest.", "%s отправляется на заслуженный покой."),
+ "message.hearthholm.cannot_work": ("%s cannot take a job right now.", "%s сейчас не может заниматься работой."),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))

@@ -45,28 +45,33 @@ public final class SettlerScreen extends HhScreen {
     @Override
     protected void init() {
         super.init();
-        List<Profession> list = new ArrayList<>(Professions.REGISTRY.values());
-        list.removeIf(Profession::promotionOnly);
-        int cols = 5, rows = (list.size() + cols - 1) / cols;
-        int x0 = left + 8, y0 = top + panelH - 24 - rows * 15;
-        for (int i = 0; i < list.size(); i++) {
-            Profession p = list.get(i);
-            Component label = fitLabel(p.label(), 63);
-            Button b = button(label, x0 + (i % cols) * 73, y0 + (i / cols) * 15, 71, 14, x -> send(Payloads.SettlerAction.SET_PROFESSION, p.id().toString()));
-            b.active = !p.id().equals(view.profession());
-            if (p != Professions.UNEMPLOYED) b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
-                    p.label().copy().append(": ").append(Component.translatable("gui.hearthholm.aptitude", stars(p.aptitude(view.profile()))))));
+        boolean isChild = view.family().stage() == 0;
+        if (!isChild && !view.family().retired()) {
+            List<Profession> list = new ArrayList<>(Professions.REGISTRY.values());
+            list.removeIf(Profession::promotionOnly);
+            int cols = 5, rows = (list.size() + cols - 1) / cols;
+            int x0 = left + 8, y0 = top + panelH - 23 - rows * 14;
+            for (int i = 0; i < list.size(); i++) {
+                Profession p = list.get(i);
+                Component label = fitLabel(p.label(), 63);
+                Button b = button(label, x0 + (i % cols) * 73, y0 + (i / cols) * 14, 71, 13, x -> send(Payloads.SettlerAction.SET_PROFESSION, p.id().toString()));
+                b.active = !p.id().equals(view.profession());
+                if (p != Professions.UNEMPLOYED) b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        p.label().copy().append(": ").append(Component.translatable("gui.hearthholm.aptitude", stars(p.aptitude(view.profile()))))));
+            }
         }
-        button(fitLabel(Component.translatable(confirmDismiss ? "gui.hearthholm.dismiss_confirm" : "gui.hearthholm.dismiss"), 94),
-                left + panelW - 110, top + panelH - 22, 102, 16, b -> {
-                    if (confirmDismiss) {
-                        send(Payloads.SettlerAction.DISMISS, "");
-                        onClose();
-                    } else {
-                        confirmDismiss = true;
-                        rebuildWidgets();
-                    }
-                });
+        if (!isChild) {
+            button(fitLabel(Component.translatable(confirmDismiss ? "gui.hearthholm.dismiss_confirm" : "gui.hearthholm.dismiss"), 94),
+                    left + panelW - 110, top + panelH - 22, 102, 16, b -> {
+                        if (confirmDismiss) {
+                            send(Payloads.SettlerAction.DISMISS, "");
+                            onClose();
+                        } else {
+                            confirmDismiss = true;
+                            rebuildWidgets();
+                        }
+                    });
+        }
         if (view.hasRequest()) {
             Button reqBtn = button(fitLabel(Component.translatable("gui.hearthholm.request.open_btn"), 70),
                     left + panelW - 84, top + 6, 76, 14, b -> send(Payloads.SettlerAction.OPEN_REQUEST, ""));
@@ -77,20 +82,27 @@ public final class SettlerScreen extends HhScreen {
             Button sb = button(fitLabel(shift, 104), left + 178, top + 82, 112, 13, b -> send(Payloads.SettlerAction.SET_SHIFT, Integer.toString((view.shift() + 1) % 4)));
             sb.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.shift_tip")));
         }
-        // wave J2: the bottom row sizes its buttons to their labels (RU "Повысить до рыцаря" used to be cut); Dismiss keeps the right corner
-        int by = top + panelH - 22, bx = left + 8, limit = left + panelW - 110 - 4;
+        // wave J2/N8: dynamic bottom button widths
+        int by = top + panelH - 22, bx = left + 8, limit = isChild ? left + panelW - 8 : left + panelW - 110 - 4;
         Component refresh = Component.translatable("gui.hearthholm.refresh"), invL = Component.translatable("gui.hearthholm.inventory"),
-                promoteL = Component.translatable("gui.hearthholm.promote." + promoKey());
-        int w1 = Math.max(56, font.width(refresh) + 12), w2 = Math.max(64, font.width(invL) + 12);
-        int w3 = view.promotable() ? Math.min(limit - (bx + w1 + 4 + w2 + 4), font.width(promoteL) + 12) : 0;
+                promoteL = Component.translatable("gui.hearthholm.promote." + promoKey()),
+                retireL = Component.translatable("gui.hearthholm.retire");
+        int w1 = Math.max(54, font.width(refresh) + 10), w2 = Math.max(62, font.width(invL) + 10);
+        int w3 = view.promotable() ? Math.min(limit - (bx + w1 + 4 + w2 + 4), font.width(promoteL) + 10) : 0;
         button(fitLabel(refresh, w1 - 8), bx, by, w1, 16, b -> send(Payloads.SettlerAction.REFRESH, ""));
         bx += w1 + 4;
         Button inv = button(fitLabel(invL, w2 - 8), bx, by, w2, 16, b -> send(Payloads.SettlerAction.INVENTORY, ""));
         inv.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.inventory_tip")));
         bx += w2 + 4;
-        if (view.promotable()) {
+        if (view.promotable() && w3 > 16) {
             Button promote = button(fitLabel(promoteL, w3 - 8), bx, by, w3, 16, b -> send(Payloads.SettlerAction.PROMOTE, ""));
             promote.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.promote_tip." + promoKey())));
+            bx += w3 + 4;
+        }
+        if (view.family().canRetire() && limit - bx >= 40) {
+            int w4 = Math.min(limit - bx, Math.max(52, font.width(retireL) + 10));
+            Button retire = button(fitLabel(retireL, w4 - 8), bx, by, w4, 16, b -> send(Payloads.SettlerAction.RETIRE, ""));
+            retire.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.retire_tip")));
         }
     }
 
@@ -125,10 +137,16 @@ public final class SettlerScreen extends HhScreen {
             nameMaxW -= 9;
         }
         fitText(g, view.profile().fullName(), nameX, y + 2, nameMaxW, view.profile().legendary() ? 0xFFFFD35A : TITLE, mx, my);
-        // row 2: profession + level on the left, status on the right (own columns, never overlapping)
+        // row 2: profession + level (or Child countdown) on the left, status on the right
         int colR = x + 190;
-        fitText(g, p.label().copy().append(" · ").append(Component.translatable("gui.hearthholm.level", view.level())),
-                x + 52, y + 13, colR - x - 52 - 6, 0xFF000000 | p.color(), mx, my);
+        Views.FamilyInfo fam = view.family();
+        Component row2Left = fam.stage() == 0
+                ? Component.translatable("gui.hearthholm.child_role", fam.growDaysLeft())
+                : fam.retired()
+                ? Component.translatable("gui.hearthholm.retired_role")
+                : p.label().copy().append(" · ").append(Component.translatable("gui.hearthholm.level", view.level()));
+        int row2Color = fam.stage() == 0 ? 0xFF5CE1E6 : fam.retired() ? 0xFFD0D8E8 : (0xFF000000 | p.color());
+        fitText(g, row2Left, x + 52, y + 13, colR - x - 52 - 6, row2Color, mx, my);
         fitText(g, view.status(), colR, y + 13, rightEdge - colR, WARN, mx, my);
         if (view.nextXp() > 0) {
             bar(g, x + 52, y + 25, 86, 5, view.xp() / (float) view.nextXp(), 0xFF7FC24A);
@@ -191,16 +209,16 @@ public final class SettlerScreen extends HhScreen {
 
         // stats (left column)
         int colW = 156;
-        int sy = top + 54;
+        int sy = top + 51;
         text(g, Component.translatable("gui.hearthholm.stats"), x, sy, TITLE);
         for (Stat st : Stat.values()) {
-            sy += 10;
+            sy += 9;
             text(g, fit(st.label(), 78), x, sy, DIM);
             bar(g, x + 82, sy + 1, 50, 6, view.profile().stat(st) / 10f, 0xFF8BB0D8);
             text(g, String.valueOf(view.profile().stat(st)), x + 136, sy, TEXT);
         }
         // traits: show "Devoted" first with warm highlight, fit cleanly below stats with tooltip for any overflow
-        sy += 11;
+        sy += 9;
         int tx = x;
         int traitLimit = x + colW + 8;
         List<Trait> orderedTraits = new ArrayList<>(view.profile().traitList());
@@ -235,7 +253,7 @@ public final class SettlerScreen extends HhScreen {
         }
 
         // needs + mood breakdown (right column)
-        int nx = x + colW + 14, ny = top + 54;
+        int nx = x + colW + 14, ny = top + 51;
         int lw = 66, bx = nx + lw + 4, bw = 76, vx = bx + bw + 4;
         text(g, fit(Component.translatable("gui.hearthholm.food"), lw), nx, ny, DIM);
         bar(g, bx, ny + 1, bw, 6, view.food() / 20f, 0xFFD08A3A);
@@ -248,12 +266,13 @@ public final class SettlerScreen extends HhScreen {
         text(g, fit(Component.translatable("gui.hearthholm.mood"), lw), nx, ny, DIM);
         bar(g, bx, ny + 1, bw, 6, (view.mood() + 100) / 200f, moodColor(view.mood()));
         text(g, moodFace(view.mood()) + " " + view.mood(), vx, ny, moodColor(view.mood()));
-        ny += 12;
+        ny += 11;
         if (view.fighter()) {
             fitText(g, Component.translatable(view.onDuty() ? "gui.hearthholm.on_duty" : "gui.hearthholm.off_duty"), left + 296, ny + 1, rightEdge - left - 296, view.onDuty() ? GOOD : DIM, mx, my);
             ny += 13;
         }
-        int listBottom = top + panelH - 103;
+        boolean isChild = fam.stage() == 0;
+        int listBottom = isChild ? top + 129 : top + 114;
         int valX = rightEdge - 22;
         if (!view.bed()) { fitText(g, Component.translatable("gui.hearthholm.no_bed"), nx, ny, rightEdge - nx, BAD, mx, my); ny += 10; }
         for (MoodEntry m : view.moods().stream().sorted(java.util.Comparator.comparingInt((MoodEntry e) -> -Math.abs(e.value()))).toList()) {
@@ -264,8 +283,13 @@ public final class SettlerScreen extends HhScreen {
             ny += 9;
         }
 
+        // Wave N8: Family bar (for working adults/elders between stats/moods and inventory)
+        if (!isChild && !fam.retired()) {
+            drawFamilyBar(g, fam, x, top + 115, panelW - 16, mx, my);
+        }
+
         // equipment + inventory
-        int ix = left + 8, iy = top + panelH - 103;
+        int ix = left + 8, iy = top + 132;
         int i = 0;
         for (ItemStack st : view.equipment()) drawItem(g, st, ix + (i++) * 18, iy, mx, my);
         i = 0;
@@ -274,6 +298,94 @@ public final class SettlerScreen extends HhScreen {
             drawItem(g, st, ix + 100 + (i % 12) * 18, iy, mx, my);
             if (i >= 11) break;
             i++;
+        }
+
+        // Wave N8: Expanded Family card for children and retired elders (occupies unused profession area cleanly)
+        if (isChild || fam.retired()) {
+            drawExpandedFamilyCard(g, fam, x, top + 151, panelW - 16, mx, my);
+        }
+    }
+
+    private Component stageLabel(Views.FamilyInfo fam) {
+        if (fam.stage() == 0) return Component.translatable("gui.hearthholm.stage.child");
+        if (fam.retired()) return Component.translatable("gui.hearthholm.stage.retired");
+        if (fam.stage() == 2) return Component.translatable("gui.hearthholm.stage.elder");
+        return Component.translatable("gui.hearthholm.stage.adult");
+    }
+
+    private static Component joinNames(List<Component> names) {
+        if (names.isEmpty()) return Component.translatable("gui.hearthholm.family.none");
+        net.minecraft.network.chat.MutableComponent out = Component.empty();
+        for (int i = 0; i < names.size(); i++) {
+            if (i > 0) out.append(", ");
+            out.append(names.get(i));
+        }
+        return out;
+    }
+
+    private List<Component> familyTooltip(Views.FamilyInfo fam) {
+        List<Component> tip = new ArrayList<>();
+        tip.add(Component.translatable("gui.hearthholm.family.stage_age", stageLabel(fam), fam.ageDays()));
+        if (fam.stage() == 0) {
+            tip.add(Component.translatable("gui.hearthholm.child_grow_full", fam.growDaysLeft()));
+        } else if (!fam.partner().getString().isEmpty()) {
+            tip.add(Component.translatable("gui.hearthholm.family.partner", fam.partner()));
+        }
+        if (!fam.parents().isEmpty()) {
+            tip.add(Component.translatable("gui.hearthholm.family.parents", joinNames(fam.parents())));
+        }
+        if (!fam.children().isEmpty()) {
+            tip.add(Component.translatable("gui.hearthholm.family.children", joinNames(fam.children())));
+        }
+        return tip;
+    }
+
+    private void drawFamilyBar(GuiGraphicsExtractor g, Views.FamilyInfo fam, int x, int y, int w, int mx, int my) {
+        inset(g, x, y, w, 15);
+        Component leftPart = Component.translatable("gui.hearthholm.family.header_line", stageLabel(fam), fam.ageDays());
+        if (!fam.partner().getString().isEmpty()) {
+            leftPart = leftPart.copy().append(" · ").append(Component.translatable("gui.hearthholm.family.partner", fam.partner()));
+        }
+        net.minecraft.network.chat.MutableComponent rightPart = Component.empty();
+        if (!fam.parents().isEmpty()) {
+            rightPart.append(Component.translatable("gui.hearthholm.family.parents", joinNames(fam.parents())));
+        }
+        if (!fam.children().isEmpty()) {
+            if (!rightPart.getString().isEmpty()) rightPart.append(" · ");
+            rightPart.append(Component.translatable("gui.hearthholm.family.children", joinNames(fam.children())));
+        }
+        if (rightPart.getString().isEmpty()) {
+            fitText(g, leftPart, x + 6, y + 4, w - 12, TITLE, mx, my);
+        } else {
+            int half = (w - 18) / 2;
+            fitText(g, leftPart, x + 6, y + 4, half, TITLE, mx, my);
+            fitText(g, rightPart, x + 12 + half, y + 4, half, TEXT, mx, my);
+        }
+        if (inside(mx, my, x, y, w, 15)) {
+            g.setTooltipForNextFrame(font, familyTooltip(fam).stream().map(Component::getVisualOrderText).toList(), mx, my);
+        }
+    }
+
+    private void drawExpandedFamilyCard(GuiGraphicsExtractor g, Views.FamilyInfo fam, int x, int y, int w, int mx, int my) {
+        inset(g, x, y, w, 52);
+        fitText(g, Component.translatable("gui.hearthholm.family.card_title", stageLabel(fam), fam.ageDays()),
+                x + 6, y + 5, w - 12, TITLE, mx, my);
+        if (fam.stage() == 0) {
+            fitText(g, Component.translatable("gui.hearthholm.child_grow_full", fam.growDaysLeft()),
+                    x + 6, y + 17, w - 12, 0xFF5CE1E6, mx, my);
+            fitText(g, Component.translatable("gui.hearthholm.family.parents", joinNames(fam.parents())),
+                    x + 6, y + 29, w - 12, TEXT, mx, my);
+            fitText(g, Component.translatable("gui.hearthholm.child_note"),
+                    x + 6, y + 41, w - 12, DIM, mx, my);
+        } else {
+            Component line2 = fam.partner().getString().isEmpty()
+                    ? Component.translatable("gui.hearthholm.family.parents", joinNames(fam.parents()))
+                    : Component.translatable("gui.hearthholm.family.partner", fam.partner());
+            fitText(g, line2, x + 6, y + 17, w - 12, TEXT, mx, my);
+            fitText(g, Component.translatable("gui.hearthholm.family.children", joinNames(fam.children())),
+                    x + 6, y + 29, w - 12, TEXT, mx, my);
+            fitText(g, Component.translatable("gui.hearthholm.retired_note"),
+                    x + 6, y + 41, w - 12, 0xFFD0D8E8, mx, my);
         }
     }
 

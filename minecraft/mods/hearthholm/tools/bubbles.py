@@ -186,6 +186,29 @@ B["need_hoe"] = [("I need a hoe!", "Мне нужна мотыга!"), ("Can't t
 B["need_shears"] = [("I need shears!", "Мне нужны ножницы!"), ("Can't shear sheep without shears.", "Без ножниц овец не подстрижёшь."), ("Somebody bring me shears.", "Принесите кто-нибудь ножницы.")]
 B["need_feed"] = [("We need animal feed!", "Нужен корм для скота!"), ("The animals are hungry.", "Животные голодны."), ("Bring some feed to the pasture.", "Принесите корма на пастбище.")]
 
+# Wave N8: romance, children playing, elder stories
+B["romance"] = [
+    ("You make %1$s feel like home.", "С тобой %1$s кажется настоящим домом."),
+    ("Shall we walk together tonight?", "Прогуляемся вечером вдвоём?"),
+    ("You're the finest soul in town!", "Ты самый добрый человек в поселении!"),
+    ("My heart skips whenever you're near.", "Сердце замирает, когда ты рядом."),
+    ("Every day is brighter with you.", "С тобой каждый день светлее."),
+]
+B["child_play"] = [
+    ("Tag, you're it!", "Салки, ты водишь!"),
+    ("Bet you can't find me!", "Спорим, не найдёшь меня!"),
+    ("Look how fast I can run!", "Смотри, как быстро я бегаю!"),
+    ("When I grow up, I'll explore too!", "Когда вырасту, тоже пойду в поход!"),
+    ("Let's race to the square!", "Кто быстрее до площади!"),
+]
+B["elder_story"] = [
+    ("Let me tell you of older days...", "Послушайте-ка байку о былых днях..."),
+    ("I remember when %1$s had just three roofs.", "Помню, когда в %1$s было всего три крыши."),
+    ("Gather round by the warm hearth!", "Собирайтесь поближе к тёплому очагу!"),
+    ("Patience beats haste, young ones.", "Терпение сильнее спешки, молодёжь."),
+    ("A good town is built on friendship.", "Добрый город держится на дружбе."),
+]
+
 # work lines per profession path
 W = {
  "miner": [("Another vein of iron!", "Ещё одна жила железа!"), ("Watch your head down here.", "Береги голову внизу."), ("Stone, stone and more stone.", "Камень, камень и ещё раз камень."), ("My pickaxe sings today.", "Кирка сегодня поёт.")],

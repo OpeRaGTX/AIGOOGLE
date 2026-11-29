@@ -296,7 +296,9 @@ public final class SettlementService {
         List<Container> storage = Storage.resolve(level, s.storagePositions());
         List<Views.Resident> people = new ArrayList<>();
         for (ResidentRecord r : s.residents) {
-            people.add(new Views.Resident(r.uuid, r.profile, r.profession, r.mood, r.food, r.status, r.bed != null, r.level, r.hp, r.maxHp, r.hasRequest));
+            int flags = (r.family.stage() & 3) | (r.family.partner() != null ? 4 : 0) | (r.family.retired() ? 8 : 0);
+            people.add(new Views.Resident(r.uuid, r.profile, r.profession, r.mood, r.food, r.status, r.bed != null,
+                    r.level, r.hp, r.maxHp, r.hasRequest, flags));
         }
         List<Views.Building> buildings = new ArrayList<>();
         for (BuildingRecord b : s.buildings) {
@@ -359,6 +361,15 @@ public final class SettlementService {
         out.put("s.day", Seasons.dayOfSeason(level));
         out.put("s.len", Seasons.lengthDays());
         out.put("s.year", Seasons.year(level));
+
+        int families = 0, children = 0;
+        for (ResidentRecord rr : s.residents) {
+            if (rr.family.stage() == io.github.operagtx.hearthholm.social.FamilyData.STAGE_CHILD) children++;
+            UUID pid = rr.family.partner();
+            if (pid != null && rr.uuid.compareTo(pid) < 0 && s.resident(pid) != null) families++;
+        }
+        out.put("f.families", families);
+        out.put("f.children", children);
         return out;
     }
 
@@ -1245,6 +1256,32 @@ public final class SettlementService {
         return r == null ? Component.empty() : r.profile.listName();
     }
 
+    private static Component residentNameOr(@Nullable Settlement s, ServerLevel sl, @Nullable UUID id) {
+        if (id == null) return Component.empty();
+        if (s != null) {
+            ResidentRecord rr = s.resident(id);
+            if (rr != null) return rr.profile.name();
+        }
+        if (sl.getEntity(id) instanceof SettlerEntity se) return se.profile().name();
+        return Component.literal("?");
+    }
+
+    private static Views.FamilyInfo familyInfo(ServerLevel sl, @Nullable Settlement s, SettlerEntity e) {
+        var fd = e.family();
+        long day = day(sl);
+        long born = fd.bornDay() >= 0 ? fd.bornDay() : day;
+        int age = (int) Math.max(0L, day - born);
+        long stageSince = fd.stageSinceDay() >= 0 ? fd.stageSinceDay() : born;
+        int left = e.isChild() ? (int) Math.max(0L, io.github.operagtx.hearthholm.core.Balance.FAMILY_CHILD_DAYS - Math.max(0L, day - stageSince)) : 0;
+        boolean canRetire = !e.isChild() && !e.isRetired() && s != null;
+        Component partner = residentNameOr(s, sl, fd.partner());
+        List<Component> parents = new ArrayList<>();
+        for (UUID id : fd.parents()) parents.add(residentNameOr(s, sl, id));
+        List<Component> children = new ArrayList<>();
+        for (UUID id : fd.children()) children.add(residentNameOr(s, sl, id));
+        return new Views.FamilyInfo(e.stage(), age, left, fd.retired(), canRetire, partner, List.copyOf(parents), List.copyOf(children));
+    }
+
     public static void openSettler(ServerPlayer player, SettlerEntity e) {
         Settlement s = e.settlement();
         Identifier prof = e.professionId();
@@ -1263,7 +1300,8 @@ public final class SettlementService {
                 s == null ? Component.empty() : s.displayName(),
                 relationName(s, friend), friend == null ? 0 : friend.getValue(), relationName(s, rival), rival == null ? 0 : rival.getValue(), canPromote(e),
                 Math.round(e.getHealth()), Math.round(e.getMaxHealth()), e.shift(), e.isOnDuty(), e.isCombatant(), e.hasPersonalRequest(),
-                e.mentorState(), e.mentorPartnerName(), e.hasFallenComradesMorale());
+                e.mentorState(), e.mentorPartnerName(), e.hasFallenComradesMorale(),
+                familyInfo(player.level(), s, e));
         ServerPlayNetworking.send(player, new Payloads.OpenSettler(v));
     }
 
@@ -1274,6 +1312,10 @@ public final class SettlementService {
         if (s == null || !canManage(player, s)) return;
         switch (a.action()) {
             case Payloads.SettlerAction.SET_PROFESSION -> {
+                if (e.isChild() || e.isRetired()) {
+                    say(player, "cannot_work", e.getName());
+                    break;
+                }
                 Identifier id = Identifier.tryParse(a.arg());
                 Profession p = id == null ? null : Professions.REGISTRY.get(id).orElse(null);
                 if (p != null && !p.promotionOnly()) {
@@ -1281,7 +1323,9 @@ public final class SettlementService {
                     say(player, "profession_set", e.getName(), p.label());
                 }
             }
-            case Payloads.SettlerAction.PROMOTE -> promote(player, e, s);
+            case Payloads.SettlerAction.PROMOTE -> {
+                if (!e.isChild() && !e.isRetired()) promote(player, e, s);
+            }
             case Payloads.SettlerAction.INVENTORY -> {
                 openInventory(player, e);
                 return;
@@ -1295,7 +1339,13 @@ public final class SettlementService {
                     try { e.setShift(Math.floorMod(Integer.parseInt(a.arg()), 4)); } catch (NumberFormatException ignored) { /* keep */ }
                 }
             }
+            case Payloads.SettlerAction.RETIRE -> {
+                if (!e.isChild() && !e.isRetired()) {
+                    io.github.operagtx.hearthholm.social.Families.retireElder(player.level(), e);
+                }
+            }
             case Payloads.SettlerAction.DISMISS -> {
+                if (e.isChild()) break;
                 e.leave(Component.translatable("message.hearthholm.dismissed", e.getName()));
                 return;
             }

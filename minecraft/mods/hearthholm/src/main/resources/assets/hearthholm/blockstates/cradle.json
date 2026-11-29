@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/cradle"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/cradle",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/cradle",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/cradle",
+      "y": 270
+    }
+  }
+}

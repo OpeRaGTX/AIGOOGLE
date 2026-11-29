@@ -24,7 +24,12 @@ public final class Views {
     private static final StreamCodec<RegistryFriendlyByteBuf, Component> COMP = ComponentSerialization.TRUSTED_STREAM_CODEC;
 
     public record Resident(UUID id, SettlerProfile profile, Identifier profession, int mood, int food,
-                           Component status, boolean bed, int level, int hp, int maxHp, boolean hasRequest) {
+                           Component status, boolean bed, int level, int hp, int maxHp, boolean hasRequest, int familyFlags) {
+        public Resident(UUID id, SettlerProfile profile, Identifier profession, int mood, int food,
+                        Component status, boolean bed, int level, int hp, int maxHp, boolean hasRequest) {
+            this(id, profile, profession, mood, food, status, bed, level, hp, maxHp, hasRequest, 1);
+        }
+
         static void write(RegistryFriendlyByteBuf b, Resident r) {
             UUIDUtil.STREAM_CODEC.encode(b, r.id);
             SettlerProfile.STREAM_CODEC.encode(b, r.profile);
@@ -37,12 +42,20 @@ public final class Views {
             b.writeVarInt(r.hp);
             b.writeVarInt(r.maxHp);
             b.writeBoolean(r.hasRequest);
+            b.writeVarInt(r.familyFlags);
         }
 
         static Resident read(RegistryFriendlyByteBuf b) {
-            return new Resident(UUIDUtil.STREAM_CODEC.decode(b), SettlerProfile.STREAM_CODEC.decode(b),
-                    Identifier.STREAM_CODEC.decode(b), b.readVarInt(), b.readVarInt(), COMP.decode(b), b.readBoolean(),
-                    b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean());
+            UUID id = UUIDUtil.STREAM_CODEC.decode(b);
+            SettlerProfile p = SettlerProfile.STREAM_CODEC.decode(b);
+            Identifier prof = Identifier.STREAM_CODEC.decode(b);
+            int mood = b.readVarInt(), food = b.readVarInt();
+            Component status = COMP.decode(b);
+            boolean bed = b.readBoolean();
+            int level = b.readVarInt(), hp = b.readVarInt(), maxHp = b.readVarInt();
+            boolean hasRequest = b.readBoolean();
+            int flags = b.isReadable() ? b.readVarInt() : 1;
+            return new Resident(id, p, prof, mood, food, status, bed, level, hp, maxHp, hasRequest, flags);
         }
     }
 
@@ -170,12 +183,59 @@ public final class Views {
         }
     }
 
+    /** Wave N8: family links and life stage shown in {@code SettlerScreen}. */
+    public record FamilyInfo(int stage, int ageDays, int growDaysLeft, boolean retired, boolean canRetire,
+                             Component partner, List<Component> parents, List<Component> children) {
+        public static final FamilyInfo EMPTY = new FamilyInfo(1, 0, 0, false, false, Component.empty(), List.of(), List.of());
+        public static final StreamCodec<RegistryFriendlyByteBuf, FamilyInfo> CODEC = StreamCodec.of(FamilyInfo::write, FamilyInfo::read);
+
+        static void write(RegistryFriendlyByteBuf b, FamilyInfo f) {
+            b.writeVarInt(f.stage);
+            b.writeVarInt(f.ageDays);
+            b.writeVarInt(f.growDaysLeft);
+            b.writeBoolean(f.retired);
+            b.writeBoolean(f.canRetire);
+            COMP.encode(b, f.partner);
+            b.writeVarInt(f.parents.size());
+            for (Component p : f.parents) COMP.encode(b, p);
+            b.writeVarInt(f.children.size());
+            for (Component c : f.children) COMP.encode(b, c);
+        }
+
+        static FamilyInfo read(RegistryFriendlyByteBuf b) {
+            int stage = b.readVarInt();
+            int age = b.readVarInt();
+            int left = b.readVarInt();
+            boolean retired = b.readBoolean();
+            boolean canRetire = b.readBoolean();
+            Component partner = COMP.decode(b);
+            int np = b.readVarInt();
+            List<Component> parents = new ArrayList<>(np);
+            for (int i = 0; i < np; i++) parents.add(COMP.decode(b));
+            int nc = b.readVarInt();
+            List<Component> children = new ArrayList<>(nc);
+            for (int i = 0; i < nc; i++) children.add(COMP.decode(b));
+            return new FamilyInfo(stage, age, left, retired, canRetire, partner, parents, children);
+        }
+    }
+
     public record Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
                           List<MoodEntry> moods, Component status, int level, int xp, int nextXp,
                           List<ItemStack> inventory, List<ItemStack> equipment, boolean bed, Component settlement,
                           Component friend, int friendValue, Component rival, int rivalValue, boolean promotable,
                           int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest,
-                          int mentorState, Component mentorPartner, boolean fallenMorale) {
+                          int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family) {
+        public Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
+                       List<MoodEntry> moods, Component status, int level, int xp, int nextXp,
+                       List<ItemStack> inventory, List<ItemStack> equipment, boolean bed, Component settlement,
+                       Component friend, int friendValue, Component rival, int rivalValue, boolean promotable,
+                       int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest,
+                       int mentorState, Component mentorPartner, boolean fallenMorale) {
+            this(entityId, profile, profession, food, mood, moods, status, level, xp, nextXp, inventory, equipment, bed,
+                    settlement, friend, friendValue, rival, rivalValue, promotable, hp, maxHp, shift, onDuty, fighter,
+                    hasRequest, mentorState, mentorPartner, fallenMorale, FamilyInfo.EMPTY);
+        }
+
         public static final StreamCodec<RegistryFriendlyByteBuf, Settler> CODEC = StreamCodec.of(Settler::write, Settler::read);
 
         static void write(RegistryFriendlyByteBuf b, Settler v) {
@@ -208,6 +268,7 @@ public final class Views {
             b.writeVarInt(v.mentorState);
             COMP.encode(b, v.mentorPartner);
             b.writeBoolean(v.fallenMorale);
+            FamilyInfo.CODEC.encode(b, v.family);
         }
 
         static Settler read(RegistryFriendlyByteBuf b) {
@@ -224,7 +285,8 @@ public final class Views {
             return new Settler(id, p, prof, food, mood, moods, status, level, xp, next, inv, eq, b.readBoolean(), COMP.decode(b),
                     COMP.decode(b), b.readVarInt(), COMP.decode(b), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(),
                     b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readBoolean(),
-                    b.readVarInt(), COMP.decode(b), b.readBoolean());
+                    b.readVarInt(), COMP.decode(b), b.readBoolean(),
+                    b.isReadable() ? FamilyInfo.CODEC.decode(b) : FamilyInfo.EMPTY);
         }
     }
 

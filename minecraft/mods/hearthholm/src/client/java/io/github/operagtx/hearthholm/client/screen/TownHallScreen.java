@@ -373,16 +373,16 @@ public final class TownHallScreen extends HhScreen {
     }
 
     private void overview(GuiGraphicsExtractor g, int mx, int my) {
-        int x = left + 10, y = top + 52;
+        int x = left + 10, y = top + 51;
         line(g, "residents", view.residents() + " / " + view.cap(), x, y, TEXT);
-        line(g, "beds", view.freeBeds() + " / " + view.beds(), x, y += 10, view.freeBeds() > 0 ? GOOD : WARN);
-        line(g, "food", view.food(), x, y += 10, view.food() >= view.hireCost() ? GOOD : WARN);
-        line(g, "marks", view.marks(), x, y += 10, WARN);
-        line(g, "hall", view.hall() ? "✔" : "✖", x, y += 10, view.hall() ? GOOD : BAD);
-        line(g, "warehouse", view.warehouse() ? "✔" : "✖", x, y += 10, view.warehouse() ? GOOD : BAD);
-        line(g, "radius", view.radius(), x, y += 10, TEXT);
+        line(g, "beds", view.freeBeds() + " / " + view.beds(), x, y += 9, view.freeBeds() > 0 ? GOOD : WARN);
+        line(g, "food", view.food(), x, y += 9, view.food() >= view.hireCost() ? GOOD : WARN);
+        line(g, "marks", view.marks(), x, y += 9, WARN);
+        line(g, "hall", view.hall() ? "✔" : "✖", x, y += 9, view.hall() ? GOOD : BAD);
+        line(g, "warehouse", view.warehouse() ? "✔" : "✖", x, y += 9, view.warehouse() ? GOOD : BAD);
+        line(g, "radius", view.radius(), x, y += 9, TEXT);
         if (view.stats().getOrDefault("s.on", 0) == 1) {
-            y += 10;
+            y += 9;
             Seasons.Season sea = Seasons.Season.byOrdinal(view.stats().getOrDefault("s.season", 0));
             Component seaLbl = Component.translatable("gui.hearthholm.season").append(": ");
             text(g, seaLbl, x, y, DIM);
@@ -392,7 +392,11 @@ public final class TownHallScreen extends HhScreen {
                     view.stats().getOrDefault("s.year", 1));
             fitText(g, seaVal, vx, y, (left + 170) - vx, sea.color(), mx, my);
         }
-        y += 12;
+        y += 9;
+        Component famSummary = Component.translatable("gui.hearthholm.families_summary",
+                view.stats().getOrDefault("f.families", 0), view.stats().getOrDefault("f.children", 0));
+        fitText(g, famSummary, x, y, 160, TITLE, mx, my);
+        y += 11;
         text(g, Component.translatable("gui.hearthholm.chronicle"), x, y, TITLE);
         for (String k : new String[]{"mined", "logs", "crops", "fish", "placed", "crafted"}) {
             line(g, "stat." + k, view.stats().getOrDefault(k, 0), x, y += 9, TEXT);
@@ -505,10 +509,24 @@ public final class TownHallScreen extends HhScreen {
             }
             int nameX = left + 32;
             int nameW = 92;
+            int fStage = r.familyFlags() & 3;
+            boolean fMarried = (r.familyFlags() & 4) != 0;
             if (r.hasRequest()) {
                 g.text(font, "!", nameX, y + 2, 0xFFFFD35A, false);
                 nameX += 7;
                 nameW -= 7;
+            } else if (fStage == 0) {
+                g.text(font, "✿", nameX, y + 2, 0xFF5CE1E6, false);
+                nameX += 8;
+                nameW -= 8;
+            } else if (fMarried) {
+                g.text(font, "♥", nameX, y + 2, 0xFFFF9AB8, false);
+                nameX += 8;
+                nameW -= 8;
+            } else if (fStage == 2) {
+                g.text(font, "★", nameX, y + 2, 0xFFD0D8E8, false);
+                nameX += 8;
+                nameW -= 8;
             } else if (devoted) {
                 g.text(font, "♥", nameX, y + 2, 0xFFFF8A7A, false);
                 nameX += 8;
@@ -516,7 +534,10 @@ public final class TownHallScreen extends HhScreen {
             }
             text(g, fit(r.profile().listName(), nameW), nameX, y + 2, r.hasRequest() ? 0xFFFFE596 : TEXT);
             Profession p = Professions.get(r.profession());
-            g.text(font, fit(p.label().copy().append(" " + "I".repeat(Math.max(1, r.level()))), 92), left + 32, y + 11, 0xFF000000 | p.color(), false);
+            Component roleLine = fStage == 0
+                    ? Component.translatable("gui.hearthholm.stage.child")
+                    : p.label().copy().append(" " + "I".repeat(Math.max(1, r.level())));
+            g.text(font, fit(roleLine, 92), left + 32, y + 11, fStage == 0 ? 0xFF5CE1E6 : (0xFF000000 | p.color()), false);
             g.text(font, moodFace(r.mood()) + " " + r.mood(), left + 128, y + 6, moodColor(r.mood()), false);
             bar(g, left + 160, y + 8, 28, 5, r.food() / 20f, 0xFFD08A3A);
             bar(g, left + 192, y + 8, 28, 5, r.maxHp() <= 0 ? 0 : r.hp() / (float) r.maxHp(), 0xFFD4504A);
@@ -705,6 +726,9 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_LOST -> BAD;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED -> 0xFFFF9A76;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR -> 0xFFFFD35A;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_WEDDING -> 0xFFFF9AB8;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_BIRTH -> 0xFF5CE1E6;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> GOOD;
             default -> TITLE;
         };
     }
@@ -716,7 +740,10 @@ public final class TownHallScreen extends HhScreen {
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_LOST -> "⚔";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MEMORIAL -> "✦";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MENTORSHIP -> "★";
-            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED -> "♥";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_WEDDING -> "♥";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_BIRTH -> "✿";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> "✦";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR -> "⚑";
             default -> "•";
         };

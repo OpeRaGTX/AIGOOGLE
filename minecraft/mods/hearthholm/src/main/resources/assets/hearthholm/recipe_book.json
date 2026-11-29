@@ -337,6 +337,24 @@
     ]
   },
   {
+    "id": "cradle",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:planks",
+      null,
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:wool",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks"
+    ]
+  },
+  {
     "id": "crate",
     "count": 1,
     "kind": "shaped",
