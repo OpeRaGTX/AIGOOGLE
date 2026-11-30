@@ -182,6 +182,18 @@ final class WaveN6StoryTest {
         l.setBlock(foot, b.setValue(BedBlock.PART, BedPart.FOOT), 3);
     }
 
+    private static String partyDiag(ServerLevel sl, ServerPlayer p, List<UUID> partyIds) {
+        StringBuilder b = new StringBuilder(" [");
+        for (UUID id : partyIds) {
+            if (sl.getEntity(id) instanceof SettlerEntity e)
+                b.append(e.getName().getString()).append(" d=").append((int) e.distanceTo(p)).append(" alive=").append(e.isAlive())
+                        .append(" comb=").append(e.isCombatant()).append(" arr=").append(e.hasArrived()).append(" party=").append(e.inParty())
+                        .append(" leave=").append(e.isLeaving()).append(" st=").append(e.settlement() != null).append("; ");
+            else b.append(id).append(" missing; ");
+        }
+        return b.append("]").toString();
+    }
+
     private static void lookAt(ServerPlayer p, ServerLevel sl, double cx, double cy, double cz, BlockPos target) {
         double dx = (target.getX() + 0.5) - cx;
         double dz = (target.getZ() + 0.5) - cz;
@@ -727,7 +739,7 @@ final class WaveN6StoryTest {
             ServerPlayer p = player(server);
             Party.call(sl, p);
             check(Party.members(server, p.getUUID()).size() >= Balance.STORY_PARTY_MIN,
-                    "Re-calling party at settlement after defeat must gather " + Balance.STORY_PARTY_MIN + "+ fighters");
+                    "Re-calling party at settlement after defeat must gather " + Balance.STORY_PARTY_MIN + "+ fighters" + partyDiag(sl, p, partyIds));
             BlockPos lp = lairPosRef[0];
             lookAt(p, sl, lp.getX() + 0.5, lp.getY() + 1.0, lp.getZ() - 11.0, lp);
         });
