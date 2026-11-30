@@ -21,6 +21,7 @@ import io.github.operagtx.hearthholm.social.BubbleLines;
 import io.github.operagtx.hearthholm.threat.Threats;
 import io.github.operagtx.hearthholm.town.Fx;
 import io.github.operagtx.hearthholm.town.Memorials;
+import io.github.operagtx.hearthholm.world.WorldSitePlacer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -82,10 +83,7 @@ public final class VillageAid {
     }
 
     private static @Nullable SettlerEntity spawnMessenger(ServerLevel level, VillageData v, Settlement s) {
-        if (!level.isLoaded(s.center)) {
-            announceCall(level, v, s, null);
-            return null;
-        }
+        level.getChunk(s.center.getX() >> 4, s.center.getZ() >> 4);
         SettlerEntity m = ModEntities.SETTLER.create(level, EntitySpawnReason.EVENT);
         if (m == null) return null;
 
@@ -374,9 +372,7 @@ public final class VillageAid {
                     v.displayName(), Balance.VILLAGE_RAID_REFUSE_RELATION).withStyle(ChatFormatting.RED));
         }
 
-        if (level.isLoaded(v.center)) {
-            placeTempFireDecor(level, v);
-        }
+        placeTempFireDecor(level, v);
         int losses = 1 + level.getRandom().nextInt(2);
         VillageResidents.loseResidents(level, v, losses, state);
         state.setDirty();
@@ -390,6 +386,7 @@ public final class VillageAid {
         JsonArray spots = meta.getAsJsonArray("fire_spots");
         if (spots == null || spots.isEmpty()) return;
 
+        WorldSitePlacer.ensureChunks(level, bp, v.stake, v.facing);
         AABB box = v.worldBox();
         long day = SettlementService.day(level);
         v.extra.fireDecorUntilDay = day + 2;

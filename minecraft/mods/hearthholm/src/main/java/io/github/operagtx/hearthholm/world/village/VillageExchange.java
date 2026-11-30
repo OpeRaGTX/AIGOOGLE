@@ -155,6 +155,7 @@ public final class VillageExchange {
 
         s.residents.add(new ResidentRecord(e.getUUID(), e.profile()));
         s.assignBeds();
+        e.syncRecord();
         return true;
     }
 }

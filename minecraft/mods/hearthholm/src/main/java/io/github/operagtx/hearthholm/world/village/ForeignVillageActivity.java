@@ -99,11 +99,8 @@ public final class ForeignVillageActivity implements Activity {
         if (v.isRaidActive()) {
             if (s.isSleeping()) s.stopSleeping();
             s.setStatus("village_resident");
-            BlockPos shelter = VillageResidents.markerPos(bp, v, meta, "elder", 0);
-            if (shelter == null) {
-                JsonArray e = meta.getAsJsonArray("elder");
-                shelter = e != null ? VillageResidents.worldPos(bp, v, e) : v.center;
-            }
+            JsonArray e = meta.getAsJsonArray("elder");
+            BlockPos shelter = e != null ? VillageResidents.worldPos(bp, v, e) : v.center;
             stepWalkToward(shelter, 3.0);
             return true;
         }
@@ -129,7 +126,8 @@ public final class ForeignVillageActivity implements Activity {
                             return true;
                         }
                     } else {
-                        stepWalkToward(sleepTarget, 2.0);
+                        if (walk == null) setWalk(MoveTo.block(sleepTarget, 1.8));
+                        else if (walk.tick(s) != Task.Status.RUNNING) setWalk(null);
                         return true;
                     }
                 }

@@ -175,15 +175,13 @@ public final class VillagePlacer {
         }
         double minFortSq = (double) Balance.VILLAGE_MIN_FORT_DIST * Balance.VILLAGE_MIN_FORT_DIST;
         for (FortData f : FortStorage.get(level.getServer()).all()) {
-            if (f.isDropped()) continue;
-            BlockPos fp = f.isBuilt() ? f.center : f.stake;
-            if (NeighbourState.horizDistSq(center, fp) < minFortSq) return false;
+            if (!f.isBuilt() || f.isDropped()) continue;
+            if (NeighbourState.horizDistSq(center, f.center) < minFortSq) return false;
         }
         double minVillageSq = (double) Balance.VILLAGE_MIN_VILLAGE_DIST * Balance.VILLAGE_MIN_VILLAGE_DIST;
         for (VillageData other : state.all()) {
-            if (other.isDropped() || other.id.equals(selfId)) continue;
-            BlockPos op = other.isBuilt() ? other.center : other.stake;
-            if (NeighbourState.horizDistSq(center, op) < minVillageSq) return false;
+            if (!other.isBuilt() || other.isDropped() || other.id.equals(selfId)) continue;
+            if (NeighbourState.horizDistSq(center, other.center) < minVillageSq) return false;
         }
         return true;
     }
