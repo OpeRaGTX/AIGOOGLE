@@ -1,0 +1,247 @@
+{
+ "fps": 30,
+ "voice": "voice.mp3",
+ "voice_end": 100.18,
+ "segments": [
+  {
+   "start": 0.0,
+   "file": "00.mp4",
+   "src_in": 0,
+   "cue": "против",
+   "dur": 1.88,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 1.88,
+   "file": "01.mp4",
+   "src_in": 0,
+   "cue": "они выросли",
+   "dur": 1.94,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 3.82,
+   "file": "00.mp4",
+   "src_in": 1.0,
+   "cue": "один стал",
+   "dur": 2.78,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 6.6,
+   "file": "01.mp4",
+   "src_in": 2.0,
+   "cue": "их поединок",
+   "dur": 2.76,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 9.36,
+   "file": "02.mp4",
+   "src_in": 0,
+   "cue": "великий мастер",
+   "dur": 5.0,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 14.36,
+   "file": "02.mp4",
+   "src_in": 2.0,
+   "cue": "шен учился",
+   "dur": 4.06,
+   "type": "video",
+   "speed": 0.99,
+   "hold": 0
+  },
+  {
+   "start": 18.42,
+   "file": "03.mp4",
+   "src_in": 0,
+   "cue": "однажды",
+   "dur": 8.16,
+   "type": "video",
+   "speed": 0.75,
+   "hold": 0.11
+  },
+  {
+   "start": 26.58,
+   "file": "04.mp4",
+   "src_in": 0,
+   "cue": "он вызвал",
+   "dur": 3.62,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 30.2,
+   "file": "05.mp4",
+   "src_in": 0,
+   "cue": "кушо понял",
+   "dur": 3.7,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 33.9,
+   "file": "06.mp4",
+   "src_in": 0,
+   "cue": "шен стал",
+   "dur": 5.76,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 39.66,
+   "file": "09.mp4",
+   "src_in": 0,
+   "cue": "он носит",
+   "dur": 4.5,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 44.16,
+   "file": "07.mp4",
+   "src_in": 0,
+   "cue": "зед стал",
+   "dur": 5.52,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 49.68,
+   "file": "08.mp4",
+   "src_in": 0,
+   "cue": "он никогда",
+   "dur": 4.38,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 54.06,
+   "file": "09.mp4",
+   "src_in": 2.0,
+   "cue": "ночь",
+   "dur": 3.46,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 57.52,
+   "file": "10.mp4",
+   "src_in": 0,
+   "cue": "сюре",
+   "dur": 4.3,
+   "type": "video",
+   "speed": 0.94,
+   "hold": 0.01
+  },
+  {
+   "start": 61.82,
+   "file": "11.mp4",
+   "src_in": 0,
+   "cue": "шен рывком",
+   "dur": 3.68,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 65.5,
+   "file": "12.mp4",
+   "src_in": 0,
+   "cue": "клинок проходит",
+   "dur": 3.06,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 68.56,
+   "file": "13.mp4",
+   "src_in": 0,
+   "cue": "удар слева",
+   "dur": 5.08,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 73.64,
+   "file": "09.mp4",
+   "src_in": 3.0,
+   "cue": "а союзника",
+   "dur": 4.44,
+   "type": "video",
+   "speed": 0.75,
+   "hold": 0.39
+  },
+  {
+   "start": 78.08,
+   "file": "14.mp4",
+   "src_in": 0,
+   "cue": "метка смерти",
+   "dur": 2.34,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 80.42,
+   "file": "15.mp4",
+   "src_in": 0,
+   "cue": "зед возникает",
+   "dur": 3.64,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 84.06,
+   "file": "16.mp4",
+   "src_in": 0,
+   "cue": "шен падает",
+   "dur": 3.9,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 87.96,
+   "file": "17.mp4",
+   "src_in": 0,
+   "cue": "побеждает",
+   "dur": 8.42,
+   "type": "video",
+   "speed": 0.96,
+   "hold": 0.04
+  },
+  {
+   "start": 96.38,
+   "file": "00.mp4",
+   "src_in": 0,
+   "cue": "согласен",
+   "dur": 3.8,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  }
+ ]
+}
