@@ -1,0 +1,58 @@
+package io.github.operagtx.hearthholm.settlement;
+
+import io.github.operagtx.hearthholm.core.Balance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Wave S1: how many seeds / root crops the settlement keeps in its warehouse. Seeds are only a means to sow the next crop, so the warehouse holds at most
+ * {@link Balance#SEED_STORAGE_CAP} per seed type ({@link Balance#ROOT_CROP_STORAGE_CAP} for carrots and potatoes, which are food too); the farmer
+ * composts or leaves what does not fit instead of filling chest after chest.
+ */
+public final class SeedPolicy {
+    private static final Set<Item> SEEDS = Set.of(Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.PUMPKIN_SEEDS, Items.MELON_SEEDS,
+            Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD);
+    private static final Set<Item> ROOTS = Set.of(Items.CARROT, Items.POTATO);
+
+    private SeedPolicy() {}
+
+    /** Seeds that can be composted into bone meal. */
+    public static boolean isSeed(Item item) { return SEEDS.contains(item); }
+
+    public static boolean isRoot(Item item) { return ROOTS.contains(item); }
+
+    /** Items the cap applies to. */
+    public static boolean isCapped(Item item) { return isSeed(item) || isRoot(item); }
+
+    public static Set<Item> seeds() { return SEEDS; }
+
+    public static Set<Item> roots() { return ROOTS; }
+
+    /** Warehouse cap of {@code item}; {@link Integer#MAX_VALUE} for everything the cap does not apply to. */
+    public static int cap(Item item) {
+        if (isSeed(item)) return Balance.SEED_STORAGE_CAP;
+        if (isRoot(item)) return Balance.ROOT_CROP_STORAGE_CAP;
+        return Integer.MAX_VALUE;
+    }
+
+    /** How many of {@code item} the settlement's warehouse chests hold right now. */
+    public static int stored(ServerLevel level, Settlement st, Item item) {
+        int n = 0;
+        for (BlockPos p : StoragePlanner.uniqueWarehousePositions(st)) {
+            if (level.isLoaded(p) && level.getBlockEntity(p) instanceof Container c) n += Storage.count(List.of(c), s -> s.is(item));
+        }
+        return n;
+    }
+
+    /** How many more of {@code item} may still be deposited into the warehouse (0 once the cap is reached). */
+    public static int room(ServerLevel level, Settlement st, Item item) {
+        int cap = cap(item);
+        return cap == Integer.MAX_VALUE ? Integer.MAX_VALUE : Math.max(0, cap - stored(level, st, item));
+    }
+}

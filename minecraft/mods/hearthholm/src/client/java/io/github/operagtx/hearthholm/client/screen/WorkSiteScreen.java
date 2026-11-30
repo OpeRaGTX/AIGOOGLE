@@ -47,9 +47,9 @@ public final class WorkSiteScreen extends HhScreen {
     private int lockedTier(int index) {
         Blueprint bp = BlueprintLibrary.byIndex(index);
         if (bp == null || !view.values().containsKey("_tier")) return -1;
-        int need = BlueprintLibrary.requiredTier(bp.id());
-        if (view.values().getOrDefault("_tier", 0) >= need || view.values().containsKey("_u" + index)) return -1;
-        return need;
+        java.util.List<String> bought = view.values().containsKey("_u" + index) ? java.util.List.of(bp.id().getPath()) : java.util.List.of();
+        if (BlueprintLibrary.isUnlocked(bp.id(), view.values().getOrDefault("_tier", 0), bought)) return -1;
+        return BlueprintLibrary.requiredTier(bp.id());
     }
 
     private int hintHeight() {
@@ -145,7 +145,8 @@ public final class WorkSiteScreen extends HhScreen {
             Blueprint bp = BlueprintLibrary.byIndex(view.values().getOrDefault("blueprint", 0));
             if (bp != null) {
                 int lock = lockedTier(view.values().getOrDefault("blueprint", 0));
-                if (lock >= 0) text(g, Component.translatable("gui.hearthholm.needs_tier", SettlementTier.TIERS.get(lock).label()), x, oy + 4, BAD);
+                if (lock >= 0) text(g, BlueprintLibrary.isScrollOnly(bp.id()) ? Component.translatable("gui.hearthholm.needs_scroll")
+                        : Component.translatable("gui.hearthholm.needs_tier", SettlementTier.TIERS.get(lock).label()), x, oy + 4, BAD);
                 else text(g, Component.translatable("gui.hearthholm.materials", bp.width(), bp.depth(), bp.height()), x, oy + 4, DIM);
                 int i = 0;
                 for (Blueprint.Material m : bp.materialList()) {

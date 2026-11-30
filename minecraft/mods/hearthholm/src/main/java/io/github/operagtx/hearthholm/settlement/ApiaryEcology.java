@@ -1,5 +1,7 @@
 package io.github.operagtx.hearthholm.settlement;
 
+import io.github.operagtx.hearthholm.core.Balance;
+import io.github.operagtx.hearthholm.world.Seasons;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
 import net.minecraft.core.BlockPos;
@@ -19,10 +21,14 @@ import java.util.List;
 /**
  * Pollination ecology: active beehives inside a settlement's Apiary work sites accelerate the growth
  * of nearby wheat and vegetable crops (carrots, potatoes, beetroots, etc.) on neighbouring farmland.
+ * <p>Wave S1 numbers (all in {@link Balance}): one pulse per {@code APIARY_POLLINATION_INTERVAL_TICKS} (600 = 30 s), each of at most
+ * {@code APIARY_MAX_HIVES} (3) active hives per apiary grows {@code APIARY_CROPS_PER_HIVE} (1) young crop within {@code APIARY_POLLINATION_RADIUS}
+ * (10) blocks by ONE growth step, and not at all where the season stops growth. That is 40 steps per hive per day (about 6 extra ripe crops per hive per day);
+ * before S1 it was a pulse every 5 s, 8 hives x 3 crops x a bone-meal jump of 2-5 steps = about 2500 steps per hive per day, which flooded the warehouse with seeds.</p>
  */
 public final class ApiaryEcology {
-    public static final int POLLINATION_RADIUS = 14;
-    public static final int CROPS_PER_HIVE_PULSE = 3;
+    public static final int POLLINATION_RADIUS = 10;
+    public static final int CROPS_PER_HIVE_PULSE = 1;
 
     private ApiaryEcology() {}
 
@@ -53,15 +59,15 @@ public final class ApiaryEcology {
                 boolean hasOccupants = level.getBlockEntity(p) instanceof BeehiveBlockEntity bbe && bbe.getOccupantCount() > 0;
                 if (!anyBeesInZone && !hasOccupants) continue;
 
-                pollinateAround(level, p.immutable(), POLLINATION_RADIUS, CROPS_PER_HIVE_PULSE);
-                if (++hivesProcessed >= 8) break;
+                pollinateAround(level, p.immutable(), Balance.APIARY_POLLINATION_RADIUS, Balance.APIARY_CROPS_PER_HIVE);
+                if (++hivesProcessed >= Balance.APIARY_MAX_HIVES) break;
             }
         }
     }
 
     /**
-     * Accelerates up to {@code maxCrops} immature {@link CropBlock}s within {@code radius} blocks of
-     * {@code center}. Returns how many crops actually grew.
+     * Grows up to {@code maxCrops} immature {@link CropBlock}s within {@code radius} blocks of
+     * {@code center} by one growth step each (none where the season stops growth). Returns how many crops actually grew.
      */
     public static int pollinateAround(ServerLevel level, BlockPos center, int radius, int maxCrops) {
         List<BlockPos> candidates = new ArrayList<>();
@@ -82,8 +88,8 @@ public final class ApiaryEcology {
         for (int i = 0; i < Math.min(maxCrops, candidates.size()); i++) {
             BlockPos cropPos = candidates.get(i);
             BlockState before = level.getBlockState(cropPos);
-            if (before.getBlock() instanceof CropBlock crop && !crop.isMaxAge(before)) {
-                crop.growCrops(level, cropPos, before);
+            if (before.getBlock() instanceof CropBlock crop && !crop.isMaxAge(before) && Seasons.cropGrowthPercent(level, cropPos) > 0) {
+                level.setBlock(cropPos, crop.getStateForAge(crop.getAge(before) + 1), 2);
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                         cropPos.getX() + 0.5, cropPos.getY() + 0.6, cropPos.getZ() + 0.5,
                         3, 0.25, 0.15, 0.25, 0.02);

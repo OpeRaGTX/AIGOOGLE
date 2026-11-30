@@ -78,12 +78,17 @@ public final class ConstructionScreen extends HhScreen {
         return null;
     }
 
+    /** Wave S1: "Locked: needs <tier>" or "Locked: plan scroll only" (the rare plans no tier opens). */
+    private static Component lockedText(Blueprint bp) {
+        return BlueprintLibrary.isScrollOnly(bp.id()) ? Component.translatable("gui.hearthholm.needs_scroll")
+                : Component.translatable("gui.hearthholm.needs_tier", SettlementTier.TIERS.get(BlueprintLibrary.requiredTier(bp.id())).label());
+    }
+
     private int lockedTier(int bpIdx) {
         Blueprint bp = BlueprintLibrary.byIndex(bpIdx);
         if (bp == null) return -1;
-        int need = BlueprintLibrary.requiredTier(bp.id());
-        if (view.tierIndex() >= need || view.unlocked().contains(bp.id().getPath())) return -1;
-        return need;
+        if (BlueprintLibrary.isUnlocked(bp.id(), view.tierIndex(), view.unlocked())) return -1;
+        return BlueprintLibrary.requiredTier(bp.id());
     }
 
     private void sendQueueAction(UUID projectId, int action) {
@@ -139,8 +144,7 @@ public final class ConstructionScreen extends HhScreen {
                 });
         placeBtn.active = bp != null && !locked && !queueFull;
         if (locked) {
-            placeBtn.setTooltip(Tooltip.create(Component.translatable("gui.hearthholm.needs_tier",
-                    SettlementTier.TIERS.get(lockedTier(selectedBpIdx)).label())));
+            placeBtn.setTooltip(Tooltip.create(lockedText(bp)));
         } else if (queueFull) {
             placeBtn.setTooltip(Tooltip.create(Component.translatable("message.hearthholm.queue_full", BuildProject.MAX_QUEUE)));
         }
@@ -275,8 +279,7 @@ public final class ConstructionScreen extends HhScreen {
             text(g, bp.label(), rx, ly + 2, TITLE);
             int lock = lockedTier(selectedBpIdx);
             if (lock >= 0) {
-                text(g, Component.translatable("gui.hearthholm.needs_tier", SettlementTier.TIERS.get(lock).label()),
-                        rx, ly + 14, BAD);
+                text(g, lockedText(bp), rx, ly + 14, BAD);
             } else {
                 text(g, Component.translatable("gui.hearthholm.materials", bp.width(), bp.depth(), bp.height()),
                         rx, ly + 14, DIM);

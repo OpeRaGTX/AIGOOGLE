@@ -71,6 +71,7 @@ public final class SettlementManager extends SavedData {
     }
 
     public Settlement create(UUID owner, String ownerName, ResourceKey<Level> dim, BlockPos center) {
+        io.github.operagtx.hearthholm.world.Seasons.invalidateTerritory();   // wave S1
         Settlement s = new Settlement(UUID.randomUUID(), owner, dim, center.immutable());
         s.ownerName = ownerName;
         byId.put(s.id, s);

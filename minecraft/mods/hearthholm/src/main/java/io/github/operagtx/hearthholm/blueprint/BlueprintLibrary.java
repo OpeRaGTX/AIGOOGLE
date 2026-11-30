@@ -60,24 +60,38 @@ public final class BlueprintLibrary {
             Map.entry("workshop", 1), Map.entry("farmhouse", 1), Map.entry("tavern", 2), Map.entry("market_stall", 2),
             Map.entry("barracks", 3), Map.entry("wall_section", 3), Map.entry("watchtower", 2),
             // wave N5: the village buildings. Camp: woodshed (listed as 0 for the docs); hamlet: the four workshops; village: greenhouse, mason's yard, stable, chapel, school;
-            // town: bathhouse, library, manor (also the rare scroll rewards of expeditions, see ExpeditionRewards.RARE_BLUEPRINT_IDS)
+            // wave S1: bathhouse, library, manor are scroll-only (see SCROLL_ONLY): no tier opens them, only an expedition scroll, the chapter II reward or the story finale; the 3 stays as the display tier
             Map.entry("woodshed", 0), Map.entry("bakery", 1), Map.entry("smithy", 1), Map.entry("carpenter_shop", 1), Map.entry("herbalist_hut", 1),
             Map.entry("greenhouse", 2), Map.entry("mason_yard", 2), Map.entry("stable", 2), Map.entry("chapel", 2), Map.entry("school", 2),
             Map.entry("bathhouse", 3), Map.entry("library", 3), Map.entry("manor", 3));
+
+    /** Wave S1: the rare plans that NO settlement tier opens: only a scroll (expedition reward), the chapter II reward or the story finale puts them into {@code civic.unlocked}. */
+    private static final java.util.Set<String> SCROLL_ONLY = java.util.Set.of("bathhouse", "library", "manor");
+
+    public static boolean isScrollOnly(Identifier id) {
+        return SCROLL_ONLY.contains(id.getPath());
+    }
 
     public static int requiredTier(Identifier id) {
         return TIER.getOrDefault(id.getPath(), 0);
     }
 
-    /** Blueprints a tier unlocks (file names), for hints. */
+    /** What a locked plan needs, for messages: the tier name, or "a plan scroll" for the scroll-only plans. */
+    public static net.minecraft.network.chat.Component requirementLabel(Identifier id) {
+        return isScrollOnly(id) ? net.minecraft.network.chat.Component.translatable("gui.hearthholm.scroll_requirement")
+                : io.github.operagtx.hearthholm.settlement.SettlementTier.TIERS.get(requiredTier(id)).label();
+    }
+
+    /** Blueprints a tier unlocks (file names), for hints (scroll-only plans are never listed: the tier does not open them). */
     public static List<String> unlockedAt(int tier) {
         List<String> out = new ArrayList<>();
-        for (Identifier id : IDS) if (requiredTier(id) == tier) out.add(id.getPath());
+        for (Identifier id : IDS) if (requiredTier(id) == tier && !isScrollOnly(id)) out.add(id.getPath());
         return out;
     }
 
     public static boolean isUnlocked(Identifier id, int tierIndex, java.util.Collection<String> bought) {
-        return tierIndex >= requiredTier(id) || bought.contains(id.getPath());
+        if (bought.contains(id.getPath())) return true;
+        return !isScrollOnly(id) && tierIndex >= requiredTier(id);
     }
 
     public static synchronized void register(Blueprint bp) {

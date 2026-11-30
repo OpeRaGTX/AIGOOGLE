@@ -174,7 +174,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.Memorials.tickSettlement(level, s);
             io.github.operagtx.hearthholm.town.BuildingBonuses.tickSettlement(level, s);   // wave N5
             io.github.operagtx.hearthholm.expedition.Expeditions.tickSettlement(level, s);
-            if (server.getTickCount() % 100 == 0) {
+            if (server.getTickCount() % Math.max(100, io.github.operagtx.hearthholm.core.Balance.APIARY_POLLINATION_INTERVAL_TICKS) == 0) {   // wave S1: 600 ticks
                 ApiaryEcology.tick(level, s);
             }
             int day = (int) SettlementService.day(level);

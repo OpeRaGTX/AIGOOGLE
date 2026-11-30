@@ -859,8 +859,7 @@ public final class SettlementService {
         else if ("blueprint".equals(a.key()) && s != null && w.type().id().equals(WorkSiteTypes.CONSTRUCTION_ID)
                 && !blueprintOpen(s, a.value())) {
             Blueprint bp = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.byIndex(a.value());
-            player.sendSystemMessage(Component.translatable("message.hearthholm.blueprint_locked", bp == null ? "?" : bp.label(),
-                    SettlementTier.TIERS.get(io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.requiredTier(bp.id())).label()).withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(blueprintLockedMessage(bp));
         } else {
             int before = w.option(a.key());
             w.setOption(a.key(), a.value());
@@ -973,8 +972,7 @@ public final class SettlementService {
         Blueprint bp = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.get(req.blueprintId());
         if (bp == null) return;
         if (!io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.isUnlocked(bp.id(), s.tier().index(), s.civic.unlocked)) {
-            player.sendSystemMessage(Component.translatable("message.hearthholm.blueprint_locked", bp.label(),
-                    SettlementTier.TIERS.get(io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.requiredTier(bp.id())).label()).withStyle(ChatFormatting.RED));
+            player.sendSystemMessage(blueprintLockedMessage(bp));
             return;
         }
         net.minecraft.core.Direction facing = net.minecraft.core.Direction.from2DDataValue(req.facing());
@@ -1078,6 +1076,15 @@ public final class SettlementService {
             out.append(n == 1 ? Component.empty() : Component.literal(", ")).append(new ItemStack(it).getHoverName());
         }
         return out;
+    }
+
+    /** Wave S1: "plan X needs tier Y", or "plan X opens only with a plan scroll" for the scroll-only plans. */
+    private static Component blueprintLockedMessage(@Nullable Blueprint bp) {
+        if (bp == null) return Component.translatable("message.hearthholm.blueprint_locked", "?", "?").withStyle(ChatFormatting.RED);
+        if (io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.isScrollOnly(bp.id()))
+            return Component.translatable("message.hearthholm.blueprint_scroll_only", bp.label()).withStyle(ChatFormatting.RED);
+        return Component.translatable("message.hearthholm.blueprint_locked", bp.label(),
+                io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.requirementLabel(bp.id())).withStyle(ChatFormatting.RED);
     }
 
     /** Whether the settlement may build blueprint {@code index} (tier reached, or bought from a trader). */

@@ -58,6 +58,11 @@ public class WorkSiteBlockEntity extends BlockEntity {
         return o == null ? 0 : o.def();
     }
 
+    /** Wave S1: whether the owner changed this option (otherwise {@link #option} returns the type's default). */
+    public boolean hasOption(String key) {
+        return config.containsKey(optionStorageKey(key));
+    }
+
     /** Per-animal adult limits are stored separately while the map exposes one selected limit control. */
     public int herdLimit(String animal) {
         if (!type().id().equals(WorkSiteTypes.HERD_ID) || !WorkSiteTypes.HERD_ANIMALS.contains(animal)) return 0;

@@ -276,4 +276,13 @@ public final class Balance {
     public static int STORY_PARTY_MIN = 3, STORY_ENGAGE_RANGE = 24, STORY_LEAVE_RANGE = 64, STORY_RETRY_TICKS = 24000, STORY_DESPAWN_TICKS = 1200, STORY_GUARDS = 6;
     /** Minimum pause (ticks) between two "you need a party" hints and the length of the lair-map particle trail in ticks. */
     public static int STORY_HINT_TICKS = 600, STORY_TRAIL_TICKS = 200;
+    // ---- wave S1: farmer seed flood. Per seed type: what the farmer keeps for sowing (pocket + farm chest), how many the warehouse may hold (carrots/potatoes are food: a higher cap).
+    // Above the cap the farmer composts the surplus (composter by the farm) or leaves it lying where it fell; bone meal is used on young crops at most once per interval (ticks).
+    public static int FARMER_SEED_RESERVE = 64, SEED_STORAGE_CAP = 128, ROOT_CROP_STORAGE_CAP = 256, FARMER_BONEMEAL_INTERVAL_TICKS = 400;
+    /** Wave S1: pollination of the apiary. Every interval (ticks) each active hive (at most MAX_HIVES per apiary) grows CROPS_PER_HIVE young crops within RADIUS blocks by ONE growth step (before: every 100 ticks, 8 hives, 3 crops, a bone-meal jump of 2-5 steps). */
+    public static int APIARY_POLLINATION_INTERVAL_TICKS = 600, APIARY_CROPS_PER_HIVE = 1, APIARY_MAX_HIVES = 3, APIARY_POLLINATION_RADIUS = 10;
+    /** Wave S1: the beekeeper rescans the hive / chest blocks of his zone (up to 30 x 30 x 15) at most this often (ticks); cached positions are re-checked on every call. */
+    public static int BEEKEEPER_SCAN_TICKS = 200;
+    /** Wave S1: 0 = the winter crop stop / seasonal growth multipliers apply only inside a settlement's territory, 1 = everywhere in the world (as in N7). */
+    public static int SEASONS_WORLDWIDE_CROPS = 0;
 }

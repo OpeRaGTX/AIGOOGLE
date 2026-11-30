@@ -138,12 +138,45 @@ public final class Seasons {
     public static int cropGrowthPercent(ServerLevel level, BlockPos pos) {
         if (Balance.SEASONS_ENABLED == 0 || !level.dimension().equals(Level.OVERWORLD)) return 100;
         Season s = season(level);
+        int pct;
         if (s == Season.WINTER && isSheltered(level, pos)) {
-            return Balance.SEASON_GREENHOUSE_WINTER_PERCENT;
+            pct = Balance.SEASON_GREENHOUSE_WINTER_PERCENT;
+        } else {
+            int[] table = Balance.SEASON_GROWTH_PERCENT;
+            pct = table[Math.min(s.ordinal(), table.length - 1)];
         }
-        int[] table = Balance.SEASON_GROWTH_PERCENT;
-        return table[Math.min(s.ordinal(), table.length - 1)];
+        // wave S1: the seasonal speed (winter stop, spring boost, autumn slowdown) applies only inside a settlement's claim, unless SEASONS_WORLDWIDE_CROPS = 1
+        if (pct != 100 && Balance.SEASONS_WORLDWIDE_CROPS == 0 && !inTerritory(level, pos)) return 100;
+        return pct;
     }
+
+    private static long territoryStamp = Long.MIN_VALUE;
+    private static int[] territory = new int[0];   // x, z, radius of every Overworld settlement
+
+    /** Wave S1: whether {@code pos} lies within the claim of any settlement (circle of its radius). Reads a snapshot refreshed every 100 ticks, so it is cheap enough for random ticks. */
+    public static boolean inTerritory(ServerLevel level, BlockPos pos) {
+        long now = level.getGameTime();
+        if (now - territoryStamp >= 100 || now < territoryStamp) {
+            territoryStamp = now;
+            java.util.List<Integer> out = new java.util.ArrayList<>();
+            for (var st : SettlementService.manager(level).all()) {
+                if (!st.dimension.equals(Level.OVERWORLD)) continue;
+                out.add(st.center.getX());
+                out.add(st.center.getZ());
+                out.add(st.radius());
+            }
+            territory = out.stream().mapToInt(Integer::intValue).toArray();
+        }
+        int[] t = territory;
+        for (int i = 0; i + 2 < t.length; i += 3) {
+            long dx = pos.getX() - t[i], dz = pos.getZ() - t[i + 1];
+            if (dx * dx + dz * dz <= (long) t[i + 2] * t[i + 2]) return true;
+        }
+        return false;
+    }
+
+    /** Wave S1: forget the settlement snapshot (a settlement was founded or tests rebuilt the world). */
+    public static void invalidateTerritory() { territoryStamp = Long.MIN_VALUE; }
 
     public static Payloads.SeasonSync packet(ServerLevel level) {
         long day = overworldDay(level);

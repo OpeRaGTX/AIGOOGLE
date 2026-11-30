@@ -71,21 +71,23 @@ public final class TownHallScreen extends HhScreen {
         String[] tabs = NAMES;
         int n = tabs.length;
         int gap = 1;
-        int avail = panelW - 16 - gap * (n - 1);
-        int[] widths = new int[n];
+        // wave S1: the nine tabs always fit the panel: each gets its text plus a padding (6 px, down to 2 px when the labels are long), the spare room is shared out
+        int avail = panelW - 12 - gap * (n - 1);
+        int[] text = new int[n];
         int sum = 0;
         for (int i = 0; i < n; i++) {
-            widths[i] = font.width(Component.translatable("gui.hearthholm.tab." + tabs[i])) + 8;
-            sum += widths[i];
+            text[i] = font.width(Component.translatable("gui.hearthholm.tab." + tabs[i]));
+            sum += text[i];
         }
-        int extra = avail - sum;
-        int tx = left + 8;
+        int pad = Math.max(2, Math.min(6, (avail - sum) / n));
+        int extra = Math.max(0, avail - sum - pad * n);
+        int tx = left + 6;
         for (int i = 0; i < n; i++) {
             int t = ORDER[i];
             int share = extra / (n - i);
             extra -= share;
-            int w = Math.max(24, widths[i] + share);
-            Button b = button(fitLabel(Component.translatable("gui.hearthholm.tab." + tabs[i]), w - 4), tx, top + 30, w, 16, x -> {
+            int w = text[i] + pad + share;
+            Button b = button(fitLabel(Component.translatable("gui.hearthholm.tab." + tabs[i]), w - 2), tx, top + 30, w, 16, x -> {
                 tab = t;
                 lastTab = t;
                 scroll = 0;

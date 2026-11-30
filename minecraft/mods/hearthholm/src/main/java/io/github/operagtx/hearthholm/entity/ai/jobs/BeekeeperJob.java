@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.entity.ai.jobs;
 
+import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.navigation.SmartRouting;
@@ -50,6 +51,13 @@ public final class BeekeeperJob extends SiteJob {
     public static final double INTERACT_REACH_SQR = INTERACT_REACH * INTERACT_REACH;
 
     private long nextFlowerSay;
+    // wave S1: the hive / chest block scans (up to 30 x 30 x 15 blocks) run at most every Balance.BEEKEEPER_SCAN_TICKS, or at once when the marker / zone changes
+    private List<BlockPos> hiveCache = List.of();
+    private long nextHiveScan;
+    private int hiveKey;
+    private List<BlockPos> chestCache = List.of();
+    private long nextChestScan;
+    private int chestKey;
 
     public BeekeeperJob(SettlerEntity settler) {
         super(settler, WorkSiteTypes.APIARY_ID);
@@ -85,23 +93,64 @@ public final class BeekeeperJob extends SiteJob {
     protected List<BlockPos> dropOffs() {
         List<BlockPos> out = new ArrayList<>();
         WorkSiteBlockEntity w = site();
-        if (w != null) {
-            out.addAll(chestsNear(w.getBlockPos(), 8));
-            if (w.hasZone() && !w.zone().isEmpty()) {
-                AABB zb = w.zone().bounds(w.getBlockPos().getY() - 4, w.getBlockPos().getY() + 4);
-                if (zb != null) {
-                    for (BlockPos p : BlockPos.betweenClosed(
-                            BlockPos.containing(zb.minX, zb.minY, zb.minZ),
-                            BlockPos.containing(zb.maxX, zb.maxY, zb.maxZ))) {
-                        if (settler.level().getBlockEntity(p) instanceof Container && !out.contains(p)) {
-                            out.add(p.immutable());
-                        }
+        if (w != null) out.addAll(siteChests(w));
+        out.addAll(storage());
+        return out;
+    }
+
+    /** Wave S1: chests by the marker and inside the zone, rescanned at most every {@code Balance.BEEKEEPER_SCAN_TICKS} (the old version walked the whole zone on every call). */
+    private List<BlockPos> siteChests(WorkSiteBlockEntity w) {
+        long now = settler.level().getGameTime();
+        int key = scanKey(w);
+        if (now < nextChestScan && key == chestKey) {
+            List<BlockPos> live = new ArrayList<>(chestCache.size());
+            for (BlockPos p : chestCache) if (settler.level().getBlockEntity(p) instanceof Container) live.add(p);
+            return live;
+        }
+        nextChestScan = now + Balance.BEEKEEPER_SCAN_TICKS;
+        chestKey = key;
+        List<BlockPos> out = new ArrayList<>(chestsNear(w.getBlockPos(), 8));
+        if (w.hasZone() && !w.zone().isEmpty()) {
+            AABB zb = w.zone().bounds(w.getBlockPos().getY() - 4, w.getBlockPos().getY() + 4);
+            if (zb != null) {
+                for (BlockPos p : BlockPos.betweenClosed(
+                        BlockPos.containing(zb.minX, zb.minY, zb.minZ),
+                        BlockPos.containing(zb.maxX, zb.maxY, zb.maxZ))) {
+                    if (settler.level().getBlockEntity(p) instanceof Container && !out.contains(p)) {
+                        out.add(p.immutable());
                     }
                 }
             }
         }
-        out.addAll(storage());
-        return out;
+        chestCache = out;
+        return new ArrayList<>(out);
+    }
+
+    private static int scanKey(WorkSiteBlockEntity w) {
+        return w.getBlockPos().hashCode() * 31 + (w.hasZone() && !w.zone().isEmpty() ? w.zone().contentHash() : 0);
+    }
+
+    /** Wave S1: every beehive / bee nest inside the zone; the block scan is cached, the cached positions are re-checked on every call. */
+    private List<BlockPos> hivesInZone(ServerLevel level, WorkSiteBlockEntity w, AABB zb, Predicate<BlockPos> inZone) {
+        long now = level.getGameTime();
+        int key = scanKey(w);
+        if (now >= nextHiveScan || key != hiveKey) {
+            nextHiveScan = now + Balance.BEEKEEPER_SCAN_TICKS;
+            hiveKey = key;
+            List<BlockPos> found = new ArrayList<>();
+            int minX = (int) Math.floor(zb.minX), maxX = (int) Math.floor(zb.maxX);
+            int minY = Math.max(level.getMinY(), w.getBlockPos().getY() - 6);
+            int maxY = Math.min(level.getMaxY() - 1, w.getBlockPos().getY() + 8);
+            int minZ = (int) Math.floor(zb.minZ), maxZ = (int) Math.floor(zb.maxZ);
+            for (BlockPos p : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+                if (!inZone.test(p)) continue;
+                if (level.getBlockState(p).getBlock() instanceof BeehiveBlock) found.add(p.immutable());
+            }
+            hiveCache = found;
+        }
+        List<BlockPos> live = new ArrayList<>(hiveCache.size());
+        for (BlockPos p : hiveCache) if (level.getBlockState(p).getBlock() instanceof BeehiveBlock) live.add(p);
+        return live;
     }
 
     @Override
@@ -142,23 +191,12 @@ public final class BeekeeperJob extends SiteJob {
             }
         }
 
-        // 2. Scan beehives and bee nests inside the zone
-        List<BlockPos> allHives = new ArrayList<>();
+        // 2. Beehives and bee nests inside the zone (wave S1: cached block scan)
+        ServerLevel level = (ServerLevel) s.level();
+        List<BlockPos> allHives = hivesInZone(level, w, zb, inZone);
         List<BlockPos> fullHives = new ArrayList<>();
-        int minX = (int) Math.floor(zb.minX), maxX = (int) Math.floor(zb.maxX);
-        int minY = Math.max(s.level().getMinY(), w.getBlockPos().getY() - 6);
-        int maxY = Math.min(s.level().getMaxY() - 1, w.getBlockPos().getY() + 8);
-        int minZ = (int) Math.floor(zb.minZ), maxZ = (int) Math.floor(zb.maxZ);
-        for (BlockPos p : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-            if (!inZone.test(p)) continue;
-            BlockState st = s.level().getBlockState(p);
-            if (st.getBlock() instanceof BeehiveBlock) {
-                BlockPos imm = p.immutable();
-                allHives.add(imm);
-                if (st.getValue(BeehiveBlock.HONEY_LEVEL) >= BeehiveBlock.MAX_HONEY_LEVELS) {
-                    fullHives.add(imm);
-                }
-            }
+        for (BlockPos p : allHives) {
+            if (level.getBlockState(p).getValue(BeehiveBlock.HONEY_LEVEL) >= BeehiveBlock.MAX_HONEY_LEVELS) fullHives.add(p);
         }
 
         // 3. Harvest full hives safely (prefer shears if available; gentle gloved harvest otherwise)

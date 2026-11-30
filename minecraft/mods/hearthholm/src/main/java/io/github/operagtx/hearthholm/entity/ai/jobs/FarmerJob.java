@@ -5,6 +5,8 @@ import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
 import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
+import io.github.operagtx.hearthholm.core.Balance;
+import io.github.operagtx.hearthholm.settlement.SeedPolicy;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.Storage;
@@ -30,12 +32,19 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
- * Tills the field around the farm marker, sows, harvests ripe crops, replants,
- * composts seeds above the marker's {@code seed_limit} into bone meal, and fertilizes growing crops.
+ * Tills the field around the farm marker, sows, harvests ripe crops, replants and fertilizes growing crops.
+ * <p>Wave S1 seed budget (per seed type): the farmer keeps a planting reserve ({@link #reserve}, pocket + farm chest) and hands the rest to the warehouse
+ * only while it holds fewer than {@link SeedPolicy#cap} of that item. Beyond that the surplus is composted into bone meal when a composter stands in the field,
+ * else it is left lying where it fell (it despawns) - it is never picked up in the first place.</p>
  */
 public final class FarmerJob extends SiteJob {
     private static final List<Item> SEEDS = List.of(Items.WHEAT_SEEDS, Items.CARROT, Items.POTATO, Items.BEETROOT_SEEDS);
@@ -43,12 +52,20 @@ public final class FarmerJob extends SiteJob {
     private static final List<Item> COMPOSTABLE_SEEDS = List.of(
             Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.PUMPKIN_SEEDS,
             Items.MELON_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD);
-    private static final Set<Item> COMPOSTABLE_SET = Set.copyOf(COMPOSTABLE_SEEDS);
     private static final int COMPOST_BATCH_TRIGGER = 16;
     private static final int COMPOST_BONE_MEAL_CAP = 16;
+    /** Wave S1: with a composter in the field the farmer still picks up this many seeds above his limit (they are composted next). */
+    private static final int COMPOST_PICKUP_BUFFER = 48;
+    /** Wave S1: every item the warehouse cap applies to (seeds + carrots + potatoes). */
+    private static final List<Item> CAPPED = List.of(Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.PUMPKIN_SEEDS, Items.MELON_SEEDS,
+            Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD, Items.CARROT, Items.POTATO);
+    private static final int CACHE_TTL = 40;
 
     private enum Action { HARVEST, PLANT, TILL }
     private long nextSeedFetch;
+    private long nextFertilize;
+    private final Map<Item, Integer> roomCache = new HashMap<>(), chestCache = new HashMap<>();
+    private long cacheUntil;
 
     private List<BlockPos> grounds = List.of();
     private long nextGroundScan;
@@ -68,12 +85,81 @@ public final class FarmerJob extends SiteJob {
     @Override
     public int shiftEndKeep(SettlerEntity s, ItemStack st, int alreadyKept) {
         if (st.is(Items.BONE_MEAL)) return Math.max(0, 64 - alreadyKept);
-        WorkSiteBlockEntity w = site();
-        int limit = w != null ? w.option("seed_limit") : 32;
-        if (COMPOSTABLE_SET.contains(st.getItem())) {
-            return Math.max(0, limit - alreadyKept);
+        Item item = st.getItem();
+        if (!SeedPolicy.isCapped(item) || !(settler.level() instanceof ServerLevel level)) return 0;
+        // wave S1: the reserve stays in the pockets; of the rest only what still fits under the warehouse cap is handed in (the remainder is shed next morning)
+        int pockets = settler.count(x -> x.is(item));
+        int target = Math.max(reserve(site()), pockets - room(level, item));
+        return Math.max(0, target - alreadyKept);
+    }
+
+    /** Wave S1: the planting reserve per seed type (pocket + farm chest): the marker's option once the owner changed it, else {@link Balance#FARMER_SEED_RESERVE}. */
+    public static int reserve(@Nullable WorkSiteBlockEntity w) {
+        return w != null && w.hasOption("seed_limit") ? w.option("seed_limit") : Balance.FARMER_SEED_RESERVE;
+    }
+
+    private void refreshCaches(ServerLevel level) {
+        long now = level.getGameTime();
+        if (now >= cacheUntil) {
+            roomCache.clear();
+            chestCache.clear();
+            cacheUntil = now + CACHE_TTL;
         }
-        return 0;
+    }
+
+    /** Wave S1: how many more of {@code item} the warehouse accepts (cached for 40 ticks). */
+    private int room(ServerLevel level, Item item) {
+        refreshCaches(level);
+        Settlement st = settler.settlement();
+        if (st == null) return 0;
+        return roomCache.computeIfAbsent(item, i -> SeedPolicy.room(level, st, i));
+    }
+
+    /** Wave S1: how many of {@code item} lie in the chests by the marker and the composter (cached for 40 ticks). */
+    private int chestHeld(ServerLevel level, WorkSiteBlockEntity w, Item item) {
+        refreshCaches(level);
+        return chestCache.computeIfAbsent(item, i -> {
+            int n = 0;
+            for (BlockPos cp : farmChests(w.getBlockPos(), findComposter(level, w))) {
+                if (level.getBlockEntity(cp) instanceof Container c) n += Storage.count(List.of(c), st -> st.is(i));
+            }
+            return n;
+        });
+    }
+
+    /** Wave S1: most of {@code item} the farmer may hold in pockets + farm chests: the reserve plus what the warehouse can still take. */
+    private int limit(ServerLevel level, WorkSiteBlockEntity w, Item item) {
+        return reserve(w) + Math.min(room(level, item), 100_000);
+    }
+
+    /** Wave S1: of a harvested stack the farmer picks up only what fits his limit (plus the compost buffer for seeds when a composter stands by). */
+    private int pickupAllowance(ServerLevel level, WorkSiteBlockEntity w, Item item, int count) {
+        if (!SeedPolicy.isCapped(item)) return count;
+        int held = settler.count(st -> st.is(item)) + chestHeld(level, w, item);
+        int allow = limit(level, w, item) - held;
+        if (SeedPolicy.isSeed(item) && findComposter(level, w) != null) allow += COMPOST_PICKUP_BUFFER;
+        return Math.max(0, Math.min(count, allow));
+    }
+
+    /**
+     * Wave S1: pockets must not carry more than the farmer's limit (reserve + warehouse room, with a composter the buffer twice over): the rest is
+     * put down where he stands and despawns. {@code strict} (before a deposit trip) drops everything above the limit so the cap can never be exceeded.
+     */
+    private void shedSurplus(ServerLevel level, WorkSiteBlockEntity w, boolean strict) {
+        int rv = reserve(w);
+        boolean composter = findComposter(level, w) != null;
+        for (Item item : CAPPED) {
+            int pockets = settler.count(st -> st.is(item));
+            if (pockets <= rv) continue;
+            int allowed = limit(level, w, item) + (!strict && composter && SeedPolicy.isSeed(item) ? 2 * COMPOST_PICKUP_BUFFER : 0);
+            int drop = Math.min(pockets, pockets + chestHeld(level, w, item) - allowed);
+            while (drop > 0) {
+                ItemStack out = settler.takeFirst(st -> st.is(item), drop);
+                if (out.isEmpty()) break;
+                drop -= out.getCount();
+                Block.popResource(level, settler.blockPosition(), out);
+            }
+        }
     }
 
     @Override
@@ -84,11 +170,11 @@ public final class FarmerJob extends SiteJob {
         if (tool != null) return tool;
 
         ServerLevel level = (ServerLevel) s.level();
-        int seedLimit = w.option("seed_limit");
         BlockPos center = w.getBlockPos();
         BlockPos composter = findComposter(level, w);
+        shedSurplus(level, w, false);
         int boneMealInPockets = s.count(st -> st.is(Items.BONE_MEAL));
-        int totalExcess = composter != null ? totalExcessSeeds(level, center, composter, seedLimit) : 0;
+        int totalExcess = composter != null ? totalExcessSeeds(level, w, composter) : 0;
 
         // 1. Top priority: batched composting & harvesting ready Bone Meal so fast crops never starve composting
         if (composter != null) {
@@ -102,16 +188,16 @@ public final class FarmerJob extends SiteJob {
                 if (boneMealInPockets >= COMPOST_BONE_MEAL_CAP || totalExcess <= 0) {
                     compostingBatch = false;
                 } else if (totalExcess >= COMPOST_BATCH_TRIGGER
-                        || (pocketsFull() && excessCompostSeed(s, seedLimit) != null)) {
+                        || (pocketsFull() && excessCompostSeed(level, w) != null)) {
                     compostingBatch = true;
                 }
                 if (compostingBatch && cLvl <= 7) {
-                    if (excessCompostSeed(s, seedLimit) != null) {
+                    if (excessCompostSeed(level, w) != null) {
                         s.setStatus("composting");
                         return new CompostTask(composter, w);
                     }
                     if (!pocketsFull()) {
-                        Task pull = pullExcessSeedsFromChests(level, center, composter, seedLimit);
+                        Task pull = pullExcessSeedsFromChests(level, w, composter);
                         if (pull != null) return pull;
                     }
                     compostingBatch = false;
@@ -122,17 +208,30 @@ public final class FarmerJob extends SiteJob {
         }
 
         // 2. Fertilize growing crops using obtained bone meal via vanilla BoneMealItem.growCrop
-        if (boneMealInPockets > 0) {
+        if (boneMealInPockets > 0 && level.getGameTime() >= nextFertilize) {
             BlockPos immature = findImmatureCrop(level, w);
             if (immature != null) {
+                nextFertilize = level.getGameTime() + Balance.FARMER_BONEMEAL_INTERVAL_TICKS;   // wave S1: bone meal sparingly
                 s.setStatus("fertilizing");
                 return new FertilizeTask(immature);
             }
         }
 
         if (pocketsFull()) {
-            int[] kept = {0};
-            Task dep = depositTrip(st -> st.is(Items.BONE_MEAL) || (SEED_SET.contains(st.getItem()) && kept[0]++ < 2));
+            // wave S1: hand in everything above the reserve, but never more than the warehouse still takes
+            shedSurplus(level, w, true);
+            cacheUntil = 0;
+            Set<ItemStack> keep = Collections.newSetFromMap(new IdentityHashMap<>());
+            Map<Item, Integer> kept = new HashMap<>();
+            int rv = reserve(w);
+            for (ItemStack st : s.inventory().getItems()) {
+                if (st.isEmpty()) continue;
+                if (st.is(Items.BONE_MEAL)) { keep.add(st); continue; }
+                if (!SeedPolicy.isCapped(st.getItem()) || kept.getOrDefault(st.getItem(), 0) >= rv) continue;
+                kept.merge(st.getItem(), st.getCount(), Integer::sum);
+                keep.add(st);
+            }
+            Task dep = depositTrip(keep::contains);
             return dep == null ? new Wait(200) : dep;
         }
 
@@ -167,11 +266,11 @@ public final class FarmerJob extends SiteJob {
             BlockState cs = level.getBlockState(composter);
             if (cs.is(Blocks.COMPOSTER) && cs.getValue(ComposterBlock.LEVEL) <= 7) {
                 compostingBatch = true;
-                if (excessCompostSeed(s, seedLimit) != null) {
+                if (excessCompostSeed(level, w) != null) {
                     s.setStatus("composting");
                     return new CompostTask(composter, w);
                 }
-                Task pull = pullExcessSeedsFromChests(level, center, composter, seedLimit);
+                Task pull = pullExcessSeedsFromChests(level, w, composter);
                 if (pull != null) return pull;
             }
         }
@@ -188,26 +287,17 @@ public final class FarmerJob extends SiteJob {
         return List.copyOf(set);
     }
 
-    private int totalExcessSeeds(ServerLevel level, BlockPos marker, @Nullable BlockPos composter, int seedLimit) {
-        List<BlockPos> nearChests = farmChests(marker, composter);
+    private int totalExcessSeeds(ServerLevel level, WorkSiteBlockEntity w, @Nullable BlockPos composter) {
         int total = 0;
         for (Item item : COMPOSTABLE_SEEDS) {
-            int inPockets = settler.count(st -> st.is(item));
-            int inChests = 0;
-            for (BlockPos cp : nearChests) {
-                if (level.getBlockEntity(cp) instanceof Container c) {
-                    inChests += Storage.count(List.of(c), st -> st.is(item));
-                }
-            }
-            if (inPockets + inChests > seedLimit) {
-                total += (inPockets + inChests - seedLimit);
-            }
+            int over = settler.count(st -> st.is(item)) + chestHeld(level, w, item) - limit(level, w, item);
+            if (over > 0) total += over;
         }
         return total;
     }
 
-    private @Nullable Task pullExcessSeedsFromChests(ServerLevel level, BlockPos marker, @Nullable BlockPos composter, int seedLimit) {
-        List<BlockPos> nearChests = farmChests(marker, composter);
+    private @Nullable Task pullExcessSeedsFromChests(ServerLevel level, WorkSiteBlockEntity w, @Nullable BlockPos composter) {
+        List<BlockPos> nearChests = farmChests(w.getBlockPos(), composter);
         if (nearChests.isEmpty()) return null;
         for (Item item : COMPOSTABLE_SEEDS) {
             int inPockets = settler.count(st -> st.is(item));
@@ -221,7 +311,7 @@ public final class FarmerJob extends SiteJob {
                     if (chosenChest == null) chosenChest = cp;
                 }
             }
-            int excess = inPockets + inChests - seedLimit;
+            int excess = inPockets + inChests - limit(level, w, item);
             if (excess > 0 && chosenChest != null) {
                 int toTake = Math.min(64, Math.min(inChests, excess));
                 settler.setStatus("composting");
@@ -231,9 +321,10 @@ public final class FarmerJob extends SiteJob {
         return null;
     }
 
-    private static @Nullable Item excessCompostSeed(SettlerEntity s, int seedLimit) {
+    /** A seed type of which the pockets hold more than the farmer's limit (the surplus to compost), or null. */
+    private @Nullable Item excessCompostSeed(ServerLevel level, WorkSiteBlockEntity w) {
         for (Item item : COMPOSTABLE_SEEDS) {
-            if (s.count(st -> st.is(item)) > seedLimit) return item;
+            if (settler.count(st -> st.is(item)) > limit(level, w, item)) return item;
         }
         return null;
     }
@@ -392,7 +483,7 @@ public final class FarmerJob extends SiteJob {
                 }
                 s.gainXp(1);
                 if (s.count(x -> x.is(Items.BONE_MEAL)) < COMPOST_BONE_MEAL_CAP
-                        && excessCompostSeed(s, workSite.option("seed_limit")) != null) {
+                        && excessCompostSeed(level, workSite) != null) {
                     waitReadyTicks = 0;
                     actionCooldown = 3;
                     return Status.RUNNING;
@@ -406,8 +497,7 @@ public final class FarmerJob extends SiteJob {
             if (--actionCooldown > 0) return Status.RUNNING;
             actionCooldown = 3;
 
-            int limit = workSite.option("seed_limit");
-            Item seed = excessCompostSeed(s, limit);
+            Item seed = excessCompostSeed(level, workSite);
             if (seed == null) return Status.DONE;
 
             ItemStack one = s.takeFirst(st -> st.is(seed), 1);
@@ -496,9 +586,14 @@ public final class FarmerJob extends SiteJob {
                     List<ItemStack> drops = Block.getDrops(crop, level, above, null, s, s.getMainHandItem());
                     Item replantItem = crop.getBlock().asItem();
                     boolean replanted = false;
+                    WorkSiteBlockEntity site = site();
                     for (ItemStack d : drops) {
                         if (!replanted && d.is(replantItem)) { d.shrink(1); replanted = true; }
-                        s.store(d);
+                        if (d.isEmpty()) continue;
+                        // wave S1: seeds / roots beyond the farmer's limit are not picked up: they stay lying where they fell
+                        int take = site == null ? d.getCount() : pickupAllowance(level, site, d.getItem(), d.getCount());
+                        if (take > 0) s.store(d.split(take));
+                        if (!d.isEmpty()) Block.popResource(level, above, d);
                     }
                     if (!replanted) replanted = s.takeItem(replantItem, 1);
                     level.destroyBlock(above, false, s);

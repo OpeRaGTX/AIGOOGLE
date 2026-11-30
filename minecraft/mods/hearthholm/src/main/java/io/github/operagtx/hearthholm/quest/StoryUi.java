@@ -93,9 +93,16 @@ public final class StoryUi {
             case CH1 -> { s.addRenown(Balance.STORY_RENOWN_CH1); giveMarks(level, s, Balance.STORY_MARKS_CH1); }
             case CH2 -> {
                 s.addRenown(Balance.STORY_RENOWN_CH2);
-                net.minecraft.resources.Identifier tower = io.github.operagtx.hearthholm.Hearthholm.id("watchtower");
-                if (!BlueprintLibrary.isUnlocked(tower, s.tier().index(), s.civic.unlocked)) s.civic.unlocked.add("watchtower");   // the plan scroll
-                else giveMarks(level, s, Balance.STORY_MARKS_CH2);
+                // wave S1: a real plan if one is still locked (the cheapest rare plan first - the manor stays for the finale - then the watchtower), else marks
+                String plan = null;
+                for (String id : ExpeditionRewards.RARE_BLUEPRINT_IDS) {
+                    if (!BlueprintLibrary.isUnlocked(io.github.operagtx.hearthholm.Hearthholm.id(id), s.tier().index(), s.civic.unlocked)) { plan = id; break; }
+                }
+                if (plan == null && !BlueprintLibrary.isUnlocked(io.github.operagtx.hearthholm.Hearthholm.id("watchtower"), s.tier().index(), s.civic.unlocked)) plan = "watchtower";
+                if (plan != null) {
+                    s.civic.unlocked.add(plan);   // the plan scroll
+                    SettlementService.notify(level, s, Component.translatable("message.hearthholm.expedition_blueprint", Component.translatable("blueprint.hearthholm." + plan)).withStyle(ChatFormatting.GOLD));
+                } else giveMarks(level, s, Balance.STORY_MARKS_CH2);
             }
             case CH3 -> s.addRenown(Balance.STORY_RENOWN_CH3);
             case CH4 -> finale(level, s, actor);

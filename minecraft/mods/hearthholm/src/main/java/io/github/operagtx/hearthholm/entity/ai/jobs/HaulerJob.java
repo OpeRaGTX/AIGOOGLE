@@ -8,6 +8,7 @@ import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
+import io.github.operagtx.hearthholm.settlement.SeedPolicy;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.Storage;
@@ -152,7 +153,7 @@ public final class HaulerJob extends BaseJob {
             }
             for (BlockPos p : chestsNear(rec.pos())) {
                 if (warehouse.contains(p) || !(level.getBlockEntity(p) instanceof Container c)) continue;
-                Map<Item, Integer> spare = spare(c, rec.type(), blueprint);
+                Map<Item, Integer> spare = spare(c, rec.type(), blueprint, level, st, w);
                 if (spare.isEmpty()) continue;
                 settler.setStatus("hauling", w.type().label());
                 return new ContainerTrip(p, (who, box) -> {
@@ -273,7 +274,8 @@ public final class HaulerJob extends BaseJob {
     }
 
     /** How many of each item may be taken from a work-site chest. */
-    private static Map<Item, Integer> spare(Container c, net.minecraft.resources.Identifier siteType, Set<Item> blueprint) {
+    private static Map<Item, Integer> spare(Container c, net.minecraft.resources.Identifier siteType, Set<Item> blueprint,
+                                            ServerLevel level, Settlement st, WorkSiteBlockEntity site) {
         Map<Item, Integer> have = new HashMap<>();
         Set<Item> tools = new HashSet<>();
         for (int i = 0; i < c.getContainerSize(); i++) {
@@ -289,11 +291,11 @@ public final class HaulerJob extends BaseJob {
             if (tools.contains(it) || blueprint.contains(it)) continue;
             int keep = 0;
             if (it == Items.TORCH || it == Items.LADDER) keep = Integer.MAX_VALUE;
-            else if (siteType.equals(WorkSiteTypes.FARM_ID) && (it == Items.WHEAT_SEEDS || it == Items.BEETROOT_SEEDS
-                    || it == Items.CARROT || it == Items.POTATO)) keep = 32;
+            else if (siteType.equals(WorkSiteTypes.FARM_ID) && SeedPolicy.isCapped(it)) keep = FarmerJob.reserve(site);   // wave S1: the farmer's planting reserve stays in his chest
             else if (siteType.equals(WorkSiteTypes.HERD_ID) && HerderJob.isAnyFeed(it.getDefaultInstance())) keep = 32;
             else if (siteType.equals(WorkSiteTypes.FOREST_ID) && it.getDefaultInstance().is(ItemTags.SAPLINGS)) keep = 16;
             int n = e.getValue() - keep;
+            if (siteType.equals(WorkSiteTypes.FARM_ID) && SeedPolicy.isCapped(it)) n = Math.min(n, SeedPolicy.room(level, st, it));   // wave S1: nothing above the warehouse cap is hauled
             if (n > 0) out.put(it, n);
         }
         return out;

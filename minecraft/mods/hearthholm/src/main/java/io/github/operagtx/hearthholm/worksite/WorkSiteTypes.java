@@ -72,7 +72,7 @@ public final class WorkSiteTypes {
                 SiteOption.range("radius", 2, 8, 1, 4),
                 SiteOption.choice("crop", 0, "auto", "wheat", "carrot", "potato", "beetroot"),
                 SiteOption.toggle("till", true),
-                SiteOption.range("seed_limit", 0, 128, 8, 32)), 0xD8C25A, be -> zoneOr(be, 1, 3, around(be.getBlockPos(), be.option("radius"), 1, 2))));
+                SiteOption.range("seed_limit", 0, 128, 8, 64)), 0xD8C25A, be -> zoneOr(be, 1, 3, around(be.getBlockPos(), be.option("radius"), 1, 2))));
         io.github.operagtx.hearthholm.zone.WorkZone.register(FARM_ID, io.github.operagtx.hearthholm.zone.WorkZone.Spec.FARMER);   // wave L2: 30 x 30
         REGISTRY.register(FISHING_ID, new WorkSiteType(FISHING_ID, Hearthholm.id("fisher"), List.of(
                 SiteOption.toggle("keep_junk", false)), 0x4FA3C7, be -> zoneOr(be, 3, 2, around(be.getBlockPos(), 4, 2, 2))));
