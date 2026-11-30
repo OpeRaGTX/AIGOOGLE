@@ -333,3 +333,4 @@ via SendMessage (or start a new agent pointing at `git log`).
 - G0 (Claude): шахтёр копает до мировой Y (`bottom_y`, `MinePlanner.depth`), старые шахты конвертируются из `depth`; HH_FAST_N3 fails=0.
 - G1 (Gemini): осколочное снаряжение (`steel_rod`, 5 инструментов, 4 предмета брони, пакет `item/shard`, `ShardArmorMixin`, выбор лучшего инструмента и осколочной брони/меча жителями); HH_FAST_G1 fails=0.
 - План G: G1 осколочное снаряжение (код — Gemini, графика готова: `tools/gen_g1_tex.py`), G2 пепельные форты, G3 соседние поселения (код — Gemini после `G2_assets.md`/`G3_assets.md` от Claude), G4 великие постройки — целиком Claude. Спеки: `docs/design/G1_spec.md`, `G2_spec.md`, `G3_spec.md`; задание Gemini: `docs/gemini/GUIDE_G1.md` + `PROMPT_G1.md`.
+- G1.3 (Claude): кирка 3×3 без приседа (в приседе 1 блок); боевые жители получают все способности осколочного снаряжения (рывок, лечение, броня); G1 и N3 fails=0.

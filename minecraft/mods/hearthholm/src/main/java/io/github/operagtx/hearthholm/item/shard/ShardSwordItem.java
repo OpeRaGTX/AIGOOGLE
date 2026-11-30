@@ -38,8 +38,8 @@ public class ShardSwordItem extends ShardGearItem {
     @Override
     public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         super.postHurtEnemy(stack, target, attacker);
-        if (attacker instanceof ServerPlayer sp && ShardGear.isAshborn(target)) {
-            ShardToolAbilities.trySwordHeal(sp);
+        if (!attacker.level().isClientSide() && ShardGear.isAshborn(target)) {
+            ShardToolAbilities.trySwordHeal(attacker);   // G1.3: settlers heal too
         }
     }
 
@@ -49,22 +49,26 @@ public class ShardSwordItem extends ShardGearItem {
         if (player.getCooldowns().isOnCooldown(stack)) {
             return InteractionResult.PASS;
         }
-        Vec3 look = player.getLookAngle();
-        Vec3 horiz = new Vec3(look.x, 0.0, look.z);
+        dash(player, player.getLookAngle());
+        player.getCooldowns().addCooldown(stack, Balance.SHARD_SWORD_DASH_COOLDOWN_TICKS);
+        return InteractionResult.SUCCESS;
+    }
+
+    /** The forward dash along {@code dir} (horizontal part), for the player and for combat settlers (G1.3). */
+    public static void dash(LivingEntity e, Vec3 dir) {
+        Vec3 horiz = new Vec3(dir.x, 0.0, dir.z);
         if (horiz.lengthSqr() < 1.0e-4) {
-            horiz = Vec3.directionFromRotation(0.0f, player.getYRot());
+            horiz = Vec3.directionFromRotation(0.0f, e.getYRot());
         }
         horiz = horiz.normalize();
         double impulse = Balance.SHARD_SWORD_DASH_IMPULSE_X100 / 100.0;
-        player.setDeltaMovement(horiz.x * impulse, Math.max(0.28, player.getDeltaMovement().y + 0.25), horiz.z * impulse);
-        player.syncVelocity = true;
-        player.needsSync = true;
-        player.fallDistance = 0.0f;
-        player.getCooldowns().addCooldown(stack, Balance.SHARD_SWORD_DASH_COOLDOWN_TICKS);
-        if (level instanceof ServerLevel sl) {
-            sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getY() + 0.9, player.getZ(), 12, 0.35, 0.3, 0.35, 0.05);
-            sl.playSound(null, player.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.8f, 1.15f);
+        e.setDeltaMovement(horiz.x * impulse, Math.max(0.28, e.getDeltaMovement().y + 0.25), horiz.z * impulse);
+        e.needsSync = true;
+        e.syncVelocity = true;
+        e.fallDistance = 0.0f;
+        if (e.level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, e.getX(), e.getY() + 0.9, e.getZ(), 12, 0.35, 0.3, 0.35, 0.05);
+            sl.playSound(null, e.blockPosition(), SoundEvents.WIND_CHARGE_BURST.value(), SoundSource.PLAYERS, 0.8f, 1.15f);
         }
-        return InteractionResult.SUCCESS;
     }
 }

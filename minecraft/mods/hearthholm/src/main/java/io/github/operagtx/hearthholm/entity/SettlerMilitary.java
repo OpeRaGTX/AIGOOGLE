@@ -120,6 +120,7 @@ final class SettlerMilitary {
     /** Once a second: slow natural healing (fast in a barracks), salves, the knight's taunt, "comrades" mood. */
     static void tick(SettlerEntity s, ServerLevel sl) {
         long now = sl.getGameTime();
+        io.github.operagtx.hearthholm.item.shard.ShardSettlerAbilities.tick(s, sl);   // G1.3: shard armour buffs and the sword dash
         // wave L1: a cavalryman gets off his horse when the shift is over (unless on raid alarm or in a war-horn party), when he retreats, sleeps, or is no cavalryman any more
         Settlement stNow = s.settlement();
         boolean emergency = s.inParty() || (stNow != null && (stNow.alarm || stNow.rift.open()));

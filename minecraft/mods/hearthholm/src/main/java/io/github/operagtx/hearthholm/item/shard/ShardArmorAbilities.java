@@ -79,7 +79,7 @@ public final class ShardArmorAbilities {
         }
     }
 
-    public static void tickArmorBuffs(ServerPlayer sp) {
+    public static void tickArmorBuffs(LivingEntity sp) {   // players every tick, combat settlers once a second (G1.3)
         if (!sp.isAlive() || !(sp.level() instanceof ServerLevel sl)) return;
 
         // Helmet: Night Vision underground (Y < 50 and sky light == 0)

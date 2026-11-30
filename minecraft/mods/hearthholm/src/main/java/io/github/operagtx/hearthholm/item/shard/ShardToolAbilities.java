@@ -73,7 +73,8 @@ public final class ShardToolAbilities {
         SWORD_HEAL_COOLDOWN.clear();
     }
 
-    public static void trySwordHeal(ServerPlayer player) {
+    /** Players and combat settlers alike (G1.3). */
+    public static void trySwordHeal(net.minecraft.world.entity.LivingEntity player) {
         long now = player.level().getGameTime();
         if (SWORD_HEAL_COOLDOWN.getOrDefault(player.getUUID(), 0L) > now) return;
         SWORD_HEAL_COOLDOWN.put(player.getUUID(), now + Balance.SHARD_SWORD_HEAL_COOLDOWN_TICKS);
@@ -149,7 +150,7 @@ public final class ShardToolAbilities {
         if (tool.isEmpty()) return;
 
         if (tool.is(ModItems.SHARD_PICKAXE)) {
-            if (sp.isShiftKeyDown()) {
+            if (!sp.isShiftKeyDown()) {   // G1.3 (owner): 3x3 by default, a single block while sneaking
                 break3x3(sl, sp, pos, state, tool, true);
             }
             if (ShardGear.isStone(state)) {

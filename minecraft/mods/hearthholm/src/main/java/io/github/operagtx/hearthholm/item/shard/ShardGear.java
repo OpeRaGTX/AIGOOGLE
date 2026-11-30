@@ -59,6 +59,14 @@ public final class ShardGear {
             SHARD_ASSET
     );
 
+    /** Whether any shard armour piece is worn (cheap pre-check for the once-a-second settler tick). */
+    public static boolean wearsAny(LivingEntity e) {
+        return e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(io.github.operagtx.hearthholm.registry.ModItems.SHARD_HELMET)
+                || e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(io.github.operagtx.hearthholm.registry.ModItems.SHARD_CHESTPLATE)
+                || e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.LEGS).is(io.github.operagtx.hearthholm.registry.ModItems.SHARD_LEGGINGS)
+                || e.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET).is(io.github.operagtx.hearthholm.registry.ModItems.SHARD_BOOTS);
+    }
+
     public static boolean hasFullSet(LivingEntity entity) {
         return entity.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.SHARD_HELMET)
                 && entity.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.SHARD_CHESTPLATE)

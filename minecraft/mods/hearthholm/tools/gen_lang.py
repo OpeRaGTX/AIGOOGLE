@@ -1790,7 +1790,7 @@ T.update({
 T.update({
  "item.hearthholm.steel_rod": ("Steel Rod", "Стальной стержень"),
  "item.hearthholm.shard_pickaxe": ("Shard Pickaxe", "Осколочная кирка"),
- "item.hearthholm.shard_pickaxe.desc": ("Rift Drill 3x3 while sneaking; Ore Sense in stone", "Разломный бур 3×3 в приседе; рудное чутьё в камне"),
+ "item.hearthholm.shard_pickaxe.desc": ("Rift Drill: 3x3 (sneak for one block); Ore Sense in stone", "Разломный бур: копает 3×3 (в приседе — один блок); рудное чутьё в камне"),
  "item.hearthholm.shard_axe": ("Shard Axe", "Осколочный топор"),
  "item.hearthholm.shard_axe.desc": ("Fells whole natural trees up to 64 logs", "Лесоповал: валит целое дерево до 64 брёвен"),
  "item.hearthholm.shard_shovel": ("Shard Shovel", "Осколочная лопата"),
@@ -1798,7 +1798,7 @@ T.update({
  "item.hearthholm.shard_hoe": ("Shard Hoe", "Осколочная мотыга"),
  "item.hearthholm.shard_hoe.desc": ("3x3 tilling; left-click harvests and replants mature crops", "Пашет 3×3; ЛКМ собирает и пересевает зрелый урожай"),
  "item.hearthholm.shard_sword": ("Shard Sword", "Осколочный меч"),
- "item.hearthholm.shard_sword.desc": ("+50% damage & heal vs Ashborn; right-click forward dash", "+50% урона и лечение по пепельным; ПКМ — рывок вперёд"),
+ "item.hearthholm.shard_sword.desc": ("+50% damage & heal vs Ashborn; right-click forward dash (guards dash at foes too)", "+50% урона и лечение по пепельным; ПКМ — рывок вперёд (стража тоже делает рывок к врагу)"),
  "item.hearthholm.shard_helmet": ("Shard Helmet", "Осколочный шлем"),
  "item.hearthholm.shard_helmet.desc": ("Night vision underground; full set grants Ash Resilience", "Ночное зрение под землёй; полный комплект: Пепельная стойкость"),
  "item.hearthholm.shard_chestplate": ("Shard Chestplate", "Осколочный нагрудник"),

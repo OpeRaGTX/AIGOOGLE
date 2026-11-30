@@ -1,5 +1,7 @@
 package io.github.operagtx.hearthholm.test;
 
+import io.github.operagtx.hearthholm.item.shard.ShardSwordItem;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -350,7 +352,7 @@ final class WaveG1Test {
             ItemStack pick = new ItemStack(ModItems.SHARD_PICKAXE);
             p.setItemInHand(InteractionHand.MAIN_HAND, pick);
             tp(p, sl, wallOrigin.getX() + 0.5, wallOrigin.getY(), wallOrigin.getZ() - 2.2, 0f, 0f);
-            p.setShiftKeyDown(true);
+            p.setShiftKeyDown(false);   // G1.3: the drill digs 3x3 standing, one block while sneaking
 
             BlockPos center = wallOrigin.offset(0, 1, 0);
             AttackBlockCallback.EVENT.invoker().interact(p, sl, InteractionHand.MAIN_HAND, center, Direction.NORTH);
@@ -363,22 +365,22 @@ final class WaveG1Test {
                     if (sl.getBlockState(bp).isAir()) brokenStone++;
                 }
             }
-            check(brokenStone == 7, "pickaxe 3x3 while sneaking broke 7 stone blocks (got " + brokenStone + ")");
+            check(brokenStone == 7, "pickaxe 3x3 while standing broke 7 stone blocks (got " + brokenStone + ")");
             check(sl.getBlockState(chestPos).is(Blocks.CHEST), "pickaxe 3x3 kept chest untouched");
             check(sl.getBlockEntity(chestPos) instanceof Container c && c.getItem(0).is(Items.APPLE), "chest contents preserved");
             check(sl.getBlockState(palisadePos).is(ModBlocks.PALISADE), "pickaxe 3x3 kept settlement palisade untouched");
             check(p.getMainHandItem().getDamageValue() == 7,
                     "pickaxe took 7 durability (got " + p.getMainHandItem().getDamageValue() + ")");
 
-            // Standing (not sneaking) breaks only 1 block
-            p.setShiftKeyDown(false);
+            // Sneaking breaks only 1 block
+            p.setShiftKeyDown(true);
             BlockPos single = wallOrigin.offset(0, 1, 1);
             int beforeDmg = p.getMainHandItem().getDamageValue();
             AttackBlockCallback.EVENT.invoker().interact(p, sl, InteractionHand.MAIN_HAND, single, Direction.NORTH);
             p.gameMode.destroyBlock(single);
-            check(sl.getBlockState(single).isAir(), "standing pickaxe broke single center block");
-            check(sl.getBlockState(wallOrigin.offset(1, 1, 1)).is(Blocks.DEEPSLATE), "standing pickaxe did NOT break 3x3 neighbor");
-            check(p.getMainHandItem().getDamageValue() == beforeDmg + 1, "standing pickaxe took 1 durability");
+            check(sl.getBlockState(single).isAir(), "sneaking pickaxe broke single center block");
+            check(sl.getBlockState(wallOrigin.offset(1, 1, 1)).is(Blocks.DEEPSLATE), "sneaking pickaxe did NOT break 3x3 neighbor");
+            check(p.getMainHandItem().getDamageValue() == beforeDmg + 1, "sneaking pickaxe took 1 durability");
 
             // Ore sense: mine stone until 10% roll triggers (up to 120 breaks)
             BlockPos senseStone = wallOrigin.offset(0, 0, 2);
@@ -910,6 +912,29 @@ final class WaveG1Test {
                 check(guard.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.SHARD_CHESTPLATE), "guard picked shard_chestplate");
                 check(guard.getItemBySlot(EquipmentSlot.LEGS).is(ModItems.SHARD_LEGGINGS), "guard picked shard_leggings");
                 check(guard.getItemBySlot(EquipmentSlot.FEET).is(ModItems.SHARD_BOOTS), "guard picked shard_boots");
+                // G1.3: combat settlers get the player's abilities too (full-set fire resistance, sword heal, dash)
+                ServerLevel gl = server.overworld();
+                io.github.operagtx.hearthholm.item.shard.ShardSettlerAbilities.tick(guard, gl);
+                check(guard.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE), "guard in full shard set has fire resistance");
+                AshRaiderEntity foe = ModEntities.ASH_RAIDER.create(gl, EntitySpawnReason.COMMAND);
+                for (int dx = 1; dx <= 7; dx++)   // a clear lane so the guard can see the foe
+                    for (int dy = 0; dy <= 1; dy++)
+                        gl.setBlock(guard.blockPosition().offset(dx, dy, 0), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                foe.snapTo(guard.getX() + 6.0, guard.getY(), guard.getZ(), 0f, 0f);
+                foe.setNoAi(true);
+                gl.addFreshEntity(foe);
+                guard.setHealth(guard.getMaxHealth() - 6f);
+                float hpBefore = guard.getHealth();
+                ((ShardSwordItem) ModItems.SHARD_SWORD).postHurtEnemy(guard.getMainHandItem(), foe, guard);
+                check(guard.getHealth() > hpBefore, "guard healed by shard sword hit on an Ashborn (" + hpBefore + " -> " + guard.getHealth() + ")");
+                guard.setTarget(foe);
+                guard.setOnGround(true);
+                io.github.operagtx.hearthholm.item.shard.ShardSettlerAbilities.tick(guard, gl);
+                check(io.github.operagtx.hearthholm.item.shard.ShardSettlerAbilities.isDashOnCooldown(guard)
+                        && guard.getDeltaMovement().horizontalDistance() > 0.8, "guard dashed at an Ashborn 6 blocks away (v=" + guard.getDeltaMovement() + " target=" + guard.getTarget()
+                        + " d=" + guard.distanceTo(foe) + " sight=" + guard.hasLineOfSight(foe) + " ground=" + guard.onGround()
+                        + " ride=" + guard.isPassenger() + " sleep=" + guard.isSleeping() + ")");
+                foe.discard();
                 town(server).removeResident(guard.getUUID());
                 guard.discard();
             }

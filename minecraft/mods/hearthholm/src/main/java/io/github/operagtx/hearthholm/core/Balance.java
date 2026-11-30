@@ -319,6 +319,8 @@ public final class Balance {
     public static int SHARD_SWORD_HEAL_AMOUNT = 2;
     public static int SHARD_SWORD_HEAL_COOLDOWN_TICKS = 20;
     public static int SHARD_SWORD_DASH_COOLDOWN_TICKS = 400;
+    /** G1.3: a settler with a shard sword dashes at its target between these distances (blocks x10). */
+    public static int SHARD_SETTLER_DASH_MIN_X10 = 35, SHARD_SETTLER_DASH_MAX_X10 = 90;
     public static int SHARD_SWORD_DASH_IMPULSE_X100 = 165;
     public static int SHARD_HELMET_NV_MAX_Y = 50;
     public static int SHARD_HELMET_NV_DURATION_TICKS = 220;
