@@ -1,25 +1,43 @@
 # G3 — Neighbour villages: trade, alliance, resident exchange, calls for help (spec by the orchestrator)
 
-Goal: the world has other people. 2–3 NPC villages near the player's first settlement trade with it, ask for help
+Goal: the world has other people. NPC villages scattered sparsely over the world trade with it, ask for help
 against the Ashborn and remember what you did. **Layouts, banners and the elder's outfit are designed by Claude**
-(delivered as `docs/design/G3_assets.md` before G3 starts). Gemini writes the code.
+(delivered: `docs/design/G3_assets.md`). Gemini writes the code.
 
-## Villages
-- When the player's first settlement reaches tier 1, the game picks 2–3 neighbour sites 350–900 blocks away. It uses
-  the G2 placement machinery: footprint checks, building when loaded, never near player builds.
+## Villages (many across the world, sparse — owner's wish)
+- **Not 2–3 fixed neighbours**: villages appear all over the overworld like the G2 forts, through the same
+  region-grid machinery (`FortPlacer`-style: a deterministic spot per region, footprint checks, building when loaded,
+  rate limit).
+  - Regions of **48×48 chunks**; a **35%** chance of a village per region, so roughly one village per ~1500×1500
+    blocks.
+  - **Distances**:
+    - ≥ 256 blocks from a player settlement;
+    - ≥ 160 from any fort;
+    - ≥ 600 from another village;
+    - ≥ 200 from world spawn.
+  - Kind by biome when sensible (forest in forest/taiga, fishing near water or beach, mining in hills or mountains,
+    else random). The layouts are Claude's, in `blueprints/villages/`.
+- **Neighbours** are the villages within **1200 blocks** of one of the player's settlements; only they send
+  messengers and requests to that settlement. Any village can be visited and traded with.
 - Each village has:
-  - a name from a list (RU/EN in `gen_lang.py`): Ольховка, Каменный Брод, Сосновый Яр, Рыбачья Заводь, …;
-  - a **character**:
+  - a name from a list (RU/EN in `gen_lang.py`; at least 40 names: Ольховка, Каменный Брод, Сосновый Яр,
+    Рыбачья Заводь, …), unique per world;
+  - a **character** that follows the layout:
     - forest: sells logs and planks, needs iron;
     - fishing: sells fish and rope, needs wheat;
     - mining: sells stone, coal and iron, needs food and cloth;
-  - a relation from −100 to 100, starting at 10;
-  - a size of 6–10 NPC residents.
-- **NPC residents** reuse `SettlerEntity` with a `foreign` settlement id. They run a light schedule only: wander, work
-  near their blocks, sleep; no full jobs, no player orders. The **elder** (старейшина) stands by the village hall.
-- **Building**: Claude's village layouts (blueprints for houses, a hall, a market, a palisade), built instantly when
-  the area loads.
-- Saved in `NeighbourState` (`SavedData`): village id, pos, name, character, relation, resident uuids, stock, flags.
+  - a relation from −100 to 100 **per player settlement**, starting at 10;
+  - NPC residents, one per bed in the layout (7–8).
+- **NPC residents** reuse `SettlerEntity` with a `foreign` village id. They run a light schedule only: wander, work
+  near their blocks, sleep; no full jobs, no player orders.
+  - The **elder** (старейшина) stands at the `elder` marker in front of the hall. Outfit: profession skin
+    `village_elder`.
+  - The messenger wears `village_messenger`.
+- **Building**: instant, from Claude's layouts, when the area loads. A village never overwrites player blocks.
+- Saved in `NeighbourState` (`SavedData`): village id, pos, facing, kind, name, relations map, resident uuids, stock,
+  flags. Old worlds get villages only in new or safe chunks.
+- **Performance**: nothing ticks for villages far from every player. A village's NPCs spawn on the first approach
+  (like the fort garrisons) and persist. Calls for help are only rolled for neighbours.
 
 ## Interactions (talk to the elder; one screen, our usual `HhScreen` style, no new Town Hall tab)
 1. **Trade**:
@@ -60,7 +78,7 @@ against the Ashborn and remember what you did. **Layouts, banners and the elder'
 - Allied villages also send their fighters to your raids (see above), so helping pays back.
 
 ## UI
-- Overview line: "Соседи: Ольховка (дружба 45), Каменный Брод (союзник)".
+- Overview line: the 3 nearest neighbours, e.g. "Соседи: Ольховка (дружба 45), Каменный Брод (союзник) и ещё 2".
 - Atlas (optional, if cheap): a list of neighbours with direction and distance.
 - Elder screen tabs inside one screen: Торговля / Просьбы / Обмен / Союз.
 
@@ -69,7 +87,7 @@ Counts, distances, relation steps, attack interval, hold-out time, trade price m
 ally fighter count.
 
 ## Test `HH_FAST_G3`
-- Neighbours are created at tier 1 and built when loaded (fast path).
+- Villages are planned on the region grid and built when loaded (fast path); a neighbour is found within 1200 blocks.
 - Trading moves marks and items; a request is fulfilled and its timer works; resident exchange moves a settler.
 - Alliance → allied fighters come to a raid.
 - A call for help: the messenger arrives, the raid at the village is beaten → relation up; refusing → relation

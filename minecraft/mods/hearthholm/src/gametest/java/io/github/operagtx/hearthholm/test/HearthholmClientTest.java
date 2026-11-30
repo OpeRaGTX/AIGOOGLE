@@ -61,6 +61,12 @@ public final class HearthholmClientTest implements FabricClientGameTest {
                 log("DONE");
                 return;
             }
+            if (System.getenv("HH_FAST_G3ART") != null) {   // G3: the orchestrator's look at the village layouts
+                sp.getConnection().waitForChunksRender();
+                G2ArtPreview.run(ctx, sp, true);
+                log("DONE");
+                return;
+            }
             if (System.getenv("HH_FAST_G2ART") != null) {   // G2: the orchestrator's look at the fort layouts
                 sp.getConnection().waitForChunksRender();
                 G2ArtPreview.run(ctx, sp);

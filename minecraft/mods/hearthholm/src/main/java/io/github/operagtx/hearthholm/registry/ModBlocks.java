@@ -56,6 +56,8 @@ public final class ModBlocks {
             WALL_SHELF, HANGING_HERBS, BARREL_RACK, RUG_RED, RUG_BLUE, CRATE, FIREWOOD_PILE, HANGING_LANTERN, CHIMNEY_CAP;
     /** Wave G2 (art by Claude): the Ashborn fort materials and decor, and the banner of a captured outpost. */
     public static Block CHARRED_LOG, CHARRED_PLANKS, ASH_BRAZIER, ASH_WAR_BANNER, HEARTH_BANNER;
+    /** Wave G3 (art by Claude): the banners of the three neighbour village kinds. */
+    public static Block VILLAGE_BANNER_FOREST, VILLAGE_BANNER_FISHING, VILLAGE_BANNER_MINING;
     public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE;
 
     private ModBlocks() {}
@@ -127,6 +129,13 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
         HEARTH_BANNER = register("hearth_banner", p -> new io.github.operagtx.hearthholm.block.FortDecorBlock(p, Block.box(3, 0, 3, 13, 16, 13)),
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
+        // wave G3: neighbour village banners (decor; the village code reads them as the village's flag)
+        VILLAGE_BANNER_FOREST = register("village_banner_forest", p -> new io.github.operagtx.hearthholm.block.FortDecorBlock(p, Block.box(3, 0, 3, 13, 16, 13)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GREEN).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
+        VILLAGE_BANNER_FISHING = register("village_banner_fishing", p -> new io.github.operagtx.hearthholm.block.FortDecorBlock(p, Block.box(3, 0, 3, 13, 16, 13)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
+        VILLAGE_BANNER_MINING = register("village_banner_mining", p -> new io.github.operagtx.hearthholm.block.FortDecorBlock(p, Block.box(3, 0, 3, 13, 16, 13)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
         // wave D: party and military
         HERBALIST_TABLE = register("herbalist_table", p -> new WorkshopBlock(p, Workshop.HERBALISM, Block.box(0, 0, 0, 16, 14, 16)),
                 BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(2f).sound(SoundType.WOOD).noOcclusion());

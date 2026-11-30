@@ -901,6 +901,11 @@ simple_state("charred_planks")
 block_model("ash_brazier", *g2_models.ash_brazier())
 block_model("ash_war_banner", *g2_models.ash_war_banner())
 block_model("hearth_banner", *g2_models.hearth_banner())
+for _vk, _pole in (("forest", "minecraft:block/stripped_spruce_log"), ("fishing", "minecraft:block/stripped_birch_log"),
+                  ("mining", "minecraft:block/stripped_dark_oak_log")):   # wave G3: neighbour village banners
+    block_model(f"village_banner_{_vk}", *g2_models.banner(f"{NS}:block/village_banner_{_vk}", _pole))
+    item(f"village_banner_{_vk}")
+    loot(f"village_banner_{_vk}")
 for _g2 in ("charred_log", "charred_planks", "ash_brazier", "ash_war_banner", "hearth_banner"):
     item(_g2)
     loot(_g2)
@@ -908,7 +913,8 @@ gen_item("fort_map")   # the item itself is registered in the G2 code wave
 shapeless("charred_planks", [f"{NS}:charred_log"], 4)
 shaped("ash_brazier", ["ICI", " I "], {"I": "minecraft:iron_ingot", "C": "#minecraft:coals"})
 for _tag, _vals in (("item/logs", ["charred_log"]), ("item/planks", ["charred_planks"]), ("block/logs", ["charred_log"]),
-                    ("block/planks", ["charred_planks"]), ("block/mineable/axe", ["charred_log", "charred_planks", "ash_war_banner", "hearth_banner"]),
+                    ("block/planks", ["charred_planks"]), ("block/mineable/axe", ["charred_log", "charred_planks", "ash_war_banner", "hearth_banner",
+                                                  "village_banner_forest", "village_banner_fishing", "village_banner_mining"]),
                     ("block/mineable/pickaxe", ["ash_brazier"])):
     w(f"data/minecraft/tags/{_tag}.json", {"replace": False, "values": [f"{NS}:{v}" for v in _vals]})
 

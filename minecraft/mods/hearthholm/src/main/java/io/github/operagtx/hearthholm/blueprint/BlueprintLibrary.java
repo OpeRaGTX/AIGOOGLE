@@ -59,6 +59,22 @@ public final class BlueprintLibrary {
         return get(id);
     }
 
+    /** Wave G3: a neighbour village layout from {@code blueprints/villages/<name>.json} (markers: {@link #villageMeta}). */
+    public static synchronized @Nullable Blueprint village(String name) {
+        Identifier id = Hearthholm.id("villages/" + name);
+        if (!RAW.containsKey(id) && !PARSED.containsKey(id)) {
+            JsonObject json = read("/data/hearthholm/blueprints/villages/" + name + ".json");
+            if (json == null) return null;
+            RAW.put(id, json);
+        }
+        return get(id);
+    }
+
+    /** Wave G3: the marker file of a village layout (same x, layer, z frame as the blueprint), or null. */
+    public static @Nullable JsonObject villageMeta(String name) {
+        return read("/data/hearthholm/blueprints/villages/" + name + ".meta.json");
+    }
+
     /** Wave G2: the marker file of a fort layout (same x, layer, z frame as the blueprint), or null. */
     public static @Nullable JsonObject fortMeta(String name) {
         return read("/data/hearthholm/blueprints/forts/" + name + ".meta.json");

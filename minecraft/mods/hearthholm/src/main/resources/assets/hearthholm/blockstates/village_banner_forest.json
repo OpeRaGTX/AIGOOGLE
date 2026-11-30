@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/village_banner_forest"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/village_banner_forest",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/village_banner_forest",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/village_banner_forest",
+      "y": 270
+    }
+  }
+}
