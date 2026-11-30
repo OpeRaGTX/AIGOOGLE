@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_block",
+    "R": "hearthholm:steel_rod",
+    "A": "minecraft:anvil",
+    "S": "hearthholm:rift_shard"
+  },
+  "pattern": [
+    "III",
+    "RAR",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:great_anvil"
+  }
+}

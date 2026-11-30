@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/lighthouse_fire"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/lighthouse_fire",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/lighthouse_fire",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/lighthouse_fire",
+      "y": 270
+    }
+  }
+}

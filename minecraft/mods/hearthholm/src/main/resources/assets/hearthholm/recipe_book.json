@@ -214,6 +214,24 @@
     ]
   },
   {
+    "id": "cathedral_altar",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:candles",
+      "minecraft:gold_block",
+      "#minecraft:candles",
+      "minecraft:polished_diorite",
+      "hearthholm:rift_shard",
+      "minecraft:polished_diorite",
+      "minecraft:polished_diorite",
+      "minecraft:polished_diorite",
+      "minecraft:polished_diorite"
+    ]
+  },
+  {
     "id": "chair",
     "count": 1,
     "kind": "shaped",
@@ -574,6 +592,24 @@
     ]
   },
   {
+    "id": "founder_plinth",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:copper_ingot",
+      "minecraft:lantern",
+      "minecraft:copper_ingot",
+      "#minecraft:stone_bricks",
+      "minecraft:gold_block",
+      "#minecraft:stone_bricks",
+      "#minecraft:stone_bricks",
+      "#minecraft:stone_bricks",
+      "#minecraft:stone_bricks"
+    ]
+  },
+  {
     "id": "founders_chronicle",
     "count": 1,
     "kind": "shapeless",
@@ -607,6 +643,24 @@
       null,
       null,
       null
+    ]
+  },
+  {
+    "id": "great_anvil",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_block",
+      "minecraft:iron_block",
+      "minecraft:iron_block",
+      "hearthholm:steel_rod",
+      "minecraft:anvil",
+      "hearthholm:steel_rod",
+      "hearthholm:rift_shard",
+      "hearthholm:steel_rod",
+      "hearthholm:rift_shard"
     ]
   },
   {
@@ -753,6 +807,24 @@
       "minecraft:lantern",
       "minecraft:iron_ingot",
       "minecraft:iron_ingot"
+    ]
+  },
+  {
+    "id": "lighthouse_fire",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:gold_ingot",
+      "hearthholm:rift_shard",
+      "minecraft:gold_ingot",
+      "minecraft:glass",
+      "hearthholm:ash_brazier",
+      "minecraft:glass",
+      "minecraft:iron_block",
+      "minecraft:iron_block",
+      "minecraft:iron_block"
     ]
   },
   {

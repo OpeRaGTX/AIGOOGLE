@@ -499,9 +499,14 @@ public final class TownHallScreen extends HhScreen {
         if (outposts > 0) {
             line(g, "outposts", outposts, x, y += 9, GOOD);
         }
+        int greatWorks = view.stats().getOrDefault("d.great_works", 0);   // wave G4
+        if (greatWorks > 0) {
+            line(g, "great_works", greatWorks + " / 4", x, y += 9, 0xFFFFD35A);
+        }
         y += 11;
         text(g, Component.translatable("gui.hearthholm.chronicle"), x, y, TITLE);
-        int statStep = outposts > 0 ? 8 : 9;
+        int extraLines = (outposts > 0 ? 1 : 0) + (greatWorks > 0 ? 1 : 0);
+        int statStep = extraLines == 0 ? 9 : extraLines == 1 ? 8 : 7;
         for (String k : new String[]{"mined", "logs", "crops", "fish", "placed", "crafted"}) {
             line(g, "stat." + k, view.stats().getOrDefault(k, 0), x, y += statStep, TEXT);
         }

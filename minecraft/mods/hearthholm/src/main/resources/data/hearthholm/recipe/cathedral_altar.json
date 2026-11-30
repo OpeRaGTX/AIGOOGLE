@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "#minecraft:candles",
+    "G": "minecraft:gold_block",
+    "S": "hearthholm:rift_shard",
+    "D": "minecraft:polished_diorite"
+  },
+  "pattern": [
+    "CGC",
+    "DSD",
+    "DDD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:cathedral_altar"
+  }
+}

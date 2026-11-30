@@ -101,6 +101,7 @@ public final class TownHallViews {
         out.put("d.gates", s.gates.size());
         out.put("d.trophy", s.trophyInHall ? 1 : 0);
         out.put("d.outposts", io.github.operagtx.hearthholm.world.fort.FortManager.outpostCount(level, s.id));
+        out.put("d.great_works", io.github.operagtx.hearthholm.town.GreatWorks.standingCount(level.getServer(), s));   // wave G4
         int guards = 0;
         for (ResidentRecord rr : s.residents) if (Professions.get(rr.profession).isCombat()) guards++;
         out.put("d.defenders", guards);

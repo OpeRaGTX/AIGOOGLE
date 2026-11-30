@@ -98,7 +98,9 @@ public final class BlueprintLibrary {
             // wave S1: bathhouse, library, manor are scroll-only (see SCROLL_ONLY): no tier opens them, only an expedition scroll, the chapter II reward or the story finale; the 3 stays as the display tier
             Map.entry("woodshed", 0), Map.entry("bakery", 1), Map.entry("smithy", 1), Map.entry("carpenter_shop", 1), Map.entry("herbalist_hut", 1),
             Map.entry("greenhouse", 2), Map.entry("mason_yard", 2), Map.entry("stable", 2), Map.entry("chapel", 2), Map.entry("school", 2),
-            Map.entry("bathhouse", 3), Map.entry("library", 3), Map.entry("manor", 3));
+            Map.entry("bathhouse", 3), Map.entry("library", 3), Map.entry("manor", 3),
+            // wave G4: the great buildings (the founder's monument a village may raise, the rest need a town)
+            Map.entry("founder_monument", 2), Map.entry("cathedral", 3), Map.entry("lighthouse", 3), Map.entry("great_forge", 3));
 
     /** Wave S1: the rare plans that NO settlement tier opens: only a scroll (expedition reward), the chapter II reward or the story finale puts them into {@code civic.unlocked}. */
     private static final java.util.Set<String> SCROLL_ONLY = java.util.Set.of("bathhouse", "library", "manor");

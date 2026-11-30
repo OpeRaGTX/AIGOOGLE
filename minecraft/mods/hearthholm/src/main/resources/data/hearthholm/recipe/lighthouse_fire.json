@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "S": "hearthholm:rift_shard",
+    "L": "minecraft:glass",
+    "B": "hearthholm:ash_brazier",
+    "I": "minecraft:iron_block"
+  },
+  "pattern": [
+    "GSG",
+    "LBL",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:lighthouse_fire"
+  }
+}

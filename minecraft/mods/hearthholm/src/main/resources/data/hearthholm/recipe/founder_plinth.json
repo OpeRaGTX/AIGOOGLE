@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "minecraft:lantern",
+    "G": "minecraft:gold_block",
+    "B": "#minecraft:stone_bricks"
+  },
+  "pattern": [
+    "CLC",
+    "BGB",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:founder_plinth"
+  }
+}

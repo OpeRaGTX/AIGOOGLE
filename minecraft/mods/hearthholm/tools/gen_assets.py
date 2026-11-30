@@ -915,8 +915,23 @@ shaped("ash_brazier", ["ICI", " I "], {"I": "minecraft:iron_ingot", "C": "#minec
 for _tag, _vals in (("item/logs", ["charred_log"]), ("item/planks", ["charred_planks"]), ("block/logs", ["charred_log"]),
                     ("block/planks", ["charred_planks"]), ("block/mineable/axe", ["charred_log", "charred_planks", "ash_war_banner", "hearth_banner",
                                                   "village_banner_forest", "village_banner_fishing", "village_banner_mining"]),
-                    ("block/mineable/pickaxe", ["ash_brazier"])):
+                    ("block/mineable/pickaxe", ["ash_brazier", "cathedral_altar", "lighthouse_fire", "great_anvil", "founder_plinth"])):
     w(f"data/minecraft/tags/{_tag}.json", {"replace": False, "values": [f"{NS}:{v}" for v in _vals]})
+
+# ---- wave G4 (art by the orchestrator): the hearts of the great buildings
+import g4_models
+for _g4 in ("cathedral_altar", "lighthouse_fire", "great_anvil", "founder_plinth"):
+    block_model(_g4, *getattr(g4_models, _g4)())
+    item(_g4)
+    loot(_g4)
+shaped("cathedral_altar", ["CGC", "DSD", "DDD"], {"C": "#minecraft:candles", "G": "minecraft:gold_block", "S": f"{NS}:rift_shard",
+                                                  "D": "minecraft:polished_diorite"})
+shaped("lighthouse_fire", ["GSG", "LBL", "III"], {"G": "minecraft:gold_ingot", "S": f"{NS}:rift_shard", "L": "minecraft:glass",
+                                                  "B": f"{NS}:ash_brazier", "I": "minecraft:iron_block"})
+shaped("great_anvil", ["III", "RAR", "SRS"], {"I": "minecraft:iron_block", "R": f"{NS}:steel_rod", "A": "minecraft:anvil",
+                                              "S": f"{NS}:rift_shard"})
+shaped("founder_plinth", ["CLC", "BGB", "BBB"], {"C": "minecraft:copper_ingot", "L": "minecraft:lantern", "G": "minecraft:gold_block",
+                                                 "B": "#minecraft:stone_bricks"})
 
 # ---- wave K1: picture list of all crafting recipes for the Founder's Chronicle (client asset; the server data stays the source)
 def _norm_ing(v):

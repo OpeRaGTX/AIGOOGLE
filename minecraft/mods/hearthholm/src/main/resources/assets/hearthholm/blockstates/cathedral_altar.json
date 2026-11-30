@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/cathedral_altar"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/cathedral_altar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/cathedral_altar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/cathedral_altar",
+      "y": 270
+    }
+  }
+}

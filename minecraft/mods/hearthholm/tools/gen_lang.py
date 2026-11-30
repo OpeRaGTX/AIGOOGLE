@@ -1960,6 +1960,41 @@ T.update({
  "chronicle.hearthholm.village_ruined": ("%s fell into ruins", "%s разорена до руин"),
 })
 
+# Wave G4 (orchestrator): the great buildings
+T.update({
+ "blueprint.hearthholm.cathedral": ("Cathedral", "Собор"),
+ "blueprint.hearthholm.cathedral.desc": ("A great building: twin towers, a buttressed nave with stained glass, pews and the cathedral altar. Every resident is uplifted, the town gains renown every day.", "Великая постройка: две башни, неф с контрфорсами и витражами, скамьи и соборный алтарь. Все жители воодушевлены, город каждый день получает славу."),
+ "blueprint.hearthholm.lighthouse": ("Lighthouse", "Маяк"),
+ "blueprint.hearthholm.lighthouse.desc": ("A great building: a white-and-red tower with a gallery and the lighthouse fire. Raids are seen twice as early and come weaker.", "Великая постройка: бело-красная башня с галереей и огнём маяка. Набеги видно вдвое раньше, и они слабее."),
+ "blueprint.hearthholm.great_forge": ("Great Forge", "Великая кузня"),
+ "blueprint.hearthholm.great_forge.desc": ("A great building: a stone-and-timber hall with two chimneys, blast furnaces and the great anvil. Every day the town's worn tools and armour are mended.", "Великая постройка: каменно-деревянный зал с двумя трубами, плавильнями и великой наковальней. Каждый день изношенные инструменты и броня города чинятся."),
+ "blueprint.hearthholm.founder_monument": ("Founder's Monument", "Памятник основателю"),
+ "blueprint.hearthholm.founder_monument.desc": ("A great building: a copper founder with a raised lantern on a pedestal in a round plaza. Residents are proud of their town; renown every day.", "Великая постройка: медный основатель с поднятым фонарём на постаменте посреди круглой площади. Жители гордятся городом, слава каждый день."),
+ "block.hearthholm.cathedral_altar": ("Cathedral Altar", "Соборный алтарь"),
+ "block.hearthholm.lighthouse_fire": ("Lighthouse Fire", "Огонь маяка"),
+ "block.hearthholm.great_anvil": ("Great Anvil", "Великая наковальня"),
+ "block.hearthholm.founder_plinth": ("Founder's Plinth", "Постамент основателя"),
+ "tooltip.hearthholm.great_work.cathedral": ("Heart of the Cathedral: residents uplifted (+6), +3 renown a day", "Сердце собора: жители воодушевлены (+6), +3 славы в день"),
+ "tooltip.hearthholm.great_work.lighthouse": ("Heart of the Lighthouse: raids seen twice as early, 20% weaker", "Сердце маяка: набеги видно вдвое раньше, они на 20% слабее"),
+ "tooltip.hearthholm.great_work.great_forge": ("Heart of the Great Forge: worn tools and armour mend every day", "Сердце великой кузни: изношенные инструменты и броня чинятся каждый день"),
+ "tooltip.hearthholm.great_work.monument": ("Heart of the Monument: residents proud (+4), +5 renown a day", "Сердце памятника: жители гордятся (+4), +5 славы в день"),
+ "tooltip.hearthholm.great_work_hint": ("Place it in the building from the plan \"%s\"", "Поставьте его в постройку по чертежу «%s»"),
+ "great_work.hearthholm.cathedral": ("Cathedral", "Собор"),
+ "great_work.hearthholm.lighthouse": ("Lighthouse", "Маяк"),
+ "great_work.hearthholm.great_forge": ("Great Forge", "Великая кузня"),
+ "great_work.hearthholm.monument": ("Founder's Monument", "Памятник основателю"),
+ "great_work.hearthholm.cathedral.effect": ("every resident is uplifted and the town gains renown every day", "все жители воодушевлены, а город каждый день получает славу"),
+ "great_work.hearthholm.lighthouse.effect": ("raids are seen twice as early and come weaker", "набеги видно вдвое раньше, и они слабее"),
+ "great_work.hearthholm.great_forge.effect": ("worn tools and armour of the town mend every day", "изношенные инструменты и броня города чинятся каждый день"),
+ "great_work.hearthholm.monument.effect": ("residents are proud of their town and renown grows every day", "жители гордятся городом, а слава растёт каждый день"),
+ "message.hearthholm.great_work_done": ("A great building stands: %s! From now on %s. Renown +%s.", "Великая постройка готова: %s! Отныне %s. Слава +%s."),
+ "message.hearthholm.great_work_lost": ("%s no longer stands: its heart or too much of it is gone.", "%s больше не действует: нет сердца или слишком многое разрушено."),
+ "chronicle.hearthholm.great_work": ("The town raised a great building: %s.", "Город возвёл великую постройку: %s."),
+ "thought.hearthholm.cathedral": ("Uplifted by the cathedral (+6)", "Воодушевлён собором (+6)"),
+ "thought.hearthholm.proud": ("Proud of the founder's monument (+4)", "Гордится памятником основателю (+4)"),
+ "gui.hearthholm.great_works": ("Great buildings", "Великие постройки"),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))

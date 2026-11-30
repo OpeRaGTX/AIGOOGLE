@@ -29,6 +29,10 @@
   "school",
   "bathhouse",
   "library",
-  "manor"
+  "manor",
+  "cathedral",
+  "lighthouse",
+  "great_forge",
+  "founder_monument"
  ]
 }

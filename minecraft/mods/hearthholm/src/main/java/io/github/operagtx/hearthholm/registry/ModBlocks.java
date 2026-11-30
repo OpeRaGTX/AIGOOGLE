@@ -14,6 +14,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LanternBlock;
@@ -58,6 +59,7 @@ public final class ModBlocks {
     public static Block CHARRED_LOG, CHARRED_PLANKS, ASH_BRAZIER, ASH_WAR_BANNER, HEARTH_BANNER;
     /** Wave G3 (art by Claude): the banners of the three neighbour village kinds. */
     public static Block VILLAGE_BANNER_FOREST, VILLAGE_BANNER_FISHING, VILLAGE_BANNER_MINING;
+    public static Block CATHEDRAL_ALTAR, LIGHTHOUSE_FIRE, GREAT_ANVIL, FOUNDER_PLINTH;
     public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE;
 
     private ModBlocks() {}
@@ -69,6 +71,19 @@ public final class ModBlocks {
         ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
         Registry.register(BuiltInRegistries.ITEM, itemKey,
                 new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix()));
+        TAB_ORDER.add(block);
+        return block;
+    }
+
+    /** Wave G4: a great building's heart block, with the bonus tooltip on its item. */
+    private static Block heart(String name, io.github.operagtx.hearthholm.town.GreatWorks.Kind kind, VoxelShape shape, BlockBehaviour.Properties props) {
+        Identifier id = Hearthholm.id(name);
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, id);
+        var block = Registry.register(BuiltInRegistries.BLOCK, key,
+                new io.github.operagtx.hearthholm.block.GreatWorkBlock(props.setId(key), shape, kind));
+        ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, id);
+        Registry.register(BuiltInRegistries.ITEM, itemKey, new io.github.operagtx.hearthholm.block.GreatWorkBlock.HeartItem(block,
+                new Item.Properties().setId(itemKey).useBlockDescriptionPrefix().rarity(net.minecraft.world.item.Rarity.RARE)));
         TAB_ORDER.add(block);
         return block;
     }
@@ -136,6 +151,15 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_CYAN).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
         VILLAGE_BANNER_MINING = register("village_banner_mining", p -> new io.github.operagtx.hearthholm.block.FortDecorBlock(p, Block.box(3, 0, 3, 13, 16, 13)),
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
+        // wave G4: hearts of the great buildings (models: tools/g4_models.py, textures: tools/gen_g4_tex.py)
+        CATHEDRAL_ALTAR = heart("cathedral_altar", io.github.operagtx.hearthholm.town.GreatWorks.Kind.CATHEDRAL, Block.box(0, 0, 2, 16, 14, 14),
+                BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(3f).sound(SoundType.STONE).lightLevel(st -> 10).noOcclusion());
+        LIGHTHOUSE_FIRE = heart("lighthouse_fire", io.github.operagtx.hearthholm.town.GreatWorks.Kind.LIGHTHOUSE, Block.box(1, 0, 1, 15, 15, 15),
+                BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(3f).sound(SoundType.METAL).lightLevel(st -> 15).noOcclusion());
+        GREAT_ANVIL = heart("great_anvil", io.github.operagtx.hearthholm.town.GreatWorks.Kind.GREAT_FORGE, Block.box(0, 0, 2, 16, 13, 14),
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(5f).sound(SoundType.ANVIL).noOcclusion());
+        FOUNDER_PLINTH = heart("founder_plinth", io.github.operagtx.hearthholm.town.GreatWorks.Kind.MONUMENT, Block.box(1, 0, 1, 15, 16, 15),
+                BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3f).sound(SoundType.STONE).noOcclusion());
         // wave D: party and military
         HERBALIST_TABLE = register("herbalist_table", p -> new WorkshopBlock(p, Workshop.HERBALISM, Block.box(0, 0, 0, 16, 14, 16)),
                 BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(2f).sound(SoundType.WOOD).noOcclusion());

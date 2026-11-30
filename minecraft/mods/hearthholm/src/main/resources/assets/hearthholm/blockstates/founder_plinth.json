@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/founder_plinth"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/founder_plinth",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/founder_plinth",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/founder_plinth",
+      "y": 270
+    }
+  }
+}

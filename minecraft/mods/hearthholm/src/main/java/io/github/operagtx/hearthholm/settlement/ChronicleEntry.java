@@ -44,6 +44,8 @@ public record ChronicleEntry(
     public static final String KIND_FORT = "fort";
     /** Wave G3: neighbour village diplomacy, defence and ruins. */
     public static final String KIND_VILLAGE = "village";
+    /** Wave G4: a great building stands. */
+    public static final String KIND_GREAT_WORK = "great_work";
 
     public static final Codec<ChronicleEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.optionalFieldOf("day", 1L).forGetter(ChronicleEntry::day),

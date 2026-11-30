@@ -166,6 +166,7 @@ public final class SettlementEvents {
         for (Settlement s : m.all()) {
             ServerLevel level = server.getLevel(s.dimension);
             if (level == null || !level.isLoaded(s.center)) continue;
+            io.github.operagtx.hearthholm.town.GreatWorks.tick(level, s);   // wave G4
             if (level.getGameTime() - s.lastScan >= 600) {
                 for (Component c : s.rescan(level)) SettlementService.notify(level, s, c);
                 m.setDirty();

@@ -393,4 +393,11 @@ public final class Balance {
     public static int VILLAGE_RAID_WIN_RENOWN = 15;
     public static int VILLAGE_RAID_WIN_MARKS = 15;
     public static int VILLAGE_SEND_RESIDENT_RELATION = 15;
+
+    // ---- wave G4: great buildings (cathedral, lighthouse, great forge, founder's monument)
+    public static int GREAT_WORK_RENOWN = 60;
+    public static int GREAT_CATHEDRAL_MOOD = 6, GREAT_CATHEDRAL_RENOWN = 3;
+    public static int GREAT_LIGHTHOUSE_WARNING_PERCENT = 100, GREAT_LIGHTHOUSE_RAID_PERCENT = 20;
+    public static int GREAT_FORGE_REPAIR_PERCENT = 25;
+    public static int GREAT_MONUMENT_MOOD = 4, GREAT_MONUMENT_RENOWN = 5;
 }
