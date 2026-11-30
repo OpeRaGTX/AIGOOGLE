@@ -151,7 +151,8 @@ public final class Settlement {
             List<io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry> expeditionHistory,
             List<UUID> pendingWidowed,
             List<UUID> pendingFamily,
-            io.github.operagtx.hearthholm.quest.StoryState story
+            io.github.operagtx.hearthholm.quest.StoryState story,
+            FestivalState festival
     ) {
         static final MapCodec<Extra3> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 FairState.CODEC.optionalFieldOf("fair").forGetter(e -> Optional.of(e.fair())),
@@ -162,10 +163,11 @@ public final class Settlement {
                 io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry.CODEC.listOf().optionalFieldOf("exp_history", List.of()).forGetter(Extra3::expeditionHistory),
                 UUIDUtil.CODEC.listOf().optionalFieldOf("pending_widowed", List.of()).forGetter(Extra3::pendingWidowed),
                 UUIDUtil.CODEC.listOf().optionalFieldOf("pending_family", List.of()).forGetter(Extra3::pendingFamily),
-                io.github.operagtx.hearthholm.quest.StoryState.CODEC.optionalFieldOf("story").forGetter(e -> Optional.of(e.story()))   // wave N6: old saves have none = not started
-        ).apply(i, (fair, exps, dests, dSeed, dDay, hist, widowed, famFix, story) ->
+                io.github.operagtx.hearthholm.quest.StoryState.CODEC.optionalFieldOf("story").forGetter(e -> Optional.of(e.story())),   // wave N6: old saves have none = not started
+                FestivalState.CODEC.optionalFieldOf("festival").forGetter(e -> Optional.of(e.festival()))   // wave F1: old saves have none = idle
+        ).apply(i, (fair, exps, dests, dSeed, dDay, hist, widowed, famFix, story, fest) ->
                 new Extra3(fair.orElseGet(FairState::new), exps, dests, dSeed, dDay, hist, widowed, famFix,
-                        story.orElseGet(io.github.operagtx.hearthholm.quest.StoryState::new))));
+                        story.orElseGet(io.github.operagtx.hearthholm.quest.StoryState::new), fest.orElseGet(FestivalState::new))));
     }
 
     public static final Codec<Settlement> CODEC = Codec.mapPair(
@@ -208,6 +210,7 @@ public final class Settlement {
         s.pendingWidowed.addAll(root.getSecond().pendingWidowed());
         s.pendingFamily.addAll(root.getSecond().pendingFamily());
         s.story = root.getSecond().story();
+        s.festival = root.getSecond().festival();
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -215,7 +218,7 @@ public final class Settlement {
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
                     List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick, s.deskGraceUntil)),
             new Extra3(s.fair, List.copyOf(s.expeditions), List.copyOf(s.expeditionDestinations), s.expeditionDestSeed,
-                    s.expeditionDestDay, List.copyOf(s.expeditionHistory), List.copyOf(s.pendingWidowed), List.copyOf(s.pendingFamily), s.story))).codec();
+                    s.expeditionDestDay, List.copyOf(s.expeditionHistory), List.copyOf(s.pendingWidowed), List.copyOf(s.pendingFamily), s.story, s.festival))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -251,6 +254,8 @@ public final class Settlement {
     public MasterVisit masterVisit = new MasterVisit();
     /** Wave N4: active Market Fair state (persisted in Extra3). */
     public FairState fair = new FairState();
+    /** Wave F1: the seasonal festival of the current day (persisted in Extra3, optional field {@code festival}). */
+    public FestivalState festival = new FestivalState();
     /** Wave N6: the main story chain (persisted in Extra3, optional field {@code story}). */
     public io.github.operagtx.hearthholm.quest.StoryState story = new io.github.operagtx.hearthholm.quest.StoryState();
     /** Wave N9: active world expeditions and board rotation state (persisted in Extra3). */

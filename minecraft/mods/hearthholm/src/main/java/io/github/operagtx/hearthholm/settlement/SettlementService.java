@@ -280,6 +280,10 @@ public final class SettlementService {
             return;
         }
         if (!canManage(player, s)) {
+            if (io.github.operagtx.hearthholm.town.Festivals.contestOpen(level, s)) {   // wave F1: a visitor hands the crops in at the desk during the Harvest fair
+                io.github.operagtx.hearthholm.town.Festivals.handIn(player, level, s, pos);
+                return;
+            }
             say(player, "not_owner", s.ownerName);
             return;
         }
@@ -300,6 +304,11 @@ public final class SettlementService {
         ServerLevel level = player.level();
         if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(a.desk())) > 100) return;
         Settlement s = deskSettlement(level, a.desk());
+        if (s != null && a.action() == Payloads.TownHallAction.FEST_HANDIN) {   // wave F1: anybody near the desk may hand crops in; validated inside
+            io.github.operagtx.hearthholm.town.Festivals.handIn(player, level, s, a.desk());
+            ServerPlayNetworking.send(player, new Payloads.OpenTownHall(view(level, s)));
+            return;
+        }
         if (s == null || !canManage(player, s)) return;
         if (a.action() >= Payloads.TownHallAction.OWNERS && a.action() <= Payloads.TownHallAction.REMOVE_OWNER) { handleOwners(player, level, s, a); return; }
         if (a.action() == Payloads.TownHallAction.START_QUEST) {

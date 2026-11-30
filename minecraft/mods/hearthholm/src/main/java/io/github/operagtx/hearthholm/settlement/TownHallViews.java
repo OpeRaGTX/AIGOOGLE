@@ -132,6 +132,13 @@ public final class TownHallViews {
             if (pid != null && rr.uuid.compareTo(pid) < 0 && s.resident(pid) != null) families++;
         }
         out.put("f.families", families);
+        long today = day(level);
+        int fDays = io.github.operagtx.hearthholm.town.Festivals.daysUntil(level, today);   // wave F1: seasonal festival line of the Overview
+        out.put("fest.days", fDays);
+        out.put("fest.type", fDays < 0 ? -1 : io.github.operagtx.hearthholm.town.Festivals.typeOn(today + fDays).ordinal());
+        out.put("fest.ok", io.github.operagtx.hearthholm.town.Festivals.eligible(s) ? 1 : 0);
+        out.put("fest.phase", s.festival.day == today ? s.festival.phase : 0);
+        out.put("fest.contest", io.github.operagtx.hearthholm.town.Festivals.contestOpen(level, s) ? 1 : 0);
         out.put("f.children", children);
         return out;
     }

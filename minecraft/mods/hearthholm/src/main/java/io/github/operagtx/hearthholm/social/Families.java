@@ -77,6 +77,9 @@ public final class Families {
     public static void tickRomanceAndWeddings(ServerLevel level, Settlement s) {
         long day = SettlementService.day(level);
         boolean festival = Festival.active(level, s);
+        boolean sowing = io.github.operagtx.hearthholm.town.Festivals.sowingBoost(level, s);   // wave F1: on Sowing day couples come together sooner
+        int romanceAffinity = Balance.FAMILY_ROMANCE_AFFINITY - (sowing ? Balance.FESTIVAL_ROMANCE_DISCOUNT : 0);
+        long engageDays = sowing ? Math.max(1, Balance.FAMILY_ENGAGE_DAYS / Math.max(1, Balance.FESTIVAL_WEDDING_CHANCE_MULT)) : Balance.FAMILY_ENGAGE_DAYS;
         List<SettlerEntity> adults = new ArrayList<>();
         for (ResidentRecord r : s.residents) {
             if (level.getEntity(r.uuid) instanceof SettlerEntity e && e.isAlive()
@@ -110,7 +113,7 @@ public final class Families {
                         if (level.getRandom().nextInt(3) == 0) Social.say(a, "romance", 4);
                     }
                     long since = Math.max(fa.courtingSinceDay(), fb.courtingSinceDay());
-                    if ((since >= 0 && day - since >= Balance.FAMILY_ENGAGE_DAYS) || festival) {
+                    if ((since >= 0 && day - since >= engageDays) || festival) {
                         marry(level, s, a, b, day);
                         break;
                     }
@@ -119,7 +122,7 @@ public final class Families {
 
                 if (fa.courting() != null || fb.courting() != null) continue;
                 if (isCloseRelative(fa, b.getUUID(), fb, a.getUUID())) continue;
-                if (affAB >= Balance.FAMILY_ROMANCE_AFFINITY && affBA >= Balance.FAMILY_ROMANCE_AFFINITY) {
+                if (affAB >= romanceAffinity && affBA >= romanceAffinity) {
                     a.setFamily(fa.withCourting(b.getUUID(), day));
                     b.setFamily(fb.withCourting(a.getUUID(), day));
                     a.addThought("courting", Balance.MOOD_COURTING, 48000);
@@ -261,7 +264,8 @@ public final class Families {
         }
         for (SettlerEntity[] pair : couples) {
             if (!canHaveChild(level, s, pair[0], pair[1]).isEmpty()) continue;
-            if (level.getRandom().nextInt(100) < Balance.FAMILY_BIRTH_CHANCE_PERCENT) {
+            int chance = Balance.FAMILY_BIRTH_CHANCE_PERCENT * (io.github.operagtx.hearthholm.town.Festivals.sowingBoost(level, s) ? Math.max(1, Balance.FESTIVAL_WEDDING_CHANCE_MULT) : 1);   // wave F1
+            if (level.getRandom().nextInt(100) < chance) {
                 BlockPos spot = findChildSleepSpot(s, pair[0], pair[1]);
                 if (spot != null) spawnChild(level, s, pair[0], pair[1], spot, day);
             }

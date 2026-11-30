@@ -122,6 +122,11 @@ public final class TownHallScreen extends HhScreen {
                         left + 178, top + 179, panelW - 188, 14, b -> send(Payloads.TownHallAction.FESTIVAL, 0, ""));
                 fest.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.festival_tip")));
                 fest.active = view.festivalDays() >= 0 && view.food() >= view.festivalCost() && view.residents() > 0;
+                if (view.stats().getOrDefault("fest.contest", 0) == 1) {   // wave F1: the Harvest fair contest is open: hand the crops in
+                    Button hand = button(Component.translatable("gui.hearthholm.fest_handin"), left + 178 + 54, top + 153, panelW - 188 - 54 + 4, 12,
+                            b -> send(Payloads.TownHallAction.FEST_HANDIN, 0, ""));
+                    hand.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.fest_handin_tip")));
+                }
             }
             case DEFENSE -> {
                 boolean on = view.stats().getOrDefault("d.alarm", 0) == 1;
@@ -470,6 +475,16 @@ public final class TownHallScreen extends HhScreen {
                     view.stats().getOrDefault("s.year", 1));
             fitText(g, seaVal, vx, y, (left + 170) - vx, sea.color(), mx, my);
         }
+        int festDays = view.stats().getOrDefault("fest.days", -1);
+        if (view.stats().getOrDefault("s.on", 0) == 1 && festDays >= 0) {   // wave F1: the seasonal festival of the calendar
+            y += 9;
+            Component ftype = io.github.operagtx.hearthholm.town.Festivals.Type.values()[Math.floorMod(view.stats().getOrDefault("fest.type", 0), 4)].label();
+            boolean ok = view.stats().getOrDefault("fest.ok", 0) == 1;
+            Component fline = festDays == 0 ? Component.translatable("gui.hearthholm.fest_today", ftype)
+                    : Component.translatable("gui.hearthholm.fest_in", ftype, festDays);
+            if (!ok) fline = fline.copy().append(Component.translatable("gui.hearthholm.fest_need", io.github.operagtx.hearthholm.core.Balance.FESTIVAL_MIN_RESIDENTS));
+            fitText(g, fline, x, y, 160, !ok ? DIM : festDays == 0 ? GOOD : WARN, mx, my);
+        }
         y += 9;
         Component famSummary = Component.translatable("gui.hearthholm.families_summary",
                 view.stats().getOrDefault("f.families", 0), view.stats().getOrDefault("f.children", 0));
@@ -803,7 +818,7 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_WON -> GOOD;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_LOST -> BAD;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED -> 0xFFFF9A76;
-            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR -> 0xFFFFD35A;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR, io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FESTIVAL -> 0xFFFFD35A;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_WEDDING -> 0xFFFF9AB8;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_BIRTH -> 0xFF5CE1E6;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> GOOD;
@@ -825,6 +840,7 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_BIRTH -> "✿";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> "✦";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FESTIVAL,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_EXPEDITION -> "⚑";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_STORY -> "✠";
             default -> "•";

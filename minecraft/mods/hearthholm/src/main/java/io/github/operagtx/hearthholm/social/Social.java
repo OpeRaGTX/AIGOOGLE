@@ -99,13 +99,13 @@ public final class Social {
 
     private static boolean calm(String activity) {
         return activity.equals("IdleActivity") || activity.equals("EatActivity")
-                || activity.equals("FestivalActivity") || activity.equals("ChildPlayActivity");
+                || activity.equals("FestivalActivity") || activity.equals("SeasonFestivalActivity") || activity.equals("ChildPlayActivity");
     }
 
     /** Every 10 s per settler: idling or eating next to someone slowly builds affinity; grumpy ones may quarrel. */
     public static void relations(SettlerEntity e) {
         if (e.isSleeping() || e.isLeaving() || !calm(e.brain().currentActivity()) || e.settlementId() == null) return;
-        boolean festival = e.brain().currentActivity().equals("FestivalActivity");
+        boolean festival = e.brain().currentActivity().equals("FestivalActivity") || e.brain().currentActivity().equals("SeasonFestivalActivity");
         RandomSource r = e.getRandom();
         for (SettlerEntity o : e.level().getEntitiesOfClass(SettlerEntity.class, e.getBoundingBox().inflate(5),
                 x -> x != e && e.settlementId().equals(x.settlementId()) && !x.isSleeping() && !x.isLeaving())) {

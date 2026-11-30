@@ -32,6 +32,8 @@ public record ChronicleEntry(
     public static final String KIND_DEVOTED = "devoted";
     public static final String KIND_MASTER = "master";
     public static final String KIND_FAIR = "fair";
+    /** Wave F1: seasonal festivals. */
+    public static final String KIND_FESTIVAL = "festival";
     public static final String KIND_WEDDING = "wedding";
     public static final String KIND_BIRTH = "birth";
     public static final String KIND_GROWN = "grown";

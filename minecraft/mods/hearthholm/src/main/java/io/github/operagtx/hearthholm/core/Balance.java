@@ -121,6 +121,17 @@ public final class Balance {
     public static int FAMILY_ROMANCE_AFFINITY = 70, FAMILY_ENGAGE_DAYS = 2, FAMILY_BIRTH_CHANCE_PERCENT = 20, FAMILY_MAX_CHILDREN = 3;
     public static int FAMILY_CHILD_DAYS = 10, FAMILY_ELDER_DAYS = 60, FAMILY_ELDER_CHANCE_PERCENT = 10, FAMILY_ELDER_WORK_PERCENT = 80;
     public static int FAMILY_BIRTH_FOOD_PER_RESIDENT_DAY = 24;
+    // ---- wave F1: seasonal festivals (day FESTIVAL_DAY of every season; times are ticks of the day, 0 = sunrise)
+    public static int FESTIVAL_DAY = 4, FESTIVAL_MIN_TIER = 1, FESTIVAL_MIN_RESIDENTS = 5, FESTIVAL_RENOWN = 10;
+    public static int FESTIVAL_ACTIVE_TOD = 6000, FESTIVAL_FEAST_TOD = 12000, FESTIVAL_END_TOD = 14500;   // morning prep -> noon: activity -> dusk: feast -> end
+    public static int FESTIVAL_DECOR_CAP = 24, FESTIVAL_DECOR_RADIUS = 5;
+    public static int MOOD_FESTIVAL_DAY = 8, MOOD_HEARTH_NIGHT = 14, MOOD_HEARTH_CHILD = 6, MOOD_FESTIVAL_CHAMPION = 10, MOOD_FESTIVAL_GIFT = 6, MOOD_FESTIVAL_FEAST = 4;
+    public static int FESTIVAL_ROMANCE_DISCOUNT = 20, FESTIVAL_WEDDING_CHANCE_MULT = 2;   // Sowing day: courtship starts this many affinity points earlier, births twice as likely
+    public static int FESTIVAL_RACE_START_TOD = 8000, FESTIVAL_RACE_TICKS = 1800, FESTIVAL_RACE_MARKS = 5, FESTIVAL_RACE_RENOWN = 5;
+    public static int FESTIVAL_CONTEST_POINTS_PER_MARK = 8, FESTIVAL_CONTEST_VARIETY_POINTS = 10;
+    public static int FESTIVAL_CONTEST_POINTS_PER_RENOWN = 16, FESTIVAL_CONTEST_RENOWN_CAP = 40, FESTIVAL_FARM_POINTS_PER_RENOWN = 40, FESTIVAL_FARM_RENOWN_CAP = 20;
+    public static int FESTIVAL_HANDIN_RANGE = 8;
+
     public static int MOOD_MARRIED = 6, MOOD_COURTING = 3, MOOD_HEARTBROKEN = -6, MOOD_GROWN_UP = 6, MOOD_STORIES = 3, MOOD_WIDOWED = -8, MOOD_LOST_PARENT = -6;
 
     // ---- wave N9: world expeditions

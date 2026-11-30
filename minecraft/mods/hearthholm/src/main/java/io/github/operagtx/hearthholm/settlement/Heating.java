@@ -135,8 +135,11 @@ public final class Heating {
         int cost = Math.max(0, Balance.HEAT_PER_HOUSE_PER_DAY);
         int deficit = 0;
 
+        boolean hearthNight = io.github.operagtx.hearthholm.town.Festivals.heatingWaived(level, s);   // wave F1: the Hearth night heats every house for free
         for (BuildingRecord house : houses) {
-            if (consumeHeatFuel(storage, s, cost)) {
+            if (hearthNight) {
+                heatedSet.add(house);
+            } else if (consumeHeatFuel(storage, s, cost)) {
                 heatedSet.add(house);
             } else {
                 int avail = s.stats.getOrDefault(BUFFER, 0) + warehouseFuel(storage);   // nothing was consumed: the fuel stays for later

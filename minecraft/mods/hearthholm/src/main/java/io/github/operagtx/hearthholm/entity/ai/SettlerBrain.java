@@ -31,6 +31,7 @@ public final class SettlerBrain {
                 new EatActivity(settler),
                 new MedicActivity(settler),
                 new BarracksActivity(settler),
+                new SeasonFestivalActivity(settler),   // wave F1: the seasonal festival day
                 new FestivalActivity(settler),
                 new FairActivity(settler),
                 new TavernActivity(settler),

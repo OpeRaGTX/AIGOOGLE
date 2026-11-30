@@ -199,7 +199,8 @@ public final class Threats {
                     if (r.nextDay < 0) {
                         r.nextDay = day + ThreatConfig.graceDays + level.getRandom().nextInt(2);
                         dirty(level);
-                    } else if (day >= r.nextDay && tod >= 12000 && tod < 13000 && !s.rift.open()) {
+                    } else if (day >= r.nextDay && tod >= 12000 && tod < 13000 && !s.rift.open()
+                            && !io.github.operagtx.hearthholm.town.Festivals.isFestivalDay(level, s)) {   // wave F1: never on a festival day (it comes the next evening)
                         startWarning(level, s, strength(level, s), WARNING_TICKS);
                     }
                 }
@@ -210,7 +211,8 @@ public final class Threats {
             if (s.rift.nextDay < 0) {
                 s.rift.nextDay = day + ThreatConfig.riftPeriod;
                 dirty(level);
-            } else if (day >= s.rift.nextDay && tod >= 14000 && tod < 15000 && r.phase == RaidState.NONE) {
+            } else if (day >= s.rift.nextDay && tod >= 14000 && tod < 15000 && r.phase == RaidState.NONE
+                    && !io.github.operagtx.hearthholm.town.Festivals.isFestivalDay(level, s)) {
                 openRift(level, s);
             }
         }

@@ -177,6 +177,55 @@ B = {
  ],
 }
 
+# Wave F1: seasonal festivals (one pool per festival + the race winner)
+B["festival_sowing"] = [
+ ("A flower for you, neighbour!", "Тебе цветочек, сосед!"),
+ ("The first seeds are in the ground!", "Первые семена уже в земле!"),
+ ("Spring is here, and so is Sowing Day!", "Весна пришла, и День сева с ней!"),
+ ("May the harvest be generous this year.", "Пусть урожай в этом году будет щедрым."),
+ ("Look at all the flowers on the square!", "Сколько цветов на площади!"),
+ ("Who will you walk with in the spring?", "С кем ты пройдёшься этой весной?"),
+ ("Take this bouquet, it suits you.", "Возьми букет, он тебе идёт."),
+ ("The soil is warm, a good sign.", "Земля тёплая — добрый знак."),
+]
+B["festival_games"] = [
+ ("I will beat you to the bell!", "Я добегу до колокола первым!"),
+ ("Midsummer Games, my favourite day!", "Летние игры — мой любимый день!"),
+ ("Stretch your legs, the race is near.", "Разомни ноги, скоро забег."),
+ ("Run, run, run!", "Беги, беги, беги!"),
+ ("What a warm and lovely day for games.", "Какой тёплый день для игр!"),
+ ("The bell is far, but my legs are fast.", "Колокол далеко, но ноги у меня быстрые."),
+ ("Cheer for the runners!", "Болейте за бегунов!"),
+ ("Who will be the champion this year?", "Кто станет чемпионом в этом году?"),
+]
+B["festival_harvest"] = [
+ ("Look at these pumpkins! Prize winners!", "Только взгляните на эти тыквы! Призёры!"),
+ ("The best harvest wins today.", "Сегодня побеждает лучший урожай."),
+ ("Bring your crops to the town hall desk!", "Несите урожай к столу ратуши!"),
+ ("Autumn is generous to those who work.", "Осень щедра к тем, кто трудился."),
+ ("Fresh bread, apples, honey cakes!", "Свежий хлеб, яблоки, медовые пряники!"),
+ ("My barn is full, and so is my heart.", "Мой амбар полон, и сердце тоже."),
+ ("What a fine fair this year!", "Какая славная ярмарка в этом году!"),
+ ("Wheat, carrots, beets, a feast for the eyes.", "Пшеница, морковь, свёкла — праздник для глаз."),
+]
+B["festival_hearth"] = [
+ ("Come closer to the fire, friend.", "Подсаживайся ближе к огню, друг."),
+ ("A warm hearth on the coldest night.", "Тёплый очаг в самую холодную ночь."),
+ ("I made a little present for you.", "Я приготовил(а) тебе небольшой подарок."),
+ ("Hearth Night, the best night of the winter!", "Ночь у очага — лучшая ночь зимы!"),
+ ("Let the snow fall, we have the fire.", "Пусть идёт снег, у нас есть огонь."),
+ ("Tell us a story by the flames!", "Расскажи нам историю у костра!"),
+ ("Nobody is cold tonight.", "Сегодня никто не мёрзнет."),
+ ("The whole village together, how lovely.", "Весь посёлок вместе, как же хорошо."),
+]
+B["festival_champion"] = [
+ ("I won! I touched the bell first!", "Я победил(а)! Первым(ой) коснулся(лась) колокола!"),
+ ("Champion of the Midsummer Games!", "Чемпион Летних игр!"),
+ ("Did you see that run?", "Видели, как я бежал(а)?"),
+ ("My legs have never been faster.", "Мои ноги никогда ещё не были такими быстрыми."),
+ ("Next year I will win again!", "В следующем году я снова выиграю!"),
+]
+
 B["miner_fight"] = [("Fighting back!", "Отбиваюсь!"), ("Not on my shift!", "Не в мою смену!"), ("Get out of my mine!", "Вон из моей шахты!")]
 B["miner_flee"] = [("Running from the mine!", "Бегу из шахты!"), ("Too many of them! Help!", "Их слишком много! На помощь!"), ("Guards! Monsters in the mine!", "Стража! В шахте монстры!")]
 B["need_pickaxe"] = [("I need a pickaxe!", "Мне нужна кирка!"), ("Can't mine without a pickaxe.", "Без кирки не покопаешь."), ("Somebody bring me a pickaxe.", "Принесите кто-нибудь кирку.")]

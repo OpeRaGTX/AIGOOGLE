@@ -82,6 +82,14 @@ public final class SettlementEvents {
             }
             return net.minecraft.world.InteractionResult.PASS;
         });
+        // wave F1: touching the festival bell of the Midsummer race (the vanilla bell still rings)
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+            if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && !level.isClientSide() && level instanceof ServerLevel sl
+                    && player instanceof net.minecraft.server.level.ServerPlayer sp && sl.getBlockState(hitResult.getBlockPos()).is(net.minecraft.world.level.block.Blocks.BELL)) {
+                io.github.operagtx.hearthholm.town.Festivals.onBellTouched(sl, sp, hitResult.getBlockPos());
+            }
+            return net.minecraft.world.InteractionResult.PASS;
+        });
         // wave N2: the rift core is closed by sword hits (a pickaxe only scratches it, mining it is impossible in survival)
         net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
             if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND || player.isSpectator() || !(level instanceof ServerLevel sl)
@@ -164,6 +172,7 @@ public final class SettlementEvents {
             }
             SettlementService.tickDeskGrace(level, s);
             io.github.operagtx.hearthholm.world.Seasons.tickSettlement(level, s);   // wave N7
+            io.github.operagtx.hearthholm.town.Festivals.tick(level, s);   // wave F1: seasonal festival day
             Festival.tick(level, s);
             io.github.operagtx.hearthholm.town.Caravan.tick(level, s);
             io.github.operagtx.hearthholm.town.TavernMasters.tick(level, s);
