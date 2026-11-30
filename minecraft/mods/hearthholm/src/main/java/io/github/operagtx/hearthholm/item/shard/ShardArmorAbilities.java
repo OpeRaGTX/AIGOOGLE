@@ -154,6 +154,7 @@ public final class ShardArmorAbilities {
             }
             horiz = horiz.normalize();
             other.push(horiz.x * 1.25, 0.35, horiz.z * 1.25);
+            other.syncVelocity = true;
             other.needsSync = true;
             if (ShardGear.isAshborn(other)) {
                 other.hurtServer(sl, waveDmg, Balance.SHARD_FULL_SET_WAVE_DAMAGE);

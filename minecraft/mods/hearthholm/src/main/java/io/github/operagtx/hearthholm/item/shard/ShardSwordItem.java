@@ -57,6 +57,7 @@ public class ShardSwordItem extends ShardGearItem {
         horiz = horiz.normalize();
         double impulse = Balance.SHARD_SWORD_DASH_IMPULSE_X100 / 100.0;
         player.setDeltaMovement(horiz.x * impulse, Math.max(0.28, player.getDeltaMovement().y + 0.25), horiz.z * impulse);
+        player.syncVelocity = true;
         player.needsSync = true;
         player.fallDistance = 0.0f;
         player.getCooldowns().addCooldown(stack, Balance.SHARD_SWORD_DASH_COOLDOWN_TICKS);
