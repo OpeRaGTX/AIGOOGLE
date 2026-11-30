@@ -161,6 +161,13 @@ public final class FortPlacer {
             if (dx * dx + dz * dz < (double) Balance.FORT_MIN_SPAWN_DIST * Balance.FORT_MIN_SPAWN_DIST) {
                 return Integer.MIN_VALUE;
             }
+            // G3 review: villages keep their distance from forts both ways (a later fort must not spawn next to a village)
+            double minVillageSq = (double) Balance.VILLAGE_MIN_FORT_DIST * Balance.VILLAGE_MIN_FORT_DIST;
+            for (var v : io.github.operagtx.hearthholm.world.village.NeighbourState.get(level.getServer()).all()) {
+                if (!v.isBuilt() || v.isDropped()) continue;
+                double vx = center.getX() - v.center.getX(), vz = center.getZ() - v.center.getZ();
+                if (vx * vx + vz * vz < minVillageSq) return Integer.MIN_VALUE;
+            }
         }
         return WorldSitePlacer.validateTerrainAndSafety(level, bp, stake, facing, Balance.FORT_MAX_HEIGHT_SPREAD, checkSafety);
     }

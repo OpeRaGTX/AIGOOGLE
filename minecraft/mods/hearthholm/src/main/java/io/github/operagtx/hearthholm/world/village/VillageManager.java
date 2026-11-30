@@ -125,6 +125,9 @@ public final class VillageManager {
 
         Settlement target = nearestNeighbourSettlement(level, v.center);
         if (target == null || target.residents.isEmpty()) return;
+        // G3 review: the messenger only runs while someone who manages the town is at home; otherwise the plea would
+        // never be heard (the messenger's chunk does not tick) and the village would fall without a word. Wait instead.
+        if (!managerAtHome(level, target)) return;
         VillageAid.triggerCallForHelp(level, v, target, state);
     }
 
@@ -165,6 +168,7 @@ public final class VillageManager {
         NeighbourState state = NeighbourState.get(level.getServer());
         VillageData v = state.byId(vid);
         if (v == null) return;
+        if (!VillageResidents.isElder(elder) && !elder.getUUID().equals(v.elderId)) return;   // G3 review: only the elder trades
 
         Settlement s = managedSettlementNear(level, player, v.center);
         switch (a.action()) {
@@ -272,7 +276,17 @@ public final class VillageManager {
         return SettlementService.manager(level).near(level.dimension(), pos, Balance.VILLAGE_NEIGHBOUR_RADIUS);
     }
 
-    private static boolean isPlayerNear(ServerLevel level, BlockPos pos, int radius) {
+    private static boolean managerAtHome(ServerLevel level, Settlement s) {
+        if (!s.dimension.equals(level.dimension()) || !level.isLoaded(s.center)) return false;
+        double r = s.radius() + 64.0;
+        for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
+            if (sp.level() == level && SettlementService.canManage(sp, s)
+                    && NeighbourState.horizDistSq(sp.blockPosition(), s.center) <= r * r) return true;
+        }
+        return false;
+    }
+
+        private static boolean isPlayerNear(ServerLevel level, BlockPos pos, int radius) {
         double rSq = (double) radius * radius;
         for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
             if (sp.level() == level && sp.blockPosition().distSqr(pos) <= rSq) return true;

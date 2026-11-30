@@ -86,6 +86,18 @@ public final class ForeignVillageActivity implements Activity {
             return VillageAid.tickMessenger(sl, s, this);
         }
 
+        // G3 review: a resident lost while its chunk was unloaded (refused call, ruins) is no longer on the village roll;
+        // it vanishes on its first tick instead of wandering the ruins forever
+        var vid = VillageResidents.villageIdOf(s);
+        VillageData owner = vid == null ? null : NeighbourState.get(sl.getServer()).byId(vid);
+        if (owner == null || owner.isRuins() || !owner.residentIds.contains(s.getUUID())) {
+            s.discard();
+            return false;
+        }
+        if (s.getUUID().equals(owner.elderId) && !VillageResidents.isElder(s)) {
+            s.setCosmeticProfession(VillageResidents.ELDER_PROF);   // promoted while unloaded
+            s.addTag(VillageResidents.TAG_ELDER);
+        }
         UUIDKey resolved = resolveVillage(sl);
         if (resolved == null) {
             if (walk != null) walk.tick(s);

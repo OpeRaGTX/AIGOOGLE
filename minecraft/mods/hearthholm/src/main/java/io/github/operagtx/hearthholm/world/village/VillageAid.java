@@ -21,7 +21,6 @@ import io.github.operagtx.hearthholm.social.BubbleLines;
 import io.github.operagtx.hearthholm.threat.Threats;
 import io.github.operagtx.hearthholm.town.Fx;
 import io.github.operagtx.hearthholm.town.Memorials;
-import io.github.operagtx.hearthholm.world.WorldSitePlacer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -41,7 +40,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -296,6 +294,23 @@ public final class VillageAid {
         return spawned;
     }
 
+    /** G3 review: raiders left in unloaded chunks when a raid ended there vanish on load instead of haunting the village. */
+    public static void onEntityLoad(net.minecraft.world.entity.Entity entity, ServerLevel level) {
+        if (!(entity instanceof AshbornEntity a)) return;
+        for (String t : a.entityTags()) {
+            if (!t.startsWith(VillageResidents.TAG_RAID_PREFIX)) continue;
+            UUID vid;
+            try {
+                vid = UUID.fromString(t.substring(VillageResidents.TAG_RAID_PREFIX.length()));
+            } catch (IllegalArgumentException ex) {
+                return;
+            }
+            VillageData v = NeighbourState.get(level.getServer()).byId(vid);
+            if (v == null || !v.isRaidActive() || !v.raid.raiderIds.contains(a.getUUID())) a.discard();
+            return;
+        }
+    }
+
     public static void onAshbornDied(ServerLevel level, AshbornEntity dead) {
         for (String t : dead.entityTags()) {
             if (!t.startsWith(VillageResidents.TAG_RAID_PREFIX)) continue;
@@ -386,7 +401,8 @@ public final class VillageAid {
         JsonArray spots = meta.getAsJsonArray("fire_spots");
         if (spots == null || spots.isEmpty()) return;
 
-        WorldSitePlacer.ensureChunks(level, bp, v.stake, v.facing);
+        // G3 review: never force-load a far village just for decor; unloaded spots are skipped
+        if (!level.isLoaded(v.center)) return;
         AABB box = v.worldBox();
         long day = SettlementService.day(level);
         v.extra.fireDecorUntilDay = day + 2;
@@ -397,7 +413,9 @@ public final class VillageAid {
             BlockPos p = VillageResidents.worldPos(bp, v, el.getAsJsonArray());
             BlockPos target = findSafeAirInBox(level, p, box);
             if (target == null) continue;
-            BlockState decor = placed % 2 == 0 ? BaseFireBlock.getState(level, target) : Blocks.CAMPFIRE.defaultBlockState();
+            // G3 review: real fire spread through the wooden houses and the forest around; a lit campfire smokes and burns
+            // nothing (and is removed again by tickFireDecorCleanup)
+            BlockState decor = Blocks.CAMPFIRE.defaultBlockState();
             level.setBlock(target, decor, 3);
             v.extra.fireDecor.add(target.immutable());
             placed++;

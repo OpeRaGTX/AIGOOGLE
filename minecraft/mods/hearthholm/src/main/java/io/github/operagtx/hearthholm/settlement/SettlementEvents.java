@@ -134,6 +134,7 @@ public final class SettlementEvents {
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             io.github.operagtx.hearthholm.quest.StoryChain.onEntityLoad(entity);   // wave N6: lair leftovers vanish
+            io.github.operagtx.hearthholm.world.village.VillageAid.onEntityLoad(entity, level);   // wave G3: stale village raiders vanish
             if (entity instanceof Zombie || entity instanceof AbstractSkeleton || entity instanceof Spider || entity instanceof AbstractIllager) {
                 Mob mob = (Mob) entity;
                 ((MobAccessor) mob).hearthholm$targetSelector().addGoal(3, new NearestAttackableTargetGoal<>(

@@ -55,6 +55,18 @@ public final class VillageResidents {
         return tagValue(e, TAG_ALLY_PREFIX) != null;
     }
 
+    /**
+     * G3 review: village residents and messengers are hurt only by players, the village's raiders and /kill-type damage.
+     * Stray arrows, creepers, falls and drowning would otherwise thin out a village nobody watches until it turns to ruins.
+     */
+    public static boolean ignoresDamage(SettlerEntity e, net.minecraft.world.damagesource.DamageSource src) {
+        if (!isVillageNpc(e) && !isMessenger(e)) return false;
+        if (src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
+        var attacker = src.getEntity();
+        if (attacker instanceof net.minecraft.world.entity.player.Player) return false;
+        return !(isVillageNpc(e) && attacker instanceof io.github.operagtx.hearthholm.entity.ashborn.AshbornEntity);
+    }
+
     public static boolean isForeign(SettlerEntity e) {
         return isVillageNpc(e) || isMessenger(e) || isAlly(e);
     }
@@ -124,6 +136,12 @@ public final class VillageResidents {
 
         RandomSource rnd = RandomSource.create(level.getSeed() ^ v.id.getLeastSignificantBits());
         int total = bedsArr != null && !bedsArr.isEmpty() ? bedsArr.size() : Math.min(8, Math.max(7, resArr.size()));
+        total -= Math.max(0, v.raid.unspawnedLosses);
+        if (total <= 0) {
+            v.setResidentsSpawned(true);
+            becomeRuins(level, v, state);
+            return;
+        }
         String npcTag = TAG_NPC_PREFIX + v.id;
 
         // Spawn Elder
@@ -185,6 +203,17 @@ public final class VillageResidents {
     /** Removes {@code count} residents when a raid goes unanswered (preferring non-elder villagers first). */
     public static void loseResidents(ServerLevel level, VillageData v, int count, NeighbourState state) {
         if (v.isRuins() || count <= 0) return;
+        if (!v.isResidentsSpawned()) {
+            // G3 review: nobody has visited yet, so there are no NPC entities: count the loss instead of turning an
+            // unvisited village (empty resident list) straight into ruins
+            v.raid.unspawnedLosses += count;
+            JsonObject meta = BlueprintLibrary.villageMeta(v.kind.id());
+            JsonArray beds = meta == null ? null : meta.getAsJsonArray("beds");
+            int total = beds != null && !beds.isEmpty() ? beds.size() : 7;
+            if (v.raid.unspawnedLosses >= total) becomeRuins(level, v, state);
+            else state.setDirty();
+            return;
+        }
         int removed = 0;
         List<UUID> snapshot = new ArrayList<>(v.residentIds);
         for (int pass = 0; pass < 2 && removed < count; pass++) {
@@ -246,7 +275,7 @@ public final class VillageResidents {
         return bp.toWorld(v.stake, v.facing, p.get(0).getAsInt(), p.get(1).getAsInt(), p.get(2).getAsInt());
     }
 
-    private static @Nullable UUID findReplacementElder(ServerLevel level, VillageData v) {
+    static @Nullable UUID findReplacementElder(ServerLevel level, VillageData v) {
         if (v.residentIds.isEmpty()) return null;
         UUID next = v.residentIds.get(0);
         if (level.getEntity(next) instanceof SettlerEntity se) {

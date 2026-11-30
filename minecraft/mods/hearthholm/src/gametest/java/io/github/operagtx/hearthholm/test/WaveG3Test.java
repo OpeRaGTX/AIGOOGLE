@@ -199,7 +199,9 @@ final class WaveG3Test {
         // 2. Verify residents spawned (7-8) + Elder skin + hh_g3_01_village
         int spawnWait = waitFor(ctx, sp, 100, s -> {
             VillageData f = NeighbourState.get(s).byId(forestId[0]);
-            return f != null && f.isResidentsSpawned() && f.residentIds.size() >= 7;
+            // G3 review: entities spawned into a section that is not entity-loaded yet only become visible a few ticks later
+            return f != null && f.isResidentsSpawned() && f.residentIds.size() >= 7
+                    && f.elderId != null && s.overworld().getEntity(f.elderId) != null;
         });
         check(spawnWait >= 0, "forest village spawned 7-8 residents on approach (waited=" + spawnWait + ")");
 
@@ -526,6 +528,7 @@ final class WaveG3Test {
                 for (BlockPos fp : m.extra.fireDecor) {
                     check(m.worldBox().contains(fp.getX() + 0.5, fp.getY() + 0.5, fp.getZ() + 0.5),
                             "fire decor stayed inside village box: " + fp);
+                    check(!sl.getBlockState(fp).is(Blocks.FIRE), "lost-raid decor is a campfire, never spreading fire: " + fp);
                 }
                 look(p, m.center.getX() + 0.5, m.center.getY() + 2.0, m.center.getZ() + 0.5,
                         m.center.getX(), m.center.getY(), m.center.getZ());
@@ -533,6 +536,11 @@ final class WaveG3Test {
         });
         sp.getConnection().waitForChunksRender();
         ctx.waitTicks(5);
+        int minersLoaded = waitFor(ctx, sp, 100, s -> {
+            VillageData m = NeighbourState.get(s).byId(miningId[0]);
+            return m != null && m.residentIds.stream().allMatch(id -> s.overworld().getEntity(id) != null);
+        });
+        check(minersLoaded >= 0, "mining residents are loaded before the ruins check (waited=" + minersLoaded + ")");
         sp.getServer().runOnServer(s -> {
             ServerLevel sl = s.overworld();
             ServerPlayer p = player(s);
@@ -547,13 +555,20 @@ final class WaveG3Test {
                 }
 
                 // Clear remaining residents -> village turns into permanent ruins
+                String killBefore = m.residentIds.size() + "/" + m.residentIds.stream().filter(id -> sl.getEntity(id) != null).count();
                 for (UUID rid : List.copyOf(m.residentIds)) {
                     if (sl.getEntity(rid) instanceof SettlerEntity se) {
                         se.hurtServer(sl, sl.damageSources().genericKill(), 9999f);
                         if (se.isAlive()) se.kill(sl);
                     }
                 }
-                check(m.isRuins(), "village became ruins when 0 residents remained");
+                check(m.isRuins(), "village became ruins when 0 residents remained (left=" + m.residentIds.size()
+                        + ", loaded=" + m.residentIds.stream().filter(id -> sl.getEntity(id) != null).count() + ", before=" + killBefore + ")");
+                // G3 review: a village nobody has visited yet (no NPC entities) only counts its losses
+                VillageData unvisited = new VillageData(UUID.randomUUID(), 0x7777L, m.kind, 1, m.stake, m.facing);
+                VillageResidents.loseResidents(sl, unvisited, 2, ns);
+                check(!unvisited.isRuins() && unvisited.raid.unspawnedLosses == 2,
+                        "an unvisited village keeps standing after a lost raid (losses counted: " + unvisited.raid.unspawnedLosses + ")");
                 check(!VillageTrade.executeTrade(p, sl, m, st, 0, ns), "ruins refuse all trading");
             }
         });

@@ -31,12 +31,12 @@ public final class VillageTrade {
     private static List<CatalogEntry> catalog(VillageKind kind) {
         return switch (kind) {
             case FOREST -> List.of(
-                    new CatalogEntry("f_logs", true, Items.OAK_LOG, 16, 3, 8),
-                    new CatalogEntry("f_planks", true, Items.BIRCH_PLANKS, 32, 3, 8),
+                    new CatalogEntry("f_logs", true, Items.SPRUCE_LOG, 16, 3, 8),
+                    new CatalogEntry("f_planks", true, Items.SPRUCE_PLANKS, 32, 3, 8),
                     new CatalogEntry("f_saplings", true, Items.SPRUCE_SAPLING, 8, 2, 6),
                     new CatalogEntry("f_charcoal", true, Items.CHARCOAL, 16, 3, 6),
                     new CatalogEntry("f_sell_iron", false, Items.IRON_INGOT, 4, 4, 6),
-                    new CatalogEntry("f_sell_axe", false, Items.IRON_AXE, 1, 3, 4)
+                    new CatalogEntry("f_sell_raw_iron", false, Items.RAW_IRON, 8, 4, 4)
             );
             case FISHING -> List.of(
                     new CatalogEntry("w_cod", true, Items.COOKED_COD, 12, 3, 8),

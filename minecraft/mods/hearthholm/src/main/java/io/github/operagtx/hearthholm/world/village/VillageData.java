@@ -80,8 +80,9 @@ public final class VillageData {
                 UUIDUtil.CODEC.listOf().optionalFieldOf("raiders", List.of()).forGetter(r -> List.copyOf(r.raiderIds)),
                 Codec.LONG.optionalFieldOf("raid_start", -1L).forGetter(r -> r.raidStartTick),
                 Codec.LONG.optionalFieldOf("raid_end", -1L).forGetter(r -> r.raidEndTick),
-                Codec.LONG.optionalFieldOf("next_raid_day", -1L).forGetter(r -> r.nextRaidDay)
-        ).apply(i, (target, messenger, raiders, start, end, nextDay) -> {
+                Codec.LONG.optionalFieldOf("next_raid_day", -1L).forGetter(r -> r.nextRaidDay),
+                Codec.INT.optionalFieldOf("unspawned_losses", 0).forGetter(r -> r.unspawnedLosses)
+        ).apply(i, (target, messenger, raiders, start, end, nextDay, lost) -> {
             RaidExtra r = new RaidExtra();
             r.raidTargetSettlement = target.orElse(null);
             r.messengerId = messenger.orElse(null);
@@ -89,6 +90,7 @@ public final class VillageData {
             r.raidStartTick = start;
             r.raidEndTick = end;
             r.nextRaidDay = nextDay;
+            r.unspawnedLosses = lost;
             return r;
         }));
 
@@ -98,6 +100,8 @@ public final class VillageData {
         public long raidStartTick = -1;
         public long raidEndTick = -1;
         public long nextRaidDay = -1;
+        /** G3 review: residents lost before anyone visited (NPCs not spawned yet); spawnResidents spawns that many fewer. */
+        public int unspawnedLosses;
     }
 
     public static final Codec<VillageData> CODEC = RecordCodecBuilder.create(i -> i.group(

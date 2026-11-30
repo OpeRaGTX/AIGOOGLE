@@ -46,7 +46,7 @@ public final class VillageRequests {
                     new ReqTemplate(Items.BREAD, 14, 10),
                     new ReqTemplate(ModItems.CLOTH, 4, 12),
                     new ReqTemplate(Items.COOKED_COD, 12, 11),
-                    new ReqTemplate(Items.OAK_LOG, 24, 10)
+                    new ReqTemplate(Items.TORCH, 32, 10)
             );
         };
     }
