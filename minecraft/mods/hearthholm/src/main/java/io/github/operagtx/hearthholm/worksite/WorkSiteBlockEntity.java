@@ -52,6 +52,10 @@ public class WorkSiteBlockEntity extends BlockEntity {
     }
 
     public int option(String key) {
+        if (key.equals("bottom_y") && !config.containsKey("bottom_y")) {
+            // wave G0: the mine bottom is a world Y; sites from older saves kept a depth below the marker
+            return worldPosition.getY() - config.getOrDefault("depth", io.github.operagtx.hearthholm.core.Balance.MINE_DEFAULT_DEPTH);
+        }
         Integer v = config.get(optionStorageKey(key));
         if (v != null) return v;
         SiteOption o = type().option(key);
@@ -86,6 +90,7 @@ public class WorkSiteBlockEntity extends BlockEntity {
     public void setOption(String key, int value) {
         SiteOption o = type().option(key);
         if (o == null) return;
+        if (key.equals("bottom_y")) value = Math.min(value, worldPosition.getY() - 2);   // at least two blocks below the marker
         config.put(optionStorageKey(key), o.clamp(value));
         // Plans are recomputed from options; restarting the cursor is safe because jobs skip finished steps.
         progress = 0;

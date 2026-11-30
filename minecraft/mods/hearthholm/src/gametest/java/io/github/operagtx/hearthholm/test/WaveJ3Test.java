@@ -461,7 +461,7 @@ final class WaveJ3Test {
             check(ok && !w.hasZone() && w.zone() == null, "clear everything did not drop the zone");
             w.setOption("plan", 0);
             w.setOption("mode", 0);
-            w.setOption("depth", 6);
+            w.setOption("bottom_y", w.getBlockPos().getY() - 6);
             w.setOption("branches", 0);
             w.setProgress(0);
             MinePlanner.Plan auto = MinePlanner.plan(w);

@@ -69,7 +69,7 @@ T = {
 
  "option.hearthholm.mode": ("Layout", "Способ"), "option.hearthholm.mode.spiral": ("Spiral", "Спираль"),
  "option.hearthholm.mode.ladder": ("Ladder shaft", "Колодец с лестницей"), "option.hearthholm.mode.tunnel": ("Tunnel", "Тоннель"),
- "option.hearthholm.depth": ("Depth", "Глубина"), "option.hearthholm.length": ("Tunnel length", "Длина тоннеля"),
+ "option.hearthholm.depth": ("Depth", "Глубина"), "option.hearthholm.bottom_y": ("Dig down to Y", "Копать до Y"), "option.hearthholm.length": ("Tunnel length", "Длина тоннеля"),
  "option.hearthholm.branches": ("Branches", "Ветки"), "option.hearthholm.torches": ("Torches", "Факелы"),
  "option.hearthholm.radius": ("Radius", "Радиус"), "option.hearthholm.replant": ("Replant", "Сажать заново"),
  "option.hearthholm.crop": ("Crop", "Культура"), "option.hearthholm.crop.auto": ("Any", "Любая"),

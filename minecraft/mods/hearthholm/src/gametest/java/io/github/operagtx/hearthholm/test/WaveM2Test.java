@@ -282,7 +282,7 @@ final class WaveM2Test {
                 MINER = m.getUUID();
                 WorkSiteBlockEntity w = (WorkSiteBlockEntity) l.getBlockEntity(S2);
                 w.setOption("mode", MinePlanner.SPIRAL);
-                w.setOption("depth", 4);
+                w.setOption("bottom_y", w.getBlockPos().getY() - 4);
                 w.setOption("length", 8);
                 w.setOption("branches", 0);
                 w.setOption("torches", 0);
@@ -327,7 +327,7 @@ final class WaveM2Test {
                 int air = 0, all = 0, floorLost = 0;
                 for (BlockPos q : bp2.dug()) { all++; if (!l.getBlockState(q).isSolidRender()) air++; }
                 // the stair is intact: every floor block of the access part is still there
-                MinePlanner.Plan access = MinePlanner.plan(w.getBlockPos(), w.facing(), w.option("mode"), w.option("depth"), 0, false, false, MinePlanner.FORWARD);
+                MinePlanner.Plan access = MinePlanner.plan(w.getBlockPos(), w.facing(), w.option("mode"), MinePlanner.depth(w), 0, false, false, MinePlanner.FORWARD);
                 for (MinePlanner.Step st : access.steps()) if (st.kind() == MinePlanner.Kind.FLOOR && !l.getBlockState(st.pos()).isFaceSturdy(l, st.pos(), Direction.UP)) floorLost++;
                 // the back tunnel really exists behind the stair, at the bottom level
                 BlockPos c = access.shaft();

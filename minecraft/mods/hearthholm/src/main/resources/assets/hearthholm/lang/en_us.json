@@ -72,6 +72,7 @@
  "option.hearthholm.mode.ladder": "Ladder shaft",
  "option.hearthholm.mode.tunnel": "Tunnel",
  "option.hearthholm.depth": "Depth",
+ "option.hearthholm.bottom_y": "Dig down to Y",
  "option.hearthholm.length": "Tunnel length",
  "option.hearthholm.branches": "Branches",
  "option.hearthholm.torches": "Torches",

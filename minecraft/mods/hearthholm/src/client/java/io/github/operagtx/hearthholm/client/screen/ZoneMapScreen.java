@@ -226,7 +226,7 @@ public final class ZoneMapScreen extends HhScreen {
                     Button b = button(fitLabel(Component.empty().append(o.label()).append(": ").append(o.valueLabel(value)), RW - 8), x0, y, RW, 16, bb -> sendOption("mode", o.next(value, 1)));
                     b.setTooltip(Tooltip.create(Component.translatable("option.hearthholm.mode.tip")));
                     y += 18;
-                } else if (o.key().equals("depth") || o.key().equals("length")) {
+                } else if (o.key().equals("bottom_y") || o.key().equals("length")) {
                     int value = opt(o.key(), o.def());
                     button(Component.literal("<"), x0, y, 16, 16, bb -> sendOption(o.key(), o.next(value, -1)));
                     button(Component.literal(">"), x0 + RW - 16, y, 16, 16, bb -> sendOption(o.key(), o.next(value, 1)));
@@ -319,7 +319,7 @@ public final class ZoneMapScreen extends HhScreen {
         } else {
             g.text(font, fit(Component.translatable("gui.hearthholm.mine.auto_note"), RW), x0, top + 16 + 18 * 5 + 2, DIM, false);
             int oy = top + 16 + 18;
-            for (String k : new String[]{"depth", "length"}) {
+            for (String k : new String[]{"bottom_y", "length"}) {
                 String s = fit(Component.translatable("option.hearthholm." + k).append(": " + opt(k, 0)), RW - 40);
                 g.text(font, s, x0 + (RW - font.width(s)) / 2, oy + 4, TITLE, false);
                 oy += 18;

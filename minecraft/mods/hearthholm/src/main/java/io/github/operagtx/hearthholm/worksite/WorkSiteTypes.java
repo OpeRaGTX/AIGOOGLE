@@ -51,7 +51,7 @@ public final class WorkSiteTypes {
         }));
         REGISTRY.register(MINE_ID, new WorkSiteType(MINE_ID, Hearthholm.id("miner"), List.of(
                 SiteOption.choice("mode", 0, "spiral", "ladder", "tunnel"),
-                SiteOption.range("depth", 4, 96, 4, 24),
+                SiteOption.range("bottom_y", -56, 316, 4, 40),   // wave G0: dig down to this world Y (old saves: marker Y - "depth")
                 SiteOption.range("length", 8, 96, 8, 32),
                 SiteOption.toggle("branches", true),
                 SiteOption.toggle("torches", true),

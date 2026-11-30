@@ -58,12 +58,18 @@ public final class MinePlanner {
         return be.flag("plan") && be.hasZone();
     }
 
-    public static Plan plan(WorkSiteBlockEntity be) {
-        int depth = be.option("depth");
+    /** Wave G0: blocks to dig below the marker, from the chosen world Y ("bottom_y"), kept above the bedrock layers. */
+    public static int depth(WorkSiteBlockEntity be) {
+        int depth = be.getBlockPos().getY() - be.option("bottom_y");
         if (be.getLevel() != null) {
             int floor = be.getLevel().getMinY() + 6;
-            depth = Math.max(2, Math.min(depth, be.getBlockPos().getY() - 1 - floor));
+            depth = Math.min(depth, be.getBlockPos().getY() - 1 - floor);
         }
+        return Math.max(2, depth);
+    }
+
+    public static Plan plan(WorkSiteBlockEntity be) {
+        int depth = depth(be);
         if (drawn(be) && be.getLevel() instanceof ServerLevel level) return drawnPlan(be, level, depth, be.flag("after"));
         return plan(be.getBlockPos(), be.facing(), be.option("mode"), depth, be.option("length"),
                 be.flag("branches"), be.flag("torches"), be.option("direction"));
@@ -71,7 +77,7 @@ public final class MinePlanner {
 
     /** The plan of the painted cells alone (what the map's summary counts), whatever the plan option says. */
     public static Plan drawnOnly(WorkSiteBlockEntity be, ServerLevel level) {
-        return drawnPlan(be, level, be.option("depth"), false);
+        return drawnPlan(be, level, depth(be), false);
     }
 
     private static synchronized Plan drawnPlan(WorkSiteBlockEntity be, ServerLevel level, int depth, boolean after) {

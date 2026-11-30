@@ -179,6 +179,8 @@ public final class Balance {
     public static int MINE_TORCH_EVERY_SPIRAL = 6, MINE_TORCH_EVERY_TUNNEL = 8, MINE_VEIN_CAP = 32;
     /** Wave M2: side branches of a tunnel start every {@code MINE_BRANCH_EVERY} cells and are {@code MINE_BRANCH_LENGTH} long (was 6: he dug too little to the sides). */
     public static int MINE_BRANCH_EVERY = 4, MINE_BRANCH_LENGTH = 12;
+    /** Wave G0: the mine bottom of a new or old site without an explicit world Y: this many blocks below the marker. */
+    public static int MINE_DEFAULT_DEPTH = 24;
     /** Settlers need this percent of a player's time per block (swings, repositioning), minus a bonus per level above 1. */
     public static int BREAK_PACE_PERCENT = 150, BREAK_SKILL_PERCENT_PER_LEVEL = 4;
     /** XP curve for every profession: cumulative XP for levels 1..5. One point per XP_WORK_TICKS ticks of active work. */

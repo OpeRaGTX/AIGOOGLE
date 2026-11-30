@@ -72,6 +72,7 @@
  "option.hearthholm.mode.ladder": "Колодец с лестницей",
  "option.hearthholm.mode.tunnel": "Тоннель",
  "option.hearthholm.depth": "Глубина",
+ "option.hearthholm.bottom_y": "Копать до Y",
  "option.hearthholm.length": "Длина тоннеля",
  "option.hearthholm.branches": "Ветки",
  "option.hearthholm.torches": "Факелы",
