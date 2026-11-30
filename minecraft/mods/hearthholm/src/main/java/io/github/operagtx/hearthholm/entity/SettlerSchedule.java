@@ -58,11 +58,16 @@ final class SettlerSchedule {
     boolean workAt(SettlerEntity s, long t) {
         if (sleepAt(s, t)) return false;
         if (shift == SettlerEntity.SHIFT_ALWAYS && s.isCombatant()) return true;   // J1: explicit "always" - every waking hour, whatever the post says
+        int early = io.github.operagtx.hearthholm.settlement.Clothing.earlyHomeTicks(s);   // C1: undressed outdoor workers go home earlier in winter
         return switch (effectiveShift(s)) {
-            case SettlerEntity.SHIFT_NIGHT -> t >= 11800 || t < 3000;
-            case SettlerEntity.SHIFT_DAY -> t < 11800 || t >= 23400;
+            case SettlerEntity.SHIFT_NIGHT -> t >= 11800 || t < Math.max(600, 3000 - early);
+            case SettlerEntity.SHIFT_DAY -> t < (11800 - early) || t >= 23400;
             // K2: civilians work from sunrise until ~15:00, then leisure; the military (guards, archers, warriors, knights) keep their own hours
-            default -> s.profession().nightShift() || (s.isCombatant() ? (t < 11800 || t >= 23400) : Balance.inWorkday(t));
+            default -> {
+                if (s.profession().nightShift()) yield t >= 11800 || t < Math.max(600, 3000 - early);
+                if (s.isCombatant()) yield t < (11800 - early) || t >= 23400;
+                yield Math.floorMod(t - Balance.WORKDAY_START_TICK, 24000L) < Math.max(1200, Balance.workdayTicks() - early);
+            }
         };
     }
 }

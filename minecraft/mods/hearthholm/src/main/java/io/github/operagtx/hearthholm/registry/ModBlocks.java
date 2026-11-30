@@ -48,6 +48,7 @@ public final class ModBlocks {
     public static WorkSiteBlock TERRITORY_BANNER;
     public static WorkshopBlock HERBALIST_TABLE, WEAPON_RACK;
     public static WorkshopBlock TAVERN_KEG;
+    public static WorkshopBlock LOOM_STATION, TAILOR_TABLE;
     public static Block LAMP_POST, SIGNPOST, BENCH, WELL, COUNTER, FLOWER_BOX, SETTLEMENT_BANNER, BULLETIN_BOARD, MARKET_STALL;
     public static final List<Block> SIGNS = new ArrayList<>();
     /** Wave H1: coziness. */
@@ -120,6 +121,11 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
         // wave E: square and market
         TAVERN_KEG = register("tavern_keg", p -> new WorkshopBlock(p, Workshop.TAVERN, Block.box(1, 0, 1, 15, 14, 15)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
+        // wave C1: weaving & tailoring workstations (shape < 16x16x16, pathfinding blocked via HorizontalBlock.isPathfindable)
+        LOOM_STATION = register("loom_station", p -> new WorkshopBlock(p, Workshop.WEAVING, Block.box(0, 0, 0, 16, 15, 16)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
+        TAILOR_TABLE = register("tailor_table", p -> new WorkshopBlock(p, Workshop.TAILORING, Block.box(0, 0, 0, 16, 14, 16)),
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
         BlockBehaviour.Properties wood = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD).noOcclusion();
         LAMP_POST = register("lamp_post", p -> new DecorBlock(p, Block.box(5, 0, 5, 11, 16, 11)), BlockBehaviour.Properties.of()

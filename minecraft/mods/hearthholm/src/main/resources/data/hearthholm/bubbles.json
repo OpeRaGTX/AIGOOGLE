@@ -56,6 +56,8 @@
  "work_crossbowman": 3,
  "work_cavalryman": 3,
  "work_knight": 5,
+ "work_weaver": 3,
+ "work_tailor": 3,
  "trait_grumpy": 4,
  "trait_cheerful": 4,
  "trait_lazy": 4,

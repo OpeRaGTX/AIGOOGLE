@@ -287,6 +287,7 @@ public final class Seasons {
     /** Once per second per Overworld settlement: runs winter heating and updates seasonal thoughts. */
     public static void tickSettlement(ServerLevel level, Settlement s) {
         Heating.tickSettlement(level, s);
+        io.github.operagtx.hearthholm.settlement.Clothing.tickSettlement(level, s);
         if (Balance.SEASONS_ENABLED == 0 || !level.dimension().equals(Level.OVERWORLD)) return;
 
         Season season = season(level);

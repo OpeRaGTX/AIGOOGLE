@@ -239,6 +239,27 @@ gen_item("war_horn")
 gen_item("healing_salve")
 for _n6 in ("ash_sigil", "ash_shard_compass", "lair_map", "chieftain_trophy"):   # wave N6: story items (plain generated models)
     gen_item(_n6)
+for _c1 in ("cloth", "warm_coat", "wool_hat"):   # wave C1: woven cloth and warm clothing
+    gen_item(_c1)
+legs_c1 = [box_el([x, 0, z], [x + 2, 11, z + 2], "#side") for x in (1, 13) for z in (1, 13)]
+block_model("loom_station", {"particle": f"{NS}:block/loom_station_side", "top": f"{NS}:block/loom_station_top",
+                             "side": f"{NS}:block/loom_station_side", "front": f"{NS}:block/loom_station_front"},
+            [box_el([0, 0, 0], [16, 12, 16], {"up": "#top", "down": "#side", "north": "#front", "south": "#side", "east": "#side", "west": "#side"}),
+             box_el([1, 12, 12], [3, 15, 14], "#side"), box_el([13, 12, 12], [15, 15, 14], "#side"),
+             box_el([1, 14, 12], [15, 15, 14], "#top")])
+block_model("tailor_table", {"particle": f"{NS}:block/tailor_table_side", "top": f"{NS}:block/tailor_table_top",
+                             "side": f"{NS}:block/tailor_table_side", "front": f"{NS}:block/tailor_table_front"},
+            [box_el([0, 11, 0], [16, 14, 16], {"up": "#top", "down": "#side", "north": "#front", "south": "#side", "east": "#side", "west": "#side"}),
+             *legs_c1, box_el([2, 3, 2], [14, 4, 14], "#side"),
+             box_el([2, 14, 9], [8, 16, 14], "#top"), box_el([10, 14, 4], [13, 16, 7], "#front")])
+for _c1b in ("loom_station", "tailor_table"):
+    item(_c1b)
+    loot(_c1b)
+shaped("loom_station", ["S S", "PWP", "L L"], {"S": "minecraft:string", "P": "#minecraft:planks", "W": "#minecraft:wool", "L": "#minecraft:logs"})
+shaped("tailor_table", ["WW ", "PPP", "L L"], {"W": "#minecraft:wool", "P": "#minecraft:planks", "L": "#minecraft:logs"})
+shaped("cloth", ["WWW"], {"W": "#minecraft:wool"}, 2)
+shaped("warm_coat", ["C C", "CLC", " C "], {"C": f"{NS}:cloth", "L": "minecraft:leather"})
+shaped("wool_hat", [" C ", "C C"], {"C": f"{NS}:cloth"})
 shaped("weapon_rack", ["SIS", "PPP"], {"S": "minecraft:stick", "I": "minecraft:iron_ingot", "P": "#minecraft:planks"})
 shapeless("herbalist_table", ["minecraft:crafting_table", "minecraft:sweet_berries", "minecraft:glass_bottle"])
 shaped("war_horn", ["II ", "IGI", " IL"], {"I": "minecraft:iron_ingot", "G": "minecraft:gold_ingot", "L": "minecraft:leather"})
@@ -849,6 +870,9 @@ w(f"assets/{NS}/models/block/herd_marker.json", {"parent": "block/block", "displ
     ]})
 
 # ---- wave K1: picture list of all crafting recipes for the Founder's Chronicle (client asset; the server data stays the source)
+def _norm_ing(v):
+    return v[0] if isinstance(v, list) else v
+
 _book = []
 _rdir = os.path.join(R, "data", NS, "recipe")
 for _f in sorted(os.listdir(_rdir)):
@@ -857,11 +881,12 @@ for _f in sorted(os.listdir(_rdir)):
     _e = {"id": _res["id"].split(":")[1], "count": _res.get("count", 1)}
     if _r["type"] == "minecraft:crafting_shaped":
         _e.update(kind="shaped", w=max(len(x) for x in _r["pattern"]), h=len(_r["pattern"]),
-                  grid=[_r["key"].get(c) if c != " " else None for row in _r["pattern"] for c in row.ljust(max(len(x) for x in _r["pattern"]))])
+                  grid=[_norm_ing(_r["key"].get(c)) if c != " " else None for row in _r["pattern"] for c in row.ljust(max(len(x) for x in _r["pattern"]))])
     elif _r["type"] == "minecraft:crafting_shapeless":
-        _e.update(kind="shapeless", w=3, h=3, grid=_r["ingredients"] + [None] * (9 - len(_r["ingredients"])))
+        _ings = [_norm_ing(x) for x in _r["ingredients"]]
+        _e.update(kind="shapeless", w=3, h=3, grid=_ings + [None] * (9 - len(_ings)))
     elif _r["type"] in ("minecraft:smoking",):
-        _e.update(kind="smoking", w=1, h=1, grid=[_r["ingredient"]])
+        _e.update(kind="smoking", w=1, h=1, grid=[_norm_ing(_r["ingredient"])])
     else:
         continue
     _book.append(_e)

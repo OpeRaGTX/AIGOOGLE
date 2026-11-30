@@ -52,6 +52,7 @@ public final class HerderJob extends SiteJob {
 
     private long nextFeedSay;
     private long nextShearSay;
+    private long nextShearTick;
 
     public HerderJob(SettlerEntity settler) {
         super(settler, WorkSiteTypes.HERD_ID);
@@ -137,24 +138,27 @@ public final class HerderJob extends SiteJob {
         List<Animal> animals = s.level().getEntitiesOfClass(Animal.class, zb,
                 a -> a.isAlive() && inPen.test(a.blockPosition()));
 
-        // 2. Shearing sheep (highest priority in tending)
-        for (Animal a : animals) {
-            if (a instanceof Sheep sheep && sheep.readyForShearing()) {
-                boolean hasShears = s.getMainHandItem().is(Items.SHEARS) || s.count(st -> st.is(Items.SHEARS)) > 0;
-                if (!hasShears) {
-                    Task getShears = fetch(st -> st.is(Items.SHEARS), 1, "fetching_tool");
-                    if (getShears != null) return getShears;
-                    long now = s.level().getGameTime();
-                    if (now >= nextShearSay) {
-                        nextShearSay = now + 600;
-                        io.github.operagtx.hearthholm.social.Social.say(s, "need_shears", 99);
+        // 2. Shearing sheep (highest priority in tending, gated by cooldown)
+        long shearNow = s.level().getGameTime();
+        if (shearNow >= nextShearTick) {
+            for (Animal a : animals) {
+                if (a instanceof Sheep sheep && sheep.readyForShearing()) {
+                    boolean hasShears = s.getMainHandItem().is(Items.SHEARS) || s.count(st -> st.is(Items.SHEARS)) > 0;
+                    if (!hasShears) {
+                        Task getShears = fetch(st -> st.is(Items.SHEARS), 1, "fetching_tool");
+                        if (getShears != null) return getShears;
+                        if (shearNow >= nextShearSay) {
+                            nextShearSay = shearNow + 600;
+                            io.github.operagtx.hearthholm.social.Social.say(s, "need_shears", 99);
+                        }
+                        s.setStatus("need_shears");
+                        break;
                     }
-                    s.setStatus("need_shears");
-                    break;
+                    s.setStatus("shearing");
+                    s.equipFromPockets(st -> st.is(Items.SHEARS));
+                    nextShearTick = shearNow + Balance.HERDER_SHEAR_COOLDOWN_TICKS;
+                    return new ShearTask(sheep);
                 }
-                s.setStatus("shearing");
-                s.equipFromPockets(st -> st.is(Items.SHEARS));
-                return new ShearTask(sheep);
             }
         }
 

@@ -25,10 +25,12 @@ public final class ResidentRecord {
      * Wave N7.5: the expedition fields live in their own map codec merged into the same JSON object (keys {@code away_until} and
      * {@code expedition_id} are unchanged, so old saves decode exactly as before) and the base codec keeps 3 free slots of DFU's 16.
      */
-    private record AwayInfo(long until, Optional<UUID> expeditionId) {
+    private record AwayInfo(long until, Optional<UUID> expeditionId, int warmCoatDur, int woolHatDur) {
         static final MapCodec<AwayInfo> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.LONG.optionalFieldOf("away_until", 0L).forGetter(AwayInfo::until),
-                UUIDUtil.CODEC.optionalFieldOf("expedition_id").forGetter(AwayInfo::expeditionId)
+                UUIDUtil.CODEC.optionalFieldOf("expedition_id").forGetter(AwayInfo::expeditionId),
+                Codec.INT.optionalFieldOf("warm_coat_dur", 0).forGetter(AwayInfo::warmCoatDur),
+                Codec.INT.optionalFieldOf("wool_hat_dur", 0).forGetter(AwayInfo::woolHatDur)
         ).apply(i, AwayInfo::new));
     }
 
@@ -67,9 +69,11 @@ public final class ResidentRecord {
                 ResidentRecord r = p.getFirst();
                 r.awayUntil = p.getSecond().until();
                 r.expeditionId = p.getSecond().expeditionId().orElse(null);
+                r.warmCoatDur = p.getSecond().warmCoatDur();
+                r.woolHatDur = p.getSecond().woolHatDur();
                 return r;
             },
-            r -> Pair.of(r, new AwayInfo(r.awayUntil, Optional.ofNullable(r.expeditionId)))).codec();
+            r -> Pair.of(r, new AwayInfo(r.awayUntil, Optional.ofNullable(r.expeditionId), r.warmCoatDur, r.woolHatDur))).codec();
 
     public final UUID uuid;
     public SettlerProfile profile;
@@ -87,6 +91,8 @@ public final class ResidentRecord {
     public long awayUntil;
     /** Wave N9: active expedition ID when temporarily removed from the world. */
     public @Nullable UUID expeditionId;
+    /** Wave C1: remaining winter-day durability for equipped warm coat and wool hat (0 = not equipped). */
+    public int warmCoatDur, woolHatDur;
 
     public boolean isAway() {
         return expeditionId != null;

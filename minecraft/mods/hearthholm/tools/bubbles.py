@@ -279,6 +279,8 @@ W = {
  "crossbowman": [("Slow to load, sure to land.", "Заряжаю долго, бью наверняка."), ("A bolt finds its mark.", "Болт найдёт цель."), ("Cranked and ready.", "Взведён и готов.")],
  "cavalryman": [("To the saddle!", "По сёдлам!"), ("Hold the line, I charge!", "Держите строй, я иду в атаку!"), ("My horse and my spear.", "Мой конь и моё копьё.")],
  "knight": [("Honour before glory.", "Честь прежде славы."), ("My shield guards this town.", "Мой щит хранит этот город."), ("No raider passes while I stand.", "Пока я стою, налётчик не пройдёт."), ("Steel and duty.", "Сталь и долг."), ("I swore an oath at the hearth.", "Я дал клятву у очага.")],
+ "weaver": [("Thread by thread, warp and weft.", "Нитка к нитке, основа к утку."), ("Good soft wool weaves smooth cloth.", "Хорошая мягкая шерсть даёт ровную ткань."), ("Steady shuttle, even weave.", "Быстрый челнок, плотное полотно.")],
+ "tailor": [("A warm coat keeps the frost away.", "Тёплый кафтан спасёт от стужи."), ("Measure twice, cut once.", "Семь раз отмерь, один раз отрежь."), ("Every stitch ready before the snow.", "К первому снегу каждый будет одет.")],
 }
 
 # trait flavoured lines (trait path -> lines)

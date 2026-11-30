@@ -297,4 +297,12 @@ public final class Balance {
     public static int BEEKEEPER_SCAN_TICKS = 200;
     /** Wave S1: 0 = the winter crop stop / seasonal growth multipliers apply only inside a settlement's territory, 1 = everywhere in the world (as in N7). */
     public static int SEASONS_WORLDWIDE_CROPS = 0;
+
+    // ---- wave C1: wool -> cloth -> warm clothing (weaver & tailor)
+    public static int WEAVER_WOOL_PER_BATCH = 3, WEAVER_CLOTH_PER_BATCH = 2, WEAVER_STOCK_CAP = 128;
+    public static int TAILOR_COAT_CLOTH = 5, TAILOR_COAT_LEATHER = 1, TAILOR_HAT_CLOTH = 3, TAILOR_STOCK_SPARE = 2;
+    public static int CLOTHING_MAX_DURABILITY = 14, CLOTHING_WEAR_PER_DAY = 1;
+    public static int WINTER_UNDRESSED_WORK_PERCENT = 60, WINTER_UNDRESSED_EARLY_HOME_TICKS = 2400;
+    public static int HERDER_SHEAR_COOLDOWN_TICKS = 40;
+    public static int CARAVAN_COAT_PRICE = 24;
 }

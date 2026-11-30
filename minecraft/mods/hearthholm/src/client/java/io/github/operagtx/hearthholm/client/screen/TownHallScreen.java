@@ -373,17 +373,17 @@ public final class TownHallScreen extends HhScreen {
         TierGoals.Goals gl = view.goals();
         Views.WinterReadiness wr = view.winter();
         int x = left + 10, w = panelW - 20, y = top + 52, maxY = top + panelH - 8;
-        int goalsMaxY = wr.visible() ? maxY - 42 : maxY;
+        int goalsMaxY = wr.visible() ? maxY - 54 : maxY;
         if (gl.maxTier()) {
             text(g, Component.translatable("gui.hearthholm.goals.max", Component.translatable("tier.hearthholm." + view.tier())), x, y, GOOD);
             y += 14;
             wrapped(g, Component.translatable("gui.hearthholm.goals.max_tip"), x, y, w, DIM, 3, goalsMaxY);
-            if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 40, w, mx, my);
+            if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 52, w, mx, my);
             return;
         }
         if (gl.rows().isEmpty()) {
             text(g, Component.translatable("gui.hearthholm.goals.none"), x, y, DIM);
-            if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 40, w, mx, my);
+            if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 52, w, mx, my);
             return;
         }
         text(g, Component.translatable("gui.hearthholm.goals.title", Component.translatable("tier.hearthholm." + view.nextTier())), x, y, TITLE);
@@ -418,20 +418,24 @@ public final class TownHallScreen extends HhScreen {
                 y = wrapped(g, u, x + 12, y, w - 12, TEXT, 2, goalsMaxY) + 1;
             }
         }
-        if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 40, w, mx, my);
+        if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 52, w, mx, my);
     }
 
     private void drawWinterReadiness(GuiGraphicsExtractor g, Views.WinterReadiness wr, int x, int y, int w, int mx, int my) {
-        inset(g, x, y, w, 38);
+        inset(g, x, y, w, 50);
         text(g, Component.translatable("gui.hearthholm.winter_readiness"), x + 6, y + 4, TITLE);
         boolean foodOk = wr.foodHave() >= wr.foodNeed();
         boolean fuelOk = wr.fuelHave() >= wr.fuelNeed();
+        boolean clothOk = wr.clothingHave() >= wr.clothingNeed();
         text(g, foodOk ? "✔" : "✖", x + 6, y + 15, foodOk ? GOOD : BAD);
         fitText(g, Component.translatable("gui.hearthholm.winter_food", wr.foodHave(), wr.foodNeed()),
                 x + 18, y + 15, w - 24, foodOk ? TEXT : BAD, mx, my);
         text(g, fuelOk ? "✔" : "✖", x + 6, y + 26, fuelOk ? GOOD : BAD);
         fitText(g, Component.translatable("gui.hearthholm.winter_fuel", wr.fuelHave(), wr.fuelNeed()),
                 x + 18, y + 26, w - 24, fuelOk ? TEXT : BAD, mx, my);
+        text(g, clothOk ? "✔" : "✖", x + 6, y + 37, clothOk ? GOOD : BAD);
+        fitText(g, Component.translatable("gui.hearthholm.winter_clothing", wr.clothingHave(), wr.clothingNeed()),
+                x + 18, y + 37, w - 24, clothOk ? TEXT : BAD, mx, my);
     }
 
     /** Word-wrapped text of at most {@code maxLines} lines (the last one gets an ellipsis when cut); returns the y below it. */

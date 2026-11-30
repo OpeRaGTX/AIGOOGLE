@@ -61,16 +61,36 @@ public final class Views {
 
     public record Building(int roles, BlockPos anchor, int beds, int containers, int comfort, String problem, int features) {}
 
-    /** Wave N7: winter food & heating fuel readiness summary shown in Town Hall Goals from mid-summer through winter. */
-    public record WinterReadiness(boolean visible, int foodHave, int foodNeed, int fuelHave, int fuelNeed) {
-        public static final WinterReadiness HIDDEN = new WinterReadiness(false, 0, 0, 0, 0);
-        public static final StreamCodec<RegistryFriendlyByteBuf, WinterReadiness> CODEC = StreamCodec.composite(
-                ByteBufCodecs.BOOL, WinterReadiness::visible,
-                ByteBufCodecs.VAR_INT, WinterReadiness::foodHave,
-                ByteBufCodecs.VAR_INT, WinterReadiness::foodNeed,
-                ByteBufCodecs.VAR_INT, WinterReadiness::fuelHave,
-                ByteBufCodecs.VAR_INT, WinterReadiness::fuelNeed,
-                WinterReadiness::new);
+    /** Wave N7 + C1: winter food, heating fuel & warm clothing readiness summary shown in Town Hall Goals. */
+    public record WinterReadiness(boolean visible, int foodHave, int foodNeed, int fuelHave, int fuelNeed,
+                                  int clothingHave, int clothingNeed) {
+        public static final WinterReadiness HIDDEN = new WinterReadiness(false, 0, 0, 0, 0, 0, 0);
+
+        public WinterReadiness(boolean visible, int foodHave, int foodNeed, int fuelHave, int fuelNeed) {
+            this(visible, foodHave, foodNeed, fuelHave, fuelNeed, 0, 0);
+        }
+
+        public static final StreamCodec<RegistryFriendlyByteBuf, WinterReadiness> CODEC = StreamCodec.of(
+                WinterReadiness::write, WinterReadiness::read);
+
+        static void write(RegistryFriendlyByteBuf b, WinterReadiness w) {
+            b.writeBoolean(w.visible);
+            b.writeVarInt(w.foodHave);
+            b.writeVarInt(w.foodNeed);
+            b.writeVarInt(w.fuelHave);
+            b.writeVarInt(w.fuelNeed);
+            b.writeVarInt(w.clothingHave);
+            b.writeVarInt(w.clothingNeed);
+        }
+
+        static WinterReadiness read(RegistryFriendlyByteBuf b) {
+            boolean visible = b.readBoolean();
+            int foodHave = b.readVarInt(), foodNeed = b.readVarInt();
+            int fuelHave = b.readVarInt(), fuelNeed = b.readVarInt();
+            int clothingHave = b.isReadable() ? b.readVarInt() : 0;
+            int clothingNeed = b.isReadable() ? b.readVarInt() : 0;
+            return new WinterReadiness(visible, foodHave, foodNeed, fuelHave, fuelNeed, clothingHave, clothingNeed);
+        }
     }
 
     public record Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,

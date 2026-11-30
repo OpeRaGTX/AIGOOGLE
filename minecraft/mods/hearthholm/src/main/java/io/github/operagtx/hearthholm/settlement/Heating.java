@@ -154,7 +154,8 @@ public final class Heating {
                 e.addThought("warm_home", Balance.MOOD_WARM_HOME, 24000);
                 e.removeThought("cold");
             } else {
-                e.addThought("cold", Balance.MOOD_COLD, 24000);
+                int cold = Clothing.isDressed(e) ? Balance.MOOD_COLD / 2 : Balance.MOOD_COLD;
+                e.addThought("cold", cold, 24000);
                 e.removeThought("warm_home");
             }
         }
@@ -187,6 +188,8 @@ public final class Heating {
         int foodNeed = s.residents.size() * winterDays * Balance.WINTER_FOOD_PER_RESIDENT_DAY;
         int fuelHave = s.stats.getOrDefault(BUFFER, 0) + warehouseFuel(fuelStorage(level, s));
         int fuelNeed = validHouseCount(s) * winterDays * Balance.HEAT_PER_HOUSE_PER_DAY;
-        return new Views.WinterReadiness(visible, foodHave, foodNeed, fuelHave, fuelNeed);
+        int clothingHave = Clothing.dressedCount(level, s);
+        int clothingNeed = s.residents.size();
+        return new Views.WinterReadiness(visible, foodHave, foodNeed, fuelHave, fuelNeed, clothingHave, clothingNeed);
     }
 }

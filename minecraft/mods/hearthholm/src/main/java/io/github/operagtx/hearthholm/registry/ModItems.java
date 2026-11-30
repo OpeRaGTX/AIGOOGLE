@@ -45,6 +45,10 @@ public final class ModItems {
     public static Item LAIR_MAP;
     /** Wave N6: the keepsake for killing the Ash Chieftain (finale). */
     public static Item CHIEFTAIN_TROPHY;
+    /** Wave C1: woven cloth and warm winter garments (weaver -> tailor). */
+    public static Item CLOTH;
+    public static Item WARM_COAT;
+    public static Item WOOL_HAT;
     public static final net.minecraft.world.item.ToolMaterial OBSIDIAN_TOOL_MATERIAL = new net.minecraft.world.item.ToolMaterial(
             net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
             3122,
@@ -131,6 +135,9 @@ public final class ModItems {
         ASH_SHARD_COMPASS = reg("ash_shard_compass", io.github.operagtx.hearthholm.item.AshShardCompassItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
         LAIR_MAP = reg("lair_map", io.github.operagtx.hearthholm.item.LairMapItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
         CHIEFTAIN_TROPHY = reg("chieftain_trophy", io.github.operagtx.hearthholm.item.StoryItem::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
+        CLOTH = reg("cloth", Item::new, new Item.Properties().stacksTo(64));
+        WARM_COAT = reg("warm_coat", Item::new, new Item.Properties().stacksTo(16));
+        WOOL_HAT = reg("wool_hat", Item::new, new Item.Properties().stacksTo(16));
         egg("ash_raider", ModEntities.ASH_RAIDER);
         egg("ash_arsonist", ModEntities.ASH_ARSONIST);
         egg("ash_archer", ModEntities.ASH_ARCHER);

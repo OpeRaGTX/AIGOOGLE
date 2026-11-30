@@ -577,6 +577,24 @@ public final class Settlement {
                 w.setSettlementId(id);
             }
         }
+        // Wave C1: also discover unregistered WorkshopBlocks (e.g., loom_station, tailor_table in old saves or direct placements)
+        LevelChunkSection[] sections = chunk.getSections();
+        for (int i = 0; i < sections.length; i++) {
+            LevelChunkSection sec = sections[i];
+            if (sec.hasOnlyAir() || !sec.maybeHas(st -> st.getBlock() instanceof WorkshopBlock)) continue;
+            int baseY = chunk.getSectionYFromSectionIndex(i) << 4;
+            for (int y = 0; y < 16; y++) {
+                for (int z = 0; z < 16; z++) {
+                    for (int x = 0; x < 16; x++) {
+                        if (!(sec.getBlockState(x, y, z).getBlock() instanceof WorkshopBlock)) continue;
+                        BlockPos wp = new BlockPos(chunk.getPos().getMinBlockX() + x, baseY + y, chunk.getPos().getMinBlockZ() + z);
+                        if (!contains(level.dimension(), wp) || workshops.contains(wp)) continue;
+                        workshops.add(wp.immutable());
+                        added = true;
+                    }
+                }
+            }
+        }
         return added;
     }
 

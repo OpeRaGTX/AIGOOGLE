@@ -33,6 +33,8 @@ public final class Professions {
     public static Profession HEALER;
     public static Profession KNIGHT;
     public static Profession INNKEEPER;
+    /** Wave C1: wool -> cloth (weaver) -> warm clothing (tailor). */
+    public static Profession WEAVER, TAILOR;
     /** Wave L1: the archer's and the warrior's promotions (see {@code combat/Promotions}). */
     public static Profession CROSSBOWMAN, CAVALRYMAN;
     public static final Identifier KNIGHT_ID = Hearthholm.id("knight"), CROSSBOWMAN_ID = Hearthholm.id("crossbowman"), CAVALRYMAN_ID = Hearthholm.id("cavalryman");
@@ -132,6 +134,14 @@ public final class Professions {
                 .weight(Stat.WITS, 2).weight(Stat.PERCEPTION, 2).weight(Stat.ENDURANCE, 1)
                 .color(0xC8873A).icon(() -> new ItemStack(Items.BARREL))
                 .job(InnkeeperJob::new).build());
+        WEAVER = reg(Profession.builder(Workshop.WEAVING.profession())
+                .weight(Stat.DEXTERITY, 3).weight(Stat.WITS, 2).weight(Stat.PERCEPTION, 1)
+                .color(0xC89FD4).icon(() -> new ItemStack(io.github.operagtx.hearthholm.registry.ModItems.CLOTH))
+                .job(WeaverJob::new).build());
+        TAILOR = reg(Profession.builder(Workshop.TAILORING.profession())
+                .weight(Stat.DEXTERITY, 3).weight(Stat.WITS, 2).weight(Stat.ENDURANCE, 1)
+                .color(0xB56A48).icon(() -> new ItemStack(io.github.operagtx.hearthholm.registry.ModItems.WARM_COAT))
+                .job(TailorJob::new).build());
         KNIGHT = reg(Profession.builder(KNIGHT_ID)
                 .weight(Stat.STRENGTH, 3).weight(Stat.ENDURANCE, 3).weight(Stat.PERCEPTION, 1)
                 .tool(s -> s.is(ItemTags.SWORDS) || s.is(ItemTags.AXES)).site(WorkSiteTypes.TERRITORY_ID)

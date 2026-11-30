@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "hearthholm:cloth",
+    "L": "minecraft:leather"
+  },
+  "pattern": [
+    "C C",
+    "CLC",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:warm_coat"
+  }
+}

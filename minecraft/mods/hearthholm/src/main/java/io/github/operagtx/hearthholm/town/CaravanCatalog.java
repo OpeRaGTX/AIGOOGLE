@@ -138,6 +138,7 @@ public final class CaravanCatalog {
         addSell(list, ModItems.food("herbal_tea"), 2, 3, 8);
         addSell(list, ModItems.food("mead"), 2, 4, 8);
         addSell(list, ModItems.HEALING_SALVE, 2, 4, 8);
+        addSell(list, ModItems.CLOTH, 4, 2, 12);
         addSell(list, Items.IRON_INGOT, 4, 2, 24);
         addSell(list, Items.REDSTONE, 8, 2, 24);
         addSell(list, Items.LAPIS_LAZULI, 6, 2, 16);
@@ -173,7 +174,7 @@ public final class CaravanCatalog {
     public static List<Item> demandCandidates() {
         List<Item> list = new ArrayList<>();
         for (Item item : new Item[]{
-                Items.IRON_INGOT, Items.HONEYCOMB, Items.LEATHER, Items.WOOL.white(),
+                Items.IRON_INGOT, Items.HONEYCOMB, Items.LEATHER, Items.WOOL.white(), ModItems.CLOTH,
                 Items.COD, Items.SALMON, Items.OAK_LOG, Items.SPRUCE_LOG, Items.COAL, Items.COPPER_INGOT,
                 ModItems.food("cheese_wedge"), ModItems.food("smoked_fish"), ModItems.food("meat_pie"),
                 ModItems.food("mead"), ModItems.food("ale"),
@@ -447,6 +448,7 @@ public final class CaravanCatalog {
         list.addAll(foodAndModPool());
         list.addAll(HORSE_TACK);
         list.addAll(DECOR_AND_DYES);
+        addPool(list, ModItems.WARM_COAT, 1, Balance.CARAVAN_COAT_PRICE, 1, 2);
         return list;
     }
 
@@ -485,6 +487,9 @@ public final class CaravanCatalog {
             List<PoolItem> diamonds = new ArrayList<>(ARMORER_DIAMOND);
             Collections.shuffle(diamonds, r);
             addFromPool(out, seen, diamonds, 1, r, season);
+        }
+        if ((season == Seasons.Season.AUTUMN || season == Seasons.Season.WINTER) && poolSlots > out.size() && ModItems.WARM_COAT != null) {
+            addFromPool(out, seen, List.of(new PoolItem(ModItems.WARM_COAT, 1, Balance.CARAVAN_COAT_PRICE, 1, 2)), 1, r, season);
         }
 
         List<PoolItem> archList = new ArrayList<>(archetypePool(arch));

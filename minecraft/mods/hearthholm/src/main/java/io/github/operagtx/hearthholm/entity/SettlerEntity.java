@@ -71,6 +71,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Boolean> DATA_STEALTH = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BOOLEAN);
     /** Wave N8: life stage synced to client (0 = child, 1 = adult, 2 = elder). */
     private static final EntityDataAccessor<Byte> DATA_STAGE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
+    /** Wave C1: warm winter clothing bitmask synced to client (bit 1 = coat, bit 2 = hat). */
+    private static final EntityDataAccessor<Byte> DATA_WARM_CLOTHING = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
     private static final Codec<Map<String, Integer>> AFFINITY_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     private static final Codec<Map<String, Integer>> XP_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     public static final int[] LEVEL_XP = io.github.operagtx.hearthholm.core.Balance.LEVEL_XP;   // wave I1: one curve for all professions, tunable
@@ -130,6 +132,8 @@ public class SettlerEntity extends PathfinderMob {
     /** Wave N7.5: winter flag refreshed once a second instead of recomputing the calendar every tick. */
     private boolean winterCached;
     private int winterCachedTick = -100;
+    /** Wave C1: remaining winter-day durability of warm coat and wool hat (0 = none). */
+    private int warmCoatDur, woolHatDur;
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -182,6 +186,7 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(DATA_MENTOR_STATE, 0);
         builder.define(DATA_STEALTH, false);
         builder.define(DATA_STAGE, (byte) io.github.operagtx.hearthholm.social.FamilyData.STAGE_ADULT);
+        builder.define(DATA_WARM_CLOTHING, (byte) 0);
     }
 
     // ---- identity -------------------------------------------------------------------------
@@ -202,6 +207,21 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     public io.github.operagtx.hearthholm.social.FamilyData family() { return family; }
+
+    public int warmCoatDur() { return warmCoatDur; }
+    public int woolHatDur() { return woolHatDur; }
+    public boolean hasWarmCoat() { return warmCoatDur > 0; }
+    public boolean hasWoolHat() { return woolHatDur > 0; }
+    public boolean isWarmlyDressed() { return warmCoatDur > 0 && woolHatDur > 0; }
+    public int warmClothingMask() { return entityData.get(DATA_WARM_CLOTHING) & 0xFF; }
+
+    public void setWarmClothing(int coatDur, int hatDur) {
+        this.warmCoatDur = Math.max(0, coatDur);
+        this.woolHatDur = Math.max(0, hatDur);
+        int mask = (this.warmCoatDur > 0 ? 1 : 0) | (this.woolHatDur > 0 ? 2 : 0);
+        entityData.set(DATA_WARM_CLOTHING, (byte) mask);
+        syncRecord();
+    }
 
     public void setFamily(io.github.operagtx.hearthholm.social.FamilyData f) {
         this.family = f == null ? io.github.operagtx.hearthholm.social.FamilyData.EMPTY : f;
@@ -819,6 +839,8 @@ public class SettlerEntity extends PathfinderMob {
         r.maxHp = Math.round(getMaxHealth());
         r.hasRequest = personalRequest != null;
         r.family = family;
+        r.warmCoatDur = warmCoatDur;
+        r.woolHatDur = woolHatDur;
     }
 
     /**
@@ -921,7 +943,8 @@ public class SettlerEntity extends PathfinderMob {
         for (Trait t : profile.traitList()) trait *= t.workSpeed();
         if (isElder()) trait *= io.github.operagtx.hearthholm.core.Balance.FAMILY_ELDER_WORK_PERCENT / 100f;
         float hunger = food <= 0 ? 0.6f : 1f;
-        return Math.max(0.2f, apt * lvl * moodF * trait * hunger);
+        float clothing = io.github.operagtx.hearthholm.settlement.Clothing.winterWorkMultiplier(this);
+        return Math.max(0.2f, apt * lvl * moodF * trait * hunger * clothing);
     }
 
     public float moveFactor() {
@@ -954,6 +977,7 @@ public class SettlerEntity extends PathfinderMob {
         for (Trait t : profile.traitList()) skill *= t.workSpeed();
         if (isElder()) skill *= io.github.operagtx.hearthholm.core.Balance.FAMILY_ELDER_WORK_PERCENT / 100f;
         if (food <= 0) skill *= 0.6f;
+        skill *= io.github.operagtx.hearthholm.settlement.Clothing.winterWorkMultiplier(this);
         float ticks = vanilla * io.github.operagtx.hearthholm.core.Balance.BREAK_PACE_PERCENT / 100f / Math.max(0.3f, skill);
         ticks *= minerSlowdown();
         return Mth.clamp(Mth.ceil(ticks), 4, 1200);
@@ -1425,6 +1449,8 @@ public class SettlerEntity extends PathfinderMob {
         out.storeNullable("TetheredHorse", UUIDUtil.CODEC, tetheredHorseId);
         out.storeNullable("TetheredFence", BlockPos.CODEC, tetheredFencePos);
         out.store("Family", io.github.operagtx.hearthholm.social.FamilyData.CODEC, family);
+        out.putInt("WarmCoatDur", warmCoatDur);
+        out.putInt("WoolHatDur", woolHatDur);
         inventory.storeAsItemList(out.list("Inventory", ItemStack.CODEC));
     }
 
@@ -1461,6 +1487,7 @@ public class SettlerEntity extends PathfinderMob {
         family = in.read("Family", io.github.operagtx.hearthholm.social.FamilyData.CODEC)
                 .orElse(io.github.operagtx.hearthholm.social.FamilyData.EMPTY);
         entityData.set(DATA_STAGE, (byte) family.stage());
+        setWarmClothing(in.getIntOr("WarmCoatDur", 0), in.getIntOr("WoolHatDur", 0));
         entityData.set(DATA_REQUEST_BADGE, personalRequest == null ? 0 : (personalRequest.isReady() ? 2 : 1));
         inventory.fromItemList(in.listOrEmpty("Inventory", ItemStack.CODEC));
         refreshCombatStats();

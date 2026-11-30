@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "#minecraft:wool",
+    "P": "#minecraft:planks",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "WW ",
+    "PPP",
+    "L L"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:tailor_table"
+  }
+}

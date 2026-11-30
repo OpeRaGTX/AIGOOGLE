@@ -1770,6 +1770,22 @@ T.update({
  "gui.hearthholm.fest_handin_tip": ("Harvest Fair contest: hands in all your crops (wheat, carrots, potatoes, beetroot, pumpkins, melons, berries). The more and the more varied, the more marks and renown.", "Конкурс Ярмарки урожая: забирает урожай из вашего инвентаря (пшеница, морковь, картофель, свёкла, тыквы, арбузы, ягоды). Чем больше и разнообразнее, тем щедрее награда."),
 })
 
+# Wave C1: wool -> cloth -> warm clothing (weaver & tailor)
+T.update({
+ "item.hearthholm.cloth": ("Cloth", "Ткань"),
+ "item.hearthholm.warm_coat": ("Warm Coat", "Тёплый кафтан"),
+ "item.hearthholm.wool_hat": ("Wool Hat", "Шерстяная шапка"),
+ "block.hearthholm.loom_station": ("Loom Station", "Ткацкий станок"),
+ "block.hearthholm.tailor_table": ("Tailor Table", "Стол портного"),
+ "workshop.hearthholm.weaving": ("Weaving Room", "Ткацкая"),
+ "workshop.hearthholm.tailoring": ("Tailor's Workshop", "Портняжная"),
+ "profession.hearthholm.weaver": ("Weaver", "Ткач"),
+ "profession.hearthholm.tailor": ("Tailor", "Портной"),
+ "status.hearthholm.weaver_idle": ("Loom caught up", "Ткани в достатке"),
+ "status.hearthholm.tailor_idle": ("Wardrobe stocked", "Одежда сшита"),
+ "gui.hearthholm.winter_clothing": ("Warm clothing: %s/%s residents", "Тёплая одежда: %s/%s жителей"),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))

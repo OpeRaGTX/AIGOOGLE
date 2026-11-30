@@ -61,6 +61,12 @@ public final class HearthholmClientTest implements FabricClientGameTest {
                 log("DONE");
                 return;
             }
+            if (System.getenv("HH_FAST_C1") != null) {
+                sp.getConnection().waitForChunksRender();
+                WaveC1Test.run(ctx, sp);
+                log("DONE");
+                return;
+            }
             if (System.getenv("HH_FAST_S1") != null) {
                 sp.getConnection().waitForChunksRender();
                 WaveS1Test.run(ctx, sp);

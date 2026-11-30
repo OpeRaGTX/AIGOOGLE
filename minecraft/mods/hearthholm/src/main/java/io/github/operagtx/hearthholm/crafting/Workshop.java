@@ -98,7 +98,14 @@ public enum Workshop {
                     io.github.operagtx.hearthholm.registry.ModItems.food("ale"),
                     io.github.operagtx.hearthholm.registry.ModItems.food("cider"),
                     io.github.operagtx.hearthholm.registry.ModItems.food("herbal_tea")
-            ));
+            )),
+    /** Wave C1: weaver loom room — weaves cloth from wool (#minecraft:wool). */
+    WEAVING("weaving", 1024, "weaver", false, List.of(RecipeType.CRAFTING),
+            () -> List.of(io.github.operagtx.hearthholm.registry.ModItems.CLOTH)),
+    /** Wave C1: tailor workshop — sews warm coats and wool hats from cloth & leather. */
+    TAILORING("tailoring", 2048, "tailor", false, List.of(RecipeType.CRAFTING),
+            () -> List.of(io.github.operagtx.hearthholm.registry.ModItems.WARM_COAT,
+                    io.github.operagtx.hearthholm.registry.ModItems.WOOL_HAT));
 
     /** Without any kitchen order, cooks keep this many meals in the warehouse. */
     public static final int DEFAULT_MEALS = 32;
@@ -145,7 +152,9 @@ public enum Workshop {
     }
 
     /** Whether orders can be placed for this kind (it has a catalogue). */
-    public boolean hasCatalog() { return this != HERBALISM && this != BARRACKS && this != TAVERN; }
+    public boolean hasCatalog() {
+        return this != HERBALISM && this != BARRACKS && this != TAVERN && this != WEAVING && this != TAILORING;
+    }
 
     public Component label() {
         return Component.translatable("workshop.hearthholm." + key);
@@ -158,6 +167,8 @@ public enum Workshop {
             case SMITHY -> io.github.operagtx.hearthholm.registry.ModSounds.HAMMER;
             case KITCHEN -> io.github.operagtx.hearthholm.registry.ModSounds.SIZZLE;
             case HERBALISM, BARRACKS, TAVERN -> io.github.operagtx.hearthholm.registry.ModSounds.SIZZLE;
+            case WEAVING -> net.minecraft.sounds.SoundEvents.WOOL_PLACE;
+            case TAILORING -> net.minecraft.sounds.SoundEvents.SHEEP_SHEAR;
         };
     }
 

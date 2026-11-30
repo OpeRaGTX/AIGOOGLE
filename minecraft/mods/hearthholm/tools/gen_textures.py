@@ -1271,6 +1271,8 @@ def main():
     gen_l3_tex.run(sys.modules[__name__])   # wave L3: own particle textures
     import gen_n6_tex
     gen_n6_tex.run(sys.modules[__name__])   # wave N6: story item icons
+    import gen_c1_tex
+    gen_c1_tex.run(sys.modules[__name__])   # wave C1: wool -> cloth -> warm clothing + loom & tailor table
     print("textures written to", os.path.normpath(OUT))
 
 if __name__ == "__main__":
