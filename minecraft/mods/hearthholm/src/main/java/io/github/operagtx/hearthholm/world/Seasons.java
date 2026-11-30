@@ -235,7 +235,12 @@ public final class Seasons {
                 sp.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 20));
                 sp.connection.send(new ClientboundSetTitleTextPacket(title));
                 sp.connection.send(new ClientboundSetSubtitleTextPacket(sub));
-                if (Balance.SEASON_ANNOUNCE_ENABLED != 0) sp.sendSystemMessage(tip);
+                if (Balance.SEASON_ANNOUNCE_ENABLED != 0) {
+                    sp.sendSystemMessage(tip);
+                    sp.sendSystemMessage(Component.translatable("message.hearthholm.season_festival_hint",   // wave F1: the coming festival
+                            io.github.operagtx.hearthholm.town.Festivals.Type.of(nowSeason).label(), io.github.operagtx.hearthholm.town.Festivals.festivalDayOfSeason(),
+                            Balance.FESTIVAL_MIN_RESIDENTS).withStyle(ChatFormatting.GRAY));
+                }
                 playTo(sp, ModSounds.BELL, 0.7f, nowSeason == Season.WINTER ? 0.8f : 1.15f);   // only this player hears it
             }
         } else if (newDay && Balance.SEASON_ANNOUNCE_ENABLED != 0 && daysUntil(day, Season.WINTER) == 1) {

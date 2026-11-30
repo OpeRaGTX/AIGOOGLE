@@ -370,14 +370,14 @@ public final class Festivals {
         return true;
     }
 
-    /** Share (0-100) of the civilians within 12 blocks of the square. */
+    /** Share (0-100) of the civilians within 9 blocks of the square. */
     public static int gatheredPercent(ServerLevel level, Settlement s) {
         BlockPos sq = Festival.square(level, s);
         int total = 0, near = 0;
         for (SettlerEntity e : residents(level, s)) {
             if (e.profession().isCombat()) continue;
             total++;
-            if (e.blockPosition().distSqr(sq) <= 144) near++;
+            if (e.blockPosition().distSqr(sq) <= 81) near++;
         }
         return total == 0 ? 0 : near * 100 / total;
     }
@@ -582,7 +582,7 @@ public final class Festivals {
         BlockState head = switch (t) {
             case SPRING -> Blocks.WOOL.pink().defaultBlockState();
             case SUMMER -> Blocks.WOOL.yellow().defaultBlockState();
-            case AUTUMN -> Blocks.WOOL.orange().defaultBlockState();
+            case AUTUMN -> Blocks.JACK_O_LANTERN.defaultBlockState();   // a lit pumpkin on a post (no full block on the grass: grass under it would die)
             case WINTER -> Blocks.LANTERN.defaultBlockState();
         };
         BlockState post = Blocks.OAK_FENCE.defaultBlockState();
@@ -607,7 +607,7 @@ public final class Festivals {
             if (cap - f.decor.size() < 2 + extras(t)) break;
             double ang = k * Math.PI / 4 + Math.PI / 8;
             BlockPos g = freeAt(level, sq.getX() + (int) Math.round(Math.cos(ang) * radius), sq.getZ() + (int) Math.round(Math.sin(ang) * radius), sq.getY());
-            if (g == null || !isFree(level, g.above())) continue;
+            if (g == null || !level.getBlockState(g.above()).isAir()) continue;
             put(level, f, cap, g, post);
             put(level, f, cap, g.above(), head);
             posts++;
@@ -638,7 +638,8 @@ public final class Festivals {
         return switch (t) {
             case SPRING -> new Block[]{Blocks.POPPY, Blocks.CORNFLOWER, Blocks.PINK_TULIP, Blocks.AZURE_BLUET, Blocks.OXEYE_DAISY, Blocks.DANDELION}[i % 6].defaultBlockState();
             case SUMMER -> new Block[]{Blocks.DANDELION, Blocks.OXEYE_DAISY, Blocks.CORNFLOWER, Blocks.ORANGE_TULIP, Blocks.POPPY}[i % 5].defaultBlockState();
-            case AUTUMN -> (i % 2 == 0 ? Blocks.PUMPKIN : Blocks.HAY_BLOCK).defaultBlockState();
+            case AUTUMN -> i % 3 == 2 ? Blocks.DYED_CANDLE.orange().defaultBlockState().setValue(CandleBlock.LIT, true)
+                    : (i % 3 == 0 ? Blocks.ORANGE_TULIP : Blocks.RED_TULIP).defaultBlockState();
             case WINTER -> Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.LIT, true);
         };
     }

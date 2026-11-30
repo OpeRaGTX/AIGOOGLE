@@ -306,7 +306,7 @@ public final class SettlementService {
         Settlement s = deskSettlement(level, a.desk());
         if (s != null && a.action() == Payloads.TownHallAction.FEST_HANDIN) {   // wave F1: anybody near the desk may hand crops in; validated inside
             io.github.operagtx.hearthholm.town.Festivals.handIn(player, level, s, a.desk());
-            ServerPlayNetworking.send(player, new Payloads.OpenTownHall(view(level, s)));
+            if (canManage(player, s)) ServerPlayNetworking.send(player, new Payloads.OpenTownHall(view(level, s)));   // refresh the open screen; a visitor gets only the chat line
             return;
         }
         if (s == null || !canManage(player, s)) return;

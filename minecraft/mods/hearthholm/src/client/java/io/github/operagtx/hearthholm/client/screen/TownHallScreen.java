@@ -114,7 +114,9 @@ public final class TownHallScreen extends HhScreen {
             case OVERVIEW -> {
                 button(Component.translatable("gui.hearthholm.rescan"), left + 8, bottom, 160, 18,
                         b -> send(Payloads.TownHallAction.RESCAN, 0, ""));
-                Button mint = button(Component.translatable("gui.hearthholm.mint"), left + 172, bottom, panelW - 180, 18,
+                boolean contest = view.stats().getOrDefault("fest.contest", 0) == 1;   // wave F1: the Harvest fair contest shares the bottom row with the mint button
+                int mintW = contest ? (panelW - 180 - 4) / 2 : panelW - 180;
+                Button mint = button(Component.translatable("gui.hearthholm.mint"), left + 172, bottom, mintW, 18,
                         b -> send(Payloads.TownHallAction.MINT, 0, ""));
                 mint.setTooltip(net.minecraft.client.gui.components.Tooltip.create(view.mintInfo()));
                 mint.active = view.warehouse();
@@ -122,8 +124,8 @@ public final class TownHallScreen extends HhScreen {
                         left + 178, top + 179, panelW - 188, 14, b -> send(Payloads.TownHallAction.FESTIVAL, 0, ""));
                 fest.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.festival_tip")));
                 fest.active = view.festivalDays() >= 0 && view.food() >= view.festivalCost() && view.residents() > 0;
-                if (view.stats().getOrDefault("fest.contest", 0) == 1) {   // wave F1: the Harvest fair contest is open: hand the crops in
-                    Button hand = button(Component.translatable("gui.hearthholm.fest_handin"), left + 178 + 54, top + 153, panelW - 188 - 54 + 4, 12,
+                if (contest) {   // the Harvest fair contest is open: hand the crops in
+                    Button hand = button(Component.translatable("gui.hearthholm.fest_handin"), left + 172 + mintW + 4, bottom, mintW, 18,
                             b -> send(Payloads.TownHallAction.FEST_HANDIN, 0, ""));
                     hand.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.fest_handin_tip")));
                 }

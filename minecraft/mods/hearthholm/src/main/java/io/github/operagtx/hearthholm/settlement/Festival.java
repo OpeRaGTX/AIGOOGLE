@@ -91,7 +91,8 @@ public final class Festival {
             return;
         }
         long tod = Math.floorMod(level.getOverworldClockTime(), 24000L);
-        if (day >= s.lastFestival + PERIOD && tod >= NOON && tod < NOON + 400 && !s.residents.isEmpty()) {
+        if (day >= s.lastFestival + PERIOD && tod >= NOON && tod < NOON + 400 && !s.residents.isEmpty()
+                && !io.github.operagtx.hearthholm.town.Festivals.isFestivalDay(level, s)) {   // wave F1: the seasonal festival has the square today; the weekly feast waits
             if (!start(level, s, false) && s.stats.getOrDefault("festival_warn", -1) != day) {
                 s.stats.put("festival_warn", (int) day);
                 SettlementService.notify(level, s, Component.translatable("message.hearthholm.festival_no_food", cost(s)).withStyle(ChatFormatting.GRAY));
