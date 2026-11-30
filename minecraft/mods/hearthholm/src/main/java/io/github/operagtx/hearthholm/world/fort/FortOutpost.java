@@ -116,7 +116,8 @@ public final class FortOutpost {
         }
 
         if (fort.isUnderRetake()) {
-            if (!level.isLoaded(fort.center)) {
+            // G2.3 (review): with the entities not loaded yet an empty list is not a won defence
+            if (!level.isLoaded(fort.center) || !FortGarrison.garrisonChunksLoaded(level, fort)) {
                 if (level.getGameTime() >= fort.retakeEndTick) {
                     loseOutpost(level, fort, s, storage);
                 }

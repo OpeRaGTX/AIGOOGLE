@@ -337,7 +337,7 @@ public final class FortGarrison {
         Blueprint bp = BlueprintLibrary.fort(fort.kind.id());
         JsonObject meta = BlueprintLibrary.fortMeta(fort.kind.id());
         if (bp == null || meta == null) return;
-        pruneDead(level, fort);
+        if (!pruneDead(level, fort)) return;   // G2.3: never regrow while the garrison's chunks are still loading (no double garrisons)
 
         int aliveArchers = 0, aliveMelee = 0;
         String capTag = TAG_CAPTAIN + fort.id;
@@ -405,7 +405,14 @@ public final class FortGarrison {
         }
     }
 
-    private static void pruneDead(ServerLevel level, FortData fort) {
+    /**
+     * G2.3 (review): drops garrison ids whose entity is gone, but only when the entities of every chunk around the fort are
+     * loaded. Entities load after their chunk, so a missing entity right after a chunk load is not a dead one (that used
+     * to clear camps on approach and to spawn a second garrison). Deaths are also removed in {@link #onAshbornDied}.
+     * Returns false when it could not check.
+     */
+    private static boolean pruneDead(ServerLevel level, FortData fort) {
+        if (!garrisonChunksLoaded(level, fort)) return false;
         Iterator<UUID> it = fort.garrisonIds.iterator();
         while (it.hasNext()) {
             UUID id = it.next();
@@ -414,6 +421,17 @@ public final class FortGarrison {
                 it.remove();
             }
         }
+        return true;
+    }
+
+    static boolean garrisonChunksLoaded(ServerLevel level, FortData fort) {
+        Blueprint bp = BlueprintLibrary.fort(fort.kind.id());
+        if (bp == null) return false;
+        net.minecraft.world.phys.AABB box = bp.worldBox(fort.stake, fort.facing).inflate(Balance.FORT_GARRISON_LEASH_MARGIN);
+        for (int cx = ((int) Math.floor(box.minX)) >> 4; cx <= ((int) Math.floor(box.maxX)) >> 4; cx++)
+            for (int cz = ((int) Math.floor(box.minZ)) >> 4; cz <= ((int) Math.floor(box.maxZ)) >> 4; cz++)
+                if (!level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.pack(cx, cz))) return false;
+        return true;
     }
 
     public static boolean checkCleared(ServerLevel level, FortData fort, @Nullable Entity killer, FortStorage storage) {

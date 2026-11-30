@@ -346,6 +346,8 @@ public final class Balance {
     public static int FORT_SPAWN_RANGE = 48;
     public static int FORT_CAPTAIN_HP = 60;
     public static int FORT_CLEAR_MAX_LEFT = 2;
+    /** G2.3: chunks this far around a fort must have their entities loaded before missing garrison members count as dead. */
+    public static int FORT_GARRISON_LEASH_MARGIN = 20;
     public static int FORT_RESPAWN_DAYS = 3;
     public static int FORT_CLEAR_RENOWN = 25;
     public static int FORT_RAID_LINK_RADIUS = 400;
