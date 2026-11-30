@@ -325,7 +325,10 @@ final class WaveI2Test {
             Settlement st = town(s);
             emeralds0.set(HearthholmClientTest.stock(s, Items.EMERALD));
             SettlerEntity ar = get(s, ARCHER);   // the archer patrols the same post and loots as well
-            for (int i = 0; i < 15; i++) g.inventory().setItem(i, new ItemStack(Items.DIRT));
+            // wave S1: the filler must be the same item as the loot (emeralds). Since the smart stack-first deposit a trip hands in only the stacks whose best chest is the
+            // chosen one and leaves the rest "for the next trip"; with dirt as filler the dropped emerald stayed in the pockets (a light pocket triggers no second trip
+            // before the end of the shift), so the loot was never delivered in the test window.
+            for (int i = 0; i < 15; i++) g.inventory().setItem(i, new ItemStack(Items.EMERALD));
             for (int i = 0; i < 15; i++) ar.inventory().setItem(i, new ItemStack(Items.DIRT));   // pockets nearly full
             BlockPos at = POST.offset(2, 0, -1).atY(l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, POST.getX() + 2, POST.getZ() - 1));
             ar.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 40.5);   // the archer is far away, the guard stands at the drop: no race for the loot
@@ -367,7 +370,11 @@ final class WaveI2Test {
             });
         }
         sp.getServer().runOnServer(s -> {
-            log("I2 loot picked up=" + picked.get() + " delivered to the warehouse=" + delivered.get() + " (emeralds " + emeralds0.get() + " -> " + HearthholmClientTest.stock(s, Items.EMERALD) + ")");
+            SettlerEntity gDiag = get(s, GUARD);
+            log("I2 loot picked up=" + picked.get() + " delivered to the warehouse=" + delivered.get() + " (emeralds " + emeralds0.get() + " -> " + HearthholmClientTest.stock(s, Items.EMERALD)
+                    + ", guard pockets emeralds=" + gDiag.count(x -> x.is(Items.EMERALD)) + " dirt=" + gDiag.count(x -> x.is(Items.DIRT)) + " free=" + gDiag.freeSlots() + ")");
+            var dropNow = s.overworld().getEntity(DROP);
+            check(dropNow == null || !dropNow.isAlive(), "the dropped loot is still lying on the ground (the filler emeralds alone must not count as delivery)");
             check(picked.get() || delivered.get(), "guard did not pick up the loot");
             check(delivered.get(), "loot was not delivered to the warehouse");
             get(s, ARCHER).setNoAi(false);

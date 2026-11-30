@@ -119,6 +119,17 @@ final class WaveGTest {
                 if (ms.size() >= 2) break;
                 if (!e.inParty() && e.isAlive()) { e.joinParty(p.getUUID()); ms = Party.members(s, p.getUUID()); }
             }
+            log("GAPG party: horn called=" + called + " members=" + ms.size());
+        });
+        // wave S1: Party.tick pulls every loaded member to a leader that "jumped" (teleported) since the last tick. When the leader had just been teleported
+        // here, the member parked in the SAME tick was pulled home on the next one (flaky "parking failed", depending on where the player stood before the wave).
+        // One tick later the jump is registered and the parked member is left alone.
+        ctx.waitTicks(4);
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            ServerPlayer p = player(s);
+            List<SettlerEntity> ms = Party.members(s, p.getUUID());
+            int called = ms.size();
             SettlerEntity m = ms.getFirst();
             far = m.getUUID();
             int fx = DESK.getX() + 600, fz = DESK.getZ();

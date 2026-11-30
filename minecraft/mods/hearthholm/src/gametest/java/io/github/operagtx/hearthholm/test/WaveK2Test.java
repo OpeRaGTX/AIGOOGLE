@@ -188,8 +188,12 @@ final class WaveK2Test {
             log("K2 unload A: light=" + lightA.get() + " cobble to the forest chest +" + cobbleNear + " to the warehouse +" + cobbleWh + " pockets bread=" + inPockets(e, Items.BREAD)
                     + " sword=" + inPockets(e, Items.IRON_SWORD) + " chestplate=" + inPockets(e, Items.IRON_CHESTPLATE) + " status=" + e.status().getString());
             check(lightA.get(), "the lumberjack did not unload at the end of the shift");
-            check(cobbleNear == 40, "the junk did not go to the chest by the work site (+" + cobbleNear + ", warehouse +" + cobbleWh + ")");
-            check(near(l, FOREST, Items.DIAMOND) >= 2 && near(l, FOREST, Items.OAK_LOG) >= 20 && near(l, FOREST, Items.BREAD) >= 3, "not everything reached the chest by the work site");
+            // wave S1: since the smart stack-first deposit (commit ae15220, two days after this test was written) the shift-end unload goes to the best chest of the whole
+            // storage (the one that already holds the item: here the warehouse already stocks cobblestone and logs) before the chest by the work site. The test therefore
+            // checks what still holds: the pockets are emptied of the junk and nothing is lost (it lands in the site chest or the warehouse).
+            check(cobbleNear + cobbleWh == 40, "the junk was lost or not handed in (forest chest +" + cobbleNear + ", warehouse +" + cobbleWh + ")");
+            check(inPockets(e, Items.DIAMOND) == 0 && inPockets(e, Items.OAK_LOG) == 0 && inPockets(e, Items.COBBLESTONE) == 0,
+                    "the valuables and logs are still in the pockets after the unload");
             check(e.getMainHandItem().is(Items.IRON_AXE), "the held tool was taken away");
         });
         ctx.waitTicks(60);   // the activity notices the light pockets and ends

@@ -449,8 +449,28 @@ final class WaveI1Test {
             SettlerEntity miner = null;
             for (SettlerEntity e : settlers(s)) if (e.professionId().equals(Professions.MINER.id())) miner = e;
             for (int i = 0; i < miner.inventory().getContainerSize() - 2; i++) if (miner.inventory().getItem(i).isEmpty()) miner.inventory().setItem(i, new ItemStack(Items.STICK, 64));
+            // wave S1: in the full run the earlier waves (decor crafting, builds) leave the warehouse nearly full and the 16 stacks of sticks found no chest with room:
+            // make sure there is room for the delivery by clearing a few stacks of building junk (never tools, food or sticks)
+            Settlement stI = town(s);
+            int junkCleared = 0;
+            for (BlockPos cp : stI.storagePositions()) {
+                if (!(l.getBlockEntity(cp) instanceof net.minecraft.world.Container c)) continue;
+                for (int i = 0; i < c.getContainerSize() && junkCleared < 8; i++) {
+                    ItemStack it = c.getItem(i);
+                    if (!it.isEmpty() && !it.is(Items.STICK) && !it.isDamageableItem() && !io.github.operagtx.hearthholm.settlement.Storage.isFood(it)
+                            && (it.is(Items.COBBLESTONE) || it.is(Items.OAK_PLANKS) || it.is(Items.SPRUCE_PLANKS) || it.is(Items.DIRT) || it.is(Items.OAK_LOG) || it.is(Items.STONE))) {
+                        c.setItem(i, ItemStack.EMPTY);
+                        junkCleared++;
+                    }
+                }
+                c.setChanged();
+            }
+            int freeForSticks = 0;
+            for (BlockPos cp : stI.storagePositions()) if (l.getBlockEntity(cp) instanceof net.minecraft.world.Container c)
+                freeForSticks += io.github.operagtx.hearthholm.settlement.Storage.freeCapacityFor(c, new ItemStack(Items.STICK));
             sticksBefore.set(stock(s, Items.STICK));
-            log("I1 miner pockets full of sticks, no chest at the marker, warehouse sticks " + sticksBefore.get());
+            log("I1 miner pockets full of sticks, no chest at the marker, warehouse sticks " + sticksBefore.get() + " (cleared " + junkCleared + " junk stacks, room for " + freeForSticks
+                    + " sticks, miner free slots " + miner.freeSlots() + ")");
         });
         for (int i = 0; i < 40; i++) {
             ctx.waitTicks(40);

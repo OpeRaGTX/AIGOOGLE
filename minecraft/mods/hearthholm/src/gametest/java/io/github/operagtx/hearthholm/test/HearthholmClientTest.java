@@ -292,6 +292,9 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             boolean standalone = onlyK1 || onlyK2 || onlyL0 || onlyM1 || onlyM2 || onlyL1 || onlyL2 || onlyL3 || onlyHerder || onlyForeman || onlyQuest || onlyChestRole || onlyWolfQuest || onlyChieftain || onlyFenceTavern || onlyHaulerStacking || onlySmartAi || onlyBeekeeper || onlyBuilderHammer || onlyFixes,
                     legacyOnly = onlyD || onlyE || onlyF || onlyG || onlyH || onlyH2 || onlyH3 || onlyI1 || onlyI2 || onlyJ1 || onlyJ2 || onlyJ3,
                     anyOnly = standalone || legacyOnly;
+            // wave S1: the legacy waves I1..J3 and K1..L0 now fail soft like M1+ (a failing wave is recorded, the next ones still run): the old fail-fast chain hid every
+            // stale expectation behind the first failing wave for days (I1 failed since wave L0, so I2, J1..K2 had not been run through the full chain since)
+            List<String> failedWaves = new java.util.ArrayList<>();
             if (!anyOnly) {
                 waveB(ctx, sp);
                 waveC(ctx, sp);
@@ -303,16 +306,15 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             if (!standalone && !onlyH2 && !onlyH3 && !onlyI1 && !onlyI2 && !onlyJ1 && !onlyJ2 && !onlyJ3) WaveHTest.run(ctx, sp);
             if (!standalone && !onlyH3 && !onlyI1 && !onlyI2 && !onlyJ1 && !onlyJ2 && !onlyJ3) WaveH2Test.run(ctx, sp);
             if (!standalone && !onlyH2 && !onlyI1 && !onlyI2 && !onlyJ1 && !onlyJ2 && !onlyJ3) WaveH3Test.run(ctx, sp);
-            if (!standalone && !onlyH2 && !onlyI2 && !onlyJ1 && !onlyJ2 && !onlyJ3) WaveI1Test.run(ctx, sp);
-            if (!standalone && !onlyH2 && !onlyI1 && !onlyJ1 && !onlyJ2 && !onlyJ3) WaveI2Test.run(ctx, sp);
-            if (!standalone && !onlyH2 && !onlyI1 && !onlyI2 && !onlyJ2 && !onlyJ3) WaveJ1Test.run(ctx, sp);
-            if (!standalone && !onlyH2 && !onlyI1 && !onlyI2 && !onlyJ1 && !onlyJ3) WaveJ2Test.run(ctx, sp);
-            if (!standalone && !onlyH2 && !onlyI1 && !onlyI2 && !onlyJ1 && !onlyJ2) WaveJ3Test.run(ctx, sp);
-            if (onlyK1 || !anyOnly) WaveK1Test.run(ctx, sp);
-            if (onlyK2 || !anyOnly) WaveK2Test.run(ctx, sp);
-            if (onlyL0 || !anyOnly) WaveL0Test.run(ctx, sp);
-            // waves M1 and later: a failing wave is recorded and the next ones still run (the report then names every failed wave); K1..L0 above fail fast as before
-            List<String> failedWaves = new java.util.ArrayList<>();
+            if (!standalone && !onlyH2 && !onlyI2 && !onlyJ1 && !onlyJ2 && !onlyJ3) standalone(failedWaves, "I1", () -> WaveI1Test.run(ctx, sp));
+            if (!standalone && !onlyH2 && !onlyI1 && !onlyJ1 && !onlyJ2 && !onlyJ3) standalone(failedWaves, "I2", () -> WaveI2Test.run(ctx, sp));
+            if (!standalone && !onlyH2 && !onlyI1 && !onlyI2 && !onlyJ2 && !onlyJ3) standalone(failedWaves, "J1", () -> WaveJ1Test.run(ctx, sp));
+            if (!standalone && !onlyH2 && !onlyI1 && !onlyI2 && !onlyJ1 && !onlyJ3) standalone(failedWaves, "J2", () -> WaveJ2Test.run(ctx, sp));
+            if (!standalone && !onlyH2 && !onlyI1 && !onlyI2 && !onlyJ1 && !onlyJ2) standalone(failedWaves, "J3", () -> WaveJ3Test.run(ctx, sp));
+            if (onlyK1 || !anyOnly) standalone(failedWaves, "K1", () -> WaveK1Test.run(ctx, sp));
+            if (onlyK2 || !anyOnly) standalone(failedWaves, "K2", () -> WaveK2Test.run(ctx, sp));
+            if (onlyL0 || !anyOnly) standalone(failedWaves, "L0", () -> WaveL0Test.run(ctx, sp));
+            // waves M1 and later: a failing wave is recorded and the next ones still run (the report then names every failed wave)
             if (onlyM1 || !anyOnly) standalone(failedWaves, "M1", () -> WaveM1Test.run(ctx, sp));
             if (onlyM2 || !anyOnly) standalone(failedWaves, "M2", () -> WaveM2Test.run(ctx, sp));
             if (onlyL1 || !anyOnly) standalone(failedWaves, "L1", () -> WaveL1Test.run(ctx, sp));
