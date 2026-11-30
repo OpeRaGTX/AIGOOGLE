@@ -1,5 +1,9 @@
 package io.github.operagtx.hearthholm.settlement;
 
+import static io.github.operagtx.hearthholm.settlement.TownHallViews.*;
+import static io.github.operagtx.hearthholm.settlement.QuestService.*;
+import static io.github.operagtx.hearthholm.settlement.OrdersService.*;
+import static io.github.operagtx.hearthholm.settlement.ConstructionService.*;
 import io.github.operagtx.hearthholm.block.TownHallDeskBlock;
 import io.github.operagtx.hearthholm.block.TownHallDeskBlockEntity;
 import io.github.operagtx.hearthholm.blueprint.Blueprint;
@@ -292,118 +296,6 @@ public final class SettlementService {
         return Math.floorDiv(level.getOverworldClockTime(), 24000L);
     }
 
-    private static Views.Settlement view(ServerLevel level, Settlement s) {
-        List<Container> storage = Storage.resolve(level, s.storagePositions());
-        List<Views.Resident> people = new ArrayList<>();
-        for (ResidentRecord r : s.residents) {
-            int flags = (r.family.stage() & 3) | (r.family.partner() != null ? 4 : 0) | (r.family.retired() ? 8 : 0);
-            Component status = r.isAway()
-                    ? io.github.operagtx.hearthholm.expedition.Expeditions.awayStatus(level, s, r)
-                    : r.status;
-            people.add(new Views.Resident(r.uuid, r.profile, r.profession, r.mood, r.food, status, r.bed != null,
-                    r.level, r.hp, r.maxHp, r.hasRequest, flags));
-        }
-        List<Views.Building> buildings = new ArrayList<>();
-        for (BuildingRecord b : s.buildings) {
-            buildings.add(new Views.Building(b.roles(), b.anchor(), b.beds().size(), b.containers().size(), b.comfort(), b.problem(), b.features()));
-        }
-        SettlementTier tier = s.tier();
-        SettlementTier next = s.nextTier();
-        return new Views.Settlement(s.center, s.displayName(), tier.key(), s.renown, next == null ? -1 : next.renown(),
-                next == null ? "" : next.key(), s.residents.size(), s.popCap(), s.housingBeds().size(), s.freeBeds(),
-                Storage.totalNutrition(storage), s.hireCost(), s.radius(), s.hallValid(), s.warehouseValid(),
-                people, buildings, List.copyOf(s.candidates), hints(s, storage), defenseStats(level, s),
-                Storage.count(storage, st -> st.is(ModItems.HEARTH_MARK)), Mint.describe(),
-                Festival.daysUntil(level, s), Festival.cost(s), Map.copyOf(s.quests),
-                List.copyOf(s.fallen), List.copyOf(s.chronicle), s.hasHeroMemorial(), s.dedicatedMemorialCount(),
-                TierGoals.compute(s), Heating.readiness(level, s), io.github.operagtx.hearthholm.quest.StoryUi.view(level, s));
-    }
-
-    /** Saved stats plus the wave C defence figures the town hall shows (not saved). */
-    private static Map<String, Integer> defenseStats(ServerLevel level, Settlement s) {
-        Map<String, Integer> out = new LinkedHashMap<>(s.stats);
-        var r = s.raid;
-        out.put("d.raid_eta", io.github.operagtx.hearthholm.threat.Threats.raidEta(level, s));
-        out.put("d.raid_last", r.lastResult);
-        out.put("d.raid_last_day", (int) Math.max(-1, r.lastDay));
-        out.put("d.raid_won", r.won);
-        out.put("d.raid_lost", r.lost);
-        out.put("d.raid_strength", r.phase != io.github.operagtx.hearthholm.threat.RaidState.NONE ? r.strength
-                : io.github.operagtx.hearthholm.threat.Threats.strength(level, s));
-        out.put("d.raid_alive", io.github.operagtx.hearthholm.threat.Threats.alive(level, s));
-        out.put("d.rift_open", s.rift.open() ? 1 : 0);
-        out.put("d.rift_hp", s.rift.hp);
-        out.put("d.rift_days", s.rift.nextDay < 0 ? -1 : (int) Math.max(0, s.rift.nextDay - day(level)));
-        out.put("d.rift_closed", s.rift.closed);
-        out.put("d.alarm", s.alarm ? 1 : 0);
-        out.put("d.bells", s.bells.size());
-        out.put("d.gates", s.gates.size());
-        out.put("d.trophy", s.trophyInHall ? 1 : 0);
-        int guards = 0;
-        for (ResidentRecord rr : s.residents) if (Professions.get(rr.profession).isCombat()) guards++;
-        out.put("d.defenders", guards);
-
-        long now = level.getGameTime();
-        boolean fair = s.fairActive(now);
-        boolean here = s.civic.caravanHere(now);
-        int cState = fair ? 3 : here ? 2 : (s.tier().index() >= 1 ? 1 : 0);
-        out.put("c.state", cState);
-        if (fair) {
-            out.put("c.mins", (int) Math.max(1L, (s.fair.endTick - now + 1199L) / 1200L));
-            out.put("c.arch", MerchantArchetype.current(s).ordinal());
-        } else if (here) {
-            out.put("c.mins", (int) Math.max(1L, (s.civic.caravanEnd - now + 1199L) / 1200L));
-            out.put("c.arch", MerchantArchetype.current(s).ordinal());
-        } else {
-            long nextDay = s.civic.lastCaravan < 0 ? 0L : Math.max(0L, s.civic.lastCaravan + Caravan.PERIOD - day(level));
-            out.put("c.days", (int) nextDay);
-            out.put("c.arch", MerchantArchetype.previewNext(s).ordinal());
-        }
-        out.put("s.on", io.github.operagtx.hearthholm.core.Balance.SEASONS_ENABLED != 0 ? 1 : 0);
-        out.put("s.season", Seasons.season(level).ordinal());
-        out.put("s.day", Seasons.dayOfSeason(level));
-        out.put("s.len", Seasons.lengthDays());
-        out.put("s.year", Seasons.year(level));
-
-        int families = 0, children = 0;
-        for (ResidentRecord rr : s.residents) {
-            if (rr.family.stage() == io.github.operagtx.hearthholm.social.FamilyData.STAGE_CHILD) children++;
-            UUID pid = rr.family.partner();
-            if (pid != null && rr.uuid.compareTo(pid) < 0 && s.resident(pid) != null) families++;
-        }
-        out.put("f.families", families);
-        out.put("f.children", children);
-        return out;
-    }
-
-    private static List<Component> hints(Settlement s, List<Container> storage) {
-        List<Component> out = new ArrayList<>();
-        if (!s.hallValid()) out.add(Component.translatable("hint.hearthholm.build_hall"));
-        if (s.housingBeds().isEmpty()) out.add(Component.translatable("hint.hearthholm.build_house"));
-        if (!s.warehouseValid()) out.add(Component.translatable("hint.hearthholm.build_warehouse"));
-        if (s.residents.isEmpty()) out.add(Component.translatable("hint.hearthholm.hire_first"));
-        if (s.residents.stream().anyMatch(r -> r.profession.equals(Professions.UNEMPLOYED_ID)))
-            out.add(Component.translatable("hint.hearthholm.assign_jobs"));
-        if (!s.residents.isEmpty() && s.sites.isEmpty()) out.add(Component.translatable("hint.hearthholm.place_markers"));
-        if (s.warehouseValid() && Storage.totalNutrition(storage) < 20) out.add(Component.translatable("hint.hearthholm.stock_food"));
-        for (Workshop w : Workshop.values()) {
-            if (CraftPlanner.hasCrafter(s, w) && CraftPlanner.workshop(s, w) == null)
-                out.add(Component.translatable("hint.hearthholm.build_workshop", w.label()));
-        }
-        SettlementTier next = s.nextTier();
-        if (next != null && out.size() < 4) {
-            out.add(Component.translatable("hint.hearthholm.next_tier", next.label(), next.renown()));
-            List<String> unlocks = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.unlockedAt(next.index());
-            if (!unlocks.isEmpty() && out.size() < 5) {
-                net.minecraft.network.chat.MutableComponent names = Component.empty();
-                for (int i = 0; i < unlocks.size(); i++)
-                    names.append(i == 0 ? Component.empty() : Component.literal(", ")).append(Component.translatable("blueprint.hearthholm." + unlocks.get(i)));
-                out.add(Component.translatable("hint.hearthholm.tier_unlocks", next.label(), names));
-            }
-        }
-        return out;
-    }
-
     public static void handleTownHall(ServerPlayer player, Payloads.TownHallAction a) {
         ServerLevel level = player.level();
         if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(a.desk())) > 100) return;
@@ -542,185 +434,27 @@ public final class SettlementService {
 
     // ---- workshops and orders -------------------------------------------------------------
 
-    public static void onWorkshopPlaced(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player) {
-        Settlement s = manager(level).at(level.dimension(), pos);
-        if (s == null) {
-            if (player != null) say(player, "outside");
-            return;
-        }
-        if (!s.workshops.contains(pos)) s.workshops.add(pos.immutable());
-        for (Component c : s.rescan(level)) notify(level, s, c);
-        manager(level).setDirty();
-        if (player != null) describeWorkshop(player, pos);
-    }
+    public static void onWorkshopPlaced(ServerLevel level, BlockPos pos, @Nullable ServerPlayer player) { OrdersService.onWorkshopPlaced(level, pos, player); }
 
-    public static void describeWorkshop(ServerPlayer player, BlockPos pos) {
-        ServerLevel level = player.level();
-        Settlement s = manager(level).at(level.dimension(), pos);
-        if (s == null || !(level.getBlockState(pos).getBlock() instanceof io.github.operagtx.hearthholm.block.WorkshopBlock wb)) {
-            say(player, "outside");
-            return;
-        }
-        if (!s.workshops.contains(pos)) {
-            s.workshops.add(pos.immutable());
-            s.rescan(level);
-            manager(level).setDirty();
-        }
-        Workshop kind = wb.kind();
-        if (kind == Workshop.TAVERN) {
-            if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
-            openTavern(player, pos);
-            return;
-        }
-        BuildingRecord b = null;
-        for (BuildingRecord r : s.buildings) if (r.stations().contains(pos)) b = r;
-        if (b == null) { say(player, "warehouse_unknown"); return; }
-        if (!b.valid()) {
-            player.sendSystemMessage(Component.translatable("message.hearthholm.workshop_problem", kind.label(),
-                    Component.translatable("problem.hearthholm." + b.problem())).withStyle(ChatFormatting.RED));
-            return;
-        }
-        if (kind == Workshop.BARRACKS) {
-            int fighters = 0;
-            for (ResidentRecord r : s.residents) if (Professions.get(r.profession).isCombat()) fighters++;
-            player.sendSystemMessage(Component.translatable("message.hearthholm.barracks_ok", fighters).withStyle(ChatFormatting.GREEN));
-            return;
-        }
-        Component worker = Component.translatable("gui.hearthholm.nobody");
-        for (ResidentRecord r : s.residents) if (r.profession.equals(kind.profession())) { worker = r.profile.name(); break; }
-        if (!kind.smelts()) {   // wave M1: the furnace hint is only meaningful for workshops that smelt/cook
-            player.sendSystemMessage(Component.translatable("message.hearthholm.workshop_ok_plain", kind.label(), worker).withStyle(ChatFormatting.GREEN));
-            return;
-        }
-        boolean heat = CraftPlanner.heat(kind, b);
-        player.sendSystemMessage(Component.translatable("message.hearthholm.workshop_ok", kind.label(), worker,
-                Component.translatable(heat ? "gui.hearthholm.heat_yes" : "gui.hearthholm.heat_no")).withStyle(ChatFormatting.GREEN));
-    }
+    public static void describeWorkshop(ServerPlayer player, BlockPos pos) { OrdersService.describeWorkshop(player, pos); }
 
-    public static void openOrders(ServerPlayer player, BlockPos pos) {
-        ServerLevel level = player.level();
-        Settlement s = manager(level).at(level.dimension(), pos);
-        if (s == null) { say(player, "outside"); return; }
-        if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
-        if (level.getGameTime() - s.lastScan > 100) {
-            for (Component c : s.rescan(level)) notify(level, s, c);
-            manager(level).setDirty();
-        }
-        ServerPlayNetworking.send(player, new Payloads.OpenOrders(ordersView(level, s, pos)));
-    }
+    public static void openOrders(ServerPlayer player, BlockPos pos) { OrdersService.openOrders(player, pos); }
 
-    public static Views.Orders ordersView(ServerLevel level, Settlement s, BlockPos board) {
-        Map<Item, Integer> stock = CraftPlanner.stock(Storage.resolve(level, s.storagePositions()));
-        List<Views.OrderLine> lines = new ArrayList<>();
-        for (Settlement.Order o : s.orders) {
-            Workshop kind = Workshop.forItem(o.item());
-            if (kind == null) continue;
-            BuildingRecord shop = CraftPlanner.workshop(s, kind);
-            CraftPlanner.Verdict v = CraftPlanner.evaluate(level, s, kind, o, stock, shop, CraftPlanner.hasCrafter(s, kind));
-            lines.add(new Views.OrderLine(o.id(), o.amount(), v.stock(), v.status(), v.color()));
-        }
-        List<Views.ShopInfo> shops = new ArrayList<>();
-        for (Workshop w : Workshop.values()) {
-            BuildingRecord shop = CraftPlanner.workshop(s, w);
-            int crafters = 0;
-            for (ResidentRecord r : s.residents) if (r.profession.equals(w.profession())) crafters++;
-            shops.add(new Views.ShopInfo(w.key(), shop != null, CraftPlanner.heat(w, shop), crafters));
-        }
-        return new Views.Orders(board, s.displayName(), lines, shops);
-    }
+    public static Views.Orders ordersView(ServerLevel level, Settlement s, BlockPos board) { return OrdersService.ordersView(level, s, board); }
 
-    public static void handleOrders(ServerPlayer player, Payloads.OrderAction a) {
-        ServerLevel level = player.level();
-        if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(a.board())) > 100) return;
-        Settlement s = manager(level).at(level.dimension(), a.board());
-        if (s == null || !canManage(player, s)) return;
-        Identifier id = Identifier.tryParse(a.item());
-        if (a.amount() >= 0 && id != null && BuiltInRegistries.ITEM.containsKey(id)) {
-            Item item = BuiltInRegistries.ITEM.getValue(id);
-            if (Workshop.forItem(item) != null) setOrder(s, item, a.amount());
-            manager(level).setDirty();
-        }
-        ServerPlayNetworking.send(player, new Payloads.OpenOrders(ordersView(level, s, a.board())));
-    }
+    public static void handleOrders(ServerPlayer player, Payloads.OrderAction a) { OrdersService.handleOrders(player, a); }
 
-    /** Sets (amount &gt; 0) or removes (0) the order for an item, keeping the list order. */
-    public static void setOrder(Settlement s, Item item, int amount) {
-        amount = Math.max(0, Math.min(999, amount));
-        for (int i = 0; i < s.orders.size(); i++) {
-            if (s.orders.get(i).item() == item) {
-                if (amount == 0) s.orders.remove(i);
-                else s.orders.set(i, new Settlement.Order(item, amount));
-                return;
-            }
-        }
-        if (amount > 0 && s.orders.size() < 48) s.orders.add(new Settlement.Order(item, amount));
-    }
+    public static void setOrder(Settlement s, Item item, int amount) { OrdersService.setOrder(s, item, amount); }
 
     // ---- tavern keg menu ------------------------------------------------------------------
 
-    public static void openTavern(ServerPlayer player, BlockPos pos) {
-        ServerLevel level = player.level();
-        Settlement s = manager(level).at(level.dimension(), pos);
-        if (s == null) { say(player, "outside"); return; }
-        if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
-        if (level.getGameTime() - s.lastScan > 100) {
-            for (Component c : s.rescan(level)) notify(level, s, c);
-            manager(level).setDirty();
-        }
-        ServerPlayNetworking.send(player, new Payloads.OpenTavern(tavernView(level, s, pos)));
-    }
+    public static void openTavern(ServerPlayer player, BlockPos pos) { OrdersService.openTavern(player, pos); }
 
-    public static Views.Orders tavernView(ServerLevel level, Settlement s, BlockPos keg) {
-        Map<Item, Integer> stock = CraftPlanner.stock(Storage.resolve(level, s.storagePositions()));
-        BuildingRecord shop = CraftPlanner.workshop(s, Workshop.TAVERN);
-        boolean hasInnkeeper = CraftPlanner.hasCrafter(s, Workshop.TAVERN);
-        List<Views.OrderLine> lines = new ArrayList<>();
-        for (Item item : Workshop.TAVERN.catalog()) {
-            Identifier id = BuiltInRegistries.ITEM.getKey(item);
-            int target = 0;
-            for (Settlement.Order o : s.tavernOrders) if (o.item() == item) { target = o.amount(); break; }
-            int have = stock.getOrDefault(item, 0);
-            if (target > 0) {
-                CraftPlanner.Verdict v = CraftPlanner.evaluate(level, s, Workshop.TAVERN,
-                        new Settlement.Order(item, target), stock, shop, hasInnkeeper);
-                lines.add(new Views.OrderLine(id, target, v.stock(), v.status(), v.color()));
-            } else {
-                lines.add(new Views.OrderLine(id, 0, have, Component.translatable("gui.hearthholm.tavern_not_ordered"), CraftPlanner.DIM));
-            }
-        }
-        int innkeepers = 0;
-        for (ResidentRecord r : s.residents) if (r.profession.equals(Workshop.TAVERN.profession())) innkeepers++;
-        List<Views.ShopInfo> shops = List.of(new Views.ShopInfo(Workshop.TAVERN.key(), shop != null, true, innkeepers));
-        return new Views.Orders(keg, s.displayName(), lines, shops);
-    }
+    public static Views.Orders tavernView(ServerLevel level, Settlement s, BlockPos keg) { return OrdersService.tavernView(level, s, keg); }
 
-    public static void handleTavernOrder(ServerPlayer player, Payloads.TavernOrderAction a) {
-        ServerLevel level = player.level();
-        if (player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(a.keg())) > 100) return;
-        Settlement s = manager(level).at(level.dimension(), a.keg());
-        if (s == null || !canManage(player, s)) return;
-        Identifier id = Identifier.tryParse(a.item());
-        if (a.amount() >= 0 && id != null && BuiltInRegistries.ITEM.containsKey(id)) {
-            Item item = BuiltInRegistries.ITEM.getValue(id);
-            if (Workshop.TAVERN.catalog().contains(item)) {
-                setTavernOrder(s, item, a.amount());
-                manager(level).setDirty();
-            }
-        }
-        ServerPlayNetworking.send(player, new Payloads.OpenTavern(tavernView(level, s, a.keg())));
-    }
+    public static void handleTavernOrder(ServerPlayer player, Payloads.TavernOrderAction a) { OrdersService.handleTavernOrder(player, a); }
 
-    public static void setTavernOrder(Settlement s, Item item, int amount) {
-        amount = Math.max(0, Math.min(999, amount));
-        for (int i = 0; i < s.tavernOrders.size(); i++) {
-            if (s.tavernOrders.get(i).item() == item) {
-                if (amount == 0) s.tavernOrders.remove(i);
-                else s.tavernOrders.set(i, new Settlement.Order(item, amount));
-                return;
-            }
-        }
-        if (amount > 0 && s.tavernOrders.size() < 24) s.tavernOrders.add(new Settlement.Order(item, amount));
-    }
+    public static void setTavernOrder(Settlement s, Item item, int amount) { OrdersService.setTavernOrder(s, item, amount); }
 
     // ---- warehouse ledger -----------------------------------------------------------------
 
@@ -903,227 +637,23 @@ public final class SettlementService {
 
     // ---- Construction Hammer & Build Queue ------------------------------------------------
 
-    public static @Nullable Settlement findManagedSettlement(ServerPlayer player, @Nullable BlockPos hintPos) {
-        ServerLevel level = player.level();
-        BlockPos pos = hintPos != null ? hintPos : player.blockPosition();
-        Settlement s = manager(level).at(level.dimension(), pos);
-        if (s != null && canManage(player, s)) return s;
-        s = manager(level).near(level.dimension(), pos, 96);
-        if (s != null && canManage(player, s)) return s;
-        for (Settlement cand : manager(level).all()) {
-            if (cand.dimension.equals(level.dimension()) && canManage(player, cand)) return cand;
-        }
-        return null;
-    }
+    public static @Nullable Settlement findManagedSettlement(ServerPlayer player, @Nullable BlockPos hintPos) { return ConstructionService.findManagedSettlement(player, hintPos); }
 
-    public static void openConstructionMenu(ServerPlayer player, boolean openQueueTab, @Nullable BlockPos stakePos) {
-        ServerLevel level = player.level();
-        Settlement s = findManagedSettlement(player, stakePos);
-        if (s == null) { say(player, "outside"); return; }
-        syncBuildQueue(level, s);
-        ServerPlayNetworking.send(player, new Payloads.OpenConstructionMenu(constructionMenuView(level, s, openQueueTab, stakePos)));
-    }
+    public static void openConstructionMenu(ServerPlayer player, boolean openQueueTab, @Nullable BlockPos stakePos) { ConstructionService.openConstructionMenu(player, openQueueTab, stakePos); }
 
-    public static Views.ConstructionMenu constructionMenuView(ServerLevel level, Settlement s, boolean openQueueTab, @Nullable BlockPos stakePos) {
-        List<int[]> bpStocks = new ArrayList<>();
-        BlockPos stockAnchor = stakePos != null ? stakePos : s.center;
-        for (Identifier id : io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.ids()) {
-            Blueprint bp = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.get(id);
-            bpStocks.add(bp == null ? new int[0] : io.github.operagtx.hearthholm.crafting.MaterialOrders.stock(level, s, bp, stockAnchor));
-        }
-        List<Views.QueuedBuild> queue = new ArrayList<>();
-        for (io.github.operagtx.hearthholm.blueprint.BuildProject p : s.buildQueue) {
-            Blueprint bp = p.blueprint();
-            int total = bp == null ? 0 : bp.ops(p.origin, p.facing).size();
-            Component worker = Component.translatable("gui.hearthholm.nobody");
-            Component status = p.active ? Component.translatable("gui.hearthholm.queue_waiting") : Component.translatable("gui.hearthholm.queue_paused");
-            if (p.workerId != null && level.getEntity(p.workerId) instanceof SettlerEntity e) {
-                worker = e.getName();
-                status = e.status();
-            } else if (p.active) {
-                for (ResidentRecord r : s.residents) {
-                    if (r.profession.equals(Professions.BUILDER.id())) {
-                        worker = r.profile.name();
-                        break;
-                    }
-                }
-            }
-            int[] stock = bp == null ? new int[0] : io.github.operagtx.hearthholm.crafting.MaterialOrders.stock(level, s, bp, p.origin);
-            queue.add(new Views.QueuedBuild(p.id, p.blueprintId, p.origin, p.facing.get2DDataValue(),
-                    Math.min(p.progress, total), total, p.active, worker, status, stock));
-        }
-        return new Views.ConstructionMenu(s.displayName(), s.tier().index(), List.copyOf(s.civic.unlocked),
-                bpStocks, queue, openQueueTab, stakePos);
-    }
+    public static Views.ConstructionMenu constructionMenuView(ServerLevel level, Settlement s, boolean openQueueTab, @Nullable BlockPos stakePos) { return ConstructionService.constructionMenuView(level, s, openQueueTab, stakePos); }
 
-    public static void handleEnqueueBuild(ServerPlayer player, Payloads.EnqueueBuild req) {
-        ServerLevel level = player.level();
-        Settlement s = manager(level).at(level.dimension(), req.origin());
-        if (s == null) s = findManagedSettlement(player, req.origin());
-        if (s == null) { say(player, "site_outside"); return; }
-        if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
-        if (!s.contains(level.dimension(), req.origin())) { say(player, "site_outside"); return; }
-        if (s.buildQueue.size() >= io.github.operagtx.hearthholm.blueprint.BuildProject.MAX_QUEUE) {
-            player.sendSystemMessage(Component.translatable("message.hearthholm.queue_full",
-                    io.github.operagtx.hearthholm.blueprint.BuildProject.MAX_QUEUE).withStyle(ChatFormatting.RED));
-            level.playSound(null, player.blockPosition(), SoundEvents.DISPENSER_FAIL, SoundSource.PLAYERS, 0.7f, 1.0f);
-            return;
-        }
-        Blueprint bp = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.get(req.blueprintId());
-        if (bp == null) return;
-        if (!io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.isUnlocked(bp.id(), s.tier().index(), s.civic.unlocked)) {
-            player.sendSystemMessage(blueprintLockedMessage(bp));
-            return;
-        }
-        net.minecraft.core.Direction facing = net.minecraft.core.Direction.from2DDataValue(req.facing());
-        if (!facing.getAxis().isHorizontal()) facing = net.minecraft.core.Direction.SOUTH;
-        var project = io.github.operagtx.hearthholm.blueprint.BuildProject.create(bp.id(), req.origin(), facing);
-        s.buildQueue.add(project);
-        manager(level).setDirty();
-        syncBuildQueue(level, s);
-        level.playSound(null, req.origin(), SoundEvents.ANVIL_USE, SoundSource.BLOCKS, 0.6f, 1.25f);
-        player.sendSystemMessage(Component.translatable("message.hearthholm.queue_added", bp.label(), s.buildQueue.size(),
-                io.github.operagtx.hearthholm.blueprint.BuildProject.MAX_QUEUE).withStyle(ChatFormatting.GREEN));
-    }
+    public static void handleEnqueueBuild(ServerPlayer player, Payloads.EnqueueBuild req) { ConstructionService.handleEnqueueBuild(player, req); }
 
-    public static void handleBuildQueueAction(ServerPlayer player, Payloads.BuildQueueAction a) {
-        ServerLevel level = player.level();
-        Settlement s = findManagedSettlement(player, a.stakePos());
-        if (s == null || !canManage(player, s)) return;
-        int idx = -1;
-        for (int i = 0; i < s.buildQueue.size(); i++) {
-            if (s.buildQueue.get(i).id.equals(a.projectId())) { idx = i; break; }
-        }
-        if (idx >= 0) {
-            var p = s.buildQueue.get(idx);
-            switch (a.action()) {
-                case Payloads.BuildQueueAction.TOGGLE_ACTIVE -> {
-                    p.active = !p.active;
-                    if (!p.active) p.workerId = null;
-                    manager(level).setDirty();
-                    syncBuildQueue(level, s);
-                }
-                case Payloads.BuildQueueAction.MOVE_UP -> {
-                    if (idx > 0) {
-                        Collections.swap(s.buildQueue, idx, idx - 1);
-                        manager(level).setDirty();
-                        syncBuildQueue(level, s);
-                    }
-                }
-                case Payloads.BuildQueueAction.MOVE_DOWN -> {
-                    if (idx < s.buildQueue.size() - 1) {
-                        Collections.swap(s.buildQueue, idx, idx + 1);
-                        manager(level).setDirty();
-                        syncBuildQueue(level, s);
-                    }
-                }
-                case Payloads.BuildQueueAction.CANCEL -> {
-                    Blueprint bp = p.blueprint();
-                    s.buildQueue.remove(idx);
-                    manager(level).setDirty();
-                    syncBuildQueue(level, s);
-                    if (bp != null) {
-                        player.sendSystemMessage(Component.translatable("message.hearthholm.queue_cancelled", bp.label()).withStyle(ChatFormatting.YELLOW));
-                    }
-                }
-                case Payloads.BuildQueueAction.ORDER_MISSING -> {
-                    Blueprint bp = p.blueprint();
-                    if (bp != null) orderMissingMaterialsFor(player, level, s, bp, p.origin);
-                }
-                default -> {}
-            }
-        }
-        ServerPlayNetworking.send(player, new Payloads.OpenConstructionMenu(constructionMenuView(level, s, true, a.stakePos())));
-    }
+    public static void handleBuildQueueAction(ServerPlayer player, Payloads.BuildQueueAction a) { ConstructionService.handleBuildQueueAction(player, a); }
 
-    public static void finishQueuedConstruction(ServerLevel level, Settlement s, io.github.operagtx.hearthholm.blueprint.BuildProject proj,
-                                                Blueprint bp, SettlerEntity builder) {
-        BlockPos pos = proj.origin;
-        for (Blueprint.BuildOp op : bp.ops(pos, proj.facing))
-            if (!op.clear() && op.state().getBlock() instanceof net.minecraft.world.level.block.StairBlock)
-                io.github.operagtx.hearthholm.entity.ai.tasks.PlaceBlock.reshapeStairs(level, op.pos());
-        for (Blueprint.BuildOp op : bp.ops(pos, proj.facing))
-            if (!op.clear()) io.github.operagtx.hearthholm.entity.ai.tasks.PlaceBlock.reshape(level, op.pos());
-        s.buildQueue.removeIf(p -> p.id.equals(proj.id));
-        level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8f, 0.9f);
-        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 25, 2, 1, 2, 0.1);
-        io.github.operagtx.hearthholm.town.Fx.sparks(level, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 30, 2);
-        s.addRenown(20);
-        notify(level, s, Component.translatable("message.hearthholm.construction_done", builder.getName(), bp.label()).withStyle(ChatFormatting.GREEN));
-        for (Component c : s.rescan(level)) notify(level, s, c);
-        manager(level).setDirty();
-        syncBuildQueue(level, s);
-    }
+    public static void finishQueuedConstruction(ServerLevel level, Settlement s, io.github.operagtx.hearthholm.blueprint.BuildProject proj, Blueprint bp, SettlerEntity builder) { ConstructionService.finishQueuedConstruction(level, s, proj, bp, builder); }
 
-    public static void syncBuildQueue(ServerLevel level, Settlement s) {
-        List<Payloads.QueuedGhost> ghosts = new ArrayList<>();
-        for (var p : s.buildQueue) {
-            ghosts.add(new Payloads.QueuedGhost(p.blueprintId, p.origin, p.facing.get2DDataValue(), p.active));
-        }
-        Payloads.BuildQueueSync pkt = new Payloads.BuildQueueSync(ghosts);
-        for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
-            if (sp.level().dimension().equals(level.dimension())) {
-                ServerPlayNetworking.send(sp, pkt);
-            }
-        }
-    }
+    public static void syncBuildQueue(ServerLevel level, Settlement s) { ConstructionService.syncBuildQueue(level, s); }
 
-    private static Component itemNames(List<Item> items) {
-        net.minecraft.network.chat.MutableComponent out = Component.empty();
-        int n = 0;
-        for (Item it : items) {
-            if (n++ >= 8) { out.append(Component.literal(", ...")); break; }
-            out.append(n == 1 ? Component.empty() : Component.literal(", ")).append(new ItemStack(it).getHoverName());
-        }
-        return out;
-    }
+    public static boolean blueprintOpen(Settlement s, int index) { return ConstructionService.blueprintOpen(s, index); }
 
-    /** Wave S1: "plan X needs tier Y", or "plan X opens only with a plan scroll" for the scroll-only plans. */
-    private static Component blueprintLockedMessage(@Nullable Blueprint bp) {
-        if (bp == null) return Component.translatable("message.hearthholm.blueprint_locked", "?", "?").withStyle(ChatFormatting.RED);
-        if (io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.isScrollOnly(bp.id()))
-            return Component.translatable("message.hearthholm.blueprint_scroll_only", bp.label()).withStyle(ChatFormatting.RED);
-        return Component.translatable("message.hearthholm.blueprint_locked", bp.label(),
-                io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.requirementLabel(bp.id())).withStyle(ChatFormatting.RED);
-    }
-
-    /** Whether the settlement may build blueprint {@code index} (tier reached, or bought from a trader). */
-    public static boolean blueprintOpen(Settlement s, int index) {
-        Blueprint bp = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.byIndex(index);
-        return bp == null || io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.isUnlocked(bp.id(), s.tier().index(), s.civic.unlocked);
-    }
-
-    public static void finishConstruction(ServerLevel level, WorkSiteBlockEntity w, Blueprint bp, SettlerEntity builder) {
-        Settlement s = builder.settlement();
-        BlockPos pos = w.getBlockPos();
-        w.setWorkerId(null);
-        // wave H3: make sure every roof stair of the finished house has its corner shape
-        for (Blueprint.BuildOp op : bp.ops(pos, w.facing()))
-            if (!op.clear() && op.state().getBlock() instanceof net.minecraft.world.level.block.StairBlock)
-                io.github.operagtx.hearthholm.entity.ai.tasks.PlaceBlock.reshapeStairs(level, op.pos());
-        // wave K1: panes, bars, fences and walls of the finished house are connected
-        for (Blueprint.BuildOp op : bp.ops(pos, w.facing()))
-            if (!op.clear()) io.github.operagtx.hearthholm.entity.ai.tasks.PlaceBlock.reshape(level, op.pos());
-        if (w.option("stake") == 1) {   // the builder carries the stake to the warehouse chest (never dropped as an item)
-            level.removeBlock(pos, false);
-            ItemStack stake = new ItemStack(ModBlocks.CONSTRUCTION_STAKE);
-            int had = builder.count(st -> st.is(ModBlocks.CONSTRUCTION_STAKE.asItem()));
-            builder.store(stake.copy());
-            if (builder.count(st -> st.is(ModBlocks.CONSTRUCTION_STAKE.asItem())) <= had) net.minecraft.world.level.block.Block.popResource(level, pos, stake);   // pockets full
-        } else {   // the stake stays where it stands, ready for the next blueprint
-            w.setOption("build", 0);
-            w.setProgress(0);
-        }
-        level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8f, 0.9f);
-        level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 25, 2, 1, 2, 0.1);
-        io.github.operagtx.hearthholm.town.Fx.sparks(level, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 30, 2);   // wave L3
-        if (s != null) {
-            s.addRenown(20);
-            notify(level, s, Component.translatable("message.hearthholm.construction_done", builder.getName(), bp.label()).withStyle(ChatFormatting.GREEN));
-            for (Component c : s.rescan(level)) notify(level, s, c);
-            manager(level).setDirty();
-        }
-    }
+    public static void finishConstruction(ServerLevel level, WorkSiteBlockEntity w, Blueprint bp, SettlerEntity builder) { ConstructionService.finishConstruction(level, w, bp, builder); }
 
     // ---- settlers -------------------------------------------------------------------------
 
@@ -1150,117 +680,11 @@ public final class SettlementService {
         openSettler(player, e);
     }
 
-    public static void startStoryQuest(ServerPlayer player, ServerLevel level, Settlement s, String questId) {
-        var q = io.github.operagtx.hearthholm.quest.StoryQuests.get(questId);
-        if (q == null) return;
-        if (!q.isServerEligible(s.residents)) {
-            player.sendSystemMessage(Component.translatable("quest.hearthholm.requirements_not_met").withStyle(ChatFormatting.RED));
-            return;
-        }
-        if (io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID.equals(questId)) {
-            io.github.operagtx.hearthholm.quest.WolfMadnessQuest.start(level, s, player);
-            return;
-        }
-        s.setQuestState(questId, "dialog_pending");
-        manager(level).setDirty();
+    public static void startStoryQuest(ServerPlayer player, ServerLevel level, Settlement s, String questId) { QuestService.startStoryQuest(player, level, s, questId); }
 
-        SettlerEntity miner = null;
-        int maxLvl = -1;
-        for (ResidentRecord r : s.residents) {
-            if (r.profession.equals(Professions.MINER.id()) && r.level >= 3) {
-                if (level.getEntity(r.uuid) instanceof SettlerEntity se && se.isAlive()) {
-                    if (r.level > maxLvl) {
-                        maxLvl = r.level;
-                        miner = se;
-                    }
-                }
-            }
-        }
-        if (miner != null) {
-            miner.approachPlayerForQuest(player, questId);
-            notify(level, s, Component.translatable("message.hearthholm.miner_approaching", miner.getName()).withStyle(ChatFormatting.GOLD));
-        } else {
-            Component title = Component.translatable("quest.hearthholm." + questId + ".title");
-            Component speaker = Component.translatable("quest.hearthholm.speaker.foreman");
-            ServerPlayNetworking.send(player, new Payloads.OpenQuestDialog(0, questId, 0, title, speaker, 0, Professions.MINER.id()));
-        }
-    }
+    public static void handleQuestAction(ServerPlayer player, Payloads.QuestAction a) { QuestService.handleQuestAction(player, a); }
 
-    public static void handleQuestAction(ServerPlayer player, Payloads.QuestAction a) {
-        ServerLevel level = player.level();
-        SettlerEntity settler = level.getEntity(a.entityId()) instanceof SettlerEntity se ? se : null;
-        Settlement s = settler != null ? settler.settlement() : null;
-        if (s == null) {
-            for (Settlement candidate : manager(level).all()) {
-                if (candidate.contains(level.dimension(), BlockPos.containing(player.position()))
-                        || candidate.isQuestActive(a.questId())
-                        || (settler != null && settler.getUUID().toString().equals(candidate.quests.get("wolf_madness:wanderer")))) {
-                    s = candidate;
-                    break;
-                }
-            }
-        }
-        if (s == null) return;
-
-        if (a.action() == Payloads.QuestAction.ACCEPT) {
-            if (io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID.equals(a.questId())) {
-                io.github.operagtx.hearthholm.quest.WolfMadnessQuest.onDialogAccept(player, s, settler);
-                return;
-            }
-            s.setQuestState(a.questId(), "active");
-            if (settler != null) {
-                settler.clearQuestApproach();
-                settler.showBubble(Component.translatable("quest.hearthholm.masters_pickaxe.miner_waiting"), 160);
-            }
-            Identifier pickaxeId = BuiltInRegistries.ITEM.getKey(ModItems.OBSIDIAN_PICKAXE);
-            if (s.orders.stream().noneMatch(o -> o.id().equals(pickaxeId))) {
-                s.orders.add(new Settlement.Order(ModItems.OBSIDIAN_PICKAXE, 1));
-            }
-            notify(level, s, Component.translatable("message.hearthholm.quest_accepted",
-                    Component.translatable("quest.hearthholm." + a.questId() + ".title")).withStyle(ChatFormatting.GREEN));
-            player.playSound(SoundEvents.PLAYER_LEVELUP, 0.7f, 1.2f);
-            manager(level).setDirty();
-        } else if (a.action() == Payloads.QuestAction.DETAILS) {
-            if (settler != null) {
-                Component title = Component.translatableWithFallback("quest.hearthholm." + a.questId() + ".title", "Задание");
-                Component speaker = "wolf_madness".equals(a.questId())
-                        ? Component.translatableWithFallback("quest.hearthholm.speaker.wanderer", "Путник (" + settler.getName().getString() + ")", settler.getName())
-                        : Component.translatableWithFallback("quest.hearthholm.speaker.miner", settler.getName().getString() + " (Шахтёр)", settler.getName());
-                ServerPlayNetworking.send(player, new Payloads.OpenQuestDialog(
-                        settler.getId(), a.questId(), 1, title, speaker, settler.profile().appearance(), settler.professionId()
-                ));
-            }
-        } else if (a.action() == Payloads.QuestAction.CANCEL) {
-            if (settler != null) {
-                settler.clearQuestApproach();
-                settler.showBubble(Component.literal("..."), 6000);
-            }
-        }
-    }
-
-    public static void completeMastersPickaxeQuest(ServerLevel level, Settlement s, SettlerEntity miner) {
-        if (!s.isQuestActive("masters_pickaxe")) return;
-        s.setQuestState("masters_pickaxe", "completed");
-        s.addRenown(30);
-        miner.addThought("masters_tool", 30, 72000L);
-
-        if (!miner.getMainHandItem().is(ModItems.OBSIDIAN_PICKAXE)) {
-            for (int i = 0; i < miner.inventory().getContainerSize(); i++) {
-                ItemStack st = miner.inventory().getItem(i);
-                if (st.is(ModItems.OBSIDIAN_PICKAXE)) {
-                    ItemStack old = miner.getMainHandItem();
-                    miner.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, st);
-                    miner.inventory().setItem(i, old);
-                    break;
-                }
-            }
-        }
-
-        miner.showBubble(Component.translatable("quest.hearthholm.masters_pickaxe.miner_complete"), 200);
-        notify(level, s, Component.translatable("message.hearthholm.quest_masters_pickaxe_done").withStyle(ChatFormatting.GOLD));
-        level.playSound(null, miner.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
-        manager(level).setDirty();
-    }
+    public static void completeMastersPickaxeQuest(ServerLevel level, Settlement s, SettlerEntity miner) { QuestService.completeMastersPickaxeQuest(level, s, miner); }
 
     /** Wave J1: opens the settler inventory menu; refused for strangers and from afar. */
     public static boolean openInventory(ServerPlayer player, SettlerEntity e) {

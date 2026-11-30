@@ -110,9 +110,7 @@ public class SettlerEntity extends PathfinderMob {
      * saves behave as before), 1 day, 2 night, 3 = always (explicit, overrides the post).
      */
     public static final int SHIFT_POST = 0, SHIFT_DAY = 1, SHIFT_NIGHT = 2, SHIFT_ALWAYS = 3;
-    private int shift;
-    private int postShift;
-    private long postShiftAt = -1000;
+    private final SettlerSchedule schedule = new SettlerSchedule();   // wave S1: the shift setting, the post shift and the unload bookkeeping
     private @Nullable net.minecraft.server.level.ServerPlayer questPlayerTarget;
     private @Nullable String questApproachingId;
     private @Nullable io.github.operagtx.hearthholm.social.PersonalRequest personalRequest;
@@ -636,42 +634,16 @@ public class SettlerEntity extends PathfinderMob {
 
     // ---- wave I2: shifts ---------------------------------------------------------------------
 
-    public int shift() { return shift; }
+    public int shift() { return schedule.shift; }
 
     public void setShift(int v) {
-        shift = Mth.clamp(v, SHIFT_POST, SHIFT_ALWAYS);
+        schedule.shift = Mth.clamp(v, SHIFT_POST, SHIFT_ALWAYS);
         syncRecord();
     }
 
     /** The shift in force: the own setting, else the shift of the nearest post of the profession (the post screen), else always. */
-    public int effectiveShift() {
-        if (!isCombatant() || shift == SHIFT_ALWAYS) return SHIFT_POST;   // 0 = no restriction: the profession's own hours
-        if (shift != SHIFT_POST) return shift;
-        long now = level().getGameTime();
-        if (now - postShiftAt > 100 || now < postShiftAt) {
-            postShiftAt = now;
-            postShift = SHIFT_POST;
-            Settlement st = settlement();
-            Identifier site = profession().siteType();
-            if (st != null && site != null) {
-                BlockPos from = bed() != null ? bed() : blockPosition();
-                double best = Double.MAX_VALUE;
-                for (Settlement.SiteRecord r : st.sitesOf(site)) {
-                    double d = r.pos().distSqr(from);
-                    if (d < best && level().isLoaded(r.pos()) && level().getBlockEntity(r.pos()) instanceof io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity w) {
-                        best = d;
-                        postShift = w.option("shift");
-                    }
-                }
-            }
-        }
-        return postShift;
-    }
+    public int effectiveShift() { return schedule.effectiveShift(this); }
 
-    private boolean nightWindow() {
-        int m = effectiveShift();
-        return m == SHIFT_NIGHT || (m == SHIFT_POST && profession().nightShift());
-    }
 
     /** Whether this settler is on duty (working hours of the shift, awake and not leaving). */
     public boolean isOnDuty() {
@@ -680,7 +652,7 @@ public class SettlerEntity extends PathfinderMob {
 
     /** True when the working period ends within {@code ticks}: the time to carry loot home. */
     public boolean shiftEndsWithin(int ticks) {
-        return isWorkTime() && !workAt(Math.floorMod(dayTime() + ticks, 24000L));
+        return isWorkTime() && !schedule.workAt(this, Math.floorMod(dayTime() + ticks, 24000L));
     }
 
     /**
@@ -737,139 +709,35 @@ public class SettlerEntity extends PathfinderMob {
         refreshCombatStats();
     }
 
-    /** Near a weapon rack of a valid barracks of this settlement. */
-    public boolean inBarracks() {
-        Settlement st = settlement();
-        if (st == null) return false;
-        for (BuildingRecord b : st.buildings) {
-            if (!b.valid() || !b.is(io.github.operagtx.hearthholm.crafting.Workshop.BARRACKS.role())) continue;
-            for (BlockPos p : b.stations()) if (p.distSqr(blockPosition()) <= 64 && Math.abs(p.getY() - getBlockY()) <= 3) return true;
-        }
-        return false;
-    }
+    /** In a valid barracks (see {@link SettlerMilitary#inBarracks}). */
+    public boolean inBarracks() { return SettlerMilitary.inBarracks(this); }
 
     /** The nearest weapon rack of a valid barracks, or null. */
-    public @Nullable BlockPos barracksSpot() {
-        Settlement st = settlement();
-        if (st == null) return null;
-        BlockPos best = null;
-        double bd = Double.MAX_VALUE;
-        for (BuildingRecord b : st.buildings) {
-            if (!b.valid() || !b.is(io.github.operagtx.hearthholm.crafting.Workshop.BARRACKS.role())) continue;
-            for (BlockPos p : b.stations()) {
-                double d = p.distSqr(blockPosition());
-                if (d < bd) { bd = d; best = p; }
-            }
-        }
-        return best;
-    }
+    public @Nullable BlockPos barracksSpot() { return SettlerMilitary.barracksSpot(this); }
 
     /** Where a badly hurt fighter withdraws to: the nearest barracks rack, else the nearest healer. */
-    public @Nullable BlockPos retreatSpot() {
-        BlockPos best = barracksSpot();
-        if (best != null) return best;
-        double bd = Double.MAX_VALUE;
-        for (SettlerEntity o : level().getEntitiesOfClass(SettlerEntity.class, getBoundingBox().inflate(64, 16, 64),
-                x -> x.isAlive() && x.professionId().equals(Professions.HEALER.id()) && Objects.equals(x.settlementId, settlementId))) {
-            double d = o.distanceToSqr(this);
-            if (d < bd) { bd = d; best = o.blockPosition(); }
-        }
-        return best;
-    }
+    public @Nullable BlockPos retreatSpot() { return SettlerMilitary.retreatSpot(this); }
 
-    public boolean wantsRetreat() {
-        BlockPos spot = retreatSpot();
-        if (!isCombatant() || inParty() || getHealth() >= getMaxHealth() * 0.3f || spot == null) return false;
-        boolean atRecovery = inBarracks() || spot.distSqr(blockPosition()) <= 9;
-        return !(atRecovery && !hasImmediateThreat(10.0));
-    }
+    public boolean wantsRetreat() { return SettlerMilitary.wantsRetreat(this); }
 
     /** True while a wounded fighter (< 70 % HP) is safely recovering unless an enemy breaches within 6 blocks. */
-    public boolean isWoundedRecovering() {
-        return isCombatant() && !inParty() && getHealth() < getMaxHealth() * 0.7f
-                && retreatSpot() != null && !hasImmediateThreat(6.0);
-    }
+    public boolean isWoundedRecovering() { return SettlerMilitary.isWoundedRecovering(this); }
 
     /** Wave J1: a melee weapon (sword or axe) in the pockets or the off hand that an archer without arrows could fall back on. */
-    public boolean hasMeleeWeapon() {
-        java.util.function.Predicate<ItemStack> melee = st -> st.is(net.minecraft.tags.ItemTags.SWORDS) || st.is(net.minecraft.tags.ItemTags.AXES);
-        return melee.test(getOffhandItem()) || count(melee) > 0;
-    }
+    public boolean hasMeleeWeapon() { return SettlerMilitary.hasMeleeWeapon(this); }
 
-    /**
-     * Wave J1: an archer out of arrows, facing an enemy, withdraws when it has no melee weapon to fall back on or is below half
-     * health; otherwise it fights with what it has, as before.
-     */
-    public boolean wantsArcherRetreat() {
-        return isCombatant() && !inParty() && needsArrows() && getTarget() != null && getTarget().isAlive()
-                && (!hasMeleeWeapon() || getHealth() < getMaxHealth() * 0.5f) && archerRetreatSpot() != null;
-    }
+    /** Wave J1: an archer out of arrows, facing an enemy, withdraws when it has no melee weapon to fall back on or is below half health. */
+    public boolean wantsArcherRetreat() { return SettlerMilitary.wantsArcherRetreat(this); }
 
     /** The nearest patrol post of this profession, else the warehouse. */
-    public @Nullable BlockPos archerRetreatSpot() {
-        Settlement st = settlement();
-        if (st == null) return null;
-        BlockPos best = null;
-        double bd = Double.MAX_VALUE;
-        Identifier site = profession().siteType();
-        if (site != null) for (Settlement.SiteRecord r : st.sitesOf(site)) {
-            double d = r.pos().distSqr(blockPosition());
-            if (d < bd) { bd = d; best = r.pos(); }
-        }
-        if (best == null) for (BlockPos p : st.storagePositions()) {
-            double d = p.distSqr(blockPosition());
-            if (d < bd) { bd = d; best = p; }
-        }
-        return best;
-    }
+    public @Nullable BlockPos archerRetreatSpot() { return SettlerMilitary.archerRetreatSpot(this); }
 
-    /** Once a second: slow natural healing (fast in a barracks), salves, the knight's taunt, "comrades" mood. */
-    private void tickMilitary(ServerLevel sl) {
-        long now = sl.getGameTime();
-        // wave L1: a cavalryman gets off his horse when the shift is over (unless on raid alarm or in a war-horn party), when he retreats, sleeps, or is no cavalryman any more
-        Settlement stNow = settlement();
-        boolean emergency = inParty() || (stNow != null && (stNow.alarm || stNow.rift.open()));
-        boolean canTetherForSleep = io.github.operagtx.hearthholm.combat.Cavalry.canTetherNow(sl, this);
-        if (isPassenger() && io.github.operagtx.hearthholm.combat.Cavalry.mountOf(this) != null
-                && (isRetreating() || isSleeping() || !professionId().equals(Professions.CAVALRYMAN_ID)
-                    || (!isWorkTime() && getTarget() == null && !emergency && !canTetherForSleep)))
-            io.github.operagtx.hearthholm.combat.Cavalry.dismount(this);
-        boolean barracks = isCombatant() && inBarracks();
-        if (getHealth() < getMaxHealth() && now - lastHurt > 100 && !(isSleeping() && hasThought("cold"))) {
-            if (food > 4) heal(barracks ? 1.25f : 0.25f);
-            else if (barracks) heal(io.github.operagtx.hearthholm.core.Balance.BARRACKS_HUNGRY_HEAL_X100 / 100f);
-        }
-        if (barracks && !isSleeping()) {
-            addThought("comrades", io.github.operagtx.hearthholm.core.Balance.MOOD_COMRADES, 6000);
-            if (getHealth() < getMaxHealth() && getRandom().nextInt(8) == 0)
-                sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + 1.6, getZ(), 1, 0.2, 0.2, 0.2, 0.0);
-        }
-        if (getHealth() < getMaxHealth() * 0.5f && has(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE)
-                && !io.github.operagtx.hearthholm.entity.ai.jobs.HealerJob.healerNear(this, 24)) {
-            takeItem(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE, 1);
-            heal(io.github.operagtx.hearthholm.item.HealingSalveItem.HEAL);
-            sl.sendParticles(ParticleTypes.HEART, getX(), getY() + 1.9, getZ(), 4, 0.3, 0.2, 0.3, 0.02);
-            sl.playSound(null, blockPosition(), SoundEvents.GENERIC_DRINK.value(), SoundSource.NEUTRAL, 0.7f, 1.2f);
-            Settlement st = settlement();
-            if (st != null) st.stats.merge("salves_used", 1, Integer::sum);
-        }
-        if (isKnight() && now >= nextTaunt && getHealth() > getMaxHealth() * 0.35f) {
-            int n = 0;
-            for (Mob m : sl.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(10, 4, 10),
-                    x -> x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive() && x.getTarget() != null && x.getTarget() != this)) {
-                m.setTarget(this);
-                n++;
-            }
-            if (n > 0) {
-                nextTaunt = now + 160;
-                sl.sendParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getY() + 2.2, getZ(), 6, 0.4, 0.3, 0.4, 0.0);
-                sl.playSound(null, blockPosition(), SoundEvents.RAVAGER_ROAR, SoundSource.NEUTRAL, 0.5f, 1.7f);
-                Social.say(this, "taunt", 99);
-                Settlement st = settlement();
-                if (st != null) st.stats.merge("taunts", 1, Integer::sum);
-            }
-        }
-    }
+    /** Once a second: slow natural healing (fast in a barracks), salves, the knight's taunt, "comrades" mood (see {@link SettlerMilitary#tick}). */
+    private void tickMilitary(ServerLevel sl) { SettlerMilitary.tick(this, sl); }
+
+    long lastHurt() { return lastHurt; }
+    long nextTaunt() { return nextTaunt; }
+    void setNextTaunt(long t) { nextTaunt = t; }
 
     /** Wave L1: while a cavalryman rides his horse, every walking task steers the HORSE (see {@code combat/Cavalry}). */
     @Override
@@ -1203,43 +1071,26 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     public boolean isSleepTime() {
-        return sleepAt(dayTime());
+        return schedule.sleepAt(this, dayTime());
     }
 
-    private boolean sleepAt(long t) {
-        if (nightWindow()) return t >= 3000 && t < 9000;
-        long start = hasTrait("night_owl") ? 14500 : 12600;
-        return t >= start && t < 23400;
-    }
 
-    private boolean workAt(long t) {
-        if (sleepAt(t)) return false;
-        if (shift == SHIFT_ALWAYS && isCombatant()) return true;   // J1: explicit "always" - every waking hour, whatever the post says
-        return switch (effectiveShift()) {
-            case SHIFT_NIGHT -> t >= 11800 || t < 3000;
-            case SHIFT_DAY -> t < 11800 || t >= 23400;
-            // K2: civilians work from sunrise until ~15:00, then leisure; the military (guards, archers, warriors, knights) keep their own hours
-            default -> profession().nightShift() || (isCombatant() ? (t < 11800 || t >= 23400) : io.github.operagtx.hearthholm.core.Balance.inWorkday(t));
-        };
-    }
 
     // ---- wave K2: end-of-shift unload bookkeeping (not saved: after a reload the next workday starts the cycle again) ----------
 
-    private long lastWorkTick = -1, lastUnloadTick = -1;
-
     /** Called by the work activity every tick it works. */
-    public void markWorked() { lastWorkTick = level().getGameTime(); }
+    public void markWorked() { schedule.lastWorkTick = level().getGameTime(); }
 
     /** Worked since the last unload, the shift is over and the settler is not asleep: time to hand the pockets over. */
     public boolean shiftUnloadDue() {
-        return lastWorkTick > lastUnloadTick && !isWorkTime() && !isSleeping() && profession() != Professions.UNEMPLOYED;
+        return schedule.lastWorkTick > schedule.lastUnloadTick && !isWorkTime() && !isSleeping() && profession() != Professions.UNEMPLOYED;
     }
 
-    public void markUnloaded() { lastUnloadTick = level().getGameTime(); }
+    public void markUnloaded() { schedule.lastUnloadTick = level().getGameTime(); }
 
     public boolean isWorkTime() {
         if (isChild() || isRetired()) return false;
-        return workAt(dayTime());
+        return schedule.workAt(this, dayTime());
     }
 
     public boolean isLunchTime() {
@@ -1392,149 +1243,28 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     /** Wave L0: reach with explicit limits (eye distance, vertical offset of the block's centre from the feet), e.g. the lumberjack's longer chopping reach. */
-    public boolean canReach(BlockPos pos, double eyeDistance, double maxDy) {
-        return getEyePosition().distanceToSqr(Vec3.atCenterOf(pos)) <= eyeDistance * eyeDistance
-                && Math.abs(pos.getY() + 0.5 - getY()) <= maxDy;
-    }
+    public boolean canReach(BlockPos pos, double eyeDistance, double maxDy) { return SettlerReach.canReach(this, pos, eyeDistance, maxDy); }
 
-    /**
-     * Extended construction reach for builders placing/clearing high roofs, gables, chimneys and upper stories
-     * from beside the structure without circling the building. Other professions keep standard {@link #canReach(BlockPos)}.
-     */
-    public boolean canReachForBuild(BlockPos pos) {
-        if (!professionId().equals(Professions.BUILDER.id())) return canReach(pos);
-        double dx = pos.getX() + 0.5 - getX();
-        double dz = pos.getZ() + 0.5 - getZ();
-        double dy = Math.abs(pos.getY() + 0.5 - getY());
-        double maxH = io.github.operagtx.hearthholm.core.Balance.BUILDER_REACH_HORIZONTAL_X10 / 10.0;
-        double maxV = io.github.operagtx.hearthholm.core.Balance.BUILDER_REACH_VERTICAL_X10 / 10.0;
-        return (dx * dx + dz * dz) <= maxH * maxH && dy <= maxV;
-    }
+    /** Extended construction reach of the builder (see {@link SettlerReach#canReachForBuild}); other professions keep the standard {@link #canReach(BlockPos)}. */
+    public boolean canReachForBuild(BlockPos pos) { return SettlerReach.canReachForBuild(this, pos); }
 
-    /**
-     * Builder-only scaffold/roof hop fallback used when an elevated target block (e.g. a tall tower peak or
-     * enclosed ridge) is still outside {@link #canReachForBuild(BlockPos)} after walking toward its footprint.
-     */
-    public boolean hopNearBuild(BlockPos target) {
-        Level level = level();
-        double maxH = io.github.operagtx.hearthholm.core.Balance.BUILDER_REACH_HORIZONTAL_X10 / 10.0;
-        double maxV = io.github.operagtx.hearthholm.core.Balance.BUILDER_REACH_VERTICAL_X10 / 10.0;
-        BlockPos best = null;
-        double bestScore = Double.MAX_VALUE;
+    /** Builder-only scaffold/roof hop fallback (see {@link SettlerReach#hopNearBuild}). */
+    public boolean hopNearBuild(BlockPos target) { return SettlerReach.hopNearBuild(this, target); }
 
-        for (int dy = 2; dy >= -9; dy--) {
-            int y = target.getY() + dy;
-            if (y <= level.getMinY() + 1) continue;
-            if (Math.abs(target.getY() + 0.5 - y) > maxV) continue;
-            for (int dx = -5; dx <= 5; dx++) {
-                for (int dz = -5; dz <= 5; dz++) {
-                    if (dx * dx + dz * dz > maxH * maxH) continue;
-                    BlockPos p = new BlockPos(target.getX() + dx, y, target.getZ() + dz);
-                    if (!level.isLoaded(p)) continue;
-                    if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) continue;
-                    if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
-                    if (!level.getFluidState(p).isEmpty() || !level.getFluidState(p.above()).isEmpty()) continue;
-
-                    BlockPos below = p.below();
-                    BlockState belowState = level.getBlockState(below);
-                    if (belowState.getCollisionShape(level, below).isEmpty()) continue;
-
-                    if (!level.noCollision(this, getBoundingBox().move(p.getX() + 0.5 - getX(), p.getY() - getY(), p.getZ() + 0.5 - getZ()))) continue;
-
-                    // Prefer sturdy full blocks close to the target horizontally and near ground/upper floors
-                    double sturdyPenalty = belowState.isFaceSturdy(level, below, net.minecraft.core.Direction.UP) ? 0.0 : 8.0;
-                    double score = (dx * dx + dz * dz) + Math.abs(dy) * 0.8 + sturdyPenalty;
-                    if (score < bestScore) {
-                        bestScore = score;
-                        best = p.immutable();
-                    }
-                }
-            }
-        }
-        if (best == null) return hopNear(target);
-        if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.5, getZ(), 6, 0.2, 0.3, 0.2, 0.02);
-        getNavigation().stop();
-        teleportTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5);
-        return true;
-    }
-
-    /** Short "unstuck" hop to a free standing spot near the target. */
-    public boolean hopNear(BlockPos target) {
-        Level level = level();
-        BlockPos best = null;
-        double bestDist = Double.MAX_VALUE;
-        boolean targetIndoors = !level.canSeeSky(target.above());
-
-        // Stay strictly on the same vertical level (-1 to +1).
-        // Never hop onto roofs (+2 or +3) or below sub-floors!
-        for (BlockPos p : BlockPos.betweenClosed(target.offset(-2, -1, -2), target.offset(2, 1, 2))) {
-            // If target is indoors, candidate must NOT be on an outdoor roof!
-            if (targetIndoors && level.canSeeSky(p)) continue;
-
-            if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) continue;
-            if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
-            if (!level.getFluidState(p).isEmpty()) continue;
-
-            BlockPos below = p.below();
-            if (!level.getBlockState(below).isFaceSturdy(level, below, net.minecraft.core.Direction.UP)) continue;
-
-            // Ensure bounding box fits without colliding
-            if (!level.noCollision(this, getBoundingBox().move(p.getX() + 0.5 - getX(), p.getY() - getY(), p.getZ() + 0.5 - getZ()))) continue;
-
-            double d = p.distSqr(target);
-            if (d < bestDist) {
-                bestDist = d;
-                best = p.immutable();
-            }
-        }
-        if (best == null) return false;
-        if (level instanceof ServerLevel sl) sl.sendParticles(ParticleTypes.POOF, getX(), getY() + 0.5, getZ(), 6, 0.2, 0.3, 0.2, 0.02);
-        getNavigation().stop();
-        teleportTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5);
-        return true;
-    }
+    /** Short "unstuck" hop to a free standing spot near the target (see {@link SettlerReach#hopNear}). */
+    public boolean hopNear(BlockPos target) { return SettlerReach.hopNear(this, target); }
 
     // ---- wave N2: sleep-pose safety net -------------------------------------------------------
 
-    private @Nullable Vec3 sleepGuardPos;
-    private int sleepGuardStrikes;
-    private long sleepFixes;
+
+
+    private final SettlerSleepGuard sleepGuard = new SettlerSleepGuard();
 
     /** How many times the safety net had to stand a settler up (tests, diagnostics). */
-    public long sleepFixes() { return sleepFixes; }
+    public long sleepFixes() { return sleepGuard.fixes(); }
 
-    /**
-     * Every 10 ticks: a settler must never walk around lying down. Whenever it is "sleeping" (sleeping position or SLEEPING
-     * pose) without a bed under it, away from the bed, moving, or outside the sleep activity (the brain starts fresh after
-     * a chunk reload while vanilla restores the saved sleeping position), it is woken and stood up.
-     */
-    public void sleepSafetyNet() {
-        if (level().isClientSide() || !isAlive()) return;
-        boolean sleeping = isSleeping();
-        if (!sleeping) {
-            sleepGuardStrikes = 0;
-            sleepGuardPos = null;
-            if (getPose() == net.minecraft.world.entity.Pose.SLEEPING) {   // stale pose without a sleeping position
-                setPose(net.minecraft.world.entity.Pose.STANDING);
-                sleepFixes++;
-            }
-            return;
-        }
-        BlockPos bed = getSleepingPos().orElse(null);
-        boolean validBed = bed != null && level().getBlockState(bed).getBlock() instanceof net.minecraft.world.level.block.BedBlock
-                && Math.abs(getX() - (bed.getX() + 0.5)) < 1.9 && Math.abs(getZ() - (bed.getZ() + 0.5)) < 1.9 && Math.abs(getY() - bed.getY()) < 1.6;
-        boolean moved = sleepGuardPos != null && position().distanceToSqr(sleepGuardPos) > 0.0625;   // more than 0.25 block in 10 ticks
-        sleepGuardPos = position();
-        boolean orphan = !brain.currentActivity().equals("SleepActivity");
-        if (orphan) sleepGuardStrikes++; else sleepGuardStrikes = 0;
-        if (!validBed || moved || sleepGuardStrikes >= 3) {
-            stopSleeping();
-            setPose(net.minecraft.world.entity.Pose.STANDING);
-            sleepGuardStrikes = 0;
-            sleepGuardPos = null;
-            sleepFixes++;
-        }
-    }
+    /** Every 10 ticks: a settler must never walk around lying down (see {@link SettlerSleepGuard}). */
+    public void sleepSafetyNet() { sleepGuard.tick(this); }
 
     // ---- vanilla hooks --------------------------------------------------------------------
 
@@ -1689,7 +1419,7 @@ public class SettlerEntity extends PathfinderMob {
         out.storeNullable("PartyOwner", UUIDUtil.CODEC, partyOwner);
         out.putLong("LastChatDay", lastChatDay);
         out.store("Xp", XP_CODEC, Map.copyOf(xp));
-        out.putInt("Shift", shift);
+        out.putInt("Shift", schedule.shift);
         out.storeNullable("PersonalRequest", io.github.operagtx.hearthholm.social.PersonalRequest.CODEC, personalRequest);
         out.putLong("NextPersonalRequest", nextPersonalRequestTick);
         out.storeNullable("TetheredHorse", UUIDUtil.CODEC, tetheredHorseId);
@@ -1723,7 +1453,7 @@ public class SettlerEntity extends PathfinderMob {
         lastChatDay = in.getLongOr("LastChatDay", -1L);
         xp.clear();
         in.read("Xp", XP_CODEC).ifPresent(xp::putAll);
-        shift = in.getIntOr("Shift", SHIFT_POST);
+        schedule.shift = in.getIntOr("Shift", SHIFT_POST);
         personalRequest = in.read("PersonalRequest", io.github.operagtx.hearthholm.social.PersonalRequest.CODEC).orElse(null);
         nextPersonalRequestTick = in.getLongOr("NextPersonalRequest", 0L);
         tetheredHorseId = in.read("TetheredHorse", UUIDUtil.CODEC).orElse(null);

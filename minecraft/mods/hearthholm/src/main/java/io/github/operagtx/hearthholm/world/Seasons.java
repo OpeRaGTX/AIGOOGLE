@@ -150,13 +150,15 @@ public final class Seasons {
         return pct;
     }
 
-    private static long territoryStamp = Long.MIN_VALUE;
+    private static long territoryStamp;
+    private static boolean territoryDirty = true;
     private static int[] territory = new int[0];   // x, z, radius of every Overworld settlement
 
     /** Wave S1: whether {@code pos} lies within the claim of any settlement (circle of its radius). Reads a snapshot refreshed every 100 ticks, so it is cheap enough for random ticks. */
     public static boolean inTerritory(ServerLevel level, BlockPos pos) {
         long now = level.getGameTime();
-        if (now - territoryStamp >= 100 || now < territoryStamp) {
+        if (territoryDirty || now - territoryStamp >= 100 || now < territoryStamp) {
+            territoryDirty = false;
             territoryStamp = now;
             java.util.List<Integer> out = new java.util.ArrayList<>();
             for (var st : SettlementService.manager(level).all()) {
@@ -176,7 +178,7 @@ public final class Seasons {
     }
 
     /** Wave S1: forget the settlement snapshot (a settlement was founded or tests rebuilt the world). */
-    public static void invalidateTerritory() { territoryStamp = Long.MIN_VALUE; }
+    public static void invalidateTerritory() { territoryDirty = true; }
 
     public static Payloads.SeasonSync packet(ServerLevel level) {
         long day = overworldDay(level);
