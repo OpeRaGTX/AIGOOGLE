@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/ash_brazier"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/ash_brazier",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/ash_brazier",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/ash_brazier",
+      "y": 270
+    }
+  }
+}

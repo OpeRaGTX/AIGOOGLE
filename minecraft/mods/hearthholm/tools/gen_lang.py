@@ -1807,6 +1807,12 @@ T.update({
  "item.hearthholm.shard_leggings.desc": ("+10% speed on paths & snow; full set grants Ash Resilience", "+10% скорости на тропах и снегу; полный комплект: Пепельная стойкость"),
  "item.hearthholm.shard_boots": ("Shard Boots", "Осколочные сапоги"),
  "item.hearthholm.shard_boots.desc": ("-50% fall damage; full set grants Ash Resilience", "−50% урона от падения; полный комплект: Пепельная стойкость"),
+ "block.hearthholm.charred_log": ("Charred Log", "Обугленное бревно"),
+ "block.hearthholm.charred_planks": ("Charred Planks", "Обугленные доски"),
+ "block.hearthholm.ash_brazier": ("Ash Brazier", "Пепельная жаровня"),
+ "block.hearthholm.ash_war_banner": ("Ashborn War Banner", "Боевое знамя пепельных"),
+ "block.hearthholm.hearth_banner": ("Hearthholm Banner", "Знамя Хартхольма"),
+ "item.hearthholm.fort_map": ("Fort Map", "Карта форта"),
 })
 
 # speech bubbles

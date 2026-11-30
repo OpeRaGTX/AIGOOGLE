@@ -45,6 +45,25 @@ public final class BlueprintLibrary {
         }
     }
 
+    /**
+     * Wave G2: a fort layout from {@code data/hearthholm/blueprints/forts/<name>.json} (not in the builder list).
+     * Its markers (chests, banner, cage, spawn spots) are in {@code forts/<name>.meta.json}: see {@link #fortMeta}.
+     */
+    public static synchronized @Nullable Blueprint fort(String name) {
+        Identifier id = Hearthholm.id("forts/" + name);
+        if (!RAW.containsKey(id) && !PARSED.containsKey(id)) {
+            JsonObject json = read("/data/hearthholm/blueprints/forts/" + name + ".json");
+            if (json == null) return null;
+            RAW.put(id, json);
+        }
+        return get(id);
+    }
+
+    /** Wave G2: the marker file of a fort layout (same x, layer, z frame as the blueprint), or null. */
+    public static @Nullable JsonObject fortMeta(String name) {
+        return read("/data/hearthholm/blueprints/forts/" + name + ".meta.json");
+    }
+
     private static @Nullable JsonObject read(String path) {
         try (InputStream in = BlueprintLibrary.class.getResourceAsStream(path)) {
             if (in == null) return null;

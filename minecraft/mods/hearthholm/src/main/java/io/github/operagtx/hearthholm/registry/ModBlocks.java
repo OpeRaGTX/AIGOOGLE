@@ -54,6 +54,8 @@ public final class ModBlocks {
     /** Wave H1: coziness. */
     public static Block WELL_PART, ROUND_TABLE, LONG_TABLE, CHAIR, STOOL, BOTTLES, MUG, PLATE_BREAD, PLATE_ROAST, PLATE_FISH, CANDLES, CANDLESTICK,
             WALL_SHELF, HANGING_HERBS, BARREL_RACK, RUG_RED, RUG_BLUE, CRATE, FIREWOOD_PILE, HANGING_LANTERN, CHIMNEY_CAP;
+    /** Wave G2 (art by Claude): the Ashborn fort materials and decor, and the banner of a captured outpost. */
+    public static Block CHARRED_LOG, CHARRED_PLANKS, ASH_BRAZIER, ASH_WAR_BANNER, HEARTH_BANNER;
     public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE;
 
     private ModBlocks() {}
@@ -114,6 +116,17 @@ public final class ModBlocks {
                 .mapColor(MapColor.COLOR_PURPLE).strength(1.5f).sound(SoundType.LANTERN).lightLevel(st -> 15).noOcclusion());
         CHIEFTAIN_BANNER = register("chieftain_banner", ChieftainBannerBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_RED).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
+        // wave G2: Ashborn fort materials and decor (models: tools/g2_models.py, textures: tools/gen_g2_tex.py)
+        CHARRED_LOG = register("charred_log", net.minecraft.world.level.block.RotatedPillarBlock::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_BLACK).strength(2f).sound(SoundType.WOOD));
+        CHARRED_PLANKS = register("charred_planks", Block::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_BLACK).strength(2f, 3f).sound(SoundType.WOOD));
+        ASH_BRAZIER = register("ash_brazier", p -> new io.github.operagtx.hearthholm.block.FortDecorBlock(p, Block.box(2, 0, 2, 14, 13, 14)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f).sound(SoundType.METAL).lightLevel(st -> 15).noOcclusion());
+        ASH_WAR_BANNER = register("ash_war_banner", p -> new io.github.operagtx.hearthholm.block.FortDecorBlock(p, Block.box(3, 0, 3, 13, 16, 13)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
+        HEARTH_BANNER = register("hearth_banner", p -> new io.github.operagtx.hearthholm.block.FortDecorBlock(p, Block.box(3, 0, 3, 13, 16, 13)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
         // wave D: party and military
         HERBALIST_TABLE = register("herbalist_table", p -> new WorkshopBlock(p, Workshop.HERBALISM, Block.box(0, 0, 0, 16, 14, 16)),
                 BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(2f).sound(SoundType.WOOD).noOcclusion());

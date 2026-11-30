@@ -1,0 +1,55 @@
+{
+ "size": [
+  13,
+  8,
+  13
+ ],
+ "chests": [
+  {
+   "pos": [
+    9,
+    1,
+    9
+   ],
+   "kind": "camp"
+  }
+ ],
+ "banner": [
+  6,
+  1,
+  2
+ ],
+ "cage_gate": null,
+ "prisoners": [],
+ "archers": [
+  [
+   2,
+   4,
+   2
+  ]
+ ],
+ "captain": null,
+ "garrison": [
+  [
+   5,
+   1,
+   5
+  ],
+  [
+   7,
+   1,
+   5
+  ],
+  [
+   5,
+   1,
+   7
+  ],
+  [
+   7,
+   1,
+   7
+  ]
+ ],
+ "rift": null
+}

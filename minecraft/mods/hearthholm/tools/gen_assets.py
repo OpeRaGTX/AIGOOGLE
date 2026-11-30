@@ -886,6 +886,32 @@ shaped("shard_chestplate", ["S S", "SDS", "SDS"], _G1AK)
 shaped("shard_leggings", ["SDS", "S S", "S S"], _G1AK)
 shaped("shard_boots", ["S S", "D D"], _G1AK)
 
+# ---- wave G2 (art by the orchestrator): Ashborn fort materials and decor, the hearth banner of a captured outpost
+import g2_models
+w(f"assets/{NS}/models/block/charred_log.json", {"parent": "minecraft:block/cube_column",
+    "textures": {"end": f"{NS}:block/charred_log_top", "side": f"{NS}:block/charred_log"}})
+w(f"assets/{NS}/models/block/charred_log_horizontal.json", {"parent": "minecraft:block/cube_column_horizontal",
+    "textures": {"end": f"{NS}:block/charred_log_top", "side": f"{NS}:block/charred_log"}})
+w(f"assets/{NS}/blockstates/charred_log.json", {"variants": {
+    "axis=y": {"model": f"{NS}:block/charred_log"},
+    "axis=z": {"model": f"{NS}:block/charred_log_horizontal", "x": 90},
+    "axis=x": {"model": f"{NS}:block/charred_log_horizontal", "x": 90, "y": 90}}})
+w(f"assets/{NS}/models/block/charred_planks.json", {"parent": "minecraft:block/cube_all", "textures": {"all": f"{NS}:block/charred_planks"}})
+simple_state("charred_planks")
+block_model("ash_brazier", *g2_models.ash_brazier())
+block_model("ash_war_banner", *g2_models.ash_war_banner())
+block_model("hearth_banner", *g2_models.hearth_banner())
+for _g2 in ("charred_log", "charred_planks", "ash_brazier", "ash_war_banner", "hearth_banner"):
+    item(_g2)
+    loot(_g2)
+gen_item("fort_map")   # the item itself is registered in the G2 code wave
+shapeless("charred_planks", [f"{NS}:charred_log"], 4)
+shaped("ash_brazier", ["ICI", " I "], {"I": "minecraft:iron_ingot", "C": "#minecraft:coals"})
+for _tag, _vals in (("item/logs", ["charred_log"]), ("item/planks", ["charred_planks"]), ("block/logs", ["charred_log"]),
+                    ("block/planks", ["charred_planks"]), ("block/mineable/axe", ["charred_log", "charred_planks", "ash_war_banner", "hearth_banner"]),
+                    ("block/mineable/pickaxe", ["ash_brazier"])):
+    w(f"data/minecraft/tags/{_tag}.json", {"replace": False, "values": [f"{NS}:{v}" for v in _vals]})
+
 # ---- wave K1: picture list of all crafting recipes for the Founder's Chronicle (client asset; the server data stays the source)
 def _norm_ing(v):
     return v[0] if isinstance(v, list) else v

@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "hearthholm:charred_log",
+    "hearthholm:charred_planks",
+    "hearthholm:ash_war_banner",
+    "hearthholm:hearth_banner"
+  ]
+}
