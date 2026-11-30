@@ -333,6 +333,11 @@ public class SettlerEntity extends PathfinderMob {
     public @Nullable io.github.operagtx.hearthholm.social.PersonalRequest personalRequest() { return personalRequest; }
     public boolean hasPersonalRequest() { return personalRequest != null; }
     public int requestBadge() { return entityData.get(DATA_REQUEST_BADGE); }
+    public void setRequestBadge(int badge) { entityData.set(DATA_REQUEST_BADGE, badge); }
+    public void setCosmeticProfession(Identifier id) {
+        entityData.set(DATA_PROFESSION, id.toString());
+        refreshName();
+    }
     public long nextPersonalRequestTick() { return nextPersonalRequestTick; }
 
     public void setPersonalRequest(@Nullable io.github.operagtx.hearthholm.social.PersonalRequest req) {
@@ -781,6 +786,7 @@ public class SettlerEntity extends PathfinderMob {
 
     /** Combatants defend inside the settlement, their territory, or a perimeter just outside walls/gates. */
     public boolean canDefend(LivingEntity target) {
+        if (io.github.operagtx.hearthholm.world.village.VillageAlliance.isAllyDefending(this, target)) return true;
         Settlement s = settlement();
         if (s != null && s.contains(level().dimension(), target.blockPosition())) return true;
         if (inParty() && distanceToSqr(target) < 28 * 28 && Math.abs(target.getY() - getY()) <= 8.0) return true;
@@ -809,8 +815,9 @@ public class SettlerEntity extends PathfinderMob {
 
     public void refreshName() {
         Profession p = profession();
-        Component roleLbl = isChild()
-                ? Component.translatable("gui.hearthholm.stage.child").withStyle(ChatFormatting.AQUA)
+        Component customRole = io.github.operagtx.hearthholm.world.village.VillageResidents.customRoleLabel(professionId());
+        Component roleLbl = customRole != null ? customRole
+                : isChild() ? Component.translatable("gui.hearthholm.stage.child").withStyle(ChatFormatting.AQUA)
                 : p.label().copy().withColor(p.color());
         setCustomName(Component.empty().append(profile.fullName())
                 .append(Component.literal(" · ").withStyle(ChatFormatting.DARK_GRAY))
@@ -1335,6 +1342,7 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (io.github.operagtx.hearthholm.world.village.VillageResidents.isMessenger(this) && !(source.getEntity() instanceof Player)) return false;
         if (source.getEntity() instanceof SettlerEntity) return false;   // no friendly fire (arrows, stray blows): it would start a brawl
         amount = io.github.operagtx.hearthholm.combat.Shields.reduce(this, level, source, amount);   // wave L1: any fighter with a shield in the off hand
         boolean hurt = super.hurtServer(level, source, amount);
@@ -1412,6 +1420,8 @@ public class SettlerEntity extends PathfinderMob {
                 io.github.operagtx.hearthholm.social.Families.onSettlerDied(sl, s, this);
                 s.removeResident(getUUID());
                 SettlementService.markDirty(this);
+            } else if (io.github.operagtx.hearthholm.world.village.VillageResidents.isVillageNpc(this)) {
+                io.github.operagtx.hearthholm.world.village.VillageResidents.onNpcDied(sl, this);
             }
             if (partyOwner != null) {
                 io.github.operagtx.hearthholm.party.PartyRoster.get(sl.getServer()).remove(getUUID());

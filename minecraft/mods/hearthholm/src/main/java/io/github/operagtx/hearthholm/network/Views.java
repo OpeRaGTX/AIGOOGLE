@@ -99,7 +99,8 @@ public final class Views {
                              List<SettlerProfile> candidates, List<Component> hints, Map<String, Integer> stats,
                              int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests,
                              List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
-                             TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story) {
+                             TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story,
+                             Component neighboursSummary) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settlement> CODEC = StreamCodec.of(Settlement::write, Settlement::read);
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -111,7 +112,20 @@ public final class Views {
                           TierGoals.Goals goals) {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
-                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, WinterReadiness.HIDDEN, io.github.operagtx.hearthholm.quest.StoryView.NONE);
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, WinterReadiness.HIDDEN,
+                    io.github.operagtx.hearthholm.quest.StoryView.NONE, Component.empty());
+        }
+
+        public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
+                          int residents, int cap, int beds, int freeBeds, int food, int hireCost, int radius,
+                          boolean hall, boolean warehouse, List<Resident> people, List<Building> buildings,
+                          List<SettlerProfile> cands, List<Component> hints, Map<String, Integer> stats,
+                          int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests,
+                          List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
+                          TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story) {
+            this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
+                    hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, Component.empty());
         }
 
         static void write(RegistryFriendlyByteBuf b, Settlement v) {
@@ -162,7 +176,8 @@ public final class Views {
             b.writeVarInt(v.memorialCount);
             TierGoals.Goals.CODEC.encode(b, v.goals);   // wave N1
             WinterReadiness.CODEC.encode(b, v.winter);   // wave N7
-            io.github.operagtx.hearthholm.quest.StoryView.CODEC.encode(b, v.story);   // wave N6, last so older readers stop before it
+            io.github.operagtx.hearthholm.quest.StoryView.CODEC.encode(b, v.story);   // wave N6
+            COMP.encode(b, v.neighboursSummary);   // wave G3, last so older readers stop before it
         }
 
         static Settlement read(RegistryFriendlyByteBuf b) {
@@ -199,9 +214,10 @@ public final class Views {
             TierGoals.Goals goals = b.isReadable() ? TierGoals.Goals.CODEC.decode(b) : TierGoals.Goals.NONE;
             WinterReadiness winter = b.isReadable() ? WinterReadiness.CODEC.decode(b) : WinterReadiness.HIDDEN;
             io.github.operagtx.hearthholm.quest.StoryView story = b.isReadable() ? io.github.operagtx.hearthholm.quest.StoryView.CODEC.decode(b) : io.github.operagtx.hearthholm.quest.StoryView.NONE;
+            Component neighbours = b.isReadable() ? COMP.decode(b) : Component.empty();
             return new Settlement(desk, name, tier, renown, next, nextTier, residents, cap, beds, free, food, cost, radius,
                     hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests,
-                    fallen, chronicle, heroMorale, memCount, goals, winter, story);
+                    fallen, chronicle, heroMorale, memCount, goals, winter, story, neighbours);
         }
     }
 
@@ -866,6 +882,159 @@ public final class Views {
             List<io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry> hist = new ArrayList<>(hn);
             for (int i = 0; i < hn; i++) hist.add(io.github.operagtx.hearthholm.expedition.Expedition.HistoryEntry.STREAM_CODEC.decode(b));
             return new ExpeditionBoard(pos, name, tier, maxAct, ref, dests, cands, act, hist);
+        }
+    }
+
+    // ---- Wave G3: Neighbour Villages & Elder/Messenger Screens ---------------------------------
+
+    public record VillageOffer(int index, boolean buyFromVillage, ItemStack stack, int marks, int stockLeft, int maxStock) {
+        static void write(RegistryFriendlyByteBuf b, VillageOffer o) {
+            b.writeVarInt(o.index);
+            b.writeBoolean(o.buyFromVillage);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(b, o.stack);
+            b.writeVarInt(o.marks);
+            b.writeVarInt(o.stockLeft);
+            b.writeVarInt(o.maxStock);
+        }
+
+        static VillageOffer read(RegistryFriendlyByteBuf b) {
+            return new VillageOffer(
+                    b.readVarInt(), b.readBoolean(), ItemStack.OPTIONAL_STREAM_CODEC.decode(b),
+                    b.readVarInt(), b.readVarInt(), b.readVarInt());
+        }
+    }
+
+    public record VillageResidentOption(UUID id, Component name, Identifier profession, int level) {
+        static void write(RegistryFriendlyByteBuf b, VillageResidentOption r) {
+            UUIDUtil.STREAM_CODEC.encode(b, r.id);
+            COMP.encode(b, r.name);
+            Identifier.STREAM_CODEC.encode(b, r.profession);
+            b.writeVarInt(r.level);
+        }
+
+        static VillageResidentOption read(RegistryFriendlyByteBuf b) {
+            return new VillageResidentOption(UUIDUtil.STREAM_CODEC.decode(b), COMP.decode(b),
+                    Identifier.STREAM_CODEC.decode(b), b.readVarInt());
+        }
+    }
+
+    public record VillageElder(
+            int entityId,
+            Component elderName,
+            int elderLook,
+            Component villageName,
+            Component kindLabel,
+            int relation,
+            boolean ally,
+            boolean ruins,
+            boolean hasSettlement,
+            Component settlementName,
+            int playerMarks,
+            boolean tradeBlocked,
+            List<VillageOffer> offers,
+            ItemStack reqItem,
+            int reqHave,
+            int reqMarks,
+            boolean reqScroll,
+            int reqDaysLeft,
+            Identifier specialistProf,
+            boolean canExchange,
+            boolean exchangeSeasonUsed,
+            int exchangeMarks,
+            int allianceGiftMarks,
+            List<VillageResidentOption> myResidents
+    ) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, VillageElder> CODEC =
+                StreamCodec.of(VillageElder::write, VillageElder::read);
+
+        static void write(RegistryFriendlyByteBuf b, VillageElder v) {
+            b.writeVarInt(v.entityId);
+            COMP.encode(b, v.elderName);
+            b.writeInt(v.elderLook);
+            COMP.encode(b, v.villageName);
+            COMP.encode(b, v.kindLabel);
+            b.writeVarInt(v.relation);
+            b.writeBoolean(v.ally);
+            b.writeBoolean(v.ruins);
+            b.writeBoolean(v.hasSettlement);
+            COMP.encode(b, v.settlementName);
+            b.writeVarInt(v.playerMarks);
+            b.writeBoolean(v.tradeBlocked);
+            b.writeVarInt(v.offers.size());
+            for (VillageOffer o : v.offers) VillageOffer.write(b, o);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(b, v.reqItem);
+            b.writeVarInt(v.reqHave);
+            b.writeVarInt(v.reqMarks);
+            b.writeBoolean(v.reqScroll);
+            b.writeVarInt(v.reqDaysLeft);
+            Identifier.STREAM_CODEC.encode(b, v.specialistProf);
+            b.writeBoolean(v.canExchange);
+            b.writeBoolean(v.exchangeSeasonUsed);
+            b.writeVarInt(v.exchangeMarks);
+            b.writeVarInt(v.allianceGiftMarks);
+            b.writeVarInt(v.myResidents.size());
+            for (VillageResidentOption r : v.myResidents) VillageResidentOption.write(b, r);
+        }
+
+        static VillageElder read(RegistryFriendlyByteBuf b) {
+            int eid = b.readVarInt();
+            Component en = COMP.decode(b);
+            int look = b.readInt();
+            Component vn = COMP.decode(b);
+            Component kl = COMP.decode(b);
+            int rel = b.readVarInt();
+            boolean ally = b.readBoolean();
+            boolean ruins = b.readBoolean();
+            boolean hasSt = b.readBoolean();
+            Component stName = COMP.decode(b);
+            int marks = b.readVarInt();
+            boolean blocked = b.readBoolean();
+            int on = b.readVarInt();
+            List<VillageOffer> offers = new ArrayList<>(on);
+            for (int i = 0; i < on; i++) offers.add(VillageOffer.read(b));
+            ItemStack req = ItemStack.OPTIONAL_STREAM_CODEC.decode(b);
+            int rHave = b.readVarInt(), rMarks = b.readVarInt();
+            boolean rScroll = b.readBoolean();
+            int rDays = b.readVarInt();
+            Identifier sp = Identifier.STREAM_CODEC.decode(b);
+            boolean canEx = b.readBoolean(), exUsed = b.readBoolean();
+            int exMarks = b.readVarInt(), allyGift = b.readVarInt();
+            int rn = b.readVarInt();
+            List<VillageResidentOption> res = new ArrayList<>(rn);
+            for (int i = 0; i < rn; i++) res.add(VillageResidentOption.read(b));
+            return new VillageElder(eid, en, look, vn, kl, rel, ally, ruins, hasSt, stName, marks, blocked,
+                    offers, req, rHave, rMarks, rScroll, rDays, sp, canEx, exUsed, exMarks, allyGift, res);
+        }
+    }
+
+    public record VillageMessenger(
+            int entityId,
+            Component messengerName,
+            int messengerLook,
+            Component villageName,
+            Component kindLabel,
+            int distanceBlocks,
+            int hoursLeft,
+            boolean alreadyAccepted
+    ) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, VillageMessenger> CODEC =
+                StreamCodec.of(VillageMessenger::write, VillageMessenger::read);
+
+        static void write(RegistryFriendlyByteBuf b, VillageMessenger v) {
+            b.writeVarInt(v.entityId);
+            COMP.encode(b, v.messengerName);
+            b.writeInt(v.messengerLook);
+            COMP.encode(b, v.villageName);
+            COMP.encode(b, v.kindLabel);
+            b.writeVarInt(v.distanceBlocks);
+            b.writeVarInt(v.hoursLeft);
+            b.writeBoolean(v.alreadyAccepted);
+        }
+
+        static VillageMessenger read(RegistryFriendlyByteBuf b) {
+            return new VillageMessenger(
+                    b.readVarInt(), COMP.decode(b), b.readInt(), COMP.decode(b), COMP.decode(b),
+                    b.readVarInt(), b.readVarInt(), b.readBoolean());
         }
     }
 }

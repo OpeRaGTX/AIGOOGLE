@@ -29,6 +29,12 @@ public final class CombatTargeting {
     public static boolean canTargetSettler(Mob attacker, @Nullable LivingEntity candidate) {
         if (!(candidate instanceof SettlerEntity s)) return false;
         if (io.github.operagtx.hearthholm.world.fort.FortPrisoners.isPrisoner(s)) return false;
+        if (io.github.operagtx.hearthholm.world.village.VillageResidents.isMessenger(s)) return false;
+        if (io.github.operagtx.hearthholm.world.village.VillageResidents.isVillageNpc(s)) {
+            var vid = io.github.operagtx.hearthholm.world.village.VillageResidents.villageIdOf(s);
+            return vid != null && attacker instanceof AshbornEntity
+                    && attacker.entityTags().contains(io.github.operagtx.hearthholm.world.village.VillageResidents.TAG_RAID_PREFIX + vid);
+        }
         if (s.isArcherStealthed()) return false;
         if (Professions.isShooter(s.professionId()) && findPriorityDefender(attacker, s) != null) return false;
         return true;

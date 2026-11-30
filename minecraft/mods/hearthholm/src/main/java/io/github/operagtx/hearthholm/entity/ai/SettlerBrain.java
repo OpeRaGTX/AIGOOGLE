@@ -23,6 +23,7 @@ public final class SettlerBrain {
         this.activities = List.of(
                 new LeaveActivity(settler),
                 new ArriveActivity(settler),
+                new io.github.operagtx.hearthholm.world.village.ForeignVillageActivity(settler),
                 new QuestActivity(settler),
                 new PartyActivity(settler),
                 new AlarmActivity(settler),
@@ -83,7 +84,7 @@ public final class SettlerBrain {
         }
         // wave N2 root cause: vanilla restores the saved sleeping position after a chunk reload while this brain starts empty,
         // so a settler could keep the SLEEPING pose and walk off to work lying down. Only the sleep activity may hold a bed.
-        if (settler.isSleeping() && !(current instanceof SleepActivity)) {
+        if (settler.isSleeping() && !(current instanceof SleepActivity || current instanceof io.github.operagtx.hearthholm.world.village.ForeignVillageActivity)) {
             settler.stopSleeping();
             settler.setPose(net.minecraft.world.entity.Pose.STANDING);
         }

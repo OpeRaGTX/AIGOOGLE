@@ -280,6 +280,47 @@ B["fort_prisoner_wait"] = [
     ("We'll stay safe here until there's room.", "Переждём здесь, пока не появится место."),
 ]
 
+# Wave G3: neighbour villages, messengers and allied fighters
+B["village_ambient"] = [
+    ("Life is peaceful in %1$s.", "В %1$s живётся спокойно."),
+    ("Good day, traveller! Looking to trade?", "Добрый день, путник! Заглянул поторговать?"),
+    ("Speak with our elder by the hall.", "Переговори с нашим старостой у ратуши."),
+    ("Always glad to see neighbours from nearby.", "Всегда рады добрым соседям."),
+    ("The roads stay quiet when neighbours watch out for each other.", "Дороги спокойны, когда соседи держатся вместе."),
+]
+B["village_cold"] = [
+    ("Keep walking, stranger.", "Проходи мимо, чужак."),
+    ("We haven't forgotten how you turned your back on us.", "Мы не забыли, как вы отвернулись от нас."),
+    ("Nothing to say until you prove yourself.", "Не о чем говорить, пока не докажешь делом."),
+]
+B["village_messenger_plea"] = [
+    ("%1$s is under attack! Ashborn are at the gates!", "На %1$s напали пепельные! Помогите!"),
+    ("Please! %1$s needs swords right now!", "Пожалуйста! %1$s срочно нужна помощь!"),
+    ("The elder sent me running — Ashborn are burning %1$s!", "Староста послал меня бегом — пепельные жгут %1$s!"),
+    ("Don't turn away! %1$s won't hold much longer!", "Не отворачивайтесь! %1$s долго не продержится!"),
+]
+B["village_messenger_thanks"] = [
+    ("Thank the hearth! I'll tell %1$s help is coming!", "Слава очагу! Передам в %1$s, что подмога идёт!"),
+    ("Bless you! Meet us at %1$s's gate!", "Храни вас удача! Встретимся у ворот %1$s!"),
+]
+B["village_messenger_refused"] = [
+    ("I... I'll tell them we stand alone.", "Я... я передам, что мы остались одни."),
+    ("May you never hear the same silence at your own gate.", "Пусть у ваших ворот никогда не будет такой же тишины."),
+]
+B["village_ally_arrive"] = [
+    ("For %1$s and our neighbours!", "За %1$s и наших соседей!"),
+    ("Allies from %1$s reporting for battle!", "Союзники из %1$s прибыли на помощь!"),
+    ("Hold the gate — %1$s stands with you!", "Держите ворота — %1$s с вами!"),
+]
+B["village_ally_farewell"] = [
+    ("The gate is safe. Back home to %1$s!", "Ворота в безопасности. Возвращаемся в %1$s!"),
+    ("Call whenever the Ashborn return, friend.", "Зовите, если пепельные сунутся снова, друзья."),
+]
+B["village_elder_thanks"] = [
+    ("You saved %1$s today! Our hearth is yours.", "Вы спасли %1$s! Наш очаг всегда открыт для вас."),
+    ("May our alliance outlast the ashes!", "Пусть наша дружба переживёт любые беды!"),
+]
+
 # work lines per profession path
 W = {
  "miner": [("Another vein of iron!", "Ещё одна жила железа!"), ("Watch your head down here.", "Береги голову внизу."), ("Stone, stone and more stone.", "Камень, камень и ещё раз камень."), ("My pickaxe sings today.", "Кирка сегодня поёт.")],

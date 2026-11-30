@@ -1846,6 +1846,120 @@ T.update({
  "message.hearthholm.scroll_no_settlement": ("Stand near your settlement to read a blueprint scroll.", "Подойдите к поселению или управляйте им, чтобы изучить свиток чертежа."),
 })
 
+# Wave G3: neighbour villages across the world
+_VILLAGE_NAMES_EN = [
+    "Alderbrook", "Stoneford", "Pinepoint", "Quietbend", "Orewell", "Birchvale", "Bearhollow", "Clearstream",
+    "Greenmeadow", "Fishhaven", "Amberpine", "Foothill", "Larchwood", "Coldcreek", "Lakeside", "Oakcorner",
+    "Sprucehollow", "Goldfield", "Silverrun", "Steepbank", "Riverbend", "Highridge", "Reedbank", "Oldharbor",
+    "Berryhill", "Dryvale", "Darkwood", "Brighthollow", "Windfall", "Whitestone", "Redwoods", "Crowpoint",
+    "Mistford", "Ironridge", "Maplegrove", "Gladeville", "Deepcove", "Willowbrook", "Springhead", "Marshwater",
+    "Windmill", "Meadows", "Falconcrag", "Sandspit", "Echoingwood", "Duskcreek", "Fairhome", "Dawnvale",
+]
+_VILLAGE_NAMES_RU = [
+    "Ольховка", "Каменный Брод", "Сосновый Мыс", "Тихая Заводь", "Рудный Ключ", "Берёзовка", "Медвежий Лог", "Светлоречье",
+    "Зелёный Дол", "Рыбная Слобода", "Янтарный Бор", "Подгорное", "Листвянка", "Студёный Яр", "Озёрное", "Дубовый Угол",
+    "Еловая Падь", "Златополье", "Серебряный Ручей", "Крутой Берег", "Заречье", "Высокий Холм", "Камышовка", "Старая Гавань",
+    "Малиновка", "Суходол", "Тёмный Бор", "Светлый Лог", "Бурелом", "Белый Камень", "Краснолесье", "Вороний Мыс",
+    "Туманный Брод", "Железный Увал", "Кленовый Лог", "Поляна", "Глубокая Заводь", "Ракитное", "Холодный Ключ", "Плавни",
+    "Ветрянка", "Луговое", "Соколиный Яр", "Песчаная Коса", "Звонкий Бор", "Сумрачный Ручей", "Доброселье", "Утренний Дол",
+]
+assert len(_VILLAGE_NAMES_EN) == len(_VILLAGE_NAMES_RU) == 48
+for _vi, (_ven, _vru) in enumerate(zip(_VILLAGE_NAMES_EN, _VILLAGE_NAMES_RU)):
+    T[f"village.hearthholm.name.{_vi}"] = (_ven, _vru)
+
+T.update({
+ "village.hearthholm.kind.village_forest": ("Forest Village", "Лесная деревня"),
+ "village.hearthholm.kind.village_fishing": ("Fishing Village", "Рыбацкая деревня"),
+ "village.hearthholm.kind.village_mining": ("Mining Village", "Горняцкая деревня"),
+ "profession.hearthholm.village_elder": ("Village Elder", "Староста"),
+ "profession.hearthholm.village_messenger": ("Messenger", "Гонец"),
+ "status.hearthholm.village_resident": ("Living in village", "Занимается хозяйством"),
+ "status.hearthholm.village_elder": ("Watching the square", "Присматривает за площадью"),
+ "status.hearthholm.village_messenger": ("Carrying urgent news", "Несёт срочную весть"),
+ "status.hearthholm.village_ally": ("Allied guard", "Союзный боец"),
+
+ # Town Hall Overview neighbours block
+ "gui.hearthholm.neighbours_box": ("Neighbours", "Соседи"),
+ "gui.hearthholm.neighbours_none": ("No known neighbours within 1200 blocks", "В радиусе 1200 бл. соседей нет"),
+ "gui.hearthholm.neighbours_more": ("%s and %s more", "%s и ещё %s"),
+ "gui.hearthholm.neighbour_rel": ("%s (rel. %s)", "%s (дружба %s)"),
+ "gui.hearthholm.neighbour_ally": ("%s (ally)", "%s (союзник)"),
+
+ # Relation tier labels & Elder screen
+ "gui.hearthholm.village.relation": ("Relation: %s (%s)", "Отношения: %s (%s)"),
+ "gui.hearthholm.village.rel_hostile": ("Hostile", "Вражда"),
+ "gui.hearthholm.village.rel_cold": ("Cold", "Холод"),
+ "gui.hearthholm.village.rel_neutral": ("Neutral", "Нейтрально"),
+ "gui.hearthholm.village.rel_friendly": ("Friendly", "Дружба"),
+ "gui.hearthholm.village.rel_ally": ("Ally", "Союзник"),
+ "gui.hearthholm.village.marks": ("Marks: %s", "Марки: %s"),
+ "gui.hearthholm.village.tab.trade": ("Trade", "Торговля"),
+ "gui.hearthholm.village.tab.requests": ("Requests", "Просьбы"),
+ "gui.hearthholm.village.tab.exchange": ("Exchange", "Обмен"),
+ "gui.hearthholm.village.tab.alliance": ("Alliance", "Союз"),
+ "gui.hearthholm.village.ruins": ("This village lies in ruins. No one remains to speak or trade.", "Эта деревня опустела и стала руинами."),
+ "gui.hearthholm.village.no_settlement": ("Found a settlement first to build relations and alliances.", "Сначала заложите поселение, чтобы вести дела с соседями."),
+ "gui.hearthholm.village.trade_blocked": ("The village refuses to trade until you help them (%s < -40).", "Деревня отказывается торговать, пока вы не поможете ей (%s < -40)."),
+ "gui.hearthholm.village.buy_btn": ("Buy %s м", "Купить %s м"),
+ "gui.hearthholm.village.sell_btn": ("Sell +%s м", "Сдать +%s м"),
+ "gui.hearthholm.village.stock": ("Left: %s", "Ост.: %s"),
+ "gui.hearthholm.village.sold_out": ("Out", "Нет"),
+ "gui.hearthholm.village.trade_tip_buy": ("Pay %s hearth marks for %s", "Отдать %s м. за %s"),
+ "gui.hearthholm.village.trade_tip_sell": ("Give %s for %s hearth marks", "Отдать %s и получить %s м."),
+ "gui.hearthholm.village.req_title": ("Village request", "Просьба деревни"),
+ "gui.hearthholm.village.req_none": ("No urgent requests right now. Check back later.", "Сейчас срочных просьб нет. Загляните позже."),
+ "gui.hearthholm.village.req_desc": ("Bring %s× %s (%s days left)", "Принесите %s× %s (осталось дн.: %s)"),
+ "gui.hearthholm.village.req_reward": ("Reward: +%s relation, %s marks", "Награда: +%s дружбы, %s марок"),
+ "gui.hearthholm.village.req_reward_scroll": ("Reward: +%s rel., %s м. + Blueprint Scroll!", "Награда: +%s дружбы, %s м. + свиток чертежа!"),
+ "gui.hearthholm.village.req_deliver": ("Deliver", "Передать"),
+ "gui.hearthholm.village.ex_need_rel": ("Requires relation ≥ %s (now %s).", "Нужна дружба ≥ %s (сейчас %s)."),
+ "gui.hearthholm.village.ex_season_used": ("Already exchanged a specialist this season.", "В этом сезоне обмен уже проведён."),
+ "gui.hearthholm.village.ex_offer": ("Specialist: %s (Lv.3)", "Мастер деревни: %s (ур. 3)"),
+ "gui.hearthholm.village.ex_hire": ("Hire %s м", "Нанять %s м"),
+ "gui.hearthholm.village.ex_swap_list": ("Swap or send a resident (+%s relation):", "Обменять или отправить своего жителя (+%s дружбы):"),
+ "gui.hearthholm.village.ex_swap_btn": ("Swap", "Обмен"),
+ "gui.hearthholm.village.ex_send_btn": ("Send", "Отправить"),
+ "gui.hearthholm.village.ex_no_res": ("No available adult residents to send.", "Нет подходящих взрослых жителей."),
+ "gui.hearthholm.village.ally_active": ("Allied Village", "Союзная деревня"),
+ "gui.hearthholm.village.ally_active_desc": ("Alliance active! Neighbours trade 10% cheaper and send fighters when raiders strike your gates.", "Союз заключён! Торговля на 10% выгоднее, а союзные бойцы приходят на защиту ваших ворот."),
+ "gui.hearthholm.village.ally_desc": ("Form a formal alliance: -10% trade prices, 'Ally' status in Town Hall, and 2–3 fighters aid you during raids.", "Заключите союз: −10% к ценам торговли, отметка «союзник» в ратуше и 2–3 бойца придут на защиту в рейд."),
+ "gui.hearthholm.village.ally_req": ("Requires relation ≥ %s and a gift of %s marks.", "Нужна дружба ≥ %s и дар %s марок."),
+ "gui.hearthholm.village.ally_btn": ("Form Alliance (%s м)", "Заключить союз (%s м)"),
+
+ # Messenger Call-for-Help screen
+ "gui.hearthholm.messenger.title": ("Urgent Messenger", "Срочный гонец"),
+ "gui.hearthholm.messenger.plea": ("%s is under Ashborn attack! Our gates won't hold forever — please help us defend the village!", "На деревню %s напали пепельные! Ворота долго не устоят — помогите отбить атаку!"),
+ "gui.hearthholm.messenger.meta": ("Distance: ~%s blocks · Time left: ~%s h", "Расстояние: ~%s бл. · Осталось: ~%s ч."),
+ "gui.hearthholm.messenger.accept": ("Help", "Помочь"),
+ "gui.hearthholm.messenger.refuse": ("Refuse", "Отказать"),
+
+ # Notifications, Titles & Chronicle
+ "message.hearthholm.village_help_call": ("%s is asking for help! Ashborn are at the gates (~%s blocks %s).", "%s просит помощи! Пепельные у ворот (~%s бл. %s)."),
+ "title.hearthholm.village_help": ("Aid Needed!", "Зов о помощи!"),
+ "subtitle.hearthholm.village_help": ("%s — Ashborn at the gates", "%s — пепельные у ворот"),
+ "message.hearthholm.village_help_accepted": ("You promised to defend %s! Follow the marker to the village.", "Вы пообещали помочь %s! Следуйте по метке к деревне."),
+ "message.hearthholm.village_help_refused": ("You refused %s (-%s relation).", "Вы отказали деревне %s (%s к дружбе)."),
+ "message.hearthholm.village_help_won": ("%s was defended! (+%s relation, +%s renown, +%s marks)", "Вы отбили атаку на %s! (+%s дружбы, +%s славы, +%s марок)"),
+ "message.hearthholm.village_help_lost": ("%s suffered heavy losses without aid (%s relation).", "%s понесла потери без помощи (%s к дружбе)."),
+ "message.hearthholm.village_ruined": ("%s has fallen into ruins and is deserted.", "%s разорена до руин и опустела."),
+ "message.hearthholm.village_req_done": ("Delivered goods to %s (+%s relation, +%s marks).", "Просьба %s выполнена (+%s дружбы, +%s марок)."),
+ "message.hearthholm.village_req_expired": ("Request from %s expired (-5 relation).", "Просьба от %s просрочена (-5 дружбы)."),
+ "message.hearthholm.village_exchange_hired": ("A master %s from %s is on the way to %s!", "Мастер (%s) из %s направляется в %s!"),
+ "message.hearthholm.village_resident_sent": ("%s left to strengthen %s (+%s relation).", "%s отправился жить в %s (+%s дружбы)."),
+ "message.hearthholm.village_resident_left_to_village": ("%s departed for %s.", "%s уехал жить в %s."),
+ "message.hearthholm.village_alliance_formed": ("Alliance forged with %s!", "Заключён союз с деревней %s!"),
+ "message.hearthholm.village_alliance_broken": ("Your alliance with %s has collapsed.", "Союз с деревней %s распался."),
+ "message.hearthholm.village_allies_arrived": ("Allied fighters from %s (%s) arrived at the gate!", "Союзники из %s (%s бойца) прибыли к воротам!"),
+ "message.hearthholm.village_trade_ok": ("Trade with %s completed.", "Обмен с %s завершён."),
+ "message.hearthholm.village_need_marks": ("Not enough hearth marks.", "Недостаточно марок очага."),
+ "message.hearthholm.village_need_items": ("You don't have enough items in your inventory.", "В инвентаре недостаточно нужных предметов."),
+ "message.hearthholm.village_no_beds": ("No free beds or population room in your settlement.", "В поселении нет свободных кроватей или мест."),
+ "chronicle.hearthholm.village_saved": ("Defended %s from the Ashborn", "Защищена деревня %s от пепельных"),
+ "chronicle.hearthholm.village_allied": ("Forged alliance with %s", "Заключён союз с %s"),
+ "chronicle.hearthholm.village_alliance_lost": ("Alliance broken with %s", "Распался союз с %s"),
+ "chronicle.hearthholm.village_ruined": ("%s fell into ruins", "%s разорена до руин"),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))

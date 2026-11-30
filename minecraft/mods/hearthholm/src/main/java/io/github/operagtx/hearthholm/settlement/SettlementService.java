@@ -405,7 +405,7 @@ public final class SettlementService {
         player.sendSystemMessage(Component.translatable("message.hearthholm.hired", profile.name()).withStyle(ChatFormatting.GREEN));
     }
 
-    private static BlockPos arrivalSpot(ServerLevel level, Settlement s) {
+    public static BlockPos arrivalSpot(ServerLevel level, Settlement s) {
         int dist = Math.max(8, Math.min(28, s.radius() - 6));
         for (int i = 0; i < 12; i++) {
             double a = level.getRandom().nextDouble() * Math.PI * 2;
@@ -669,7 +669,11 @@ public final class SettlementService {
     public static void interactSettler(ServerPlayer player, SettlerEntity e, InteractionHand hand) {
         Settlement s = e.settlement();
         if (s == null) {
-            io.github.operagtx.hearthholm.world.fort.FortPrisoners.onInteract(player, e);
+            if (io.github.operagtx.hearthholm.world.village.VillageResidents.isForeign(e)) {
+                io.github.operagtx.hearthholm.world.village.VillageManager.onInteract(player, e);
+            } else {
+                io.github.operagtx.hearthholm.world.fort.FortPrisoners.onInteract(player, e);
+            }
             return;
         }
         if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }

@@ -636,4 +636,57 @@ public final class Payloads {
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    // ---- Wave G3: Neighbour Villages -----------------------------------------------------------
+
+    public record OpenVillageElder(Views.VillageElder view) implements CustomPacketPayload {
+        public static final Type<OpenVillageElder> TYPE = new Type<>(Hearthholm.id("open_village_elder"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenVillageElder> CODEC =
+                Views.VillageElder.CODEC.map(OpenVillageElder::new, OpenVillageElder::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record VillageElderAction(int entityId, int action, int arg, @org.jetbrains.annotations.Nullable java.util.UUID residentId)
+            implements CustomPacketPayload {
+        public static final int TRADE = 0, FULFILL_REQUEST = 1, HIRE_SPECIALIST = 2,
+                SWAP_RESIDENT = 3, SEND_RESIDENT = 4, FORM_ALLIANCE = 5;
+        public static final Type<VillageElderAction> TYPE = new Type<>(Hearthholm.id("village_elder_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, VillageElderAction> CODEC =
+                StreamCodec.of(VillageElderAction::write, VillageElderAction::read);
+
+        static void write(RegistryFriendlyByteBuf b, VillageElderAction a) {
+            b.writeVarInt(a.entityId);
+            b.writeVarInt(a.action);
+            b.writeVarInt(a.arg);
+            b.writeBoolean(a.residentId != null);
+            if (a.residentId != null) b.writeUUID(a.residentId);
+        }
+
+        static VillageElderAction read(RegistryFriendlyByteBuf b) {
+            int eid = b.readVarInt();
+            int act = b.readVarInt();
+            int arg = b.readVarInt();
+            java.util.UUID rid = b.readBoolean() ? b.readUUID() : null;
+            return new VillageElderAction(eid, act, arg, rid);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record OpenVillageMessenger(Views.VillageMessenger view) implements CustomPacketPayload {
+        public static final Type<OpenVillageMessenger> TYPE = new Type<>(Hearthholm.id("open_village_messenger"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenVillageMessenger> CODEC =
+                Views.VillageMessenger.CODEC.map(OpenVillageMessenger::new, OpenVillageMessenger::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record VillageMessengerAction(int entityId, int action) implements CustomPacketPayload {
+        public static final int ACCEPT = 0, REFUSE = 1;
+        public static final Type<VillageMessengerAction> TYPE = new Type<>(Hearthholm.id("village_messenger_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, VillageMessengerAction> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, VillageMessengerAction::entityId,
+                ByteBufCodecs.VAR_INT, VillageMessengerAction::action,
+                VillageMessengerAction::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

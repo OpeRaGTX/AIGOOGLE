@@ -505,19 +505,26 @@ public final class TownHallScreen extends HhScreen {
         for (String k : new String[]{"mined", "logs", "crops", "fish", "placed", "crafted"}) {
             line(g, "stat." + k, view.stats().getOrDefault(k, 0), x, y += statStep, TEXT);
         }
-        int hx = left + 178, hy = top + 54, hw = panelW - 188;
-        inset(g, hx - 4, hy - 4, hw + 8, 76);
+        int hx = left + 178, hy = top + 52, hw = panelW - 188;
+        inset(g, hx - 4, top + 50, hw + 8, 54);
         text(g, Component.translatable("gui.hearthholm.next_steps"), hx, hy, TITLE);
-        hy += 13;
+        hy += 11;
         if (view.hints().isEmpty()) text(g, Component.translatable("gui.hearthholm.all_good"), hx, hy, GOOD);
         for (Component hint : view.hints()) {
-            if (hy > top + 106) break;
+            if (hy > top + 88) break;
             g.text(font, "•", hx, hy, WARN, false);
-            hy += g.textWithWordWrap(font, hint, hx + 8, hy, hw - 8, TEXT) + 3;
+            hy += g.textWithWordWrap(font, hint, hx + 8, hy, hw - 8, TEXT) + 2;
         }
 
-        inset(g, hx - 4, top + 128, hw + 8, 22);
-        text(g, Component.translatable("gui.hearthholm.caravan_box"), hx, top + 130, TITLE);
+        inset(g, hx - 4, top + 106, hw + 8, 22);
+        text(g, Component.translatable("gui.hearthholm.neighbours_box"), hx, top + 108, TITLE);
+        Component nb = view.neighboursSummary().getString().isEmpty()
+                ? Component.translatable("gui.hearthholm.neighbours_none")
+                : view.neighboursSummary();
+        fitText(g, nb, hx, top + 118, hw, view.neighboursSummary().getString().isEmpty() ? DIM : TEXT, mx, my);
+
+        inset(g, hx - 4, top + 130, hw + 8, 21);
+        text(g, Component.translatable("gui.hearthholm.caravan_box"), hx, top + 132, TITLE);
         int cState = view.stats().getOrDefault("c.state", 0);
         int cArchOrd = view.stats().getOrDefault("c.arch", 0);
         MerchantArchetype[] archs = MerchantArchetype.values();
@@ -537,9 +544,9 @@ public final class TownHallScreen extends HhScreen {
             caravanLine = Component.translatable("gui.hearthholm.caravan_locked");
             cColor = DIM;
         }
-        fitText(g, caravanLine, hx, top + 140, hw, cColor, mx, my);
+        fitText(g, caravanLine, hx, top + 141, hw, cColor, mx, my);
 
-        inset(g, hx - 4, top + 152, hw + 8, 46);
+        inset(g, hx - 4, top + 153, hw + 8, 45);
         text(g, Component.translatable("gui.hearthholm.festival"), hx, top + 156, TITLE);
         Component fs = view.festivalDays() < 0 ? Component.translatable("gui.hearthholm.festival_active")
                 : view.festivalDays() == 0 ? Component.translatable("gui.hearthholm.festival_due", view.festivalCost())

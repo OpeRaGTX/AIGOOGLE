@@ -33,6 +33,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.item.shard.ShardArmorAbilities.reset();
             io.github.operagtx.hearthholm.item.shard.ShardSettlerAbilities.reset();
             io.github.operagtx.hearthholm.world.fort.FortManager.reset();
+            io.github.operagtx.hearthholm.world.village.VillageManager.reset();
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -69,6 +70,7 @@ public final class SettlementEvents {
                         io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID, null, net.minecraft.network.chat.Component.empty()
                 ));
             }
+            io.github.operagtx.hearthholm.world.village.VillageManager.syncJoinWaypoint(sp);
         });
         // Shift+Right-click with empty hand on container to configure chest role
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
@@ -158,6 +160,7 @@ public final class SettlementEvents {
         io.github.operagtx.hearthholm.world.Seasons.tickServer(server);   // wave N7
         io.github.operagtx.hearthholm.threat.Threats.serverTick(server);
         io.github.operagtx.hearthholm.world.fort.FortManager.tick(server);
+        io.github.operagtx.hearthholm.world.village.VillageManager.tick(server);
         SettlementManager m = SettlementManager.get(server);
         for (Settlement s : m.all()) {
             ServerLevel level = server.getLevel(s.dimension);

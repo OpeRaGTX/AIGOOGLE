@@ -282,6 +282,7 @@ public final class Threats {
         spawnWave(level, s);
         horn(level, s);
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.raid_start", direction(r.dir)).withStyle(ChatFormatting.DARK_RED));
+        io.github.operagtx.hearthholm.world.village.VillageAlliance.onSettlementRaidStart(level, s);
         dirty(level);
     }
 

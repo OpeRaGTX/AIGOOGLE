@@ -56,6 +56,7 @@ public final class Profession {
     public int color() { return color; }
     public @Nullable Identifier siteType() { return siteType; }
     public boolean isTool(ItemStack stack) { return !stack.isEmpty() && tool.test(stack); }
+    public int weight(Stat s) { return weights.getOrDefault(s, 0); }
     public Job createJob(SettlerEntity settler) { return jobFactory.apply(settler); }
     public ItemStack icon() { return icon.get(); }
 

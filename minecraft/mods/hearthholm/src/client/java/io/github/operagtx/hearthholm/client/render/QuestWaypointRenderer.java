@@ -21,7 +21,8 @@ public final class QuestWaypointRenderer {
 
     private QuestWaypointRenderer() {}
 
-    public static void update(String questId, @Nullable BlockPos pos, Component label) {
+    public static void update(@Nullable String questId, @Nullable BlockPos pos, Component label) {
+        if (pos == null && questId != null && activeQuestId != null && !activeQuestId.equals(questId)) return;
         activeQuestId = questId;
         waypointPos = pos;
         waypointLabel = label;

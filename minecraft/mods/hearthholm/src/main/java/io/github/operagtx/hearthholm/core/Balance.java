@@ -364,4 +364,33 @@ public final class Balance {
     public static int FORT_MAP_TRAIL_TICKS = 100;
     public static int FORT_CAPTAIN_SCROLL_PERCENT = 15;
     public static int FORT_WARCAMP_SCROLL_PERCENT = 35;
+
+    // ---- wave G3: neighbour villages across the world
+    public static int VILLAGE_REGION_CHUNKS = 48;
+    public static int VILLAGE_REGION_CHANCE_PERCENT = 35;
+    public static int VILLAGE_MIN_SETTLEMENT_DIST = 256;
+    public static int VILLAGE_MIN_FORT_DIST = 160;
+    public static int VILLAGE_MIN_VILLAGE_DIST = 600;
+    public static int VILLAGE_MIN_SPAWN_DIST = 200;
+    public static int VILLAGE_MAX_HEIGHT_SPREAD = 4;
+    public static int VILLAGE_BUILD_INTERVAL_TICKS = 40;
+    public static int VILLAGE_NEIGHBOUR_RADIUS = 1200;
+    public static int VILLAGE_SPAWN_RADIUS = 96;
+    public static int VILLAGE_RELATION_START = 10;
+    public static int VILLAGE_TRADE_MIN_RELATION = -40;
+    public static int VILLAGE_EXCHANGE_MIN_RELATION = 30;
+    public static int VILLAGE_ALLIANCE_MIN_RELATION = 60;
+    public static int VILLAGE_ALLIANCE_BREAK_RELATION = 40;
+    public static int VILLAGE_EXCHANGE_MARKS = 20;
+    public static int VILLAGE_ALLIANCE_GIFT_MARKS = 25;
+    public static int VILLAGE_REQUEST_DAYS = 5;
+    public static int VILLAGE_RAID_MIN_DAYS = 8;
+    public static int VILLAGE_RAID_MAX_DAYS = 14;
+    public static int VILLAGE_FORT_PRESSURE_RADIUS = 500;
+    public static int VILLAGE_RAID_HOLD_TICKS = 36000;
+    public static int VILLAGE_RAID_WIN_RELATION = 25;
+    public static int VILLAGE_RAID_REFUSE_RELATION = -20;
+    public static int VILLAGE_RAID_WIN_RENOWN = 15;
+    public static int VILLAGE_RAID_WIN_MARKS = 15;
+    public static int VILLAGE_SEND_RESIDENT_RELATION = 15;
 }

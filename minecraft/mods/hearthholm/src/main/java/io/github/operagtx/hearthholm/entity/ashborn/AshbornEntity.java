@@ -151,6 +151,7 @@ public class AshbornEntity extends Monster {
             Threats.onRaiderDied(sl, this);
             io.github.operagtx.hearthholm.quest.StoryChain.onAshbornKilled(sl, this, source.getEntity());   // wave N6
             io.github.operagtx.hearthholm.world.fort.FortGarrison.onAshbornDied(sl, this, source.getEntity());   // wave G2
+            io.github.operagtx.hearthholm.world.village.VillageAid.onAshbornDied(sl, this);   // wave G3
         }
         super.die(source);
     }
