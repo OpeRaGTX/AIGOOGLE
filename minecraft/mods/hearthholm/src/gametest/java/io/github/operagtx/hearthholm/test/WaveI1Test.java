@@ -214,9 +214,13 @@ final class WaveI1Test {
             check(Math.abs(day1 - expectedDay) <= 2, "a day of steady work must give 12000 / XP_WORK_TICKS = " + expectedDay + " points, got " + day1);
             check(daysToL2 > 1.0 && daysToL2 <= 2.0, "level 2 should take 1-2 days (after wave L0), got " + daysToL2);
             check(daysToL5 >= 12.0 && daysToL5 <= 14.5, "level 5 should take 12-14 days (8-10 days x1.5 of wave L0), got " + daysToL5);
-            check(lvlAfterDay == 1, "one day of work is not enough for level 2 any more, got level " + lvlAfterDay);
+            // the settler may already carry some XP from earlier waves, so the level is checked against the curve, not against a fixed number
+            int expectLvl = 1;
+            for (int i = 1; i < Balance.LEVEL_XP.length; i++) if (before + day1 >= Balance.LEVEL_XP[i]) expectLvl = i + 1;
+            check(lvlAfterDay == expectLvl, "level after one day must follow the XP curve: xp " + (before + day1) + " -> level " + expectLvl + ", got " + lvlAfterDay);
+            if (before == 0) check(lvlAfterDay == 1, "one day of work from zero is not enough for level 2 any more, got level " + lvlAfterDay);
             for (int t = 0; t < 12000; t++) e.workTick();
-            check(e.level(prof) == 2, "the second day of work should reach level 2, got level " + e.level(prof));
+            check(e.level(prof) >= 2, "two days of work must reach level 2, got level " + e.level(prof));
             e.setProfession(Professions.UNEMPLOYED);
             // restore: this settler's miner xp is not used by the scenario
             xpStart = 0;

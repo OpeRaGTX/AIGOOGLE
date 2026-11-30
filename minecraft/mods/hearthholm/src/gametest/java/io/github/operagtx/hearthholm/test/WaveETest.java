@@ -232,7 +232,9 @@ final class WaveETest {
             log("TAVERN settlers=" + cs.size() + " innkeeper=" + cs.getFirst().getName().getString() + " time=" + cs.getFirst().dayTime()
                     + " offDuty=" + cs.stream().filter(e -> io.github.operagtx.hearthholm.town.Tavern.offDuty(e)).count());
         });
-        for (int i = 0; i < 12; i++) {
+        // wave S1: the daylight cycle is frozen, so the guests have all the time they need; with only 3-4 civilians left after the earlier waves they once needed more than the old 12 x 40 ticks
+        // to walk from the hall to the tavern (flaky "nobody gathered"). Poll up to 30 x 40 ticks, still stopping as soon as everybody is there.
+        for (int i = 0; i < 30; i++) {
             ctx.waitTicks(40);
             boolean[] ok = {false};
             sp.getServer().runOnServer(s -> {

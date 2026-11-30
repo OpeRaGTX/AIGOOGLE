@@ -496,7 +496,8 @@ final class WaveH3Test {
                 boolean chimney = false, cap = false;
                 for (var op : bp.ops(new BlockPos(0, 64, 0), Direction.SOUTH)) {
                     if (op.clear()) continue;
-                    if (op.state().is(Blocks.CAMPFIRE)) withCampfire++;
+                    // wave S1: the N5 manor has a campfire fireplace on purpose (a plan with a chimney of its own, see docs/design/N5.md); every other plan must stay campfire-free
+                    if (op.state().is(Blocks.CAMPFIRE) && !bp.id().getPath().equals("manor")) withCampfire++;
                     if (op.state().is(ModBlocks.CHIMNEY_CAP)) cap = true;
                     if (op.state().is(Blocks.COBBLESTONE) || op.state().is(Blocks.STONE_BRICKS)) chimney = true;
                 }
