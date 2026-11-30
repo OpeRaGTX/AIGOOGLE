@@ -307,4 +307,27 @@ public final class Balance {
     public static int WINTER_UNDRESSED_WORK_PERCENT = 60, WINTER_UNDRESSED_EARLY_HOME_TICKS = 2400;
     public static int HERDER_SHEAR_COOLDOWN_TICKS = 40;
     public static int CARAVAN_COAT_PRICE = 24;
+
+    // ---- wave G1: shard gear
+    public static int SHARD_PICK_ORE_SENSE_CHANCE_PERCENT = 10;
+    public static int SHARD_PICK_ORE_SENSE_COOLDOWN_TICKS = 200;
+    public static int SHARD_PICK_ORE_SENSE_RADIUS = 6;
+    public static int SHARD_PICK_ORE_SENSE_DURATION_TICKS = 60;
+    public static int SHARD_AXE_MAX_LOGS = 64;
+    public static int SHARD_AXE_MIN_NATURAL_LEAVES = 3;
+    public static int SHARD_SWORD_ASHBORN_BONUS_PERCENT = 50;
+    public static int SHARD_SWORD_HEAL_AMOUNT = 2;
+    public static int SHARD_SWORD_HEAL_COOLDOWN_TICKS = 20;
+    public static int SHARD_SWORD_DASH_COOLDOWN_TICKS = 400;
+    public static int SHARD_SWORD_DASH_IMPULSE_X100 = 165;
+    public static int SHARD_HELMET_NV_MAX_Y = 50;
+    public static int SHARD_HELMET_NV_DURATION_TICKS = 220;
+    public static int SHARD_HELMET_NV_INTERVAL_TICKS = 100;
+    public static int SHARD_CHEST_FIRE_REDUCTION_PERCENT = 40;
+    public static int SHARD_LEGGINGS_SPEED_PERCENT = 10;
+    public static int SHARD_BOOTS_FALL_REDUCTION_PERCENT = 50;
+    public static int SHARD_FULL_SET_WAVE_HP_PERCENT = 30;
+    public static int SHARD_FULL_SET_WAVE_RADIUS = 4;
+    public static int SHARD_FULL_SET_WAVE_DAMAGE = 4;
+    public static int SHARD_FULL_SET_WAVE_COOLDOWN_TICKS = 1200;
 }

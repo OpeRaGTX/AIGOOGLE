@@ -209,15 +209,12 @@ public final class MinerJob extends SiteJob {
 
         // Miner must always have a pickaxe
         if (!hasPickaxe(s)) {
-            BlockPos pickaxeChest = findWith(dropOffs(), st -> st.is(net.minecraft.tags.ItemTags.PICKAXES));
+            BlockPos pickaxeChest = ToolKit.findBestChest(s, dropOffs(), st -> st.is(net.minecraft.tags.ItemTags.PICKAXES));
             if (pickaxeChest != null) {
                 s.setStatus("fetching_tool");
                 Task fetchPickaxe = new ContainerTrip(pickaxeChest, (st, c) -> {
-                    ItemStack tool = Storage.take(List.of(c), it -> it.is(net.minecraft.tags.ItemTags.PICKAXES), 1);
-                    if (!tool.isEmpty()) {
-                        ItemStack old = st.getMainHandItem();
-                        st.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, tool);
-                        if (!old.isEmpty()) st.store(old);
+                    if (ToolKit.takeBest(st, c, it -> it.is(net.minecraft.tags.ItemTags.PICKAXES))) {
+                        ToolKit.equipBestFromPockets(st, ToolKit.Kind.PICKAXE);
                     }
                 });
                 return surface(plan, fetchPickaxe, w);
@@ -249,14 +246,11 @@ public final class MinerJob extends SiteJob {
         }
         if (!hasShovel(s) && lvl.getGameTime() - nextShovelCheck > 120) {
             nextShovelCheck = lvl.getGameTime();
-            BlockPos shovelChest = findWith(dropOffs(), st -> st.is(net.minecraft.tags.ItemTags.SHOVELS));
+            BlockPos shovelChest = ToolKit.findBestChest(s, dropOffs(), st -> st.is(net.minecraft.tags.ItemTags.SHOVELS));
             if (shovelChest != null) {
                 s.setStatus("fetching_tool");
                 Task fetchShovel = new ContainerTrip(shovelChest, (st, c) -> {
-                    ItemStack shovel = Storage.take(List.of(c), it -> it.is(net.minecraft.tags.ItemTags.SHOVELS), 1);
-                    if (!shovel.isEmpty()) {
-                        st.store(shovel);
-                    }
+                    ToolKit.takeBest(st, c, it -> it.is(net.minecraft.tags.ItemTags.SHOVELS));
                 });
                 return surface(plan, fetchShovel, w);
             }

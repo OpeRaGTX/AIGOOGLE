@@ -6,22 +6,30 @@ import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
 import io.github.operagtx.hearthholm.settlement.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.equipment.Equippable;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.WeakHashMap;
 
-/** Guards and warriors pick up a weapon and missing armour pieces from the warehouse. */
-final class CombatGear {
+/** Guards and warriors pick up and upgrade to the best weapon and armour pieces from the post chests or warehouse. */
+public final class CombatGear {
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final WeakHashMap<SettlerEntity, Long> NEXT = new WeakHashMap<>();
 
     private CombatGear() {}
+
+    public static void resetCooldown(SettlerEntity s) {
+        NEXT.remove(s);
+    }
 
     static @Nullable Task trip(SiteJob job, SettlerEntity s) {
         Task tool = job.toolTrip();
@@ -29,9 +37,20 @@ final class CombatGear {
         long now = s.level().getGameTime();
         if (NEXT.getOrDefault(s, 0L) > now) return null;
         NEXT.put(s, now + 2400);
+
+        List<BlockPos> chests = job.dropOffs();
+        if (meleeRole(s) && !s.getMainHandItem().is(ItemTags.SPEARS)) {
+            int curMax = s.profession().isTool(s.getMainHandItem()) ? s.getMainHandItem().getMaxDamage() : -1;
+            BlockPos weaponChest = ToolKit.findBestChest(s, chests,
+                    st -> s.profession().isTool(st) && st.getMaxDamage() > curMax);
+            if (weaponChest != null) {
+                s.setStatus("fetching_tool");
+                return new ContainerTrip(weaponChest, (who, c) -> upgradeWeapon(who, c));
+            }
+        }
         for (EquipmentSlot slot : ARMOR) {
-            if (!s.getItemBySlot(slot).isEmpty()) continue;
-            BlockPos chest = job.findWith(job.storage(), st -> fits(st, slot));
+            long curTier = armorTierScore(s.getItemBySlot(slot));
+            BlockPos chest = bestArmorChest(s, chests, slot, curTier);
             if (chest != null) {
                 s.setStatus("fetching_armor");
                 return new ContainerTrip(chest, CombatGear::equipAll);
@@ -39,7 +58,7 @@ final class CombatGear {
         }
         // wave L1: guards, warriors and their promotions carry a shield in the off hand when the storage has one
         if (meleeRole(s) && s.getOffhandItem().isEmpty()) {
-            BlockPos chest = job.findWith(job.storage(), st -> st.is(Items.SHIELD));
+            BlockPos chest = job.findWith(chests, st -> st.is(Items.SHIELD));
             if (chest != null) {
                 s.setStatus("fetching_armor");
                 return new ContainerTrip(chest, (who, c) -> {
@@ -82,11 +101,88 @@ final class CombatGear {
         return eq != null && eq.slot() == slot;
     }
 
+    /** Ranks armour material strictly (netherite > shard > diamond > iron > chainmail > gold > leather). */
+    public static long armorTierScore(ItemStack st) {
+        if (st.isEmpty()) return -1;
+        ItemAttributeModifiers mods = st.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
+        double armor = 0.0, toughness = 0.0;
+        for (ItemAttributeModifiers.Entry entry : mods.modifiers()) {
+            if (entry.attribute().equals(Attributes.ARMOR)) armor += entry.modifier().amount();
+            else if (entry.attribute().equals(Attributes.ARMOR_TOUGHNESS)) toughness += entry.modifier().amount();
+        }
+        return Math.round(armor * 1000.0 + toughness * 200.0) + st.getMaxDamage();
+    }
+
+    private static long armorScore(ItemStack st) {
+        return armorTierScore(st) * 10000L + Math.max(0, st.getMaxDamage() - st.getDamageValue());
+    }
+
+    private static @Nullable BlockPos bestArmorChest(SettlerEntity s, List<BlockPos> chests, EquipmentSlot slot, long minTier) {
+        if (!(s.level() instanceof ServerLevel sl)) return null;
+        BlockPos best = null;
+        long bestScore = -1;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos p : chests) {
+            if (!(sl.getBlockEntity(p) instanceof Container c)) continue;
+            long sc = -1;
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                ItemStack st = c.getItem(i);
+                if (fits(st, slot) && armorTierScore(st) > minTier) {
+                    sc = Math.max(sc, armorScore(st));
+                }
+            }
+            if (sc < 0) continue;
+            double d = p.distSqr(s.blockPosition());
+            if (sc > bestScore || (sc == bestScore && d < bestDist)) {
+                bestScore = sc;
+                bestDist = d;
+                best = p;
+            }
+        }
+        return best;
+    }
+
+    private static void upgradeWeapon(SettlerEntity s, Container c) {
+        int curMax = s.profession().isTool(s.getMainHandItem()) ? s.getMainHandItem().getMaxDamage() : -1;
+        int best = -1;
+        long bestScore = -1;
+        for (int i = 0; i < c.getContainerSize(); i++) {
+            ItemStack st = c.getItem(i);
+            if (!s.profession().isTool(st) || st.getMaxDamage() <= curMax) continue;
+            long sc = ToolKit.score(st);
+            if (sc > bestScore) { bestScore = sc; best = i; }
+        }
+        if (best < 0) return;
+        ItemStack next = c.removeItem(best, 1);
+        c.setChanged();
+        ItemStack old = s.getMainHandItem();
+        s.setItemSlot(EquipmentSlot.MAINHAND, next);
+        if (!old.isEmpty()) {
+            ItemStack rest = Storage.insert(c, old);
+            if (!rest.isEmpty()) s.store(rest);
+        }
+    }
+
     private static void equipAll(SettlerEntity s, Container c) {
         for (EquipmentSlot slot : ARMOR) {
-            if (!s.getItemBySlot(slot).isEmpty()) continue;
-            ItemStack piece = Storage.take(List.of(c), st -> fits(st, slot), 1);
-            if (!piece.isEmpty()) s.setItemSlot(slot, piece);
+            ItemStack cur = s.getItemBySlot(slot);
+            long curTier = armorTierScore(cur);
+            int best = -1;
+            long bestScore = -1;
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                ItemStack st = c.getItem(i);
+                if (!fits(st, slot) || armorTierScore(st) <= curTier) continue;
+                long sc = armorScore(st);
+                if (sc > bestScore) { bestScore = sc; best = i; }
+            }
+            if (best < 0) continue;
+            ItemStack piece = c.removeItem(best, 1);
+            c.setChanged();
+            s.setItemSlot(slot, piece);
+            if (!cur.isEmpty()) {
+                ItemStack rest = Storage.insert(c, cur);
+                if (!rest.isEmpty()) s.store(rest);
+            }
         }
     }
 }

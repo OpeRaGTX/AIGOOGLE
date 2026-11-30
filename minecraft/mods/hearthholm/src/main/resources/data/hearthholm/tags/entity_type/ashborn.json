@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "hearthholm:ash_raider",
+    "hearthholm:ash_arsonist",
+    "hearthholm:ash_archer",
+    "hearthholm:ash_brute",
+    "hearthholm:ash_chieftain",
+    "hearthholm:rift_wisp"
+  ]
+}

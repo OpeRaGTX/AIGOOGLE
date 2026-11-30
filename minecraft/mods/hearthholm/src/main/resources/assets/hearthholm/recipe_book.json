@@ -1156,6 +1156,144 @@
     ]
   },
   {
+    "id": "shard_axe",
+    "count": 1,
+    "kind": "shaped",
+    "w": 2,
+    "h": 3,
+    "grid": [
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      "hearthholm:rift_shard",
+      "hearthholm:steel_rod",
+      null,
+      "hearthholm:steel_rod"
+    ]
+  },
+  {
+    "id": "shard_boots",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 2,
+    "grid": [
+      "hearthholm:rift_shard",
+      null,
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      null,
+      "minecraft:diamond"
+    ]
+  },
+  {
+    "id": "shard_chestplate",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:rift_shard",
+      null,
+      "hearthholm:rift_shard",
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      "hearthholm:rift_shard",
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      "hearthholm:rift_shard"
+    ]
+  },
+  {
+    "id": "shard_helmet",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 2,
+    "grid": [
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      "hearthholm:rift_shard",
+      "hearthholm:rift_shard",
+      null,
+      "hearthholm:rift_shard"
+    ]
+  },
+  {
+    "id": "shard_hoe",
+    "count": 1,
+    "kind": "shaped",
+    "w": 2,
+    "h": 3,
+    "grid": [
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      null,
+      "hearthholm:steel_rod",
+      null,
+      "hearthholm:steel_rod"
+    ]
+  },
+  {
+    "id": "shard_leggings",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      "hearthholm:rift_shard",
+      "hearthholm:rift_shard",
+      null,
+      "hearthholm:rift_shard",
+      "hearthholm:rift_shard",
+      null,
+      "hearthholm:rift_shard"
+    ]
+  },
+  {
+    "id": "shard_pickaxe",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      "hearthholm:rift_shard",
+      null,
+      "hearthholm:steel_rod",
+      null,
+      null,
+      "hearthholm:steel_rod",
+      null
+    ]
+  },
+  {
+    "id": "shard_shovel",
+    "count": 1,
+    "kind": "shaped",
+    "w": 1,
+    "h": 3,
+    "grid": [
+      "minecraft:diamond",
+      "hearthholm:rift_shard",
+      "hearthholm:steel_rod"
+    ]
+  },
+  {
+    "id": "shard_sword",
+    "count": 1,
+    "kind": "shaped",
+    "w": 1,
+    "h": 3,
+    "grid": [
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      "hearthholm:steel_rod"
+    ]
+  },
+  {
     "id": "sign_carpenter",
     "count": 1,
     "kind": "shapeless",
@@ -1289,6 +1427,18 @@
     "h": 1,
     "grid": [
       "minecraft:tropical_fish"
+    ]
+  },
+  {
+    "id": "steel_rod",
+    "count": 2,
+    "kind": "shaped",
+    "w": 1,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_ingot",
+      "#minecraft:coals",
+      "minecraft:iron_ingot"
     ]
   },
   {

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "hearthholm:obsidian_pickaxe"
+    "hearthholm:obsidian_pickaxe",
+    "hearthholm:shard_pickaxe"
   ]
 }

@@ -184,7 +184,7 @@ public final class ToolKit {
         if (now >= cooldowns[need.ordinal()]) {
             cooldowns[need.ordinal()] = now + Balance.BUILDER_TOOL_RETRY_TICKS;
             List<BlockPos> chests = job.dropOffs();
-            BlockPos chest = job.findWith(chests, need.asPredicate());
+            BlockPos chest = findBestChest(s, chests, need.asPredicate());
             if (chest != null) {
                 s.setStatus("fetching_tool");
                 return new ContainerTrip(chest, (who, c) -> {
@@ -197,6 +197,30 @@ public final class ToolKit {
         // Not available in inventory or storage: switch to bare hand to avoid damaging a mismatched tool
         stowToolToHand(s);
         return null;
+    }
+
+    /** Finds the chest containing the highest-scoring matching item (nearest chest on a tie). */
+    public static @Nullable BlockPos findBestChest(SettlerEntity s, List<BlockPos> chests, Predicate<ItemStack> want) {
+        if (!(s.level() instanceof net.minecraft.server.level.ServerLevel sl)) return null;
+        BlockPos best = null;
+        long bestScore = -1;
+        double bestDist = Double.MAX_VALUE;
+        for (BlockPos p : chests) {
+            if (!(sl.getBlockEntity(p) instanceof Container c)) continue;
+            long sc = -1;
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                ItemStack st = c.getItem(i);
+                if (want.test(st)) sc = Math.max(sc, score(st));
+            }
+            if (sc < 0) continue;
+            double d = p.distSqr(s.blockPosition());
+            if (sc > bestScore || (sc == bestScore && d < bestDist)) {
+                bestScore = sc;
+                bestDist = d;
+                best = p;
+            }
+        }
+        return best;
     }
 
     /** Takes the best matching tool out of {@code c} into the settler's pockets; false when the container has none (or the pockets are full). */

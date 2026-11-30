@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "C": "#minecraft:coals"
+  },
+  "pattern": [
+    "I",
+    "C",
+    "I"
+  ],
+  "result": {
+    "count": 2,
+    "id": "hearthholm:steel_rod"
+  }
+}

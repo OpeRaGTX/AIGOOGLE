@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "hearthholm:rift_shard",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "S S",
+    "SDS",
+    "SDS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:shard_chestplate"
+  }
+}

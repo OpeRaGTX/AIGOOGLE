@@ -145,6 +145,10 @@ def gen_item(name, tex=None):
     w(f"assets/{NS}/models/item/{name}.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:item/{tex or name}"}})
     w(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}})
 
+def gen_handheld(name, tex=None):
+    w(f"assets/{NS}/models/item/{name}.json", {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{NS}:item/{tex or name}"}})
+    w(f"assets/{NS}/items/{name}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:item/{name}"}})
+
 # palisade: lashed vertical logs with four sharpened tips on top
 tips = [box_el([x, 16, z], [x + 3, 19, z + 3], "#side") for x in (2, 11) for z in (2, 11)]
 tips += [box_el([x + 1, 19, z + 1], [x + 2, 21, z + 2], "#side") for x in (2, 11) for z in (2, 11)]
@@ -862,6 +866,25 @@ w(f"assets/{NS}/models/block/herd_marker.json", {"parent": "block/block", "displ
          "rotation": {"origin": [12.7, 0, 8], "axis": "z", "angle": -8},
          "faces": {d: face("#crook", [0, 0, 1, 2]) for d in ("north", "south", "east", "west", "down")}}
     ]})
+
+# ---- wave G1: shard gear
+gen_item("steel_rod")
+for _g1t in ("shard_pickaxe", "shard_axe", "shard_shovel", "shard_hoe", "shard_sword"):
+    gen_handheld(_g1t)
+for _g1a in ("shard_helmet", "shard_chestplate", "shard_leggings", "shard_boots"):
+    gen_item(_g1a)
+shaped("steel_rod", ["I", "C", "I"], {"I": "minecraft:iron_ingot", "C": "#minecraft:coals"}, 2)
+_G1K = {"S": f"{NS}:rift_shard", "D": "minecraft:diamond", "R": f"{NS}:steel_rod"}
+shaped("shard_pickaxe", ["SDS", " R ", " R "], _G1K)
+shaped("shard_axe", ["SD", "SR", " R"], _G1K)
+shaped("shard_shovel", ["D", "S", "R"], _G1K)
+shaped("shard_hoe", ["SD", " R", " R"], _G1K)
+shaped("shard_sword", ["S", "D", "R"], _G1K)
+_G1AK = {"S": f"{NS}:rift_shard", "D": "minecraft:diamond"}
+shaped("shard_helmet", ["SDS", "S S"], _G1AK)
+shaped("shard_chestplate", ["S S", "SDS", "SDS"], _G1AK)
+shaped("shard_leggings", ["SDS", "S S", "S S"], _G1AK)
+shaped("shard_boots", ["S S", "D D"], _G1AK)
 
 # ---- wave K1: picture list of all crafting recipes for the Founder's Chronicle (client asset; the server data stays the source)
 def _norm_ing(v):

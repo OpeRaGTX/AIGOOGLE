@@ -2,6 +2,11 @@ package io.github.operagtx.hearthholm.registry;
 
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.item.FoundersWhistleItem;
+import io.github.operagtx.hearthholm.item.shard.ShardGear;
+import io.github.operagtx.hearthholm.item.shard.ShardGearItem;
+import io.github.operagtx.hearthholm.item.shard.ShardHoeItem;
+import io.github.operagtx.hearthholm.item.shard.ShardShovelItem;
+import io.github.operagtx.hearthholm.item.shard.ShardSwordItem;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -10,6 +15,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.equipment.ArmorType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +55,17 @@ public final class ModItems {
     public static Item CLOTH;
     public static Item WARM_COAT;
     public static Item WOOL_HAT;
+    /** Wave G1: shard gear (steel rod, five tools/sword, four armor pieces). */
+    public static Item STEEL_ROD;
+    public static Item SHARD_PICKAXE;
+    public static Item SHARD_AXE;
+    public static Item SHARD_SHOVEL;
+    public static Item SHARD_HOE;
+    public static Item SHARD_SWORD;
+    public static Item SHARD_HELMET;
+    public static Item SHARD_CHESTPLATE;
+    public static Item SHARD_LEGGINGS;
+    public static Item SHARD_BOOTS;
     public static final net.minecraft.world.item.ToolMaterial OBSIDIAN_TOOL_MATERIAL = new net.minecraft.world.item.ToolMaterial(
             net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
             3122,
@@ -138,6 +155,25 @@ public final class ModItems {
         CLOTH = reg("cloth", Item::new, new Item.Properties().stacksTo(64));
         WARM_COAT = reg("warm_coat", Item::new, new Item.Properties().stacksTo(16));
         WOOL_HAT = reg("wool_hat", Item::new, new Item.Properties().stacksTo(16));
+        STEEL_ROD = reg("steel_rod", Item::new, new Item.Properties().stacksTo(64));
+        SHARD_PICKAXE = reg("shard_pickaxe", p -> new ShardGearItem(p, "item.hearthholm.shard_pickaxe.desc"),
+                new Item.Properties().pickaxe(ShardGear.SHARD_TOOL_MATERIAL, 1.0f, -2.8f).rarity(Rarity.RARE));
+        SHARD_AXE = reg("shard_axe", p -> new ShardGearItem(p, "item.hearthholm.shard_axe.desc"),
+                new Item.Properties().axe(ShardGear.SHARD_TOOL_MATERIAL, 5.0f, -3.0f).rarity(Rarity.RARE));
+        SHARD_SHOVEL = reg("shard_shovel", ShardShovelItem::new,
+                new Item.Properties().shovel(ShardGear.SHARD_TOOL_MATERIAL, 1.5f, -3.0f).rarity(Rarity.RARE));
+        SHARD_HOE = reg("shard_hoe", ShardHoeItem::new,
+                new Item.Properties().hoe(ShardGear.SHARD_TOOL_MATERIAL, -3.0f, 0.0f).rarity(Rarity.RARE));
+        SHARD_SWORD = reg("shard_sword", ShardSwordItem::new,
+                new Item.Properties().sword(ShardGear.SHARD_TOOL_MATERIAL, 3.0f, -2.4f).rarity(Rarity.RARE));
+        SHARD_HELMET = reg("shard_helmet", p -> new ShardGearItem(p, "item.hearthholm.shard_helmet.desc"),
+                new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.HELMET).rarity(Rarity.RARE));
+        SHARD_CHESTPLATE = reg("shard_chestplate", p -> new ShardGearItem(p, "item.hearthholm.shard_chestplate.desc"),
+                new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.CHESTPLATE).rarity(Rarity.RARE));
+        SHARD_LEGGINGS = reg("shard_leggings", p -> new ShardGearItem(p, "item.hearthholm.shard_leggings.desc"),
+                new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.LEGGINGS).rarity(Rarity.RARE));
+        SHARD_BOOTS = reg("shard_boots", p -> new ShardGearItem(p, "item.hearthholm.shard_boots.desc"),
+                new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.BOOTS).rarity(Rarity.RARE));
         egg("ash_raider", ModEntities.ASH_RAIDER);
         egg("ash_arsonist", ModEntities.ASH_ARSONIST);
         egg("ash_archer", ModEntities.ASH_ARCHER);

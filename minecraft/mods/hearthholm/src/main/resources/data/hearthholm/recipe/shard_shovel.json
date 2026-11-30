@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "hearthholm:rift_shard",
+    "D": "minecraft:diamond",
+    "R": "hearthholm:steel_rod"
+  },
+  "pattern": [
+    "D",
+    "S",
+    "R"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:shard_shovel"
+  }
+}

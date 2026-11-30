@@ -25,6 +25,16 @@ public final class ModTab {
                     output.accept(ModItems.FOREMAN_HARDHAT);
                     output.accept(ModItems.CONSTRUCTION_HAMMER);
                     output.accept(ModItems.OBSIDIAN_PICKAXE);
+                    output.accept(ModItems.STEEL_ROD);
+                    output.accept(ModItems.SHARD_PICKAXE);
+                    output.accept(ModItems.SHARD_AXE);
+                    output.accept(ModItems.SHARD_SHOVEL);
+                    output.accept(ModItems.SHARD_HOE);
+                    output.accept(ModItems.SHARD_SWORD);
+                    output.accept(ModItems.SHARD_HELMET);
+                    output.accept(ModItems.SHARD_CHESTPLATE);
+                    output.accept(ModItems.SHARD_LEGGINGS);
+                    output.accept(ModItems.SHARD_BOOTS);
                     output.accept(ModItems.STORAGE_TAG);
                     output.accept(ModItems.WAR_HORN);
                     output.accept(ModItems.HEALING_SALVE);
