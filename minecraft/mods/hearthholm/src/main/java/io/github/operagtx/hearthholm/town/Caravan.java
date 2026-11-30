@@ -265,6 +265,7 @@ public final class Caravan {
             SettlementService.notify(level, s, Component.translatable("message.hearthholm.caravan_arrived_type",
                     arch.label()).withStyle(ChatFormatting.GOLD));
         }
+        io.github.operagtx.hearthholm.world.fort.FortManager.maybeCaravanRumour(level, s);
         SettlementService.manager(level).setDirty();
         return trader;
     }
@@ -472,7 +473,7 @@ public final class Caravan {
             }
             case "animal" -> { /* already spawned above */ }
             case "egg", "book" -> giveOrStore(player, level, s, storage, o.stack(), true);
-            default -> giveOrStore(player, level, s, storage, o.stack(), false);
+            default -> giveOrStore(player, level, s, storage, o.stack(), o.stack().is(ModItems.FORT_MAP));
         }
         s.count("caravan_bought", o.price());
         level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.8f, 1.2f);

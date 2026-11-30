@@ -265,6 +265,16 @@ public class SettlerEntity extends PathfinderMob {
     public boolean isLeaving() { return leaving; }
     public boolean hasArrived() { return arrived; }
     public void markArrived() { arrived = true; }
+
+    /** Wave G2: attaches a freed fort prisoner to a settlement so it walks there via ArriveActivity. */
+    public void assignSettlement(@Nullable UUID settlementId) {
+        this.settlementId = settlementId;
+        this.arrived = false;
+        this.food = MAX_FOOD;
+        this.mood = 0f;
+        this.unhappyTicks = 0;
+        syncRecord();
+    }
     public boolean sleptLastNight() { return sleptLastNight; }
     public boolean hadTastyMeal() { return hasThought("tasty_meal"); }
     public void setSleptLastNight(boolean v) { sleptLastNight = v; }
@@ -1164,6 +1174,10 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     private void tickNeeds() {
+        if (settlementId == null) {
+            if (bubbleTicks > 0 && --bubbleTicks == 0) entityData.set(DATA_BUBBLE, Component.empty());
+            return;
+        }
         food = Math.max(isChild() ? 4f : 0f, food - hungerPerTick());
         if (tickCount % 600 == 0) updateMood(true);
         else if (moodDirty && tickCount % 20 == 0) updateMood(false);

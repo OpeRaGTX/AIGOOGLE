@@ -32,6 +32,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.item.shard.ShardToolAbilities.reset();
             io.github.operagtx.hearthholm.item.shard.ShardArmorAbilities.reset();
             io.github.operagtx.hearthholm.item.shard.ShardSettlerAbilities.reset();
+            io.github.operagtx.hearthholm.world.fort.FortManager.reset();
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -98,7 +99,11 @@ public final class SettlementEvents {
             if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND || player.isSpectator() || !(level instanceof ServerLevel sl)
                     || !(sl.getBlockState(pos).getBlock() instanceof io.github.operagtx.hearthholm.block.RiftCoreBlock)) return net.minecraft.world.InteractionResult.PASS;
             if (player.isCreative() && !player.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)) return net.minecraft.world.InteractionResult.PASS;   // creative insta-break keeps closing it through playerWillDestroy
-            return io.github.operagtx.hearthholm.threat.Threats.hitRiftCore(sl, player, pos) ? net.minecraft.world.InteractionResult.SUCCESS : net.minecraft.world.InteractionResult.PASS;
+            if (io.github.operagtx.hearthholm.threat.Threats.hitRiftCore(sl, player, pos)
+                    || io.github.operagtx.hearthholm.world.fort.FortGarrison.hitFortRift(sl, player, pos)) {
+                return net.minecraft.world.InteractionResult.SUCCESS;
+            }
+            return net.minecraft.world.InteractionResult.PASS;
         });
         // Clear chest role when chest block is broken
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
@@ -152,6 +157,7 @@ public final class SettlementEvents {
         io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.sweep(server);   // wave N3
         io.github.operagtx.hearthholm.world.Seasons.tickServer(server);   // wave N7
         io.github.operagtx.hearthholm.threat.Threats.serverTick(server);
+        io.github.operagtx.hearthholm.world.fort.FortManager.tick(server);
         SettlementManager m = SettlementManager.get(server);
         for (Settlement s : m.all()) {
             ServerLevel level = server.getLevel(s.dimension);

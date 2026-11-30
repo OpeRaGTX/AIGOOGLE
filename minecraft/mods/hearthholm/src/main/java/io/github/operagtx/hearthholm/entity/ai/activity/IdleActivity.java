@@ -21,6 +21,10 @@ public final class IdleActivity implements Activity {
 
     @Override
     public boolean tick() {
+        if (io.github.operagtx.hearthholm.world.fort.FortPrisoners.isPrisoner(s)) {
+            io.github.operagtx.hearthholm.world.fort.FortPrisoners.tickPrisonerIdle(s);
+            return true;
+        }
         if (s.profession() == Professions.UNEMPLOYED) s.setStatus("unemployed");
         else if (!s.isWorkTime()) s.setStatus("evening");
         else s.setStatus("resting");

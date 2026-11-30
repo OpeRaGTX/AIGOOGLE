@@ -28,6 +28,7 @@ public final class CombatTargeting {
     /** Used by nearest-target goals when scanning {@link SettlerEntity} candidates. */
     public static boolean canTargetSettler(Mob attacker, @Nullable LivingEntity candidate) {
         if (!(candidate instanceof SettlerEntity s)) return false;
+        if (io.github.operagtx.hearthholm.world.fort.FortPrisoners.isPrisoner(s)) return false;
         if (s.isArcherStealthed()) return false;
         if (Professions.isShooter(s.professionId()) && findPriorityDefender(attacker, s) != null) return false;
         return true;

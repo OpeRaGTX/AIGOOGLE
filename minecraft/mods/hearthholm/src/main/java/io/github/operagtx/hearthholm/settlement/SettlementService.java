@@ -668,7 +668,10 @@ public final class SettlementService {
 
     public static void interactSettler(ServerPlayer player, SettlerEntity e, InteractionHand hand) {
         Settlement s = e.settlement();
-        if (s == null) return;
+        if (s == null) {
+            io.github.operagtx.hearthholm.world.fort.FortPrisoners.onInteract(player, e);
+            return;
+        }
         if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
         if (player.isShiftKeyDown()) {   // wave J1: Shift+RMB = the inventory of the settler (items are put in there by hand or Shift-click)
             openInventory(player, e);

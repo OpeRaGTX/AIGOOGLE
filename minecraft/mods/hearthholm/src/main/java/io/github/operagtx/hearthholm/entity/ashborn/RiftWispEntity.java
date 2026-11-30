@@ -48,7 +48,8 @@ public class RiftWispEntity extends Monster {
     protected void registerGoals() {
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, SettlerEntity.class, false));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, SettlerEntity.class, 10, true, false,
+                (e, lvl) -> e instanceof SettlerEntity s && !io.github.operagtx.hearthholm.world.fort.FortPrisoners.isPrisoner(s)));
     }
 
     public void setHome(BlockPos pos) {

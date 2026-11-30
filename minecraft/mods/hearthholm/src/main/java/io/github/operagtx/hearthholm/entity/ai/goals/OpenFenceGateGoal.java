@@ -63,6 +63,7 @@ public class OpenFenceGateGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!mob.isAlive()) return false;
+        if (io.github.operagtx.hearthholm.world.fort.FortPrisoners.isPrisoner(mob)) return false;
         if (!tracked.isEmpty()) return true;
         if (mob.isSleeping()) return false;
         return findClosedBarrier() != null || findPassingOpenBarrier() != null;

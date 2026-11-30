@@ -100,7 +100,8 @@ public final class Threats {
             for (int i = 0; i < c.getContainerSize(); i++) if (!c.getItem(i).isEmpty()) stacks++;
         int v = io.github.operagtx.hearthholm.core.Balance.RAID_BASE + s.renown / io.github.operagtx.hearthholm.core.Balance.RAID_RENOWN_DIV + stacks / io.github.operagtx.hearthholm.core.Balance.RAID_STACKS_DIV + s.residents.size() / io.github.operagtx.hearthholm.core.Balance.RAID_POP_DIV;
         int cap = io.github.operagtx.hearthholm.core.Balance.RAID_CAP_BY_TIER[Math.max(0, Math.min(io.github.operagtx.hearthholm.core.Balance.RAID_CAP_BY_TIER.length - 1, tierIndex(s)))];
-        return Math.max(io.github.operagtx.hearthholm.core.Balance.RAID_BASE, Math.min(cap, v));
+        int raw = Math.max(io.github.operagtx.hearthholm.core.Balance.RAID_BASE, Math.min(cap, v));
+        return io.github.operagtx.hearthholm.world.fort.FortManager.adjustRaidStrength(level, s, raw);
     }
 
     /** A standing spot on solid ground near {@code around}, or null. */
@@ -237,7 +238,8 @@ public final class Threats {
         long now = level.getGameTime();
         r.phase = RaidState.WARNING;
         r.phaseEnd = now + ticks;
-        r.dir = level.getRandom().nextInt(8);
+        r.dir = io.github.operagtx.hearthholm.world.fort.FortManager.raidDirectionOverride(level, s)
+                .orElse(level.getRandom().nextInt(8));
         r.strength = strength;
         r.chieftain = tierIndex(s) >= 3;
         r.raiders.clear();

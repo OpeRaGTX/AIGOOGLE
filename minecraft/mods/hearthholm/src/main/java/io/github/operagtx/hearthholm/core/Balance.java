@@ -332,4 +332,34 @@ public final class Balance {
     public static int SHARD_FULL_SET_WAVE_RADIUS = 4;
     public static int SHARD_FULL_SET_WAVE_DAMAGE = 4;
     public static int SHARD_FULL_SET_WAVE_COOLDOWN_TICKS = 1200;
+
+    // ---- wave G2: ash forts in the world
+    public static int FORT_REGION_CHUNKS = 40;
+    public static int FORT_CHANCE_CAMP = 55;
+    public static int FORT_CHANCE_FORT = 35;
+    public static int FORT_CHANCE_WARCAMP = 10;
+    public static int FORT_WARCAMP_MIN_SPAWN_DIST = 1500;
+    public static int FORT_MIN_SETTLEMENT_DIST = 192;
+    public static int FORT_MIN_SPAWN_DIST = 128;
+    public static int FORT_MAX_HEIGHT_SPREAD = 6;
+    public static int FORT_BUILD_INTERVAL_TICKS = 100;
+    public static int FORT_SPAWN_RANGE = 48;
+    public static int FORT_CAPTAIN_HP = 60;
+    public static int FORT_CLEAR_MAX_LEFT = 2;
+    public static int FORT_RESPAWN_DAYS = 3;
+    public static int FORT_CLEAR_RENOWN = 25;
+    public static int FORT_RAID_LINK_RADIUS = 400;
+    public static int FORT_RAID_BONUS_RAIDER = 1;
+    public static int FORT_OUTPOST_EFFECT_RADIUS = 600;
+    public static int FORT_OUTPOST_RAID_REDUCE_PERCENT = 25;
+    public static int FORT_OUTPOST_TRIBUTE_DAYS = 7;
+    public static int FORT_OUTPOST_SHARDS_MIN = 2;
+    public static int FORT_OUTPOST_SHARDS_MAX = 4;
+    public static int FORT_RETAKE_PERIOD_DAYS = 10;
+    public static int FORT_RETAKE_CHANCE_PERCENT = 30;
+    public static int FORT_CARAVAN_RUMOUR_CHANCE_PERCENT = 50;
+    public static int FORT_MAP_PRICE = 14;
+    public static int FORT_MAP_TRAIL_TICKS = 100;
+    public static int FORT_CAPTAIN_SCROLL_PERCENT = 15;
+    public static int FORT_WARCAMP_SCROLL_PERCENT = 35;
 }

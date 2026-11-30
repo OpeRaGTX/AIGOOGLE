@@ -495,10 +495,15 @@ public final class TownHallScreen extends HhScreen {
         Component famSummary = Component.translatable("gui.hearthholm.families_summary",
                 view.stats().getOrDefault("f.families", 0), view.stats().getOrDefault("f.children", 0));
         fitText(g, famSummary, x, y, 160, TITLE, mx, my);
+        int outposts = view.stats().getOrDefault("d.outposts", 0);
+        if (outposts > 0) {
+            line(g, "outposts", outposts, x, y += 9, GOOD);
+        }
         y += 11;
         text(g, Component.translatable("gui.hearthholm.chronicle"), x, y, TITLE);
+        int statStep = outposts > 0 ? 8 : 9;
         for (String k : new String[]{"mined", "logs", "crops", "fish", "placed", "crafted"}) {
-            line(g, "stat." + k, view.stats().getOrDefault(k, 0), x, y += 9, TEXT);
+            line(g, "stat." + k, view.stats().getOrDefault(k, 0), x, y += statStep, TEXT);
         }
         int hx = left + 178, hy = top + 54, hw = panelW - 188;
         inset(g, hx - 4, hy - 4, hw + 8, 76);
@@ -561,6 +566,7 @@ public final class TownHallScreen extends HhScreen {
                 last == 1 ? GOOD : last == 2 ? BAD : DIM);
         line(g, "raid_record", stat("raid_won") + " / " + stat("raid_lost"), x, y += 11, TEXT);
         line(g, "defenders", stat("defenders"), x, y += 11, stat("defenders") > 0 ? GOOD : WARN);
+        if (stat("outposts") > 0) line(g, "outposts", stat("outposts"), x, y += 11, GOOD);
         y += 15;
         text(g, Component.translatable("gui.hearthholm.rift"), x, y, TITLE);
         Component rift = stat("rift_open") == 1 ? Component.translatable("gui.hearthholm.rift_open", stat("rift_hp"))

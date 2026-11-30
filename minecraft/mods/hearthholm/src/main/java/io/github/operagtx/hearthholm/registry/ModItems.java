@@ -1,6 +1,7 @@
 package io.github.operagtx.hearthholm.registry;
 
 import io.github.operagtx.hearthholm.Hearthholm;
+import io.github.operagtx.hearthholm.item.FortMapItem;
 import io.github.operagtx.hearthholm.item.FoundersWhistleItem;
 import io.github.operagtx.hearthholm.item.shard.ShardGear;
 import io.github.operagtx.hearthholm.item.shard.ShardGearItem;
@@ -47,6 +48,8 @@ public final class ModItems {
     public static Item ASH_SIGIL;
     /** Wave N6: delivered by the herbalist at the end of chapter II; shows the way to the nearest open rift. */
     public static Item ASH_SHARD_COMPASS;
+    /** Wave G2: points toward the nearest uncleared Ashborn fort. */
+    public static Item FORT_MAP;
     /** Wave N6: brought by the expedition of chapter III; shows the direction and distance to the Ash Chieftain's lair. */
     public static Item LAIR_MAP;
     /** Wave N6: the keepsake for killing the Ash Chieftain (finale). */
@@ -174,6 +177,7 @@ public final class ModItems {
                 new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.LEGGINGS).rarity(Rarity.RARE));
         SHARD_BOOTS = reg("shard_boots", p -> new ShardGearItem(p, "item.hearthholm.shard_boots.desc"),
                 new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.BOOTS).rarity(Rarity.RARE));
+        FORT_MAP = reg("fort_map", FortMapItem::new, new Item.Properties().stacksTo(1));
         egg("ash_raider", ModEntities.ASH_RAIDER);
         egg("ash_arsonist", ModEntities.ASH_ARSONIST);
         egg("ash_archer", ModEntities.ASH_ARCHER);

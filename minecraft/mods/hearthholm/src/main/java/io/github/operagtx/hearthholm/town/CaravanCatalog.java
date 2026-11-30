@@ -354,7 +354,8 @@ public final class CaravanCatalog {
             new PoolItem(Items.MUSIC_DISC_13, 1, 22, 1, 1),
             new PoolItem(Items.MUSIC_DISC_CAT, 1, 22, 1, 1),
             new PoolItem(Items.MUSIC_DISC_BLOCKS, 1, 24, 1, 1),
-            new PoolItem(Items.MUSIC_DISC_CHIRP, 1, 24, 1, 1)
+            new PoolItem(Items.MUSIC_DISC_CHIRP, 1, 24, 1, 1),
+            new PoolItem("item", () -> new ItemStack(ModItems.FORT_MAP), Balance.FORT_MAP_PRICE, 1, 1, "fort_map")
     );
 
     public static List<PoolItem> foodAndModPool() {
@@ -449,6 +450,7 @@ public final class CaravanCatalog {
         list.addAll(HORSE_TACK);
         list.addAll(DECOR_AND_DYES);
         addPool(list, ModItems.WARM_COAT, 1, Balance.CARAVAN_COAT_PRICE, 1, 2);
+        addPool(list, ModItems.FORT_MAP, 1, Balance.FORT_MAP_PRICE, 1, 1);
         return list;
     }
 

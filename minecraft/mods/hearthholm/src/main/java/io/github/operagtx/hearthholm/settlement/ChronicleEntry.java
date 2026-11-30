@@ -40,6 +40,8 @@ public record ChronicleEntry(
     public static final String KIND_EXPEDITION = "expedition";
     /** Wave N6: chapters of the main story. */
     public static final String KIND_STORY = "story";
+    /** Wave G2: Ashborn forts cleared or captured as outposts. */
+    public static final String KIND_FORT = "fort";
 
     public static final Codec<ChronicleEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.optionalFieldOf("day", 1L).forGetter(ChronicleEntry::day),

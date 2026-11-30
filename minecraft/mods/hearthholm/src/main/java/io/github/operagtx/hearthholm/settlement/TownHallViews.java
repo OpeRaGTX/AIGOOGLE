@@ -99,6 +99,7 @@ public final class TownHallViews {
         out.put("d.bells", s.bells.size());
         out.put("d.gates", s.gates.size());
         out.put("d.trophy", s.trophyInHall ? 1 : 0);
+        out.put("d.outposts", io.github.operagtx.hearthholm.world.fort.FortManager.outpostCount(level, s.id));
         int guards = 0;
         for (ResidentRecord rr : s.residents) if (Professions.get(rr.profession).isCombat()) guards++;
         out.put("d.defenders", guards);

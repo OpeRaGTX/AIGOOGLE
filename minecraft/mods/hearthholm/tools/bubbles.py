@@ -258,6 +258,28 @@ B["elder_story"] = [
     ("A good town is built on friendship.", "Добрый город держится на дружбе."),
 ]
 
+# Wave G2: prisoners in Ashborn forts
+B["fort_prisoner_help"] = [
+    ("Over here! Break us out!", "Сюда! Освободи нас!"),
+    ("The gate is shut tight...", "Ворота заперты на засов..."),
+    ("Get us out of this cage!", "Вытащи нас из этой клетки!"),
+]
+B["fort_prisoner_locked"] = [
+    ("Open the cage gate first!", "Сначала открой ворота клетки!"),
+    ("We can't get past the locked gate.", "Нам не выйти через закрытую калитку."),
+    ("Lift the latch on the cage gate!", "Открой засов на воротах клетки!"),
+]
+B["fort_prisoner_freed"] = [
+    ("Free at last! Lead the way!", "Наконец-то на свободе! Пора в путь!"),
+    ("Thank you! We won't forget this!", "Спасибо! Мы этого не забудем!"),
+    ("Onward to safety!", "Скорее к очагу и мирной крыше!"),
+]
+B["fort_prisoner_wait"] = [
+    ("No beds in your town yet — we'll wait.", "Пока в городе нет мест — подождём здесь."),
+    ("Build another bed and come back for us!", "Поставь кровать в поселении и возвращайся за нами!"),
+    ("We'll stay safe here until there's room.", "Переждём здесь, пока не появится место."),
+]
+
 # work lines per profession path
 W = {
  "miner": [("Another vein of iron!", "Ещё одна жила железа!"), ("Watch your head down here.", "Береги голову внизу."), ("Stone, stone and more stone.", "Камень, камень и ещё раз камень."), ("My pickaxe sings today.", "Кирка сегодня поёт.")],
