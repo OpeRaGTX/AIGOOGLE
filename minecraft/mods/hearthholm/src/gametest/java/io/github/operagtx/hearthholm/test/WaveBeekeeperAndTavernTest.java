@@ -192,8 +192,9 @@ final class WaveBeekeeperAndTavernTest {
             Blueprint bp = BlueprintLibrary.get(Hearthholm.id("bee_farm"));
             check(bp != null, "bee_farm blueprint must load and parse cleanly");
             var ids = BlueprintLibrary.ids();
-            check(!ids.isEmpty() && ids.getLast().equals(Hearthholm.id("bee_farm")),
-                    "bee_farm must be appended to the end of blueprints/index.json");
+            // wave S1: bee_farm was the LAST plan when this test was written; wave N5 then appended 13 more, so the append-only rule now reads: bee_farm keeps index 16
+            check(ids.size() > 16 && ids.get(16).equals(Hearthholm.id("bee_farm")),
+                    "bee_farm must keep its index 16 in blueprints/index.json (append-only)");
 
             // Settlement codec round-trip for tavernOrders + backwards compatibility
             Settlement st = town(s);
@@ -436,8 +437,15 @@ final class WaveBeekeeperAndTavernTest {
             ServerLevel l = s.overworld();
             Settlement st = town(s);
 
-            // Trigger an explicit ecology pollination pulse too (plus periodic ticks already ran)
-            ApiaryEcology.tick(l, st);
+            // Trigger an explicit ecology pollination pulse too (plus periodic ticks already ran).
+            // Wave S1: the production radius is 10 blocks (was 14) and one step per pulse; this wheat strip stands up to ~18 blocks from the stamped hive, so the radius is widened for the test only.
+            int radiusSaved = io.github.operagtx.hearthholm.core.Balance.APIARY_POLLINATION_RADIUS;
+            io.github.operagtx.hearthholm.core.Balance.APIARY_POLLINATION_RADIUS = 20;
+            try {
+                ApiaryEcology.tick(l, st);
+            } finally {
+                io.github.operagtx.hearthholm.core.Balance.APIARY_POLLINATION_RADIUS = radiusSaved;
+            }
 
             // 1) Beehive must be harvested (HONEY_LEVEL == 0)
             int honeyLvl = l.getBlockState(HIVE_POS).getValue(BeehiveBlock.HONEY_LEVEL);
