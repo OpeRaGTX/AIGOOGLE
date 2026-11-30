@@ -330,3 +330,5 @@ Extend the client test (keep ≤ ~14 min), review only your new screenshots, upd
 package, commit, push. Never ask questions. Report ≤ 20 lines." On HTTP 429/crash: agent commits WIP; resume it
 via SendMessage (or start a new agent pointing at `git log`).
 - C1.5 (Claude): перерисована графика C1 — иконки одежды, 3D-модели станка и стола портного, одежда вшита в скин жителя (вместо кожаной брони); HH_FAST_C1 fails=0.
+- G0 (Claude): шахтёр копает до мировой Y (`bottom_y`, `MinePlanner.depth`), старые шахты конвертируются из `depth`; HH_FAST_N3 fails=0.
+- План G: G1 осколочное снаряжение (код — Gemini, графика готова: `tools/gen_g1_tex.py`), G2 пепельные форты, G3 соседние поселения (код — Gemini после `G2_assets.md`/`G3_assets.md` от Claude), G4 великие постройки — целиком Claude. Спеки: `docs/design/G1_spec.md`, `G2_spec.md`, `G3_spec.md`; задание Gemini: `docs/gemini/GUIDE_G1.md` + `PROMPT_G1.md`.

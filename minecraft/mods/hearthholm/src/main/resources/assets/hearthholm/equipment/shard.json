@@ -1,0 +1,6 @@
+{
+  "layers": {
+    "humanoid": [{"texture": "hearthholm:shard"}],
+    "humanoid_leggings": [{"texture": "hearthholm:shard"}]
+  }
+}
