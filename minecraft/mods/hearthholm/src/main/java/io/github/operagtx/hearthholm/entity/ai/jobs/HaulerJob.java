@@ -291,7 +291,7 @@ public final class HaulerJob extends BaseJob {
             if (tools.contains(it) || blueprint.contains(it)) continue;
             int keep = 0;
             if (it == Items.TORCH || it == Items.LADDER) keep = Integer.MAX_VALUE;
-            else if (siteType.equals(WorkSiteTypes.FARM_ID) && SeedPolicy.isCapped(it)) keep = FarmerJob.reserve(site);   // wave S1: the farmer's planting reserve stays in his chest
+            else if (siteType.equals(WorkSiteTypes.FARM_ID) && SeedPolicy.isCapped(it)) keep = FarmerJob.reserveFor(site, it);   // wave S1: the farmer's planting reserve stays in his chest
             else if (siteType.equals(WorkSiteTypes.HERD_ID) && HerderJob.isAnyFeed(it.getDefaultInstance())) keep = 32;
             else if (siteType.equals(WorkSiteTypes.FOREST_ID) && it.getDefaultInstance().is(ItemTags.SAPLINGS)) keep = 16;
             int n = e.getValue() - keep;

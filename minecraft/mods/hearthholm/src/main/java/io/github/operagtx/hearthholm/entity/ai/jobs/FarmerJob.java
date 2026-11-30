@@ -56,9 +56,9 @@ public final class FarmerJob extends SiteJob {
     private static final int COMPOST_BONE_MEAL_CAP = 16;
     /** Wave S1: with a composter in the field the farmer still picks up this many seeds above his limit (they are composted next). */
     private static final int COMPOST_PICKUP_BUFFER = 48;
-    /** Wave S1: every item the warehouse cap applies to (seeds + carrots + potatoes). */
+    /** Wave S1: every item the warehouse cap applies to (seeds + carrots + potatoes + wheat). */
     private static final List<Item> CAPPED = List.of(Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.PUMPKIN_SEEDS, Items.MELON_SEEDS,
-            Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD, Items.CARROT, Items.POTATO);
+            Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD, Items.CARROT, Items.POTATO, Items.WHEAT);
     private static final int CACHE_TTL = 40;
 
     private enum Action { HARVEST, PLANT, TILL }
@@ -89,13 +89,18 @@ public final class FarmerJob extends SiteJob {
         if (!SeedPolicy.isCapped(item) || !(settler.level() instanceof ServerLevel level)) return 0;
         // wave S1: the reserve stays in the pockets; of the rest only what still fits under the warehouse cap is handed in (the remainder is shed next morning)
         int pockets = settler.count(x -> x.is(item));
-        int target = Math.max(reserve(site()), pockets - room(level, item));
+        int target = Math.max(reserveFor(site(), item), pockets - room(level, item));
         return Math.max(0, target - alreadyKept);
     }
 
     /** Wave S1: the planting reserve per seed type (pocket + farm chest): the marker's option once the owner changed it, else {@link Balance#FARMER_SEED_RESERVE}. */
     public static int reserve(@Nullable WorkSiteBlockEntity w) {
         return w != null && w.hasOption("seed_limit") ? w.option("seed_limit") : Balance.FARMER_SEED_RESERVE;
+    }
+
+    /** Wave S1: the reserve of one item: the planting reserve for seeds and roots, none for the wheat crop (it is only a product). */
+    public static int reserveFor(@Nullable WorkSiteBlockEntity w, Item item) {
+        return SeedPolicy.isWheat(item) ? 0 : reserve(w);
     }
 
     private void refreshCaches(ServerLevel level) {
@@ -129,7 +134,7 @@ public final class FarmerJob extends SiteJob {
 
     /** Wave S1: most of {@code item} the farmer may hold in pockets + farm chests: the reserve plus what the warehouse can still take. */
     private int limit(ServerLevel level, WorkSiteBlockEntity w, Item item) {
-        return reserve(w) + Math.min(room(level, item), 100_000);
+        return reserveFor(w, item) + Math.min(room(level, item), 100_000);
     }
 
     /** Wave S1: of a harvested stack the farmer picks up only what fits his limit (plus the compost buffer for seeds when a composter stands by). */
@@ -146,11 +151,10 @@ public final class FarmerJob extends SiteJob {
      * put down where he stands and despawns. {@code strict} (before a deposit trip) drops everything above the limit so the cap can never be exceeded.
      */
     private void shedSurplus(ServerLevel level, WorkSiteBlockEntity w, boolean strict) {
-        int rv = reserve(w);
         boolean composter = findComposter(level, w) != null;
         for (Item item : CAPPED) {
             int pockets = settler.count(st -> st.is(item));
-            if (pockets <= rv) continue;
+            if (pockets <= reserveFor(w, item)) continue;
             int allowed = limit(level, w, item) + (!strict && composter && SeedPolicy.isSeed(item) ? 2 * COMPOST_PICKUP_BUFFER : 0);
             int drop = Math.min(pockets, pockets + chestHeld(level, w, item) - allowed);
             while (drop > 0) {
@@ -223,11 +227,10 @@ public final class FarmerJob extends SiteJob {
             cacheUntil = 0;
             Set<ItemStack> keep = Collections.newSetFromMap(new IdentityHashMap<>());
             Map<Item, Integer> kept = new HashMap<>();
-            int rv = reserve(w);
             for (ItemStack st : s.inventory().getItems()) {
                 if (st.isEmpty()) continue;
                 if (st.is(Items.BONE_MEAL)) { keep.add(st); continue; }
-                if (!SeedPolicy.isCapped(st.getItem()) || kept.getOrDefault(st.getItem(), 0) >= rv) continue;
+                if (!SeedPolicy.isCapped(st.getItem()) || kept.getOrDefault(st.getItem(), 0) >= reserveFor(w, st.getItem())) continue;
                 kept.merge(st.getItem(), st.getCount(), Integer::sum);
                 keep.add(st);
             }

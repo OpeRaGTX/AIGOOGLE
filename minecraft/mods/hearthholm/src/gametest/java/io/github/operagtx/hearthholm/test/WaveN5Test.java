@@ -216,12 +216,15 @@ final class WaveN5Test {
         }
         log("N5 sizes (WxDxH/blocks): " + rep + " total=" + totalBlocks);
 
-        // ---- tiers: rare plans are locked at tier 2, open at tier 3 and open with the scroll
+        // ---- tiers (wave S1): the rare plans are scroll-only: no tier opens them (not even the town or the city), only the scroll / chapter II reward / story finale (civic.unlocked)
         for (String r : RARE) {
             var id = Hearthholm.id(r);
+            check(BlueprintLibrary.isScrollOnly(id), r + " must be scroll-only");
             check(!BlueprintLibrary.isUnlocked(id, 2, List.of()), r + " must be locked at tier 2");
-            check(BlueprintLibrary.isUnlocked(id, 3, List.of()), r + " must be open at tier 3");
+            check(!BlueprintLibrary.isUnlocked(id, 3, List.of()), r + " must stay locked at tier 3 (town): only a scroll opens it");
+            check(!BlueprintLibrary.isUnlocked(id, 4, List.of()), r + " must stay locked at tier 4 (city)");
             check(BlueprintLibrary.isUnlocked(id, 2, List.of(r)), r + " must be open after the scroll (civic.unlocked)");
+            check(!BlueprintLibrary.unlockedAt(3).contains(r), r + " must not be listed as an unlock of the town tier");
         }
         check(new HashSet<>(ExpeditionRewards.RARE_BLUEPRINT_IDS).equals(new HashSet<>(RARE)), "RARE_BLUEPRINT_IDS = " + ExpeditionRewards.RARE_BLUEPRINT_IDS);
         for (String n : NEW) if (!RARE.contains(n)) check(BlueprintLibrary.isUnlocked(Hearthholm.id(n), TIER.get(n), List.of()), n + " must be open at its tier");

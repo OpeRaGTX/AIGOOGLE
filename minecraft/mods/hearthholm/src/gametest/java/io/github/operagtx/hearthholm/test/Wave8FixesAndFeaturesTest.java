@@ -456,6 +456,17 @@ final class Wave8FixesAndFeaturesTest {
                     base.getX() + 1.0, base.getY() + 1.0, base.getZ() + 1.2);
         });
         cleanWorldShot(ctx, sp, "hh_w8_02_doors_closed_world");
+        // wave S1: the old check read the doors in ONE tick right after the screenshot and failed when the (slowed) settler was just passing a door.
+        // A door may be open while someone walks through it; what must hold is that everything is closed again shortly after (poll up to 400 ticks).
+        for (int i = 0; i < 80; i++) {
+            boolean allClosed = sp.getServer().computeOnServer(s -> {
+                ServerLevel sl = s.overworld();
+                return !sl.getBlockState(woodDoorRef[0]).getValue(DoorBlock.OPEN) && !sl.getBlockState(gateLeftRef[0]).getValue(DoorBlock.OPEN)
+                        && !sl.getBlockState(gateRightRef[0]).getValue(DoorBlock.OPEN);
+            });
+            if (allClosed) break;
+            ctx.waitTicks(5);
+        }
         sp.getServer().runOnServer(server -> {
             ServerLevel sl = server.overworld();
             boolean woodOpen = sl.getBlockState(woodDoorRef[0]).getValue(DoorBlock.OPEN);
@@ -465,7 +476,7 @@ final class Wave8FixesAndFeaturesTest {
             log("WAVE8 C2 post-shot state: woodOpen=" + woodOpen + " gateLeftOpen=" + gateLeftOpen
                     + " gateRightOpen=" + gateRightOpen + " vanillaOpen=" + vanillaOpen);
             check(!woodOpen && !gateLeftOpen && !gateRightOpen && !vanillaOpen,
-                    "All doors and gates on Screenshot 2 must still be closed right after capture");
+                    "All doors and gates must be closed again shortly after the capture (polled, a passing settler may hold one open for a moment)");
             stCleanup(server, walkerRef[0]);
         });
 
@@ -476,6 +487,7 @@ final class Wave8FixesAndFeaturesTest {
         final BlockPos[] cropRef = new BlockPos[1];
         final BlockPos[] ripeCropRef = new BlockPos[1];
         final SettlerEntity[] farmerRef = new SettlerEntity[1];
+        final int[] seedCapSaved = {Balance.SEED_STORAGE_CAP};
 
         sp.getServer().runOnServer(server -> {
             ServerLevel sl = server.overworld();
@@ -504,10 +516,13 @@ final class Wave8FixesAndFeaturesTest {
             ripeCropRef[0] = ripe;
 
             if (sl.getBlockEntity(FARM) instanceof WorkSiteBlockEntity be) {
-                check(be.option("seed_limit") == 32, "Farm marker default seed_limit must be 32");
+                check(be.option("seed_limit") == 64, "Farm marker default seed_limit (the planting reserve) must be 64 (wave S1)");
                 be.setOption("seed_limit", 16);
                 check(be.option("seed_limit") == 16, "Farm marker seed_limit should update independently to 16");
             }
+            // wave S1: seeds above the reserve are composted only when the warehouse cannot take them (storage cap reached): simulate a full seed store
+            seedCapSaved[0] = Balance.SEED_STORAGE_CAP;
+            Balance.SEED_STORAGE_CAP = 0;
 
             SettlerEntity farmer = spawnResident(sl, st, 7, true, 0, Professions.FARMER, FARM.north());
             farmer.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_HOE));
@@ -577,7 +592,7 @@ final class Wave8FixesAndFeaturesTest {
                     FARM.getX() + 0.8, FARM.getY() + 0.6, FARM.getZ() + 0.9);
         });
         cleanWorldShot(ctx, sp, "hh_w8_04_farmer_composter_world");
-        sp.getServer().runOnServer(server -> stCleanup(server, farmerRef[0]));
+        sp.getServer().runOnServer(server -> { Balance.SEED_STORAGE_CAP = seedCapSaved[0]; stCleanup(server, farmerRef[0]); });
 
         // =========================================================================
         // 4. OrdersScreen on Expanded Smithy Tab (Pagination + Zero Truncation)

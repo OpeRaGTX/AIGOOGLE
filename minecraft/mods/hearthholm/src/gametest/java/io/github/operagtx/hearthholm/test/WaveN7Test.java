@@ -108,6 +108,20 @@ final class WaveN7Test {
         return sum;
     }
 
+    /**
+     * Wave S1: a large non-saturating sample for the seasonal speed: {@code rounds} times (all crops back to age 0, {@code ticksPerCrop} random ticks each),
+     * returns the summed ages. A single 24 x 10 sample was too noisy for a 125 % versus 100 % comparison (flaky).
+     */
+    private static int sampleGrowth(ServerLevel sl, List<BlockPos> crops, int rounds, int ticksPerCrop) {
+        int total = 0;
+        for (int r = 0; r < rounds; r++) {
+            resetWheat(sl, crops);
+            tickWheat(sl, crops, ticksPerCrop);
+            total += sumWheatAge(sl, crops);
+        }
+        return total;
+    }
+
     private static void tickWheat(ServerLevel sl, List<BlockPos> crops, int ticksPerCrop) {
         for (int k = 0; k < ticksPerCrop; k++) {
             for (BlockPos p : crops) {
@@ -172,22 +186,22 @@ final class WaveN7Test {
             greenCrops.addAll(buildWheatPlot(sl, ghCenter, true));
         });
 
-        // Spring (day 1) vs Summer (day 8) on 200 forced random ticks across the 24 outdoor crops
+        // Spring (day 1) vs Summer (day 8): 150 rounds x 24 crops x 3 random ticks each (10800 random ticks, wave S1: statistically robust)
         final int[] springAge = {0};
         final int[] summerAge = {0};
         sp.getServer().runCommand("time set 28000"); // Day 1 = Spring
         sp.getServer().runOnServer(server -> {
             ServerLevel sl = server.overworld();
-            resetWheat(sl, outdoorCrops);
-            tickWheat(sl, outdoorCrops, 10); // 24 * 10 = 240 ticks at full light
-            springAge[0] = sumWheatAge(sl, outdoorCrops);
+            check(Seasons.cropGrowthPercent(sl, outdoorCrops.get(0)) == Balance.SEASON_GROWTH_PERCENT[0],
+                    "Spring crop growth percent inside the settlement must be the configured " + Balance.SEASON_GROWTH_PERCENT[0]);
+            springAge[0] = sampleGrowth(sl, outdoorCrops, 150, 3);
         });
         sp.getServer().runCommand("time set 196000"); // Day 8 = Summer
         sp.getServer().runOnServer(server -> {
             ServerLevel sl = server.overworld();
-            resetWheat(sl, outdoorCrops);
-            tickWheat(sl, outdoorCrops, 10);
-            summerAge[0] = sumWheatAge(sl, outdoorCrops);
+            check(Seasons.cropGrowthPercent(sl, outdoorCrops.get(0)) == Balance.SEASON_GROWTH_PERCENT[1],
+                    "Summer crop growth percent inside the settlement must be the configured " + Balance.SEASON_GROWTH_PERCENT[1]);
+            summerAge[0] = sampleGrowth(sl, outdoorCrops, 150, 3);
         });
 
         // Winter (day 22 = Winter day 2/7)
@@ -203,7 +217,10 @@ final class WaveN7Test {
             int winOut = sumWheatAge(sl, outdoorCrops);
             int winGh = sumWheatAge(sl, greenCrops);
             log("N7 (b) wheat ages: spring=" + springAge[0] + " summer=" + summerAge[0] + " winterOutdoor=" + winOut + " winterGreenhouse=" + winGh);
-            check(springAge[0] > summerAge[0], "Spring growth (" + springAge[0] + ") must outpace Summer (" + summerAge[0] + ")");
+            // expected ratio = SEASON_GROWTH_PERCENT[0] / [1] (1.25); with ~1400 growth steps per season the noise is ~3 %, so require at least half of the configured gain
+            int wantRatioPct = 100 + (Balance.SEASON_GROWTH_PERCENT[0] - Balance.SEASON_GROWTH_PERCENT[1]) / 2;
+            check(springAge[0] * 100L >= summerAge[0] * (long) wantRatioPct,
+                    "Spring growth (" + springAge[0] + ") must outpace Summer (" + summerAge[0] + ") by at least " + wantRatioPct + "%");
             check(winOut == 0, "Winter outdoor wheat must not grow, total age=" + winOut);
             check(winGh > 0, "Winter greenhouse wheat must grow, total age=" + winGh);
 

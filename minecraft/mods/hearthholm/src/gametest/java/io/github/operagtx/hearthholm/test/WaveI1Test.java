@@ -197,18 +197,26 @@ final class WaveI1Test {
             check(iron >= vanillaIron, "iron pickaxe is faster than a player (" + iron + " < " + vanillaIron + ")");
             e.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
-            // XP curve: one simulated day of steady work (12000 active ticks)
+            // XP curve: one simulated day of steady work (12000 active ticks).
+            // Wave S1: the old expectations ("level 2 after one day", "level 5 in 8-10 days") were written for LEVEL_XP {0,100,300,600,950};
+            // wave L0 made every level 1.5x slower ({0,150,450,900,1425}) and the test was never updated. The numbers now follow the formula:
+            // one point per XP_WORK_TICKS ticks, so a day gives 12000 / XP_WORK_TICKS = ~109 points: level 2 (150) comes on the second day, level 5 (1425) after ~13 days.
             var prof = Professions.MINER.id();
             int before = e.xp(prof);
             for (int t = 0; t < 12000; t++) e.workTick();
             int day1 = e.xp(prof) - before;
             int lvlAfterDay = e.level(prof);
+            int expectedDay = 12000 / Balance.XP_WORK_TICKS;
+            double daysToL2 = Balance.LEVEL_XP[1] / (double) Math.max(1, day1);
             double daysToL5 = Balance.LEVEL_XP[4] / (double) Math.max(1, day1);
-            log("I1 xp after 1 simulated day = " + day1 + " -> level " + lvlAfterDay + " (level 2 at " + Balance.LEVEL_XP[1] + ", level 5 at " + Balance.LEVEL_XP[4]
-                    + " = " + String.format("%.1f", daysToL5) + " days)");
-            check(day1 >= Balance.LEVEL_XP[1] * 0.8 && day1 <= Balance.LEVEL_XP[1] * 1.5, "one day of work should give about level 2");
-            check(daysToL5 >= 7.5 && daysToL5 <= 11, "level 5 should take 8-10 days");
-            check(lvlAfterDay >= 2 && lvlAfterDay <= 2, "a day of work should be level 2, not " + lvlAfterDay);
+            log("I1 xp after 1 simulated day = " + day1 + " (formula " + expectedDay + ") -> level " + lvlAfterDay + " (level 2 at " + Balance.LEVEL_XP[1] + " = "
+                    + String.format("%.1f", daysToL2) + " days, level 5 at " + Balance.LEVEL_XP[4] + " = " + String.format("%.1f", daysToL5) + " days)");
+            check(Math.abs(day1 - expectedDay) <= 2, "a day of steady work must give 12000 / XP_WORK_TICKS = " + expectedDay + " points, got " + day1);
+            check(daysToL2 > 1.0 && daysToL2 <= 2.0, "level 2 should take 1-2 days (after wave L0), got " + daysToL2);
+            check(daysToL5 >= 12.0 && daysToL5 <= 14.5, "level 5 should take 12-14 days (8-10 days x1.5 of wave L0), got " + daysToL5);
+            check(lvlAfterDay == 1, "one day of work is not enough for level 2 any more, got level " + lvlAfterDay);
+            for (int t = 0; t < 12000; t++) e.workTick();
+            check(e.level(prof) == 2, "the second day of work should reach level 2, got level " + e.level(prof));
             e.setProfession(Professions.UNEMPLOYED);
             // restore: this settler's miner xp is not used by the scenario
             xpStart = 0;

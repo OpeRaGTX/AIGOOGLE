@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Wave S1: how many seeds / root crops the settlement keeps in its warehouse. Seeds are only a means to sow the next crop, so the warehouse holds at most
- * {@link Balance#SEED_STORAGE_CAP} per seed type ({@link Balance#ROOT_CROP_STORAGE_CAP} for carrots and potatoes, which are food too); the farmer
- * composts or leaves what does not fit instead of filling chest after chest.
+ * Wave S1: how many seeds / farm crops the settlement keeps in its warehouse. Seeds are only a means to sow the next crop, so the warehouse holds at most
+ * {@link Balance#SEED_STORAGE_CAP} per seed type; food crops have higher caps ({@link Balance#ROOT_CROP_STORAGE_CAP} for carrots and potatoes,
+ * {@link Balance#WHEAT_STORAGE_CAP} for wheat); the farmer composts (seeds) or leaves what does not fit instead of filling chest after chest.
  */
 public final class SeedPolicy {
     private static final Set<Item> SEEDS = Set.of(Items.WHEAT_SEEDS, Items.BEETROOT_SEEDS, Items.PUMPKIN_SEEDS, Items.MELON_SEEDS,
@@ -27,8 +27,11 @@ public final class SeedPolicy {
 
     public static boolean isRoot(Item item) { return ROOTS.contains(item); }
 
+    /** The wheat crop item (not the seeds). */
+    public static boolean isWheat(Item item) { return item == Items.WHEAT; }
+
     /** Items the cap applies to. */
-    public static boolean isCapped(Item item) { return isSeed(item) || isRoot(item); }
+    public static boolean isCapped(Item item) { return isSeed(item) || isRoot(item) || isWheat(item); }
 
     public static Set<Item> seeds() { return SEEDS; }
 
@@ -38,6 +41,7 @@ public final class SeedPolicy {
     public static int cap(Item item) {
         if (isSeed(item)) return Balance.SEED_STORAGE_CAP;
         if (isRoot(item)) return Balance.ROOT_CROP_STORAGE_CAP;
+        if (isWheat(item)) return Balance.WHEAT_STORAGE_CAP;
         return Integer.MAX_VALUE;
     }
 
