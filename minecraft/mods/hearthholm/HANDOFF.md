@@ -329,3 +329,4 @@ simulated mouse input, raised edit reach to 16 and now shows the rejection reaso
 Extend the client test (keep ≤ ~14 min), review only your new screenshots, update README/DESIGN briefly (RU),
 package, commit, push. Never ask questions. Report ≤ 20 lines." On HTTP 429/crash: agent commits WIP; resume it
 via SendMessage (or start a new agent pointing at `git log`).
+- C1.5 (Claude): перерисована графика C1 — иконки одежды, 3D-модели станка и стола портного, одежда вшита в скин жителя (вместо кожаной брони); HH_FAST_C1 fails=0.

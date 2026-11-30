@@ -31,12 +31,22 @@ public final class SettlerTextures {
 
     private SettlerTextures() {}
 
+    /** Wave C1: warm coat / wool hat colours, picked per resident from the look bits. */
+    public static final int[] COAT = {0x8A5A36, 0x5E6E3A, 0x3E5A7E, 0x7E3A36, 0x6A5A4A, 0x4A5A5A};
+    public static final int[] HAT = {0xB8423A, 0x3D6AA8, 0x4F7A3C, 0xC2973A, 0xEDEDE6, 0x7E4C8A};
+
     public static Identifier get(int lookBits, Identifier profession) {
-        String key = lookBits + "_" + profession.getNamespace() + "_" + profession.getPath();
+        return get(lookBits, profession, 0);
+    }
+
+    /** {@code clothing}: bit 1 = warm coat, bit 2 = wool hat (wave C1), composed into the skin. */
+    public static Identifier get(int lookBits, Identifier profession, int clothing) {
+        clothing &= 3;
+        String key = lookBits + "_" + profession.getNamespace() + "_" + profession.getPath() + "_" + clothing;
         Identifier cached = CACHE.get(key);
         if (cached != null) return cached;
-        Identifier id = Hearthholm.id("settler_skin/" + Integer.toHexString(lookBits) + "_" + profession.getPath());
-        NativeImage img = compose(Appearance.unpack(lookBits), profession);
+        Identifier id = Hearthholm.id("settler_skin/" + Integer.toHexString(lookBits) + "_" + profession.getPath() + (clothing != 0 ? "_c" + clothing : ""));
+        NativeImage img = compose(Appearance.unpack(lookBits), profession, clothing, lookBits);
         Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(id::toString, img));
         CACHE.put(key, id);
         return id;
@@ -61,6 +71,26 @@ public final class SettlerTextures {
 
     /** The composed 64x64 skin (also used by the tests to compare layers). */
     public static NativeImage compose(Appearance a, Identifier profession) {
+        return compose(a, profession, 0, 0);
+    }
+
+    /** As {@link #compose(Appearance, Identifier)} plus the wave C1 winter clothing on top (coat, knitted cap). */
+    public static NativeImage compose(Appearance a, Identifier profession, int clothing, int lookBits) {
+        NativeImage out = composeBase(a, profession);
+        String arms = a.female() ? "slim" : "wide";
+        int pick = (lookBits * 0x9E3779B1) >>> 7;
+        if ((clothing & 1) != 0) {
+            layer(out, "clothing/coat_" + arms, COAT[Math.floorMod(pick, COAT.length)]);
+            layer(out, "clothing/coat_trim_" + arms, -1);
+        }
+        if ((clothing & 2) != 0) {
+            layer(out, "clothing/hat", HAT[Math.floorMod(pick >>> 5, HAT.length)]);
+            layer(out, "clothing/hat_trim", -1);
+        }
+        return out;
+    }
+
+    private static NativeImage composeBase(Appearance a, Identifier profession) {
         String arms = a.female() ? "slim" : "wide";
         NativeImage out = new NativeImage(64, 64, true);
         layer(out, "skin_" + arms, SKIN[a.skin() % SKIN.length]);

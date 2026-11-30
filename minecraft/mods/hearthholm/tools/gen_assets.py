@@ -241,17 +241,11 @@ for _n6 in ("ash_sigil", "ash_shard_compass", "lair_map", "chieftain_trophy"):  
     gen_item(_n6)
 for _c1 in ("cloth", "warm_coat", "wool_hat"):   # wave C1: woven cloth and warm clothing
     gen_item(_c1)
-legs_c1 = [box_el([x, 0, z], [x + 2, 11, z + 2], "#side") for x in (1, 13) for z in (1, 13)]
-block_model("loom_station", {"particle": f"{NS}:block/loom_station_side", "top": f"{NS}:block/loom_station_top",
-                             "side": f"{NS}:block/loom_station_side", "front": f"{NS}:block/loom_station_front"},
-            [box_el([0, 0, 0], [16, 12, 16], {"up": "#top", "down": "#side", "north": "#front", "south": "#side", "east": "#side", "west": "#side"}),
-             box_el([1, 12, 12], [3, 15, 14], "#side"), box_el([13, 12, 12], [15, 15, 14], "#side"),
-             box_el([1, 14, 12], [15, 15, 14], "#top")])
-block_model("tailor_table", {"particle": f"{NS}:block/tailor_table_side", "top": f"{NS}:block/tailor_table_top",
-                             "side": f"{NS}:block/tailor_table_side", "front": f"{NS}:block/tailor_table_front"},
-            [box_el([0, 11, 0], [16, 14, 16], {"up": "#top", "down": "#side", "north": "#front", "south": "#side", "east": "#side", "west": "#side"}),
-             *legs_c1, box_el([2, 3, 2], [14, 4, 14], "#side"),
-             box_el([2, 14, 9], [8, 16, 14], "#top"), box_el([10, 14, 4], [13, 16, 7], "#front")])
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(__file__))
+import c1_models   # wave C1: floor loom and tailor's table (3D models redrawn by the orchestrator)
+block_model("loom_station", *c1_models.loom_station())
+block_model("tailor_table", *c1_models.tailor_table())
 for _c1b in ("loom_station", "tailor_table"):
     item(_c1b)
     loot(_c1b)
@@ -730,7 +724,7 @@ shaped("wall_shelf", ["PPP", "J J"], {"P": "#minecraft:wooden_slabs", "J": "mine
 shaped("hanging_herbs", ["SSS", "FFF"], {"S": "minecraft:string", "F": "minecraft:fern"})
 shaped("barrel_rack", ["PBP", "PPP"], {"P": P, "B": "minecraft:barrel"})
 shaped("crate", ["PSP", "SPS", "PSP"], {"P": P, "S": S_})
-shaped("firewood_pile", ["LLL", " L "], {"L": "minecraft:oak_log"}, 2)
+shaped("firewood_pile", ["LLL", " L "], {"L": "#minecraft:logs"}, 2)
 shaped("rug_red", ["WW"], {"W": "minecraft:red_carpet"}, 2)
 shaped("rug_blue", ["WW"], {"W": "minecraft:blue_carpet"}, 2)
 shaped("chimney_cap", ["S S", "BBB"], {"S": "minecraft:stone_slab", "B": "minecraft:stone_bricks"})

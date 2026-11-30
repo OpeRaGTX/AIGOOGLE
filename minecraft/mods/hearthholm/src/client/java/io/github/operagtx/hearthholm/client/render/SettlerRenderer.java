@@ -11,11 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.DyedItemColor;
 
 /**
  * Player-shaped settlers: the vanilla player mesh (with hat/jacket/sleeve/pants overlays as
@@ -24,25 +20,6 @@ import net.minecraft.world.item.component.DyedItemColor;
 public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerRenderState, SettlerModel> {
     private final SettlerModel wide;
     private final SettlerModel slim;
-    private static ItemStack warmCoatVisual, woolHatVisual;
-
-    private static ItemStack warmCoatVisual() {
-        if (warmCoatVisual == null) {
-            ItemStack st = new ItemStack(Items.LEATHER_CHESTPLATE);
-            st.set(DataComponents.DYED_COLOR, new DyedItemColor(0x7A4626));
-            warmCoatVisual = st;
-        }
-        return warmCoatVisual;
-    }
-
-    private static ItemStack woolHatVisual() {
-        if (woolHatVisual == null) {
-            ItemStack st = new ItemStack(Items.LEATHER_HELMET);
-            st.set(DataComponents.DYED_COLOR, new DyedItemColor(0xC9A86A));
-            woolHatVisual = st;
-        }
-        return woolHatVisual;
-    }
 
     public SettlerRenderer(EntityRendererProvider.Context ctx) {
         super(ctx, new SettlerModel(ctx.bakeLayer(ModelLayers.PLAYER)), 0.5f);
@@ -66,14 +43,11 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         state.slim = ap.female();
         state.skirtFlare = ap.female() && ap.outfit() >= 1 && ap.outfit() <= 3 ? (ap.outfit() == 2 ? 1.3f : 1.4f) : ap.outfit() == 6 ? 1.2f : 1f;
         state.hairVolume = ap.female() && ap.headwear() == 0 ? 1.1f : 1f;
-        state.texture = SettlerTextures.get(look, entity.professionId());
+        state.texture = SettlerTextures.get(look, entity.professionId(), entity.warmClothingMask());   // C1: coat and cap are part of the skin
         state.bubble = entity.hasBubble() ? entity.bubble() : null;
         state.requestBadge = entity.requestBadge();
         state.mentorState = entity.mentorState();
         state.stealthed = entity.isStealthed();
-        int clothingMask = entity.warmClothingMask();
-        if ((clothingMask & 1) != 0 && state.chestEquipment.isEmpty()) state.chestEquipment = warmCoatVisual();
-        if ((clothingMask & 2) != 0 && state.headEquipment.isEmpty()) state.headEquipment = woolHatVisual();
         if (entity.isUsingItem() && entity.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
             // archers drawing the bow
             if (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) state.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;

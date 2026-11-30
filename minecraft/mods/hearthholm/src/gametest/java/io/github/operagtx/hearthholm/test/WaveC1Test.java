@@ -639,6 +639,27 @@ final class WaveC1Test {
         ctx.takeScreenshot("hh_c1_04_goals_clothing");
         ctx.setScreen(() -> null);
 
+        // the redrawn 3D models of the loom station and the tailor table, side by side in daylight
+        final BlockPos stand = O.offset(12, 0, 24);
+        sp.getServer().runOnServer(server -> {
+            ServerLevel sl = server.overworld();
+            for (int dx = -4; dx <= 4; dx++)
+                for (int dz = -5; dz <= 3; dz++) {
+                    sl.setBlock(stand.offset(dx, -1, dz), Blocks.DIRT.defaultBlockState(), 2);
+                    for (int dy = 0; dy <= 4; dy++) sl.setBlock(stand.offset(dx, dy, dz), Blocks.AIR.defaultBlockState(), 2);
+                }
+            sl.setBlock(stand.offset(-1, 0, 0), ModBlocks.LOOM_STATION.defaultBlockState().setValue(HorizontalBlock.FACING, Direction.NORTH), 2);
+            sl.setBlock(stand.offset(1, 0, 0), ModBlocks.TAILOR_TABLE.defaultBlockState().setValue(HorizontalBlock.FACING, Direction.NORTH), 2);
+            look(player(server), stand.getX() - 1.2, stand.getY() + 0.9, stand.getZ() - 2.6,
+                    stand.getX() + 0.5, stand.getY() + 0.5, stand.getZ() + 0.5);
+        });
+        sp.getServer().runCommand("time set 6000");
+        sp.getServer().runCommand("title @a clear");
+        sp.getConnection().waitForChunksRender();
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+        ctx.waitTicks(10);
+        ctx.takeScreenshot("hh_c1_05_workstations");
+
         TestKit.setLang(ctx, "en_us");
         log("C1 RESULT: fails=" + FAILS.size() + (FAILS.isEmpty() ? " PASS" : " " + FAILS));
         if (!FAILS.isEmpty()) throw new AssertionError("WaveC1Test failed: " + FAILS);
