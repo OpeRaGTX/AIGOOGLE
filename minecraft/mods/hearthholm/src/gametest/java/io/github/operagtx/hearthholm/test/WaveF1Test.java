@@ -126,6 +126,9 @@ final class WaveF1Test {
             BlockState now = sl.getBlockState(e.getKey()), was = e.getValue();
             if (now == was || was.getBlock() instanceof DoorBlock || now.getBlock() instanceof DoorBlock) continue;
             if (was.is(Blocks.SNOW) || now.is(Blocks.SNOW)) continue;
+            // the test forest's logs kill the grass under them over time (random tick): not ours
+            BlockState above = before.get(e.getKey().above());
+            if (was.is(Blocks.GRASS_BLOCK) && now.is(Blocks.DIRT) && above != null && above.is(net.minecraft.tags.BlockTags.LOGS)) continue;
             if (n++ < 6) sb.append(e.getKey().toShortString()).append(' ').append(was).append(" -> ").append(now).append("; ");
         }
         if (n > 0) log("F1 diff: " + sb);
