@@ -584,6 +584,39 @@ final class WaveF1Test {
             // 4. a second hand-in with nothing left
             int code2 = Festivals.handIn(p, sl, s, desk);
             check(code2 == Festivals.HI_NOTHING, "F1[harvest] nothing left to hand in");
+            // 5. repeat hand-in of already-submitted kind earns only count points, NOT repeat variety bonus
+            p.getInventory().add(new ItemStack(Items.WHEAT, 1));
+            int codeRepeat = Festivals.handIn(p, sl, s, desk);
+            check(codeRepeat == Festivals.HI_OK && s.festival.contestPoints == points + 1 && s.festival.contestKinds.size() == 3,
+                    "F1[harvest] repeat crop kind must not re-award variety bonus (points=" + s.festival.contestPoints + " kinds=" + s.festival.contestKinds.size() + ")");
+            // 6. full warehouse overflow rejects cleanly without consuming crops or awarding dupe points/marks
+            List<Container> wh = Storage.resolve(sl, s.storagePositions());
+            List<List<ItemStack>> savedWh = new ArrayList<>();
+            for (Container c : wh) {
+                List<ItemStack> snap = new ArrayList<>(c.getContainerSize());
+                for (int slot = 0; slot < c.getContainerSize(); slot++) {
+                    snap.add(c.getItem(slot).copy());
+                    c.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+                }
+                savedWh.add(snap);
+            }
+            p.getInventory().clearContent();
+            p.getInventory().add(new ItemStack(Items.WHEAT, 16));
+            int marksFull0 = count(p, ModItems.HEARTH_MARK);
+            int renownFull0 = s.renown;
+            int ptsFull0 = s.festival.contestPoints;
+            int codeFull = Festivals.handIn(p, sl, s, desk);
+            check(codeFull == Festivals.HI_NOTHING && count(p, Items.WHEAT) == 16
+                            && count(p, ModItems.HEARTH_MARK) == marksFull0 && s.renown == renownFull0
+                            && s.festival.contestPoints == ptsFull0,
+                    "F1[harvest] full warehouse must keep all 16 wheat and award 0 points/marks (code=" + codeFull + ")");
+            for (int ci = 0; ci < wh.size(); ci++) {
+                Container c = wh.get(ci);
+                List<ItemStack> snap = savedWh.get(ci);
+                for (int slot = 0; slot < c.getContainerSize(); slot++) {
+                    c.setItem(slot, snap.get(slot));
+                }
+            }
             setOwner(s, owner);
             p.setGameMode(GameType.CREATIVE);
             p.getInventory().clearContent();

@@ -1674,6 +1674,7 @@
  "message.hearthholm.festival_contest_closed": "The harvest contest is not open now.",
  "message.hearthholm.festival_contest_far": "Come closer to the town hall desk (within %s blocks).",
  "message.hearthholm.festival_contest_nothing": "You have no crops to hand in (wheat, carrots, potatoes, beetroot, pumpkins, melons, berries).",
+ "message.hearthholm.festival_contest_full": "The warehouse is full: no crops could be stored.",
  "message.hearthholm.festival_contest_done": "Handed in %s crops of %s kinds: +%s marks for you, +%s renown for the village!",
  "chronicle.hearthholm.festival.sowing": "Sowing Day was celebrated: first seeds, new couples (+%s renown).",
  "chronicle.hearthholm.festival.games": "The Midsummer Games were held: a race to the bell (+%s renown).",

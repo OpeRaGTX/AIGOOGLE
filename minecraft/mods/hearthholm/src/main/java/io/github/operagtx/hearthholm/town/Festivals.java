@@ -505,25 +505,40 @@ public final class Festivals {
             return HI_NOTHING;
         }
         List<Container> storage = Storage.resolve(level, s.storagePositions());
+        int accepted = 0;
+        int acceptedKinds = 0;
+        int newKinds = 0;
         for (Map.Entry<Item, Integer> e : taken.entrySet()) {
             int left = e.getValue();
+            int itemAccepted = 0;
             while (left > 0) {
                 int part = Math.min(left, e.getKey().getDefaultMaxStackSize());
                 ItemStack rest = Storage.insert(storage, new ItemStack(e.getKey(), part));
+                itemAccepted += part - rest.getCount();
                 if (!rest.isEmpty()) giveBack(player, rest);
                 left -= part;
             }
-            String id = BuiltInRegistries.ITEM.getKey(e.getKey()).toString();
-            if (!s.festival.contestKinds.contains(id)) s.festival.contestKinds.add(id);
+            if (itemAccepted > 0) {
+                accepted += itemAccepted;
+                acceptedKinds++;
+                String id = BuiltInRegistries.ITEM.getKey(e.getKey()).toString();
+                if (!s.festival.contestKinds.contains(id)) {
+                    s.festival.contestKinds.add(id);
+                    newKinds++;
+                }
+            }
         }
-        int kinds = taken.size();
-        int points = count + kinds * Math.max(0, Balance.FESTIVAL_CONTEST_VARIETY_POINTS);
+        if (accepted <= 0) {
+            SettlementService.say(player, "festival_contest_full");
+            return HI_NOTHING;
+        }
+        int points = accepted + newKinds * Math.max(0, Balance.FESTIVAL_CONTEST_VARIETY_POINTS);
         int marks = points / Math.max(1, Balance.FESTIVAL_CONTEST_POINTS_PER_MARK);
         int renown = Math.min(Balance.FESTIVAL_CONTEST_RENOWN_CAP, points / Math.max(1, Balance.FESTIVAL_CONTEST_POINTS_PER_RENOWN));
         s.festival.contestPoints += points;
         giveMarks(player, marks);
         s.addRenown(renown);
-        player.sendSystemMessage(Component.translatable("message.hearthholm.festival_contest_done", count, kinds, marks, renown).withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(Component.translatable("message.hearthholm.festival_contest_done", accepted, acceptedKinds, marks, renown).withStyle(ChatFormatting.GOLD));
         level.playSound(null, desk, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.9f, 1.0f);
         SettlementService.manager(level).setDirty();
         return HI_OK;
@@ -674,6 +689,7 @@ public final class Festivals {
     /** Takes every listed block down (last placed first, so heads go before their posts). A block that is no longer the one we placed is left alone; a chunk that is not loaded keeps its entries. */
     public static int removeDecor(ServerLevel level, Settlement s, FestivalState f) {
         int removed = 0;
+        boolean changed = false;
         for (int i = f.decor.size() - 1; i >= 0; i--) {
             FestivalState.Deco d = f.decor.get(i);
             if (!level.isLoaded(d.pos())) continue;
@@ -682,9 +698,10 @@ public final class Festivals {
                 removed++;
             }
             f.decor.remove(i);
+            changed = true;
         }
         if (f.decor.isEmpty()) f.bellPos = null;
-        if (removed > 0) SettlementService.manager(level).setDirty();
+        if (removed > 0 || changed) SettlementService.manager(level).setDirty();
         return removed;
     }
 

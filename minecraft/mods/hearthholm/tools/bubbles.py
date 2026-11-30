@@ -211,7 +211,7 @@ B["festival_harvest"] = [
 B["festival_hearth"] = [
  ("Come closer to the fire, friend.", "Подсаживайся ближе к огню, друг."),
  ("A warm hearth on the coldest night.", "Тёплый очаг в самую холодную ночь."),
- ("I made a little present for you.", "Я приготовил(а) тебе небольшой подарок."),
+ ("I made a little present for you.", "У меня для тебя небольшой подарок!"),
  ("Hearth Night, the best night of the winter!", "Ночь у очага — лучшая ночь зимы!"),
  ("Let the snow fall, we have the fire.", "Пусть идёт снег, у нас есть огонь."),
  ("Tell us a story by the flames!", "Расскажи нам историю у костра!"),
@@ -219,9 +219,9 @@ B["festival_hearth"] = [
  ("The whole village together, how lovely.", "Весь посёлок вместе, как же хорошо."),
 ]
 B["festival_champion"] = [
- ("I won! I touched the bell first!", "Я победил(а)! Первым(ой) коснулся(лась) колокола!"),
+ ("I won! I touched the bell first!", "Победа! Колокол мой!"),
  ("Champion of the Midsummer Games!", "Чемпион Летних игр!"),
- ("Did you see that run?", "Видели, как я бежал(а)?"),
+ ("Did you see that run?", "Вот это был забег! Видели?"),
  ("My legs have never been faster.", "Мои ноги никогда ещё не были такими быстрыми."),
  ("Next year I will win again!", "В следующем году я снова выиграю!"),
 ]
