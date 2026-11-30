@@ -143,10 +143,14 @@ public final class FortPlacer {
         Blueprint bp = BlueprintLibrary.fort(kind.id());
         JsonObject meta = BlueprintLibrary.fortMeta(kind.id());
         if (bp == null || meta == null) return null;
+        ensureChunks(level, bp, stake, facing);
         int groundY;
         if (checkSafety) {
             groundY = validateSite(level, bp, stake, facing, true, checkDistances);
-            if (groundY == Integer.MIN_VALUE) return null;
+            if (groundY == Integer.MIN_VALUE) {
+                Hearthholm.LOG.warn("FortPlacer.placeAt rejected {} at {} (distCheck={})", kind.id(), stake, checkDistances);
+                return null;
+            }
         } else {
             groundY = stake.getY();
         }
@@ -155,6 +159,20 @@ public final class FortPlacer {
         storage.put(fort);
         buildNow(level, fort, bp, meta, groundY, storage);
         return fort;
+    }
+
+    private static void ensureChunks(ServerLevel level, Blueprint bp, BlockPos stake, Direction facing) {
+        BlockPos a = bp.toWorld(stake, facing, 0, 1, 0);
+        BlockPos b = bp.toWorld(stake, facing, bp.width() - 1, 1, bp.depth() - 1);
+        int minCx = (Math.min(a.getX(), b.getX()) - 4) >> 4;
+        int maxCx = (Math.max(a.getX(), b.getX()) + 4) >> 4;
+        int minCz = (Math.min(a.getZ(), b.getZ()) - 4) >> 4;
+        int maxCz = (Math.max(a.getZ(), b.getZ()) + 4) >> 4;
+        for (int cx = minCx; cx <= maxCx; cx++) {
+            for (int cz = minCz; cz <= maxCz; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
     }
 
     public static boolean isNonNatural(BlockState state) {
