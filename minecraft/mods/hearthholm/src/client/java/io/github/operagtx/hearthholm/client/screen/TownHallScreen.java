@@ -136,8 +136,17 @@ public final class TownHallScreen extends HhScreen {
                         b -> send(Payloads.TownHallAction.ALARM, 0, ""));
                 alarm.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.alarm_tip")));
             }
-            case BUILDINGS -> button(Component.translatable("gui.hearthholm.rescan"), left + 8, bottom, 160, 18,
-                    b -> send(Payloads.TownHallAction.RESCAN, 0, ""));
+            case BUILDINGS -> {
+                button(Component.translatable("gui.hearthholm.rescan"), left + 8, bottom, 160, 18,
+                        b -> send(Payloads.TownHallAction.RESCAN, 0, ""));
+                boolean trailsOn = view.stats().getOrDefault("p1.trails", 1) == 1;
+                Button trailsBtn = button(fitLabel(Component.translatable(trailsOn
+                                ? "gui.hearthholm.pave_trails_on" : "gui.hearthholm.pave_trails_off"), panelW - 186),
+                        left + 174, bottom, panelW - 182, 18,
+                        b -> send(Payloads.TownHallAction.TOGGLE_TRAILS, 0, ""));
+                trailsBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("gui.hearthholm.pave_trails_tip")));
+            }
             case HIRE -> {
                 for (int i = 0; i < view.candidates().size(); i++) {
                     int idx = i;

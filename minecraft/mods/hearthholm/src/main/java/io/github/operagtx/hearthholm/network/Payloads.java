@@ -42,7 +42,8 @@ public final class Payloads {
         public static final int REFRESH = 0, HIRE = 1, REROLL = 2, RESCAN = 3, RENAME = 4, OPEN_RESIDENT = 5, MINT = 6, FESTIVAL = 7, ALARM = 8,
                 OWNERS = 9, ADD_OWNER = 10, REMOVE_OWNER = 11, START_QUEST = 12,   // wave K1: co-owners (text = player uuid)
                 STORY = 13,   // wave N6: story button (arg = StoryUi.A_*)
-                FEST_HANDIN = 14;   // wave F1: hand the crops in for the Harvest fair contest (no management rights needed, desk within 8 blocks)
+                FEST_HANDIN = 14,   // wave F1: hand the crops in for the Harvest fair contest (no management rights needed, desk within 8 blocks)
+                TOGGLE_TRAILS = 15;   // wave P1: toggle whether the mason paves trodden dirt into dirt_path
         public static final Type<TownHallAction> TYPE = new Type<>(Hearthholm.id("town_hall_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TownHallAction> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, TownHallAction::desk,

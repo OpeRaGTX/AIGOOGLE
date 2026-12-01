@@ -4,6 +4,7 @@ import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
 import io.github.operagtx.hearthholm.entity.ai.tasks.*;
+import io.github.operagtx.hearthholm.settlement.SeedPolicy;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.Storage;
@@ -39,7 +40,10 @@ public final class LumberjackJob extends SiteJob {
     private final Map<BlockPos, Long> resting = new HashMap<>();
     /** Wave J2: trees found in the drawn zone (base logs), rescanned every few seconds - the zone is too big to scan per task. */
     private List<BlockPos> zoneTrees = List.of();
+    private static final int SAPLING_POCKET_RESERVE = 8;
     private long nextZoneScan;
+    private final Map<net.minecraft.world.item.Item, Integer> saplingRoomCache = new HashMap<>();
+    private long saplingCacheUntil;
     private final long[] nextToolTryByKind = new long[ToolKit.Kind.values().length];
 
     public LumberjackJob(SettlerEntity settler) {
@@ -52,18 +56,73 @@ public final class LumberjackJob extends SiteJob {
     @Override
     protected String toolKey() { return "axe"; }
 
+    private int saplingRoom(ServerLevel level, net.minecraft.world.item.Item item) {
+        long now = level.getGameTime();
+        if (now >= saplingCacheUntil) {
+            saplingRoomCache.clear();
+            saplingCacheUntil = now + 40;
+        }
+        Settlement st = settler.settlement();
+        if (st == null) return 0;
+        return saplingRoomCache.computeIfAbsent(item, i -> SeedPolicy.room(level, st, i));
+    }
+
+    private int saplingAllowance(ServerLevel level, net.minecraft.world.item.Item item, int count) {
+        if (!SeedPolicy.isSapling(item)) return count;
+        int limit = SAPLING_POCKET_RESERVE + Math.min(saplingRoom(level, item), 100_000);
+        int held = settler.count(st -> st.is(item));
+        return Math.max(0, Math.min(count, limit - held));
+    }
+
+    private void shedSurplusSaplings(ServerLevel level) {
+        for (int i = 0; i < settler.inventory().getContainerSize(); i++) {
+            ItemStack st = settler.inventory().getItem(i);
+            if (st.isEmpty() || !SeedPolicy.isSapling(st.getItem())) continue;
+            net.minecraft.world.item.Item item = st.getItem();
+            int allowed = SAPLING_POCKET_RESERVE + Math.min(saplingRoom(level, item), 100_000);
+            int drop = settler.count(x -> x.is(item)) - allowed;
+            if (drop > 0) {
+                ItemStack out = settler.takeFirst(x -> x.is(item), drop);
+                if (!out.isEmpty()) Block.popResource(level, settler.blockPosition(), out);
+            }
+        }
+    }
+
     @Override
     public int shiftEndKeep(SettlerEntity s, ItemStack st, int keptSoFar) {
-        return ToolKit.Kind.AXE.matches(st) ? st.getCount() : 0;
+        if (ToolKit.Kind.AXE.matches(st)) return st.getCount();
+        if (SeedPolicy.isSapling(st.getItem()) && s.level() instanceof ServerLevel level) {
+            int pockets = s.count(x -> x.is(st.getItem()));
+            int target = Math.max(SAPLING_POCKET_RESERVE, pockets - saplingRoom(level, st.getItem()));
+            return Math.max(0, target - keptSoFar);
+        }
+        return 0;
     }
 
     @Override
     public @Nullable Task next(SettlerEntity s) {
         WorkSiteBlockEntity w = claim();
         if (w == null) return new Wait(100);
+        ServerLevel level = (ServerLevel) s.level();
+        shedSurplusSaplings(level);
         if (pocketsFull()) {
-            int[] kept = {0};
-            Task dep = depositTrip(st -> Storage.isFood(st) || (st.is(ItemTags.SAPLINGS) && kept[0]++ == 0));
+            saplingCacheUntil = 0;
+            Map<net.minecraft.world.item.Item, Integer> keepTarget = new HashMap<>();
+            Map<net.minecraft.world.item.Item, Integer> keptSoFar = new HashMap<>();
+            Set<ItemStack> keep = Collections.newSetFromMap(new IdentityHashMap<>());
+            for (ItemStack st : s.inventory().getItems()) {
+                if (st.isEmpty()) continue;
+                if (Storage.isFood(st)) { keep.add(st); continue; }
+                if (!SeedPolicy.isSapling(st.getItem())) continue;
+                net.minecraft.world.item.Item item = st.getItem();
+                int target = keepTarget.computeIfAbsent(item, it ->
+                        Math.max(SAPLING_POCKET_RESERVE, s.count(x -> x.is(it)) - saplingRoom(level, it)));
+                if (keptSoFar.getOrDefault(item, 0) < target) {
+                    keptSoFar.merge(item, st.getCount(), Integer::sum);
+                    keep.add(st);
+                }
+            }
+            Task dep = depositTrip(keep::contains);
             return dep == null ? new Wait(200) : dep;
         }
         int r = w.option("radius");
@@ -71,7 +130,9 @@ public final class LumberjackJob extends SiteJob {
         WorkZone mapZone = w.hasZone() ? w.zone() : null;   // wave J2: a drawn zone replaces the radius box
         AABB zone = mapZone != null ? mapZone.bounds(c.getY() - 40, c.getY() + 60) : new AABB(c).inflate(r + 1, 6, r + 1);
         List<ItemEntity> items = s.level().getEntitiesOfClass(ItemEntity.class, zone,
-                e -> e.isAlive() && wanted(e.getItem()) && (mapZone == null || mapZone.containsColumn(e.getBlockX(), e.getBlockZ())));
+                e -> e.isAlive() && wanted(e.getItem())
+                        && saplingAllowance(level, e.getItem().getItem(), e.getItem().getCount()) > 0
+                        && (mapZone == null || mapZone.containsColumn(e.getBlockX(), e.getBlockZ())));
         if (!items.isEmpty()) {
             ItemEntity item = Collections.min(items, Comparator.comparingDouble(e -> e.distanceToSqr(s)));
             s.setStatus("collecting");
@@ -96,9 +157,24 @@ public final class LumberjackJob extends SiteJob {
     }
 
     static void pickUpAround(SettlerEntity s) {
+        if (!(s.level() instanceof ServerLevel level)) return;
+        LumberjackJob job = s.brain().job() instanceof LumberjackJob lj ? lj : null;
         for (ItemEntity e : s.level().getEntitiesOfClass(ItemEntity.class, s.getBoundingBox().inflate(1.8), x -> wanted(x.getItem()))) {
-            ItemStack rest = s.inventory().addItem(e.getItem().copy());
-            if (rest.isEmpty()) e.discard(); else e.setItem(rest);
+            ItemStack st = e.getItem();
+            if (job != null && SeedPolicy.isSapling(st.getItem())) {
+                int take = job.saplingAllowance(level, st.getItem(), st.getCount());
+                if (take <= 0) continue;
+                ItemStack part = st.copyWithCount(take);
+                ItemStack rest = s.inventory().addItem(part);
+                int taken = take - rest.getCount();
+                if (taken > 0) {
+                    st.shrink(taken);
+                    if (st.isEmpty()) e.discard(); else e.setItem(st);
+                }
+            } else {
+                ItemStack rest = s.inventory().addItem(st.copy());
+                if (rest.isEmpty()) e.discard(); else e.setItem(rest);
+            }
         }
         s.level().playSound(null, s.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.3f, 1.4f);
     }
@@ -330,7 +406,13 @@ public final class LumberjackJob extends SiteJob {
                 BlockState st = level.getBlockState(p);
                 for (ItemStack d : Block.getDrops(st, level, p, null, s, ItemStack.EMPTY)) {
                     if (saplingHint == null && d.is(ItemTags.SAPLINGS) && d.getItem() instanceof BlockItem bi) saplingHint = bi.getBlock();
-                    s.store(d);
+                    if (SeedPolicy.isSapling(d.getItem())) {
+                        int allow = saplingAllowance(level, d.getItem(), d.getCount());
+                        if (allow > 0) s.store(d.split(allow));
+                        if (!d.isEmpty()) Block.popResource(level, p, d);
+                    } else {
+                        s.store(d);
+                    }
                 }
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
             }

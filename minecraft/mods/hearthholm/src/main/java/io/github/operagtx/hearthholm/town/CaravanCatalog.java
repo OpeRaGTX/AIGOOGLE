@@ -139,6 +139,11 @@ public final class CaravanCatalog {
         addSell(list, ModItems.food("mead"), 2, 4, 8);
         addSell(list, ModItems.HEALING_SALVE, 2, 4, 8);
         addSell(list, ModItems.CLOTH, 4, 2, 12);
+        addSell(list, ModItems.CARPENTRY_GOODS, 1, 2, 0);
+        addSell(list, ModItems.MASONRY_GOODS, 1, 2, 0);
+        addSell(list, ModItems.SMITHY_GOODS, 1, 2, 0);
+        addSell(list, ModItems.WEAVING_GOODS, 1, 2, 0);
+        addSell(list, ModItems.TAILORING_GOODS, 1, 2, 0);
         addSell(list, Items.IRON_INGOT, 4, 2, 24);
         addSell(list, Items.REDSTONE, 8, 2, 24);
         addSell(list, Items.LAPIS_LAZULI, 6, 2, 16);
@@ -178,6 +183,8 @@ public final class CaravanCatalog {
                 Items.COD, Items.SALMON, Items.OAK_LOG, Items.SPRUCE_LOG, Items.COAL, Items.COPPER_INGOT,
                 ModItems.food("cheese_wedge"), ModItems.food("smoked_fish"), ModItems.food("meat_pie"),
                 ModItems.food("mead"), ModItems.food("ale"),
+                ModItems.CARPENTRY_GOODS, ModItems.MASONRY_GOODS, ModItems.SMITHY_GOODS,
+                ModItems.WEAVING_GOODS, ModItems.TAILORING_GOODS,
                 Items.WHEAT, Items.CARROT, Items.POTATO, Items.BREAD, ModItems.food("honey_pie")
         }) {
             if (item != null && item != Items.AIR) list.add(item);

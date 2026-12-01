@@ -322,6 +322,11 @@ public final class HerderJob extends SiteJob {
         }
     }
 
+    /** Shared helper: shears a sheep over closed pen fences and sweeps nearby wool drops. */
+    public static Task shearOverFenceTask(Sheep target) {
+        return new ShearTask(target);
+    }
+
     private static class ShearTask implements Task {
         private final Sheep target;
         private final FenceApproach approach = new FenceApproach();
@@ -342,28 +347,33 @@ public final class HerderJob extends SiteJob {
             }
             s.getNavigation().stop();
             s.getLookControl().setLookAt(target, 30f, 30f);
-            s.swingArm(InteractionHand.MAIN_HAND);
-            ServerLevel sl = (ServerLevel) s.level();
-            try {
-                var m = target.getClass().getMethod("shear", ServerLevel.class, SoundSource.class, ItemStack.class);
-                m.invoke(target, sl, SoundSource.PLAYERS, s.getMainHandItem());
-            } catch (Throwable t) {
-                try {
-                    var m2 = target.getClass().getMethod("shear", SoundSource.class);
-                    m2.invoke(target, SoundSource.PLAYERS);
-                } catch (Throwable t2) {
-                    target.setSheared(true);
-                    sl.playSound(null, target.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.0f);
-                }
-            }
-            ItemStack tool = s.getMainHandItem();
-            if (tool.is(Items.SHEARS)) {
-                tool.hurtAndBreak(1, s, EquipmentSlot.MAINHAND);
-            }
-            s.gainXp(2);
+            shearSheep(s, target);
             pickUpAround(s);
             return Status.DONE;
         }
+    }
+
+    /** Shared helper: shears {@code sheep} over fences and wears shears by 1 durability. */
+    public static void shearSheep(SettlerEntity s, Sheep target) {
+        s.swingArm(InteractionHand.MAIN_HAND);
+        ServerLevel sl = (ServerLevel) s.level();
+        try {
+            var m = target.getClass().getMethod("shear", ServerLevel.class, SoundSource.class, ItemStack.class);
+            m.invoke(target, sl, SoundSource.PLAYERS, s.getMainHandItem());
+        } catch (Throwable t) {
+            try {
+                var m2 = target.getClass().getMethod("shear", SoundSource.class);
+                m2.invoke(target, SoundSource.PLAYERS);
+            } catch (Throwable t2) {
+                target.setSheared(true);
+                sl.playSound(null, target.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.0f);
+            }
+        }
+        ItemStack tool = s.getMainHandItem();
+        if (tool.is(Items.SHEARS)) {
+            tool.hurtAndBreak(1, s, EquipmentSlot.MAINHAND);
+        }
+        s.gainXp(2);
     }
 
     private static class CullTask implements Task {

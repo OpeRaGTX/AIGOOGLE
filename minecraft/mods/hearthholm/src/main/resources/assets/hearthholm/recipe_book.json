@@ -214,6 +214,24 @@
     ]
   },
   {
+    "id": "carpentry_goods",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:wooden_slabs",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks"
+    ]
+  },
+  {
     "id": "cathedral_altar",
     "count": 1,
     "kind": "shaped",
@@ -894,6 +912,24 @@
     ]
   },
   {
+    "id": "masonry_goods",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:stone_crafting_materials",
+      null,
+      "#minecraft:stone_crafting_materials",
+      "#minecraft:stone_crafting_materials",
+      "#minecraft:stone_crafting_materials",
+      "#minecraft:stone_crafting_materials",
+      null,
+      "#minecraft:stone_crafting_materials",
+      null
+    ]
+  },
+  {
     "id": "mead",
     "count": 1,
     "kind": "shapeless",
@@ -1525,6 +1561,24 @@
     ]
   },
   {
+    "id": "smithy_goods",
+    "count": 2,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_ingot",
+      null,
+      "minecraft:iron_ingot",
+      "minecraft:iron_ingot",
+      null,
+      "minecraft:iron_ingot",
+      null,
+      "minecraft:iron_ingot",
+      null
+    ]
+  },
+  {
     "id": "smoked_fish",
     "count": 1,
     "kind": "smoking",
@@ -1589,6 +1643,24 @@
       "#minecraft:logs",
       null,
       "#minecraft:logs"
+    ]
+  },
+  {
+    "id": "tailoring_goods",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:cloth",
+      "hearthholm:cloth",
+      "hearthholm:cloth",
+      "minecraft:string",
+      null,
+      null,
+      null,
+      null,
+      null
     ]
   },
   {
@@ -1727,6 +1799,24 @@
       "#minecraft:planks",
       "#minecraft:planks",
       "#minecraft:planks"
+    ]
+  },
+  {
+    "id": "weaving_goods",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:wool",
+      "#minecraft:wool",
+      "#minecraft:wool",
+      "minecraft:string",
+      null,
+      null,
+      null,
+      null,
+      null
     ]
   },
   {

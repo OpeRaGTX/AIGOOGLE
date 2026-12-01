@@ -321,6 +321,23 @@ B["village_elder_thanks"] = [
     ("May our alliance outlast the ashes!", "Пусть наша дружба переживёт любые беды!"),
 ]
 
+# Wave P1: craftsmen spare-time reactions
+B["sharpened"] = [
+    ("Keen edge! Thank you, smith.", "Острый клинок! Спасибо, кузнец."),
+    ("My blade rings true now.", "Теперь клинок звенит как надо."),
+    ("Sharp enough to split ash!", "Таким и пепельника пополам!"),
+]
+B["hot_lunch"] = [
+    ("A warm lunch right in the field! Bless the cook.", "Горячий обед прямо на месте! Хвала повару."),
+    ("Just what I needed to keep going.", "Как раз то, что нужно для сил!"),
+    ("Nothing beats hot stew mid-shift.", "Нет ничего лучше горячей еды в разгар дня."),
+]
+B["clothes_mended"] = [
+    ("Good as new — not a draft in sight!", "Как новенькое — нигде не продувает!"),
+    ("Neat stitches, tailor. Much warmer now.", "Ровный шов, портной. Стало гораздо теплее."),
+    ("Thank you! These seams will hold all winter.", "Спасибо! Теперь и стужа не страшна."),
+]
+
 # work lines per profession path
 W = {
  "miner": [("Another vein of iron!", "Ещё одна жила железа!"), ("Watch your head down here.", "Береги голову внизу."), ("Stone, stone and more stone.", "Камень, камень и ещё раз камень."), ("My pickaxe sings today.", "Кирка сегодня поёт.")],

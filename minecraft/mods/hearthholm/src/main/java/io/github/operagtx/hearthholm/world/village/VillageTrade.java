@@ -36,7 +36,10 @@ public final class VillageTrade {
                     new CatalogEntry("f_saplings", true, Items.SPRUCE_SAPLING, 8, 2, 6),
                     new CatalogEntry("f_charcoal", true, Items.CHARCOAL, 16, 3, 6),
                     new CatalogEntry("f_sell_iron", false, Items.IRON_INGOT, 4, 4, 6),
-                    new CatalogEntry("f_sell_raw_iron", false, Items.RAW_IRON, 8, 4, 4)
+                    new CatalogEntry("f_sell_raw_iron", false, Items.RAW_IRON, 8, 4, 4),
+                    new CatalogEntry("f_sell_masonry", false, ModItems.MASONRY_GOODS, 1, 2, 8),
+                    new CatalogEntry("f_sell_smithy", false, ModItems.SMITHY_GOODS, 1, 2, 8),
+                    new CatalogEntry("f_sell_tailor", false, ModItems.TAILORING_GOODS, 1, 2, 8)
             );
             case FISHING -> List.of(
                     new CatalogEntry("w_cod", true, Items.COOKED_COD, 12, 3, 8),
@@ -44,7 +47,10 @@ public final class VillageTrade {
                     new CatalogEntry("w_string", true, Items.STRING, 16, 3, 6),
                     new CatalogEntry("w_ink", true, Items.INK_SAC, 8, 3, 6),
                     new CatalogEntry("w_sell_wheat", false, Items.WHEAT, 24, 3, 6),
-                    new CatalogEntry("w_sell_bread", false, Items.BREAD, 12, 3, 6)
+                    new CatalogEntry("w_sell_bread", false, Items.BREAD, 12, 3, 6),
+                    new CatalogEntry("w_sell_carpentry", false, ModItems.CARPENTRY_GOODS, 1, 2, 8),
+                    new CatalogEntry("w_sell_weaving", false, ModItems.WEAVING_GOODS, 1, 2, 8),
+                    new CatalogEntry("w_sell_tailor", false, ModItems.TAILORING_GOODS, 1, 2, 8)
             );
             case MINING -> List.of(
                     new CatalogEntry("m_bricks", true, Items.STONE_BRICKS, 32, 3, 8),
@@ -52,7 +58,11 @@ public final class VillageTrade {
                     new CatalogEntry("m_iron", true, Items.IRON_INGOT, 4, 5, 5),
                     new CatalogEntry("m_copper", true, Items.COPPER_INGOT, 8, 3, 6),
                     new CatalogEntry("m_sell_bread", false, Items.BREAD, 12, 3, 6),
-                    new CatalogEntry("m_sell_cloth", false, ModItems.CLOTH, 4, 5, 4)
+                    new CatalogEntry("m_sell_cloth", false, ModItems.CLOTH, 4, 5, 4),
+                    new CatalogEntry("m_sell_carpentry", false, ModItems.CARPENTRY_GOODS, 1, 2, 8),
+                    new CatalogEntry("m_sell_masonry", false, ModItems.MASONRY_GOODS, 1, 2, 8),
+                    new CatalogEntry("m_sell_smithy", false, ModItems.SMITHY_GOODS, 1, 2, 8),
+                    new CatalogEntry("m_sell_weaving", false, ModItems.WEAVING_GOODS, 1, 2, 8)
             );
         };
     }

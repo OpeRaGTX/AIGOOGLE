@@ -6,6 +6,7 @@ import io.github.operagtx.hearthholm.crafting.CraftPlanner.Verdict;
 import io.github.operagtx.hearthholm.crafting.Workshop;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
+import io.github.operagtx.hearthholm.entity.ai.spare.SpareTime;
 import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
 import io.github.operagtx.hearthholm.entity.ai.tasks.CraftAtStation;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
@@ -57,8 +58,10 @@ public class CrafterJob extends BaseJob {
 
     /** Idle behaviour when all orders for this workshop are met or none are set. */
     protected Task idleTask(SettlerEntity s, BlockPos station) {
+        Task spare = SpareTime.next(s, kind, station, CraftPlanner.workshop(s.settlement(), kind));
+        if (spare != null) return spare;
         s.setStatus("no_orders");
-        return new Wait(200, net.minecraft.world.phys.Vec3.atCenterOf(station));
+        return new Wait(60, net.minecraft.world.phys.Vec3.atCenterOf(station));
     }
 
     @Override
@@ -88,15 +91,20 @@ public class CrafterJob extends BaseJob {
         if (duty != null) return duty;
         if (cargo()) return deposit();
         long now = level.getGameTime();
-        if (now < nextPlan) return new Wait(40);
-        nextPlan = now + 100;
+        if (now < nextPlan) return new Wait(20);
+        nextPlan = now + 20;
         Verdict v = CraftPlanner.choose(level, st, kind, shop);
         if (v == null) {
             return idleTask(s, station);
         }
         if (v.plan() == null) {
+            if (kind != Workshop.TAVERN) {
+                Task spare = idleTask(s, station);
+                if (spare != null) return spare;
+            }
+            nextPlan = now + 80;
             s.setStatus("lacks", new ItemStack(v.item()).getHoverName(), v.status());
-            return new Wait(200, net.minecraft.world.phys.Vec3.atCenterOf(station));
+            return new Wait(120, net.minecraft.world.phys.Vec3.atCenterOf(station));
         }
         Plan p = v.plan();
         Item first = p.take().keySet().iterator().next();

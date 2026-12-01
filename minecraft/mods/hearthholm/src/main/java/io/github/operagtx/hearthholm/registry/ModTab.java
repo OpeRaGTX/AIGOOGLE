@@ -41,6 +41,12 @@ public final class ModTab {
                     output.accept(ModItems.CLOTH);
                     output.accept(ModItems.WARM_COAT);
                     output.accept(ModItems.WOOL_HAT);
+                    output.accept(ModItems.CARPENTRY_GOODS);
+                    output.accept(ModItems.MASONRY_GOODS);
+                    output.accept(ModItems.SMITHY_GOODS);
+                    output.accept(ModItems.WEAVING_GOODS);
+                    output.accept(ModItems.TAILORING_GOODS);
+                    output.accept(ModItems.LUNCH_BASKET);
                     output.accept(ModItems.ASH_SIGIL);
                     output.accept(ModItems.ASH_SHARD_COMPASS);
                     output.accept(ModItems.LAIR_MAP);

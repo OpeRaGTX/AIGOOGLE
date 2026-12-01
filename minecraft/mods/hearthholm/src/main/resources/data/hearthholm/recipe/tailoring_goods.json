@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "hearthholm:cloth",
+    "hearthholm:cloth",
+    "hearthholm:cloth",
+    "minecraft:string"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:tailoring_goods"
+  }
+}

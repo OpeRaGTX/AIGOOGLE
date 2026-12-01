@@ -31,6 +31,7 @@ public final class Fuel {
         if (it == Items.COAL || it == Items.CHARCOAL) return 1600;
         if (it == Items.COAL_BLOCK) return 16000;
         if (it == Items.STICK) return 100;
+        if (it.builtInRegistryHolder().is(ItemTags.SAPLINGS)) return 100;
         if (it.builtInRegistryHolder().is(ItemTags.LOGS_THAT_BURN) || it.builtInRegistryHolder().is(ItemTags.PLANKS)) return 300;
         return 0;
     }
@@ -52,6 +53,7 @@ public final class Fuel {
         List<Container> storage = Storage.resolve(level, s.storagePositions());
         while (buffer < units) {
             ItemStack got = Storage.take(storage, st -> st.is(Items.COAL) || st.is(Items.CHARCOAL) || st.is(Items.COAL_BLOCK), 1);
+            if (got.isEmpty()) got = Storage.take(storage, st -> st.is(ItemTags.SAPLINGS), 1);
             if (got.isEmpty()) got = Storage.take(storage, st -> st.is(Items.STICK) || burn(st) == 300, 1);
             if (got.isEmpty()) {
                 s.stats.put(BUFFER, buffer);

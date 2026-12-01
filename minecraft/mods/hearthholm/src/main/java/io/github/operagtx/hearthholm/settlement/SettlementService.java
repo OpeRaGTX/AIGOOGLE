@@ -338,6 +338,7 @@ public final class SettlementService {
                 s.stats.remove("auto_alarm");
                 io.github.operagtx.hearthholm.threat.Defense.setAlarm(level, s, !s.alarm, player);
             }
+            case Payloads.TownHallAction.TOGGLE_TRAILS -> s.paveTrails = !s.paveTrails;
             case Payloads.TownHallAction.FESTIVAL -> {
                 if (Festival.active(level, s)) say(player, "festival_running");
                 else if (!Festival.start(level, s, true)) say(player, "festival_denied", Festival.cost(s));

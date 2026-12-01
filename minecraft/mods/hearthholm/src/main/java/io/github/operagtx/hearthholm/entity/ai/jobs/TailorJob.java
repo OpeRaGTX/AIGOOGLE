@@ -6,22 +6,22 @@ import io.github.operagtx.hearthholm.crafting.Recipes.Option;
 import io.github.operagtx.hearthholm.crafting.Workshop;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
+import io.github.operagtx.hearthholm.entity.ai.spare.MendClothes;
+import io.github.operagtx.hearthholm.entity.ai.spare.SpareTime;
 import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
 import io.github.operagtx.hearthholm.entity.ai.tasks.CraftAtStation;
-import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
-import io.github.operagtx.hearthholm.entity.ai.tasks.Sequence;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
 import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.settlement.BuildingRecord;
 import io.github.operagtx.hearthholm.settlement.Clothing;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.Storage;
+import io.github.operagtx.hearthholm.world.Seasons;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -83,8 +83,13 @@ public final class TailorJob extends BaseJob {
         clearPlan();
         if (hasCargo()) return deposit();
 
+        if (Seasons.season(level) == Seasons.Season.WINTER) {
+            Task mend = MendClothes.next(s);
+            if (mend != null) return mend;
+        }
+
         long now = level.getGameTime();
-        if (now < nextPlan) return new Wait(40);
+        if (now < nextPlan) return new Wait(20);
 
         List<Container> storage = Storage.resolve(level, st.storagePositions());
         Map<Item, Integer> stock = CraftPlanner.stock(storage);
@@ -95,35 +100,31 @@ public final class TailorJob extends BaseJob {
         int hatsHave = stock.getOrDefault(ModItems.WOOL_HAT, 0);
 
         if (coatsHave >= coatTarget && hatsHave >= hatTarget) {
-            nextPlan = now + 80;
-            s.setStatus("tailor_idle");
-            return new Sequence(MoveTo.block(station, 2.4).noHop(), new Wait(160, Vec3.atCenterOf(station)));
+            return spareOrIdle(s, station, shop, now);
         }
 
         // Try coats first if needed; if lacking leather, fall back to hats so cloth isn't wasted idling
-        Option missingOpt = null;
         if (coatsHave < coatTarget) {
             Task t = tryPlan(level, st, station, ModItems.WARM_COAT, coatTarget - coatsHave, stock);
             if (t != null) return t;
-            List<Option> opts = Recipes.usable(level, ModItems.WARM_COAT, Workshop.TAILORING, false);
-            if (!opts.isEmpty()) missingOpt = opts.getFirst();
         }
         if (hatsHave < hatTarget) {
             Task t = tryPlan(level, st, station, ModItems.WOOL_HAT, hatTarget - hatsHave, stock);
             if (t != null) return t;
-            if (missingOpt == null) {
-                List<Option> opts = Recipes.usable(level, ModItems.WOOL_HAT, Workshop.TAILORING, false);
-                if (!opts.isEmpty()) missingOpt = opts.getFirst();
-            }
         }
 
-        nextPlan = now + 80;
-        if (missingOpt != null) {
-            s.setStatus("lacks", missingOpt.output().getHoverName(), CraftPlanner.lacking(missingOpt, stock));
-        } else {
-            s.setStatus("tailor_idle");
+        return spareOrIdle(s, station, shop, now);
+    }
+
+    private Task spareOrIdle(SettlerEntity s, BlockPos station, @Nullable BuildingRecord shop, long now) {
+        Task spare = SpareTime.next(s, Workshop.TAILORING, station, shop);
+        if (spare != null) {
+            nextPlan = now + 20;
+            return spare;
         }
-        return new Sequence(MoveTo.block(station, 2.4).noHop(), new Wait(160, Vec3.atCenterOf(station)));
+        nextPlan = now + 40;
+        s.setStatus("tailor_idle");
+        return new Wait(40);
     }
 
     private @Nullable Task tryPlan(ServerLevel level, Settlement st, BlockPos station, Item item, int deficit,

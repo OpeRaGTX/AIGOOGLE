@@ -134,6 +134,8 @@ public class SettlerEntity extends PathfinderMob {
     private int winterCachedTick = -100;
     /** Wave C1: remaining winter-day durability of warm coat and wool hat (0 = none). */
     private int warmCoatDur, woolHatDur;
+    /** Wave P1: game time until which this fighter's weapon is sharpened (+damage modifier). */
+    private long sharpenedUntil;
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -214,6 +216,12 @@ public class SettlerEntity extends PathfinderMob {
     public boolean hasWoolHat() { return woolHatDur > 0; }
     public boolean isWarmlyDressed() { return warmCoatDur > 0 && woolHatDur > 0; }
     public int warmClothingMask() { return entityData.get(DATA_WARM_CLOTHING) & 0xFF; }
+    public long sharpenedUntil() { return sharpenedUntil; }
+
+    public void setSharpenedUntil(long untilTick) {
+        this.sharpenedUntil = Math.max(0L, untilTick);
+        io.github.operagtx.hearthholm.entity.ai.spare.SharpenWeapons.syncModifier(this);
+    }
 
     public void setWarmClothing(int coatDur, int hatDur) {
         this.warmCoatDur = Math.max(0, coatDur);
@@ -740,6 +748,7 @@ public class SettlerEntity extends PathfinderMob {
         Objects.requireNonNull(getAttribute(Attributes.ARMOR)).setBaseValue(armor);
         Objects.requireNonNull(getAttribute(Attributes.ARMOR_TOUGHNESS)).setBaseValue(toughness);
         entityData.set(DATA_STEALTH, isArcherStealthed());
+        io.github.operagtx.hearthholm.entity.ai.spare.SharpenWeapons.syncModifier(this);
     }
 
     /** Test hook and promotion: sets the experience of a profession. */
@@ -1336,6 +1345,7 @@ public class SettlerEntity extends PathfinderMob {
         if (tickCount % 20 == 0) {
             tickMilitary(level);
             io.github.operagtx.hearthholm.social.Mentorship.tick(level, this);
+            io.github.operagtx.hearthholm.entity.ai.spare.SharpenWeapons.syncModifier(this);
         }
         if (tickCount % 100 == 0) {
             io.github.operagtx.hearthholm.town.Decor.tick(this);
@@ -1479,6 +1489,7 @@ public class SettlerEntity extends PathfinderMob {
         out.store("Family", io.github.operagtx.hearthholm.social.FamilyData.CODEC, family);
         out.putInt("WarmCoatDur", warmCoatDur);
         out.putInt("WoolHatDur", woolHatDur);
+        out.putLong("SharpenedUntil", sharpenedUntil);
         inventory.storeAsItemList(out.list("Inventory", ItemStack.CODEC));
     }
 
@@ -1516,6 +1527,7 @@ public class SettlerEntity extends PathfinderMob {
                 .orElse(io.github.operagtx.hearthholm.social.FamilyData.EMPTY);
         entityData.set(DATA_STAGE, (byte) family.stage());
         setWarmClothing(in.getIntOr("WarmCoatDur", 0), in.getIntOr("WoolHatDur", 0));
+        sharpenedUntil = in.getLongOr("SharpenedUntil", 0L);
         entityData.set(DATA_REQUEST_BADGE, personalRequest == null ? 0 : (personalRequest.isReady() ? 2 : 1));
         inventory.fromItemList(in.listOrEmpty("Inventory", ItemStack.CODEC));
         refreshCombatStats();

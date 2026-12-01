@@ -3,6 +3,7 @@ package io.github.operagtx.hearthholm.settlement;
 import io.github.operagtx.hearthholm.core.Balance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -30,8 +31,11 @@ public final class SeedPolicy {
     /** The wheat crop item (not the seeds). */
     public static boolean isWheat(Item item) { return item == Items.WHEAT; }
 
+    /** Wave P1: tree saplings capped in warehouse at {@link Balance#SAPLING_STORAGE_CAP} per species. */
+    public static boolean isSapling(Item item) { return item.builtInRegistryHolder().is(ItemTags.SAPLINGS); }
+
     /** Items the cap applies to. */
-    public static boolean isCapped(Item item) { return isSeed(item) || isRoot(item) || isWheat(item); }
+    public static boolean isCapped(Item item) { return isSeed(item) || isRoot(item) || isWheat(item) || isSapling(item); }
 
     public static Set<Item> seeds() { return SEEDS; }
 
@@ -42,6 +46,7 @@ public final class SeedPolicy {
         if (isSeed(item)) return Balance.SEED_STORAGE_CAP;
         if (isRoot(item)) return Balance.ROOT_CROP_STORAGE_CAP;
         if (isWheat(item)) return Balance.WHEAT_STORAGE_CAP;
+        if (isSapling(item)) return Balance.SAPLING_STORAGE_CAP;
         return Integer.MAX_VALUE;
     }
 

@@ -170,10 +170,19 @@ public final class Settlement {
                         story.orElseGet(io.github.operagtx.hearthholm.quest.StoryState::new), fest.orElseGet(FestivalState::new))));
     }
 
+    /** Wave P1: fourth extension map codec (finished buildings registry and trail paving toggle). */
+    private record Extra4(List<BuiltStructure> builtStructures, boolean paveTrails) {
+        static final MapCodec<Extra4> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                BuiltStructure.CODEC.listOf().optionalFieldOf("built_structures", List.of()).forGetter(Extra4::builtStructures),
+                Codec.BOOL.optionalFieldOf("pave_trails", true).forGetter(Extra4::paveTrails)
+        ).apply(i, Extra4::new));
+    }
+
     public static final Codec<Settlement> CODEC = Codec.mapPair(
-            Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC),
-            Extra3.CODEC).xmap(root -> {
-        var outer = root.getFirst();
+            Codec.mapPair(Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC), Extra3.CODEC),
+            Extra4.CODEC).xmap(root -> {
+        var e3 = root.getFirst();
+        var outer = e3.getFirst();
         var p = outer.getFirst();
         Settlement s = p.getFirst();
         s.workshops.addAll(p.getSecond().workshops());
@@ -201,24 +210,27 @@ public final class Settlement {
         s.memorials.addAll(outer.getSecond().memorials());
         s.nextMemorialVisitTick = outer.getSecond().nextMemorialVisitTick();
         s.deskGraceUntil = outer.getSecond().deskGraceUntil();
-        s.fair = root.getSecond().fair();
-        s.expeditions.addAll(root.getSecond().expeditions());
-        s.expeditionDestinations.addAll(root.getSecond().expeditionDestinations());
-        s.expeditionDestSeed = root.getSecond().expeditionDestSeed();
-        s.expeditionDestDay = root.getSecond().expeditionDestDay();
-        s.expeditionHistory.addAll(root.getSecond().expeditionHistory());
-        s.pendingWidowed.addAll(root.getSecond().pendingWidowed());
-        s.pendingFamily.addAll(root.getSecond().pendingFamily());
-        s.story = root.getSecond().story();
-        s.festival = root.getSecond().festival();
+        s.fair = e3.getSecond().fair();
+        s.expeditions.addAll(e3.getSecond().expeditions());
+        s.expeditionDestinations.addAll(e3.getSecond().expeditionDestinations());
+        s.expeditionDestSeed = e3.getSecond().expeditionDestSeed();
+        s.expeditionDestDay = e3.getSecond().expeditionDestDay();
+        s.expeditionHistory.addAll(e3.getSecond().expeditionHistory());
+        s.pendingWidowed.addAll(e3.getSecond().pendingWidowed());
+        s.pendingFamily.addAll(e3.getSecond().pendingFamily());
+        s.story = e3.getSecond().story();
+        s.festival = e3.getSecond().festival();
+        s.builtStructures.addAll(root.getSecond().builtStructures());
+        s.paveTrails = root.getSecond().paveTrails();
         return s;
-    }, s -> Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
+    }, s -> Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
                     List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick, s.deskGraceUntil)),
             new Extra3(s.fair, List.copyOf(s.expeditions), List.copyOf(s.expeditionDestinations), s.expeditionDestSeed,
-                    s.expeditionDestDay, List.copyOf(s.expeditionHistory), List.copyOf(s.pendingWidowed), List.copyOf(s.pendingFamily), s.story, s.festival))).codec();
+                    s.expeditionDestDay, List.copyOf(s.expeditionHistory), List.copyOf(s.pendingWidowed), List.copyOf(s.pendingFamily), s.story, s.festival)),
+            new Extra4(List.copyOf(s.builtStructures), s.paveTrails))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -274,6 +286,11 @@ public final class Settlement {
     public long nextMemorialVisitTick;
     /** Last resident sent to honor a monument (avoids sending the exact same resident twice in a row). */
     public transient @Nullable UUID lastMemorialVisitor;
+    /** Wave P1: finished blueprints (persisted in Extra4) + trail paving toggle & transient heat map. */
+    public final List<BuiltStructure> builtStructures = new ArrayList<>();
+    public boolean paveTrails = true;
+    public transient final Map<BlockPos, Integer> trailHeat = new HashMap<>();
+    public transient long lastTrailDecayDay = -1;
 
     public @Nullable FallenHero fallenById(UUID heroId) {
         for (FallenHero h : fallen) if (h.id().equals(heroId)) return h;

@@ -194,6 +194,7 @@ public final class ConstructionService {
         for (Blueprint.BuildOp op : bp.ops(pos, proj.facing))
             if (!op.clear()) io.github.operagtx.hearthholm.entity.ai.tasks.PlaceBlock.reshape(level, op.pos());
         s.buildQueue.removeIf(p -> p.id.equals(proj.id));
+        io.github.operagtx.hearthholm.entity.ai.spare.RepairBuildings.recordFinished(s, bp.id(), pos, proj.facing);
         level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.8f, 0.9f);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 25, 2, 1, 2, 0.1);
         io.github.operagtx.hearthholm.town.Fx.sparks(level, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 30, 2);
@@ -267,6 +268,7 @@ public final class ConstructionService {
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, 25, 2, 1, 2, 0.1);
         io.github.operagtx.hearthholm.town.Fx.sparks(level, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 30, 2);   // wave L3
         if (s != null) {
+            io.github.operagtx.hearthholm.entity.ai.spare.RepairBuildings.recordFinished(s, bp.id(), pos, w.facing());
             s.addRenown(20);
             SettlementService.notify(level, s, Component.translatable("message.hearthholm.construction_done", builder.getName(), bp.label()).withStyle(ChatFormatting.GREEN));
             for (Component c : s.rescan(level)) SettlementService.notify(level, s, c);

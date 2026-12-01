@@ -933,6 +933,15 @@ shaped("great_anvil", ["III", "RAR", "SRS"], {"I": "minecraft:iron_block", "R": 
 shaped("founder_plinth", ["CLC", "BGB", "BBB"], {"C": "minecraft:copper_ingot", "L": "minecraft:lantern", "G": "minecraft:gold_block",
                                                  "B": "#minecraft:stone_bricks"})
 
+# ---- wave P1: workshop trade goods and cook's lunch basket (sprites already created by gen_p1_tex.py)
+for _p1 in ("carpentry_goods", "masonry_goods", "smithy_goods", "weaving_goods", "tailoring_goods", "lunch_basket"):
+    gen_item(_p1)
+shaped("carpentry_goods", ["PPP", "PSP", "PPP"], {"P": "#minecraft:planks", "S": "#minecraft:wooden_slabs"}, 1)
+shaped("masonry_goods", ["S S", "SSS", " S "], {"S": "#minecraft:stone_crafting_materials"}, 1)
+shaped("smithy_goods", ["I I", "I I", " I "], {"I": "minecraft:iron_ingot"}, 2)
+shapeless("weaving_goods", ["#minecraft:wool", "#minecraft:wool", "#minecraft:wool", "minecraft:string"], 1)
+shapeless("tailoring_goods", [f"{NS}:cloth", f"{NS}:cloth", f"{NS}:cloth", "minecraft:string"], 1)
+
 # ---- wave K1: picture list of all crafting recipes for the Founder's Chronicle (client asset; the server data stays the source)
 def _norm_ing(v):
     return v[0] if isinstance(v, list) else v

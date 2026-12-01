@@ -229,7 +229,7 @@ public final class FarmerJob extends SiteJob {
             Map<Item, Integer> kept = new HashMap<>();
             for (ItemStack st : s.inventory().getItems()) {
                 if (st.isEmpty()) continue;
-                if (st.is(Items.BONE_MEAL)) { keep.add(st); continue; }
+                if (st.is(Items.BONE_MEAL) || (composter != null && SeedPolicy.isSapling(st.getItem()))) { keep.add(st); continue; }
                 if (!SeedPolicy.isCapped(st.getItem()) || kept.getOrDefault(st.getItem(), 0) >= reserveFor(w, st.getItem())) continue;
                 kept.merge(st.getItem(), st.getCount(), Integer::sum);
                 keep.add(st);
@@ -296,38 +296,81 @@ public final class FarmerJob extends SiteJob {
             int over = settler.count(st -> st.is(item)) + chestHeld(level, w, item) - limit(level, w, item);
             if (over > 0) total += over;
         }
+        for (ItemStack st : settler.inventory().getItems()) {
+            if (!st.isEmpty() && SeedPolicy.isSapling(st.getItem())) total += st.getCount();
+        }
+        Settlement settlement = settler.settlement();
+        if (settlement != null) {
+            for (Map.Entry<Item, Integer> e : warehouseSaplings(level, settlement).entrySet()) {
+                int over = e.getValue() - Balance.SAPLING_STORAGE_CAP;
+                if (over > 0) total += over;
+            }
+        }
         return total;
+    }
+
+    private Map<Item, Integer> warehouseSaplings(ServerLevel level, Settlement st) {
+        Map<Item, Integer> counts = new HashMap<>();
+        for (BlockPos p : io.github.operagtx.hearthholm.settlement.StoragePlanner.uniqueWarehousePositions(st)) {
+            if (!level.isLoaded(p) || !(level.getBlockEntity(p) instanceof Container c)) continue;
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                ItemStack stack = c.getItem(i);
+                if (!stack.isEmpty() && SeedPolicy.isSapling(stack.getItem())) {
+                    counts.merge(stack.getItem(), stack.getCount(), Integer::sum);
+                }
+            }
+        }
+        return counts;
     }
 
     private @Nullable Task pullExcessSeedsFromChests(ServerLevel level, WorkSiteBlockEntity w, @Nullable BlockPos composter) {
         List<BlockPos> nearChests = farmChests(w.getBlockPos(), composter);
-        if (nearChests.isEmpty()) return null;
-        for (Item item : COMPOSTABLE_SEEDS) {
-            int inPockets = settler.count(st -> st.is(item));
-            int inChests = 0;
-            BlockPos chosenChest = null;
-            for (BlockPos cp : nearChests) {
-                if (!(level.getBlockEntity(cp) instanceof Container c)) continue;
-                int count = Storage.count(List.of(c), st -> st.is(item));
-                if (count > 0) {
-                    inChests += count;
-                    if (chosenChest == null) chosenChest = cp;
+        if (!nearChests.isEmpty()) {
+            for (Item item : COMPOSTABLE_SEEDS) {
+                int inPockets = settler.count(st -> st.is(item));
+                int inChests = 0;
+                BlockPos chosenChest = null;
+                for (BlockPos cp : nearChests) {
+                    if (!(level.getBlockEntity(cp) instanceof Container c)) continue;
+                    int count = Storage.count(List.of(c), st -> st.is(item));
+                    if (count > 0) {
+                        inChests += count;
+                        if (chosenChest == null) chosenChest = cp;
+                    }
+                }
+                int excess = inPockets + inChests - limit(level, w, item);
+                if (excess > 0 && chosenChest != null) {
+                    int toTake = Math.min(64, Math.min(inChests, excess));
+                    settler.setStatus("composting");
+                    return new ContainerTrip(chosenChest, (s, c) -> s.store(Storage.take(List.of(c), st -> st.is(item), toTake)));
                 }
             }
-            int excess = inPockets + inChests - limit(level, w, item);
-            if (excess > 0 && chosenChest != null) {
-                int toTake = Math.min(64, Math.min(inChests, excess));
-                settler.setStatus("composting");
-                return new ContainerTrip(chosenChest, (s, c) -> s.store(Storage.take(List.of(c), st -> st.is(item), toTake)));
+        }
+        Settlement settlement = settler.settlement();
+        if (settlement != null) {
+            Map<Item, Integer> wh = warehouseSaplings(level, settlement);
+            for (Map.Entry<Item, Integer> e : wh.entrySet()) {
+                int excess = e.getValue() - Balance.SAPLING_STORAGE_CAP;
+                if (excess <= 0) continue;
+                Item sapling = e.getKey();
+                BlockPos chest = findWith(settlement.storagePositions(), st -> st.is(sapling));
+                if (chest != null) {
+                    int toTake = Math.min(64, excess);
+                    settler.setStatus("composting");
+                    return new ContainerTrip(chest, (s, c) -> s.store(Storage.take(List.of(c), st -> st.is(sapling), toTake)));
+                }
             }
         }
         return null;
     }
 
-    /** A seed type of which the pockets hold more than the farmer's limit (the surplus to compost), or null. */
+    /** A seed type (or surplus sapling) in the farmer's pockets eligible for composting, or null. */
     private @Nullable Item excessCompostSeed(ServerLevel level, WorkSiteBlockEntity w) {
         for (Item item : COMPOSTABLE_SEEDS) {
             if (settler.count(st -> st.is(item)) > limit(level, w, item)) return item;
+        }
+        for (ItemStack st : settler.inventory().getItems()) {
+            if (!st.isEmpty() && SeedPolicy.isSapling(st.getItem())) return st.getItem();
         }
         return null;
     }

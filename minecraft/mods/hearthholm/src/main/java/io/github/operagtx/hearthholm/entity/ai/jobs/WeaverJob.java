@@ -7,10 +7,9 @@ import io.github.operagtx.hearthholm.crafting.Recipes.Option;
 import io.github.operagtx.hearthholm.crafting.Workshop;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
+import io.github.operagtx.hearthholm.entity.ai.spare.SpareTime;
 import io.github.operagtx.hearthholm.entity.ai.tasks.ContainerTrip;
 import io.github.operagtx.hearthholm.entity.ai.tasks.CraftAtStation;
-import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
-import io.github.operagtx.hearthholm.entity.ai.tasks.Sequence;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
 import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.settlement.BuildingRecord;
@@ -21,7 +20,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
@@ -85,23 +83,19 @@ public final class WeaverJob extends BaseJob {
         if (hasCargo()) return deposit();
 
         long now = level.getGameTime();
-        if (now < nextPlan) return new Wait(40);
+        if (now < nextPlan) return new Wait(20);
 
         List<Container> storage = Storage.resolve(level, st.storagePositions());
         Map<Item, Integer> stock = CraftPlanner.stock(storage);
         int cap = Math.max(Balance.WEAVER_STOCK_CAP, st.residents.size() * 10);
         int haveCloth = stock.getOrDefault(ModItems.CLOTH, 0);
         if (haveCloth >= cap) {
-            nextPlan = now + 80;
-            s.setStatus("weaver_idle");
-            return new Sequence(MoveTo.block(station, 2.4).noHop(), new Wait(160, Vec3.atCenterOf(station)));
+            return spareOrIdle(s, station, shop, now);
         }
 
         List<Option> opts = Recipes.usable(level, ModItems.CLOTH, Workshop.WEAVING, false);
         if (opts.isEmpty()) {
-            nextPlan = now + 80;
-            s.setStatus("weaver_idle");
-            return new Wait(200, Vec3.atCenterOf(station));
+            return spareOrIdle(s, station, shop, now);
         }
 
         Option opt = opts.getFirst();
@@ -110,9 +104,7 @@ public final class WeaverJob extends BaseJob {
         Map<Item, Integer> take = new HashMap<>();
         int batches = CraftPlanner.batches(opt, stock, wantBatches, take);
         if (batches <= 0 || take.isEmpty()) {
-            nextPlan = now + 80;
-            s.setStatus("lacks", opt.output().getHoverName(), CraftPlanner.lacking(opt, stock));
-            return new Sequence(MoveTo.block(station, 2.4).noHop(), new Wait(160, Vec3.atCenterOf(station)));
+            return spareOrIdle(s, station, shop, now);
         }
 
         Item first = take.keySet().iterator().next();
@@ -127,6 +119,17 @@ public final class WeaverJob extends BaseJob {
             takeAll(level, st, pendingTake != null ? pendingTake : take);
             fetched = true;
         });
+    }
+
+    private Task spareOrIdle(SettlerEntity s, BlockPos station, @Nullable BuildingRecord shop, long now) {
+        Task spare = SpareTime.next(s, Workshop.WEAVING, station, shop);
+        if (spare != null) {
+            nextPlan = now + 20;
+            return spare;
+        }
+        nextPlan = now + 40;
+        s.setStatus("weaver_idle");
+        return new Wait(40);
     }
 
     private void takeAll(ServerLevel level, Settlement st, Map<Item, Integer> take) {

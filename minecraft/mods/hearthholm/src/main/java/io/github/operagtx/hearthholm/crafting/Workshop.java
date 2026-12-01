@@ -32,12 +32,14 @@ public enum Workshop {
                     // wave H1: furniture and table things (data only)
                     deco(ModBlocks.ROUND_TABLE), deco(ModBlocks.LONG_TABLE), deco(ModBlocks.CHAIR), deco(ModBlocks.STOOL), deco(ModBlocks.BARREL_RACK),
                     deco(ModBlocks.CRATE), deco(ModBlocks.FIREWOOD_PILE), deco(ModBlocks.WALL_SHELF), deco(ModBlocks.HANGING_HERBS), deco(ModBlocks.RUG_RED),
-                    deco(ModBlocks.RUG_BLUE), deco(ModBlocks.MUG), deco(ModBlocks.PLATE_BREAD), deco(ModBlocks.PLATE_ROAST), deco(ModBlocks.PLATE_FISH))),
+                    deco(ModBlocks.RUG_BLUE), deco(ModBlocks.MUG), deco(ModBlocks.PLATE_BREAD), deco(ModBlocks.PLATE_ROAST), deco(ModBlocks.PLATE_FISH),
+                    io.github.operagtx.hearthholm.registry.ModItems.CARPENTRY_GOODS)),
     MASONRY("masonry", 16, "mason", false, List.of(RecipeType.CRAFTING, RecipeType.STONECUTTING, RecipeType.SMELTING),
             () -> List.of(Items.STONE_BRICKS, Items.STONE, Items.SMOOTH_STONE, Items.STONE_BRICK_STAIRS, Items.STONE_BRICK_SLAB,
                     Items.COBBLESTONE_STAIRS, Items.COBBLESTONE_SLAB, Items.COBBLESTONE_WALL, Items.STONE_STAIRS,
                     Items.STONE_SLAB, Items.FURNACE, Items.TERRACOTTA, Items.DYED_TERRACOTTA.white(), Items.GLASS_PANE, deco(ModBlocks.WELL), deco(ModBlocks.SIGNS.get(1)),
-                    deco(ModBlocks.BOTTLES), deco(ModBlocks.CANDLES), deco(ModBlocks.CHIMNEY_CAP), deco(ModBlocks.MEMORIAL_STONE))),
+                    deco(ModBlocks.BOTTLES), deco(ModBlocks.CANDLES), deco(ModBlocks.CHIMNEY_CAP), deco(ModBlocks.MEMORIAL_STONE),
+                    io.github.operagtx.hearthholm.registry.ModItems.MASONRY_GOODS)),
     // wave L1 + wave 8: full catalog of ingots, nuggets, metal blocks, tools, weapons (incl. spears & mace), armor, mechanisms & copper/iron craftables
     SMITHY("smithy", 32, "smith", false, List.of(RecipeType.CRAFTING, RecipeType.BLASTING, RecipeType.SMELTING, RecipeType.SMITHING),
             () -> List.of(
@@ -75,7 +77,8 @@ public enum Workshop {
                     Items.RAIL, Items.POWERED_RAIL, Items.DETECTOR_RAIL, Items.ACTIVATOR_RAIL,
                     Items.MINECART, Items.CHEST_MINECART, Items.HOPPER_MINECART, Items.FURNACE_MINECART,
                     // Mod metal decor
-                    deco(ModBlocks.LAMP_POST), deco(ModBlocks.SIGNS.get(2)), deco(ModBlocks.CANDLESTICK), deco(ModBlocks.HANGING_LANTERN))),
+                    deco(ModBlocks.LAMP_POST), deco(ModBlocks.SIGNS.get(2)), deco(ModBlocks.CANDLESTICK), deco(ModBlocks.HANGING_LANTERN),
+                    io.github.operagtx.hearthholm.registry.ModItems.SMITHY_GOODS)),
     KITCHEN("kitchen", 64, "cook", true, List.of(RecipeType.CRAFTING, RecipeType.SMOKING, RecipeType.SMELTING, RecipeType.CAMPFIRE_COOKING),
             () -> {
                 List<Item> l = new ArrayList<>(List.of(Items.BREAD, Items.BAKED_POTATO, Items.COOKED_BEEF, Items.COOKED_PORKCHOP, Items.COOKED_CHICKEN,
@@ -101,11 +104,13 @@ public enum Workshop {
             )),
     /** Wave C1: weaver loom room — weaves cloth from wool (#minecraft:wool). */
     WEAVING("weaving", 1024, "weaver", false, List.of(RecipeType.CRAFTING),
-            () -> List.of(io.github.operagtx.hearthholm.registry.ModItems.CLOTH)),
+            () -> List.of(io.github.operagtx.hearthholm.registry.ModItems.CLOTH,
+                    io.github.operagtx.hearthholm.registry.ModItems.WEAVING_GOODS)),
     /** Wave C1: tailor workshop — sews warm coats and wool hats from cloth & leather. */
     TAILORING("tailoring", 2048, "tailor", false, List.of(RecipeType.CRAFTING),
             () -> List.of(io.github.operagtx.hearthholm.registry.ModItems.WARM_COAT,
-                    io.github.operagtx.hearthholm.registry.ModItems.WOOL_HAT));
+                    io.github.operagtx.hearthholm.registry.ModItems.WOOL_HAT,
+                    io.github.operagtx.hearthholm.registry.ModItems.TAILORING_GOODS));
 
     /** Without any kitchen order, cooks keep this many meals in the warehouse. */
     public static final int DEFAULT_MEALS = 32;

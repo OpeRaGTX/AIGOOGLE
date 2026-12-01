@@ -400,4 +400,17 @@ public final class Balance {
     public static int GREAT_LIGHTHOUSE_WARNING_PERCENT = 100, GREAT_LIGHTHOUSE_RAID_PERCENT = 20;
     public static int GREAT_FORGE_REPAIR_PERCENT = 25;
     public static int GREAT_MONUMENT_MOOD = 4, GREAT_MONUMENT_RENOWN = 5;
+
+    // ---- wave P1: craftsmen spare time & sapling caps
+    public static int TRAIL_HEAT = 24;
+    public static int SHARPEN_DAMAGE_X10 = 10;
+    public static int SHARPEN_TICKS = 24000;
+    public static int LUNCH_MOOD = 3;
+    public static int GOODS_CAP = 16;
+    public static int SAPLING_STORAGE_CAP = 32;
+    public static int GOODS_MIN_PLANKS = 64;
+    public static int GOODS_MIN_STONE = 64;
+    public static int GOODS_MIN_IRON = 32;
+    public static int GOODS_MIN_WOOL = 16;
+    public static int GOODS_MIN_CLOTH = 8;
 }

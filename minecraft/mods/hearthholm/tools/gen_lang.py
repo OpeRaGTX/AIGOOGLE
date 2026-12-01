@@ -1995,6 +1995,35 @@ T.update({
  "gui.hearthholm.great_works": ("Great buildings", "Великие постройки"),
 })
 
+# Wave P1: craftsmen spare-time duties, trade goods, and sapling controls
+T.update({
+ "item.hearthholm.carpentry_goods": ("Carved Coffer", "Резной ларец"),
+ "item.hearthholm.masonry_goods": ("Carved Urn", "Каменная урна"),
+ "item.hearthholm.smithy_goods": ("Horseshoe", "Подкова"),
+ "item.hearthholm.weaving_goods": ("Dyed Yarn", "Крашеная пряжа"),
+ "item.hearthholm.tailoring_goods": ("Folded Garments", "Стопка одежды"),
+ "item.hearthholm.lunch_basket": ("Lunch Basket", "Обеденная корзина"),
+ "status.hearthholm.repairing_building": ("Repairing a building", "Чинит постройку"),
+ "status.hearthholm.fetching_repair_mat": ("Fetching repair materials", "Несёт материалы на ремонт"),
+ "status.hearthholm.paving_trails": ("Paving town trails", "Мостит тропы"),
+ "status.hearthholm.fetching_flint": ("Fetching flint for sharpening", "Берёт кремень для заточки"),
+ "status.hearthholm.sharpening": ("Sharpening %s's weapon", "Точит оружие: %s"),
+ "status.hearthholm.packing_lunch": ("Packing lunch basket", "Собирает обеденную корзину"),
+ "status.hearthholm.delivering_lunch": ("Bringing lunch to %s", "Несёт обед: %s"),
+ "status.hearthholm.fetching_mend_mat": ("Fetching cloth for mending", "Берёт ткань для штопки"),
+ "status.hearthholm.mending_clothes": ("Mending %s's clothes", "Штопает одежду: %s"),
+ "status.hearthholm.shearing_help": ("Shearing sheep in the pen", "Стрижёт овец в загоне"),
+ "status.hearthholm.making_goods": ("Crafting %s", "Делает товар: %s"),
+ "status.hearthholm.helping_build": ("Hauling materials to site", "Носит материалы на стройку"),
+ "status.hearthholm.spare_resting": ("Taking a short breather", "Переводит дух"),
+ "thought.hearthholm.hot_lunch": ("Hot lunch in the field (+3)", "Горячий обед в поле (+3)"),
+ "chronicle.hearthholm.repaired": ("%s %s repaired a building (%s blocks).", "%s %s починил(а) постройки (%s бл.)."),
+ "gui.hearthholm.pave_trails_on": ("Pave trails: ON", "Мостить тропы: Вкл"),
+ "gui.hearthholm.pave_trails_off": ("Pave trails: OFF", "Мостить тропы: Выкл"),
+ "gui.hearthholm.pave_trails_tip": ("The mason turns well-trodden grass and dirt along town paths into dirt paths.", "Каменщик выкладывает протоптанные дорожки и тропы, когда нет срочных заказов."),
+ "gui.hearthholm.mint_saplings": ("Saplings", "Саженцы"),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))

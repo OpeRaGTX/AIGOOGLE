@@ -69,6 +69,13 @@ public final class ModItems {
     public static Item SHARD_CHESTPLATE;
     public static Item SHARD_LEGGINGS;
     public static Item SHARD_BOOTS;
+    /** Wave P1: workshop trade goods & cook's field lunch basket. */
+    public static Item CARPENTRY_GOODS;
+    public static Item MASONRY_GOODS;
+    public static Item SMITHY_GOODS;
+    public static Item WEAVING_GOODS;
+    public static Item TAILORING_GOODS;
+    public static Item LUNCH_BASKET;
     public static final net.minecraft.world.item.ToolMaterial OBSIDIAN_TOOL_MATERIAL = new net.minecraft.world.item.ToolMaterial(
             net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
             3122,
@@ -178,6 +185,12 @@ public final class ModItems {
         SHARD_BOOTS = reg("shard_boots", p -> new ShardGearItem(p, "item.hearthholm.shard_boots.desc"),
                 new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.BOOTS).rarity(Rarity.RARE));
         FORT_MAP = reg("fort_map", FortMapItem::new, new Item.Properties().stacksTo(1));
+        CARPENTRY_GOODS = reg("carpentry_goods", Item::new, new Item.Properties().stacksTo(64));
+        MASONRY_GOODS = reg("masonry_goods", Item::new, new Item.Properties().stacksTo(64));
+        SMITHY_GOODS = reg("smithy_goods", Item::new, new Item.Properties().stacksTo(64));
+        WEAVING_GOODS = reg("weaving_goods", Item::new, new Item.Properties().stacksTo(64));
+        TAILORING_GOODS = reg("tailoring_goods", Item::new, new Item.Properties().stacksTo(64));
+        LUNCH_BASKET = reg("lunch_basket", Item::new, new Item.Properties().stacksTo(1));
         egg("ash_raider", ModEntities.ASH_RAIDER);
         egg("ash_arsonist", ModEntities.ASH_ARSONIST);
         egg("ash_archer", ModEntities.ASH_ARCHER);

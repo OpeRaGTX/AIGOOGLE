@@ -34,6 +34,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.item.shard.ShardSettlerAbilities.reset();
             io.github.operagtx.hearthholm.world.fort.FortManager.reset();
             io.github.operagtx.hearthholm.world.village.VillageManager.reset();
+            io.github.operagtx.hearthholm.entity.ai.spare.SpareTime.reset();
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -107,9 +108,11 @@ public final class SettlementEvents {
             }
             return net.minecraft.world.InteractionResult.PASS;
         });
-        // Clear chest role when chest block is broken
+        // Clear chest role when chest block is broken; track player-broken blocks inside finished blueprints (P1)
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
-            if (level instanceof ServerLevel sl && be instanceof net.minecraft.world.Container) {
+            if (!(level instanceof ServerLevel sl)) return;
+            if (player != null) io.github.operagtx.hearthholm.entity.ai.spare.RepairBuildings.onPlayerBreak(sl, pos);
+            if (be instanceof net.minecraft.world.Container) {
                 Settlement s = SettlementService.manager(sl).at(sl.dimension(), pos);
                 if (s != null && s.chestRoles.containsKey(pos)) {
                     s.chestRoles.remove(pos);
@@ -200,9 +203,13 @@ public final class SettlementEvents {
             if (server.getTickCount() % Math.max(100, io.github.operagtx.hearthholm.core.Balance.APIARY_POLLINATION_INTERVAL_TICKS) == 0) {   // wave S1: 600 ticks
                 ApiaryEcology.tick(level, s);
             }
+            if (server.getTickCount() % 40 == 0) {
+                io.github.operagtx.hearthholm.entity.ai.spare.TrailTracker.tick(level, s);   // wave P1: trodden trail heat map
+            }
             int day = (int) SettlementService.day(level);
             if (s.stats.getOrDefault("last_day", -1) != day) {
                 s.stats.put("last_day", day);
+                io.github.operagtx.hearthholm.entity.ai.spare.RepairBuildings.flushDailyChronicle(level, s);
                 int happy = 0;
                 for (ResidentRecord r : s.residents) if (r.mood >= 20) happy++;
                 if (happy > 0) s.addRenown(happy * 2);
