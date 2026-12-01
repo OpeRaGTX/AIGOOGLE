@@ -365,6 +365,7 @@ public final class Families {
                 child.profile().listName().getString(), "");
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.grown_up",
                 child.profile().listName()).withStyle(ChatFormatting.GREEN));
+        io.github.operagtx.hearthholm.town.council.People.onGrownUp(level, s, child);
     }
 
     // ---- elders & evening stories ----------------------------------------------------------------

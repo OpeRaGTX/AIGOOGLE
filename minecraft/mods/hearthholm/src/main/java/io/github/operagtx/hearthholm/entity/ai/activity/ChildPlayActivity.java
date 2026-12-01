@@ -1,5 +1,7 @@
 package io.github.operagtx.hearthholm.entity.ai.activity;
 
+import io.github.operagtx.hearthholm.core.Balance;
+import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Activity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
@@ -7,21 +9,27 @@ import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
 import io.github.operagtx.hearthholm.settlement.BuildingRecord;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.social.Social;
+import io.github.operagtx.hearthholm.town.council.People;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.levelgen.Heightmap;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.UUID;
 
 /**
- * Wave N8: Daytime play behavior for child settlers (stage 0) — playing tag with other children,
- * hide-and-seek around home corners, following a parent, and reacting on festival/fair days.
+ * Wave N8/S3: Daytime play behavior for child settlers (stage 0) — playing tag with other children,
+ * hide-and-seek around home corners, following a parent, and watching a master to learn their trade.
  */
 public final class ChildPlayActivity implements Activity {
     private final SettlerEntity s;
     private MoveTo walk;
     private int pause;
+    private @Nullable UUID watchMaster;
+    private int watchTicks;
+    private boolean watchArrived;
 
     public ChildPlayActivity(SettlerEntity s) {
         this.s = s;
@@ -36,6 +44,9 @@ public final class ChildPlayActivity implements Activity {
     public void start() {
         walk = null;
         pause = 10;
+        watchMaster = null;
+        watchTicks = 0;
+        watchArrived = false;
     }
 
     @Override
@@ -44,7 +55,58 @@ public final class ChildPlayActivity implements Activity {
         Settlement st = s.settlement();
         if (st == null || !(s.level() instanceof ServerLevel sl)) return false;
 
-        s.setStatus("child_playing");
+        Identifier trade = People.apprenticeTrade(st, s);
+        if (watchMaster != null) {
+            SettlerEntity master = trade == null ? null : People.validWatchMaster(sl, st, s, watchMaster);
+            if (master == null || (watchArrived && s.distanceToSqr(master) > 16.0 * 16.0)) {
+                stopWatch();
+                pause = 25;
+                return true;
+            }
+            if (!watchArrived) {
+                if (walk == null) walk = MoveTo.block(People.watchSpot(sl, master, s), 1.8).noHop();
+                Task.Status r = walk.tick(s);
+                if (s.distanceToSqr(master) <= 3.5 * 3.5 && !s.blockPosition().equals(master.blockPosition())) {
+                    if (walk != null) walk.stop(s);
+                    walk = null;
+                    watchArrived = true;
+                    watchTicks = 0;
+                } else if (r == Task.Status.FAILED) {
+                    stopWatch();
+                    pause = 30;
+                } else if (r == Task.Status.DONE) {
+                    walk = MoveTo.block(People.watchSpot(sl, master, s), 1.8).noHop();
+                }
+                s.setStatus("apprentice", Professions.get(trade).label());
+                return true;
+            }
+            s.setStatus("apprentice_watch", Professions.get(trade).label());
+            if (s.distanceToSqr(master) > 5.0 * 5.0 || s.blockPosition().equals(master.blockPosition())) {
+                if (walk == null) walk = MoveTo.block(People.watchSpot(sl, master, s), 1.8).noHop();
+                Task.Status r = walk.tick(s);
+                if (r != Task.Status.RUNNING) {
+                    walk.stop(s);
+                    walk = null;
+                }
+                return true;
+            }
+            if (walk != null) {
+                walk.stop(s);
+                walk = null;
+            }
+            s.getNavigation().stop();
+            s.getLookControl().setLookAt(master);
+            watchTicks++;
+            if (watchTicks >= Balance.COUNCIL_APPRENTICE_WATCH_TICKS) {
+                People.onWatched(sl, st, s);
+                stopWatch();
+                pause = 40 + s.getRandom().nextInt(40);
+            }
+            return true;
+        }
+
+        if (trade != null) s.setStatus("apprentice", Professions.get(trade).label());
+        else s.setStatus("child_playing");
         if (s.getRandom().nextInt(160) == 0) {
             Social.say(s, "child_play", 4);
         }
@@ -61,14 +123,34 @@ public final class ChildPlayActivity implements Activity {
             return true;
         }
 
+        BlockPos school = io.github.operagtx.hearthholm.town.BuildingBonuses.strollTarget(s, st, s.getRandom());   // wave N5: by day the children go to the school
+        if (school != null) {
+            walk = MoveTo.block(school, 1.8).noHop();
+            return true;
+        }
+        if (trade != null && s.getRandom().nextInt(100) < Balance.COUNCIL_APPRENTICE_WATCH_PERCENT) {
+            SettlerEntity master = People.findMasterForWatch(sl, st, s);
+            if (master != null) {
+                watchMaster = master.getUUID();
+                watchTicks = 0;
+                watchArrived = false;
+                walk = MoveTo.block(People.watchSpot(sl, master, s), 1.8).noHop();
+                return true;
+            }
+        }
         BlockPos target = pickPlayTarget(sl, st);
         walk = MoveTo.block(target, 1.8).noHop();
         return true;
     }
 
+    private void stopWatch() {
+        if (walk != null) { walk.stop(s); walk = null; }
+        watchMaster = null;
+        watchTicks = 0;
+        watchArrived = false;
+    }
+
     private BlockPos pickPlayTarget(ServerLevel sl, Settlement st) {
-        BlockPos school = io.github.operagtx.hearthholm.town.BuildingBonuses.strollTarget(s, st, s.getRandom());   // wave N5: by day the children go to the school
-        if (school != null) return school;
         // Play tag with another loaded child when one is nearby
         List<SettlerEntity> playmates = sl.getEntitiesOfClass(SettlerEntity.class,
                 s.getBoundingBox().inflate(18.0),

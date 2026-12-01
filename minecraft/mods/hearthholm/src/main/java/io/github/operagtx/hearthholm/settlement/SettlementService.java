@@ -777,7 +777,8 @@ public final class SettlementService {
                 relationName(s, friend), friend == null ? 0 : friend.getValue(), relationName(s, rival), rival == null ? 0 : rival.getValue(), canPromote(e),
                 Math.round(e.getHealth()), Math.round(e.getMaxHealth()), e.shift(), e.isOnDuty(), e.isCombatant(), e.hasPersonalRequest(),
                 e.mentorState(), e.mentorPartnerName(), e.hasFallenComradesMorale(),
-                familyInfo(player.level(), s, e));
+                familyInfo(player.level(), s, e),
+                io.github.operagtx.hearthholm.town.council.People.apprenticeLabel(s, e));
         ServerPlayNetworking.send(player, new Payloads.OpenSettler(v));
     }
 
@@ -800,6 +801,8 @@ public final class SettlementService {
                         break;
                     }
                     e.setProfession(p);
+                    io.github.operagtx.hearthholm.town.council.People.markManual(s, e.getUUID(), day(player.level()));
+                    manager(player.level()).setDirty();
                     say(player, "profession_set", e.getName(), p.label());
                 }
             }

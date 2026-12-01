@@ -294,7 +294,8 @@ public final class Views {
                           List<ItemStack> inventory, List<ItemStack> equipment, boolean bed, Component settlement,
                           Component friend, int friendValue, Component rival, int rivalValue, boolean promotable,
                           int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest,
-                          int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family) {
+                          int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family,
+                          Component apprentice) {
         public Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
                        List<MoodEntry> moods, Component status, int level, int xp, int nextXp,
                        List<ItemStack> inventory, List<ItemStack> equipment, boolean bed, Component settlement,
@@ -303,7 +304,18 @@ public final class Views {
                        int mentorState, Component mentorPartner, boolean fallenMorale) {
             this(entityId, profile, profession, food, mood, moods, status, level, xp, nextXp, inventory, equipment, bed,
                     settlement, friend, friendValue, rival, rivalValue, promotable, hp, maxHp, shift, onDuty, fighter,
-                    hasRequest, mentorState, mentorPartner, fallenMorale, FamilyInfo.EMPTY);
+                    hasRequest, mentorState, mentorPartner, fallenMorale, FamilyInfo.EMPTY, Component.empty());
+        }
+
+        public Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
+                       List<MoodEntry> moods, Component status, int level, int xp, int nextXp,
+                       List<ItemStack> inventory, List<ItemStack> equipment, boolean bed, Component settlement,
+                       Component friend, int friendValue, Component rival, int rivalValue, boolean promotable,
+                       int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest,
+                       int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family) {
+            this(entityId, profile, profession, food, mood, moods, status, level, xp, nextXp, inventory, equipment, bed,
+                    settlement, friend, friendValue, rival, rivalValue, promotable, hp, maxHp, shift, onDuty, fighter,
+                    hasRequest, mentorState, mentorPartner, fallenMorale, family, Component.empty());
         }
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Settler> CODEC = StreamCodec.of(Settler::write, Settler::read);
@@ -339,6 +351,7 @@ public final class Views {
             COMP.encode(b, v.mentorPartner);
             b.writeBoolean(v.fallenMorale);
             FamilyInfo.CODEC.encode(b, v.family);
+            COMP.encode(b, v.apprentice);
         }
 
         static Settler read(RegistryFriendlyByteBuf b) {
@@ -356,7 +369,8 @@ public final class Views {
                     COMP.decode(b), b.readVarInt(), COMP.decode(b), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readVarInt(),
                     b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readBoolean(),
                     b.readVarInt(), COMP.decode(b), b.readBoolean(),
-                    b.isReadable() ? FamilyInfo.CODEC.decode(b) : FamilyInfo.EMPTY);
+                    b.isReadable() ? FamilyInfo.CODEC.decode(b) : FamilyInfo.EMPTY,
+                    b.isReadable() ? COMP.decode(b) : Component.empty());
         }
     }
 

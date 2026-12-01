@@ -33,7 +33,8 @@ public final class Council {
         WORK(2, "work"),
         HIRE(4, "hire"),
         GROWTH(8, "growth"),
-        BUILD(16, "build");
+        BUILD(16, "build"),
+        PEOPLE(32, "people");
 
         public final int bit;
         public final String key;
@@ -74,6 +75,11 @@ public final class Council {
         LAST_RUN.clear();
         STOCK_DECREE_DAY.clear();
         CouncilBuild.reset();
+        People.reset();
+    }
+
+    static boolean isFoodJob(Identifier id) {
+        return FOOD_JOBS.contains(id.getPath());
     }
 
     public static boolean on(Settlement st, Area a) {
@@ -124,6 +130,7 @@ public final class Council {
         if (on(st, Area.SUPPLY)) supply(level, st);
         else st.councilStock.clear();
         if (on(st, Area.WORK)) work(level, st);
+        if (on(st, Area.PEOPLE)) People.session(level, st);
         if (on(st, Area.HIRE)) hire(level, st);
         if (on(st, Area.BUILD)) CouncilBuild.session(level, st);
         if (on(st, Area.GROWTH) && Districts.ready(st)) {
@@ -203,8 +210,8 @@ public final class Council {
 
     // ------------------------------------------------------------------------------------------------ work
 
-    /** Free non-combat, non-promotion, non-unique workplaces minus already employed residents. */
-    public static Map<Identifier, Integer> openings(ServerLevel level, Settlement st) {
+    /** Total non-combat, non-promotion, non-unique workplace slots before subtracting assigned workers. */
+    public static Map<Identifier, Integer> slots(ServerLevel level, Settlement st) {
         Map<Identifier, Integer> slots = new LinkedHashMap<>();
         for (Settlement.SiteRecord sr : st.sites) {
             Identifier type = sr.type();
@@ -223,14 +230,20 @@ public final class Council {
         for (io.github.operagtx.hearthholm.blueprint.BuildProject p : st.buildQueue) {
             if (p.active) slots.merge(Professions.BUILDER.id(), 1, Integer::sum);
         }
-        for (ResidentRecord r : st.residents) {
-            slots.computeIfPresent(r.profession, (k, v) -> v - 1);
-        }
-        slots.values().removeIf(v -> v <= 0);
         slots.keySet().removeIf(id -> {
             Profession p = Professions.REGISTRY.get(id).orElse(null);
             return p == null || p == Professions.UNEMPLOYED || p == Professions.BARD || p.promotionOnly() || p.isCombat();
         });
+        return slots;
+    }
+
+    /** Free non-combat, non-promotion, non-unique workplaces minus already employed residents. */
+    public static Map<Identifier, Integer> openings(ServerLevel level, Settlement st) {
+        Map<Identifier, Integer> slots = slots(level, st);
+        for (ResidentRecord r : st.residents) {
+            slots.computeIfPresent(r.profession, (k, v) -> v - 1);
+        }
+        slots.values().removeIf(v -> v <= 0);
         return slots;
     }
 

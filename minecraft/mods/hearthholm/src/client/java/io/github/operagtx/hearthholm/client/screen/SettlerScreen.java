@@ -375,8 +375,13 @@ public final class SettlerScreen extends HhScreen {
                     x + 6, y + 17, w - 12, 0xFF5CE1E6, mx, my);
             fitText(g, Component.translatable("gui.hearthholm.family.parents", joinNames(fam.parents())),
                     x + 6, y + 29, w - 12, TEXT, mx, my);
-            fitText(g, Component.translatable("gui.hearthholm.child_note"),
-                    x + 6, y + 41, w - 12, DIM, mx, my);
+            Component app = view.apprentice().getString().isEmpty()
+                    ? Component.translatable("gui.hearthholm.child_note")
+                    : view.apprentice();
+            int appColor = app.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                    && tc.getKey().startsWith("gui.hearthholm.apprentice") && !tc.getKey().endsWith("_none")
+                    ? 0xFFFFD35A : DIM;
+            fitText(g, app, x + 6, y + 41, w - 12, appColor, mx, my);
         } else {
             Component line2 = fam.partner().getString().isEmpty()
                     ? Component.translatable("gui.hearthholm.family.parents", joinNames(fam.parents()))

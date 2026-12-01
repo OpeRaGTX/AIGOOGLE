@@ -443,4 +443,10 @@ public final class Balance {
     // ---- wave S2: autonomous town council building proposals and plot search
     public static int COUNCIL_BUILD_NOTICE_TICKS = 24000, COUNCIL_FREE_BEDS_MIN = 2, COUNCIL_STORAGE_FULL_PERCENT = 85;
     public static int COUNCIL_PLOT_CHECKS = 300, COUNCIL_PLOT_MAX_STEP = 1, COUNCIL_BUILD_MATERIALS_PERCENT = 60, COUNCIL_REJECT_DAYS = 7;
+
+    // ---- wave S3: town council people care (child apprentices & worker retraining)
+    public static int COUNCIL_MANUAL_DAYS = 3, COUNCIL_RETRAIN_KEEP_LEVEL = 4, COUNCIL_RETRAIN_WAIT_TICKS = 12000;
+    public static int COUNCIL_RETRAIN_PER_SESSION = 2, COUNCIL_FAMILY_APTITUDE_MIN = 4;
+    public static int COUNCIL_APPRENTICE_WATCH_PERCENT = 35, COUNCIL_APPRENTICE_WATCH_TICKS = 600;
+    public static int COUNCIL_APPRENTICE_WATCH_XP = 15, COUNCIL_APPRENTICE_MAX_LEVEL = 2;
 }
