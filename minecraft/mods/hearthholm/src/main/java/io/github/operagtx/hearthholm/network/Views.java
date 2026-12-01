@@ -101,8 +101,14 @@ public final class Views {
                              List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
                              TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story,
                              Component neighboursSummary, List<io.github.operagtx.hearthholm.town.bard.Ballad> ballads,
-                             List<Component> decrees, Component councilProposal) {
+                             List<Component> decrees, Component councilProposal, int councilBudget) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settlement> CODEC = StreamCodec.of(Settlement::write, Settlement::read);
+
+        private static int defaultBudget() {
+            int[] arr = io.github.operagtx.hearthholm.core.Balance.COUNCIL_TRADE_BUDGETS;
+            return arr.length == 0 ? 0 : arr[Math.max(0, Math.min(arr.length - 1,
+                    io.github.operagtx.hearthholm.core.Balance.COUNCIL_TRADE_BUDGET_DEFAULT_INDEX))];
+        }
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
                           int residents, int cap, int beds, int freeBeds, int food, int hireCost, int radius,
@@ -114,7 +120,7 @@ public final class Views {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
                     quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, WinterReadiness.HIDDEN,
-                    io.github.operagtx.hearthholm.quest.StoryView.NONE, Component.empty(), List.of(), List.of(), Component.empty());
+                    io.github.operagtx.hearthholm.quest.StoryView.NONE, Component.empty(), List.of(), List.of(), Component.empty(), defaultBudget());
         }
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -126,7 +132,7 @@ public final class Views {
                           TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story) {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
-                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, Component.empty(), List.of(), List.of(), Component.empty());
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, Component.empty(), List.of(), List.of(), Component.empty(), defaultBudget());
         }
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -139,7 +145,21 @@ public final class Views {
                           Component neighboursSummary) {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
-                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, neighboursSummary, List.of(), List.of(), Component.empty());
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, neighboursSummary, List.of(), List.of(), Component.empty(), defaultBudget());
+        }
+
+        public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
+                          int residents, int cap, int beds, int freeBeds, int food, int hireCost, int radius,
+                          boolean hall, boolean warehouse, List<Resident> people, List<Building> buildings,
+                          List<SettlerProfile> cands, List<Component> hints, Map<String, Integer> stats,
+                          int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests,
+                          List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
+                          TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story,
+                          Component neighboursSummary, List<io.github.operagtx.hearthholm.town.bard.Ballad> ballads,
+                          List<Component> decrees, Component councilProposal) {
+            this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
+                    hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, neighboursSummary, ballads, decrees, councilProposal, defaultBudget());
         }
 
         static void write(RegistryFriendlyByteBuf b, Settlement v) {
@@ -197,6 +217,7 @@ public final class Views {
             b.writeVarInt(v.decrees.size());   // wave S1: the council's decrees
             for (Component c : v.decrees) COMP.encode(b, c);
             COMP.encode(b, v.councilProposal);   // wave S2: waiting council proposal summary
+            b.writeVarInt(v.councilBudget);      // wave S4: caravan spending budget in marks
         }
 
         static Settlement read(RegistryFriendlyByteBuf b) {
@@ -247,9 +268,10 @@ public final class Views {
                 }
             }
             Component proposal = b.isReadable() ? COMP.decode(b) : Component.empty();
+            int councilBudget = b.isReadable() ? b.readVarInt() : defaultBudget();
             return new Settlement(desk, name, tier, renown, next, nextTier, residents, cap, beds, free, food, cost, radius,
                     hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests,
-                    fallen, chronicle, heroMorale, memCount, goals, winter, story, neighbours, ballads, decrees, proposal);
+                    fallen, chronicle, heroMorale, memCount, goals, winter, story, neighbours, ballads, decrees, proposal, councilBudget);
         }
     }
 

@@ -23,4 +23,20 @@ final class TestKit {
         ctx.runOnClient(mc -> mc.options.guiScale().set(2));
         ctx.waitTicks(8);
     }
+
+    /** Clicks the first button on the active screen whose translation key equals {@code key} (supports formatted args). */
+    static void clickButtonKey(ClientGameTestContext ctx, String key) {
+        ctx.runOnClient(mc -> {
+            if (mc.gui.screen() == null) throw new AssertionError("No screen open when clicking key " + key);
+            for (var c : mc.gui.screen().children()) {
+                if (c instanceof net.minecraft.client.gui.components.Button b
+                        && b.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                        && tc.getKey().equals(key)) {
+                    b.onPress(new net.minecraft.client.input.MouseButtonInfo(1, 0));
+                    return;
+                }
+            }
+            throw new AssertionError("Could not find button key '" + key + "' in screen '" + mc.gui.screen().getClass().getName() + "'");
+        });
+    }
 }

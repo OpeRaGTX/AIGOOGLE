@@ -139,21 +139,44 @@ public final class TownHallScreen extends HhScreen {
                     found.setTooltip(net.minecraft.client.gui.components.Tooltip.create(gl.unlocks().isEmpty() ? Component.empty() : gl.unlocks().getFirst()));
                 }
             }
-            case COUNCIL -> {   // wave S1/S2/S3: one toggle per council area + waiting proposal controls
+            case COUNCIL -> {   // wave S1/S2/S3/S4: 3x3 grid of area toggles + caravan budget + waiting proposal controls
                 int off = view.stats().getOrDefault("council.off", 0);
                 var areas = io.github.operagtx.hearthholm.town.council.Council.Area.values();
-                int[] lay = councilLayout();
                 for (int i = 0; i < areas.length; i++) {
                     var a = areas[i];
                     boolean on = (off & a.bit) == 0;
-                    int h = lay[i + 1] - lay[i] >= 16 ? 13 : 12;
-                    Button t = button(fitLabel(Component.translatable(on ? "council.hearthholm.mode_on" : "council.hearthholm.mode_off"), 72),
-                            left + panelW - 88, lay[i] + 1, 78, h,
+                    int col = i % 3;
+                    int row = i / 3;
+                    int bx = left + 10 + col * 135;
+                    int by = top + 57 + row * 16;
+                    Component label = Component.translatable(on ? "council.hearthholm.grid_on" : "council.hearthholm.grid_off",
+                            a.label()).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY);
+                    Button t = button(fitLabel(label, 124), bx, by, 130, 14,
                             b -> send(Payloads.TownHallAction.COUNCIL_TOGGLE, a.bit, ""));
-                    t.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("council.hearthholm.area." + a.key + ".tip")));
+                    Component tip = a.label().copy().append(" — ")
+                            .append(Component.translatable("council.hearthholm.area." + a.key + ".short"))
+                            .append("\n")
+                            .append(Component.translatable("council.hearthholm.area." + a.key + ".tip"));
+                    t.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
                 }
+                int[] budgets = io.github.operagtx.hearthholm.core.Balance.COUNCIL_TRADE_BUDGETS;
+                int curIdx = 0;
+                for (int i = 0; i < budgets.length; i++) {
+                    if (budgets[i] == view.councilBudget()) {
+                        curIdx = i;
+                        break;
+                    }
+                }
+                int nextIdx = budgets.length == 0 ? 0 : (curIdx + 1) % budgets.length;
+                Component budgetLabel = view.councilBudget() <= 0
+                        ? Component.translatable("council.hearthholm.trade_budget_off")
+                        : Component.translatable("council.hearthholm.trade_budget", view.councilBudget());
+                Button budgetBtn = button(fitLabel(budgetLabel, panelW - 26), left + 10, top + 106, panelW - 20, 14,
+                        b -> send(Payloads.TownHallAction.COUNCIL_BUDGET, nextIdx, ""));
+                budgetBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("council.hearthholm.trade_budget.tip")));
                 if (!view.councilProposal().getString().isEmpty()) {
-                    int py = lay[areas.length] + 2;
+                    int py = top + 123;
                     button(fitLabel(Component.translatable("council.hearthholm.build_now"), 76),
                             left + panelW - 154, py + 4, 80, 14,
                             b -> send(Payloads.TownHallAction.COUNCIL_BUILD, 0, ""));
@@ -427,53 +450,12 @@ public final class TownHallScreen extends HhScreen {
         }
     }
 
-    private int[] councilLayout() {
-        var areas = io.github.operagtx.hearthholm.town.council.Council.Area.values();
-        int[] tops = new int[areas.length + 1];
-        int textW = panelW - 20 - 92;
-        int y = top + 56;
-        for (int i = 0; i < areas.length; i++) {
-            tops[i] = y;
-            var a = areas[i];
-            Component rowText = Component.translatable("council.hearthholm.area." + a.key).append(" — ")
-                    .append(Component.translatable("council.hearthholm.area." + a.key + ".short"));
-            int lines = font.split(rowText, textW).size();
-            y += lines > 1 ? 16 : 13;
-        }
-        tops[areas.length] = y;
-        return tops;
-    }
-
-    /** Wave S1/S2/S3: the town council — switches, waiting build plan and recent decrees. */
+    /** Wave S1/S2/S3/S4: the town council — 3x3 area grid, caravan budget, waiting build plan and recent decrees. */
     private void council(GuiGraphicsExtractor g, int mx, int my) {
         int x = left + 10, w = panelW - 20, maxY = top + panelH - 7;
         wrapped(g, Component.translatable("council.hearthholm.intro"), x, top + 47, w, DIM, 1, top + 56);
-        int off = view.stats().getOrDefault("council.off", 0);
-        var areas = io.github.operagtx.hearthholm.town.council.Council.Area.values();
-        int[] lay = councilLayout();
-        int textW = w - 92;
-        for (int i = 0; i < areas.length; i++) {
-            var a = areas[i];
-            boolean on = (off & a.bit) == 0;
-            int rowTop = lay[i];
-            Component rowText = Component.translatable("council.hearthholm.area." + a.key).append(" — ")
-                    .append(Component.translatable("council.hearthholm.area." + a.key + ".short"));
-            var lines = font.split(rowText, textW);
-            int ty = lines.size() > 1 ? rowTop : rowTop + 2;
-            text(g, on ? "✔" : "•", x, rowTop + 2, on ? GOOD : DIM);
-            int n = Math.min(2, lines.size());
-            for (int li = 0; li < n; li++) {
-                if (li == 1 && lines.size() > 2) {
-                    StringBuilder sb = new StringBuilder();
-                    lines.get(1).accept((idx2, st2, cp) -> { sb.appendCodePoint(cp); return true; });
-                    g.text(font, fit(sb + "…", textW), x + 12, ty + 8, on ? TEXT : DIM, false);
-                } else {
-                    g.text(font, lines.get(li), x + 12, ty + li * 8, on ? TEXT : DIM, false);
-                }
-            }
-        }
         boolean hasProposal = !view.councilProposal().getString().isEmpty();
-        int py = lay[areas.length] + 2;
+        int py = top + 123;
         int propH = hasProposal ? 22 : 14;
         inset(g, x, py, w, propH);
         if (!hasProposal) {
@@ -494,7 +476,7 @@ public final class TownHallScreen extends HhScreen {
                 }
             }
         }
-        int y = py + propH + 2;
+        int y = py + propH + 3;
         text(g, Component.translatable("council.hearthholm.decrees"), x, y, TITLE);
         y += 10;
         if (view.decrees().isEmpty()) {
@@ -1090,9 +1072,8 @@ public final class TownHallScreen extends HhScreen {
             return true;
         }
         if (tab == COUNCIL) {
-            int[] lay = councilLayout();
             int propH = view.councilProposal().getString().isEmpty() ? 14 : 22;
-            int listY = lay[lay.length - 1] + 2 + propH + 12;
+            int listY = top + 123 + propH + 13;
             int total = 0;
             for (Component dec : view.decrees()) total += font.split(dec, panelW - 20).size();
             int visible = Math.max(1, (top + panelH - 7 - listY) / 9);

@@ -46,7 +46,7 @@ public final class People {
         if (excess != null) excess.remove(residentId);
     }
 
-    static boolean isManual(Settlement st, UUID residentId, long today) {
+    public static boolean isManual(Settlement st, UUID residentId, long today) {
         Integer setDay = st.stats.get(MANUAL_PREFIX + residentId);
         return setDay != null && today - setDay < Balance.COUNCIL_MANUAL_DAYS;
     }
@@ -107,7 +107,7 @@ public final class People {
 
         Map<Identifier, Integer> practiced = new LinkedHashMap<>();
         for (ResidentRecord r : st.residents) {
-            if (r.family.stage() == FamilyData.STAGE_CHILD || r.family.retired() || r.isAway()) continue;
+            if (r.family.stage() == FamilyData.STAGE_CHILD || r.family.retired() || r.isAway() || CouncilDefense.isMilitia(st, r.uuid)) continue;
             Identifier prof = r.profession;
             if (level.getEntity(r.uuid) instanceof SettlerEntity se) {
                 if (!se.isAlive() || se.isChild() || se.isRetired() || se.isLeaving() || !se.hasArrived()) continue;
@@ -296,7 +296,7 @@ public final class People {
 
         Map<Identifier, List<SettlerEntity>> byProf = new LinkedHashMap<>();
         for (ResidentRecord r : st.residents) {
-            if (r.isAway()) continue;
+            if (r.isAway() || CouncilDefense.isMilitia(st, r.uuid)) continue;
             if (!(level.getEntity(r.uuid) instanceof SettlerEntity e)) continue;
             if (!e.isAlive() || e.isChild() || e.isRetired() || e.isLeaving() || !e.hasArrived() || e.inParty()) continue;
             Identifier pid = e.professionId();

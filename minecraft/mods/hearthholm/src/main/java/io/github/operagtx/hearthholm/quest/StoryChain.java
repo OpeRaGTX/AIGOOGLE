@@ -310,7 +310,7 @@ public final class StoryChain {
     // ---- chapter III: Карта логова -----------------------------------------------------------------------------
 
     /** True while an expedition table is known to stand; forgets a table that is gone (an unloaded one is assumed to be there). */
-    static boolean tableValid(ServerLevel level, Settlement s) {
+    public static boolean tableValid(ServerLevel level, Settlement s) {
         BlockPos p = s.story.tablePos;
         if (p == null) return false;
         if (level.isLoaded(p) && !(level.getBlockState(p).getBlock() instanceof ExpeditionTableBlock)) {

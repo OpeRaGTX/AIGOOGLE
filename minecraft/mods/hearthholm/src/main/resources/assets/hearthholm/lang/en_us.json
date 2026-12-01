@@ -2734,6 +2734,8 @@
  "council.hearthholm.trade_budget.tip": "How many marks from the warehouse the council may spend per caravan visit. Click to change. The council always keeps 20 marks in reserve.",
  "status.hearthholm.militia": "In the militia: defending the town",
  "thought.hearthholm.militia_served": "Defended the town with a weapon in hand (+4)",
+ "council.hearthholm.grid_on": "✔ %1$s",
+ "council.hearthholm.grid_off": "• %1$s",
  "settler.hearthholm.name.m.0": "Ivar",
  "settler.hearthholm.name.f.0": "Mira",
  "settler.hearthholm.name.m.1": "Boris",

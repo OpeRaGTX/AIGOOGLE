@@ -34,7 +34,10 @@ public final class Council {
         HIRE(4, "hire"),
         GROWTH(8, "growth"),
         BUILD(16, "build"),
-        PEOPLE(32, "people");
+        PEOPLE(32, "people"),
+        DEFENSE(64, "defense"),
+        TRADE(128, "trade"),
+        EVENTS(256, "events");
 
         public final int bit;
         public final String key;
@@ -94,6 +97,9 @@ public final class Council {
         if (!on(st, a) && a == Area.SUPPLY) {
             st.councilStock.clear();
         }
+        if (!on(st, a) && a == Area.DEFENSE) {
+            CouncilDefense.releaseAll(level, st, false);
+        }
         decree(level, st, a,
                 Component.translatable(on(st, a) ? "council.hearthholm.area_on" : "council.hearthholm.area_off", a.label()),
                 false);
@@ -113,6 +119,7 @@ public final class Council {
 
     /** Called once a second per settlement from {@link SettlementEvents}; waits {@link #PERIOD} after startup/reset. */
     public static void tick(ServerLevel level, Settlement st) {
+        CouncilDefense.tickMilitia(level, st);
         long now = level.getGameTime();
         Long last = LAST_RUN.get(st.id);
         if (last == null) {
@@ -131,8 +138,11 @@ public final class Council {
         else st.councilStock.clear();
         if (on(st, Area.WORK)) work(level, st);
         if (on(st, Area.PEOPLE)) People.session(level, st);
+        if (on(st, Area.DEFENSE)) CouncilDefense.fillGuardPosts(level, st);
         if (on(st, Area.HIRE)) hire(level, st);
         if (on(st, Area.BUILD)) CouncilBuild.session(level, st);
+        if (on(st, Area.TRADE)) CouncilTrade.session(level, st);
+        if (on(st, Area.EVENTS)) CouncilEvents.session(level, st);
         if (on(st, Area.GROWTH) && Districts.ready(st)) {
             int before = st.districts;
             Districts.foundBy(level, st, null);
@@ -251,7 +261,7 @@ public final class Council {
     static List<SettlerEntity> idle(ServerLevel level, Settlement st) {
         List<SettlerEntity> idle = new ArrayList<>();
         for (ResidentRecord r : st.residents) {
-            if (!r.profession.equals(Professions.UNEMPLOYED_ID) || r.isAway()) continue;
+            if (!r.profession.equals(Professions.UNEMPLOYED_ID) || r.isAway() || CouncilDefense.isMilitia(st, r.uuid)) continue;
             if (level.getEntity(r.uuid) instanceof SettlerEntity e && e.isAlive()
                     && !e.isChild() && !e.isRetired() && !e.isLeaving() && e.hasArrived() && !e.inParty()) {
                 idle.add(e);

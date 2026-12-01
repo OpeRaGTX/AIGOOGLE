@@ -190,6 +190,13 @@ public final class Expeditions {
             party.add(e);
         }
 
+        dispatch(level, s, dest, party, tablePos);
+        ServerPlayNetworking.send(player, new Payloads.OpenExpedition(buildBoardView(level, s, tablePos.immutable())));
+    }
+
+    /** Wave S4: dispatches a pre-validated expedition party (shared between player UI and town council). */
+    public static Expedition dispatch(ServerLevel level, Settlement s, Destinations.Destination dest,
+                                      List<SettlerEntity> party, BlockPos tablePos) {
         long now = level.getGameTime();
         long returnTick = now + dest.durationTicks();
         UUID expId = UUID.randomUUID();
@@ -202,7 +209,7 @@ public final class Expeditions {
         List<Expedition.StoredMember> members = new ArrayList<>(party.size());
         for (SettlerEntity e : party) {
             ResidentRecord rec = s.resident(e.getUUID());
-            if (rec == null) return;
+            if (rec == null) continue;
             rec.expeditionId = expId;
             rec.awayUntil = returnTick;
             e.setStatus("expedition_gathering");
@@ -220,7 +227,7 @@ public final class Expeditions {
         int idx = s.expeditions.size() - 1;
         packReadyMembers(level, s, idx, false);
         SettlementService.manager(level).setDirty();
-        ServerPlayNetworking.send(player, new Payloads.OpenExpedition(buildBoardView(level, s, tablePos.immutable())));
+        return exp;
     }
 
     public static void tickSettlement(ServerLevel level, Settlement s) {

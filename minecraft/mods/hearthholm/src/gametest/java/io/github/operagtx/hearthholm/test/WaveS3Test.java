@@ -177,7 +177,8 @@ final class WaveS3Test {
 
             // Disable other council areas during isolated People checks
             st.councilOff = Council.Area.SUPPLY.bit | Council.Area.WORK.bit | Council.Area.HIRE.bit
-                    | Council.Area.GROWTH.bit | Council.Area.BUILD.bit;
+                    | Council.Area.GROWTH.bit | Council.Area.BUILD.bit
+                    | Council.Area.DEFENSE.bit | Council.Area.TRADE.bit | Council.Area.EVENTS.bit;
             st.decrees.clear();
             st.addRenown(150);
 
@@ -645,7 +646,7 @@ final class WaveS3Test {
             check(th.truncatedLabels().isEmpty(), "S3 Council tab RU truncated labels: " + th.truncatedLabels());
             long areaButtons = th.children().stream().filter(c -> c instanceof AbstractWidget w
                     && w.getMessage().getContents() instanceof TranslatableContents tc
-                    && tc.getKey().equals("council.hearthholm.mode_on")).count();
+                    && tc.getKey().equals("council.hearthholm.grid_on")).count();
             check(areaButtons == Council.Area.values().length,
                     "expected " + Council.Area.values().length + " ON area buttons, got " + areaButtons);
         });

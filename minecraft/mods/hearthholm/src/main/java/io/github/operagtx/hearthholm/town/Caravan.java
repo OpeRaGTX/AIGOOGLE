@@ -120,11 +120,7 @@ public final class Caravan {
             int total = whSpare + invCount;
             if (total >= r.batchSize()) {
                 boolean isDemanded = demanded.contains(r.item());
-                int marks = CaravanCatalog.effectiveSellMarks(r.marksPerBatch(), isDemanded, fair);
-                if (season == Seasons.Season.AUTUMN) {
-                    int sMod = CaravanCatalog.seasonPriceModifier(r.item(), season);
-                    if (sMod != 100) marks = Math.max(1, (marks * sMod + 50) / 100);
-                }
+                int marks = sellMarksPerBatch(r, isDemanded, fair, season);
                 Views.SellLine line = new Views.SellLine(new ItemStack(r.item()), total, r.batchSize(), marks, isDemanded);
                 if (isDemanded) highDemand.add(line);
                 else normal.add(line);
@@ -132,6 +128,15 @@ public final class Caravan {
         }
         highDemand.addAll(normal);
         return highDemand;
+    }
+
+    private static int sellMarksPerBatch(CaravanCatalog.SellRate r, boolean demanded, boolean fair, Seasons.Season season) {
+        int marks = CaravanCatalog.effectiveSellMarks(r.marksPerBatch(), demanded, fair);
+        if (season == Seasons.Season.AUTUMN) {
+            int sMod = CaravanCatalog.seasonPriceModifier(r.item(), season);
+            if (sMod != 100) marks = Math.max(1, (marks * sMod + 50) / 100);
+        }
+        return marks;
     }
 
     public static int marks(ServerLevel level, Settlement s) {
@@ -448,22 +453,12 @@ public final class Caravan {
         }
 
         // Pay from warehouse first, then player's pockets
-        int left = o.price();
-        while (left > 0) {
-            ItemStack got = Storage.take(storage, st -> st.is(ModItems.HEARTH_MARK), left);
-            if (got.isEmpty()) break;
-            left -= got.getCount();
-        }
+        int left = takeWarehouseMarks(storage, o.price());
         if (left > 0) {
             left -= takeFromPlayer(player, ModItems.HEARTH_MARK, left);
         }
 
-        String key = stockKey(vendorIndex, index);
-        int nowBought = boughtCount(s, vendorIndex, index) + 1;
-        s.caravanBought.put(key, nowBought);
-        if (vendorIndex < 0 && nowBought >= o.maxStock() && !s.civic.soldOut.contains(index)) {
-            s.civic.soldOut.add(index);
-        }
+        recordPurchase(s, vendorIndex, index, o);
 
         switch (o.kind()) {
             case "hire" -> {
@@ -479,6 +474,51 @@ public final class Caravan {
         level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.8f, 1.2f);
         SettlementService.manager(level).setDirty();
         return true;
+    }
+
+    /** Town-level purchase of 1 {@code "item"} offer paid exclusively from warehouse marks (player untouched). */
+    public static boolean buyForTown(ServerLevel level, Settlement s, int vendorIndex, int index) {
+        if (vendorIndex >= 0 && !Fair.isVendorValid(level, s, vendorIndex)) return false;
+        List<CaravanCatalog.Offer> all = offersFor(level, s, vendorIndex);
+        if (index < 0 || index >= all.size()) return false;
+        CaravanCatalog.Offer o = all.get(index);
+        if (!"item".equals(o.kind()) || soldOut(s, vendorIndex, index, o)) return false;
+        List<Container> storage = Storage.resolve(level, s.storagePositions());
+        if (marks(level, s, null) < o.price()) return false;
+        if (takeWarehouseMarks(storage, o.price()) > 0) return false;
+        recordPurchase(s, vendorIndex, index, o);
+        drop(level, s, Storage.insert(storage, o.stack().copy()));
+        s.count("caravan_bought", o.price());
+        SettlementService.manager(level).setDirty();
+        return true;
+    }
+
+    private static int takeWarehouseMarks(List<Container> storage, int amount) {
+        int left = amount;
+        while (left > 0) {
+            ItemStack got = Storage.take(storage, st -> st.is(ModItems.HEARTH_MARK), left);
+            if (got.isEmpty()) break;
+            left -= got.getCount();
+        }
+        return left;
+    }
+
+    private static void recordPurchase(Settlement s, int vendorIndex, int index, CaravanCatalog.Offer o) {
+        String key = stockKey(vendorIndex, index);
+        int nowBought = boughtCount(s, vendorIndex, index) + 1;
+        s.caravanBought.put(key, nowBought);
+        if (vendorIndex < 0 && nowBought >= o.maxStock() && !s.civic.soldOut.contains(index)) {
+            s.civic.soldOut.add(index);
+        }
+    }
+
+    private static void insertMarks(ServerLevel level, Settlement s, List<Container> storage, int marks) {
+        int rest = marks;
+        while (rest > 0) {
+            int part = Math.min(rest, 64);
+            drop(level, s, Storage.insert(storage, new ItemStack(ModItems.HEARTH_MARK, part)));
+            rest -= part;
+        }
     }
 
     private static boolean spawnPurchasedAnimal(ServerLevel level, Settlement s, String ref, ServerPlayer player) {
@@ -574,14 +614,37 @@ public final class Caravan {
         int actualBatches = taken / l.batchSize();
         if (actualBatches <= 0) return 0;
         int marks = actualBatches * l.marksPerBatch();
-        int rest = marks;
-        while (rest > 0) {
-            int part = Math.min(rest, 64);
-            drop(level, s, Storage.insert(storage, new ItemStack(ModItems.HEARTH_MARK, part)));
-            rest -= part;
-        }
+        insertMarks(level, s, storage, marks);
         s.count("caravan_sold", marks);
         level.playSound(null, player.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.NEUTRAL, 0.8f, 0.9f);
+        SettlementService.manager(level).setDirty();
+        return marks;
+    }
+
+    /** Town-level sale of up to {@code batches} surplus warehouse batches (respects {@code rate.reserve()}; returns marks earned). */
+    public static int sellForTown(ServerLevel level, Settlement s, CaravanCatalog.SellRate rate, int batches) {
+        if (batches <= 0) return 0;
+        List<Container> storage = Storage.resolve(level, s.storagePositions());
+        int whSpare = Math.max(0, Storage.count(storage, st -> st.is(rate.item())) - rate.reserve());
+        int wantBatches = Math.min(batches, whSpare / rate.batchSize());
+        int wantItems = wantBatches * rate.batchSize();
+        if (wantItems <= 0) return 0;
+
+        int taken = 0;
+        while (taken < wantItems) {
+            ItemStack got = Storage.take(storage, st -> st.is(rate.item()), wantItems - taken);
+            if (got.isEmpty()) break;
+            taken += got.getCount();
+        }
+        int actualBatches = taken / rate.batchSize();
+        int rem = taken - actualBatches * rate.batchSize();
+        if (rem > 0) drop(level, s, Storage.insert(storage, new ItemStack(rate.item(), rem)));
+        if (actualBatches <= 0) return 0;
+
+        boolean isDemanded = CaravanCatalog.demandedItems(s.civic.caravanSeed).contains(rate.item());
+        int marks = actualBatches * sellMarksPerBatch(rate, isDemanded, s.fairActive(level.getGameTime()), Seasons.season(level));
+        insertMarks(level, s, storage, marks);
+        s.count("caravan_sold", marks);
         SettlementService.manager(level).setDirty();
         return marks;
     }

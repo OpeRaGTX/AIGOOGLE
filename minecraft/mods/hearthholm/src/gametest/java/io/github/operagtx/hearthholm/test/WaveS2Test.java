@@ -336,7 +336,8 @@ final class WaveS2Test {
             spawnAdult(l, st, DESK.north(), Professions.COOK, 6);
             st.assignBeds();
             stockHouseMaterials(l, st);
-            st.councilOff = Council.Area.HIRE.bit | Council.Area.WORK.bit | Council.Area.SUPPLY.bit | Council.Area.GROWTH.bit;
+            st.councilOff = Council.Area.HIRE.bit | Council.Area.WORK.bit | Council.Area.SUPPLY.bit | Council.Area.GROWTH.bit
+                    | Council.Area.PEOPLE.bit | Council.Area.DEFENSE.bit | Council.Area.TRADE.bit | Council.Area.EVENTS.bit;
             st.decrees.clear();
             st.buildQueue.clear();
             st.stats.remove("council_build_day");
@@ -466,7 +467,8 @@ final class WaveS2Test {
             Settlement st = town(s);
             check("council.hearthholm.build_cancelled".equals(topDecreeKey(st)),
                     "expected build_cancelled decree, got " + topDecreeKey(st));
-            st.councilOff = Council.Area.HIRE.bit | Council.Area.WORK.bit | Council.Area.SUPPLY.bit | Council.Area.GROWTH.bit;
+            st.councilOff = Council.Area.HIRE.bit | Council.Area.WORK.bit | Council.Area.SUPPLY.bit | Council.Area.GROWTH.bit
+                    | Council.Area.PEOPLE.bit | Council.Area.DEFENSE.bit | Council.Area.TRADE.bit | Council.Area.EVENTS.bit;
             st.stats.remove("council_build_day");
             BuildProject p2 = proposeUntilFound(l, st);
             check(p2 != null, "council must pick another plot after cancel");

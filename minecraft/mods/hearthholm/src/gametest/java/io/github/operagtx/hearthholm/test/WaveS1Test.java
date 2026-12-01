@@ -295,7 +295,9 @@ final class WaveS1Test {
                 }
             }
             clearFoodFromWarehouse(l, st);
-            st.councilOff = Council.Area.HIRE.bit | Council.Area.GROWTH.bit;
+            st.councilOff = Council.Area.HIRE.bit | Council.Area.GROWTH.bit
+                    | Council.Area.BUILD.bit | Council.Area.PEOPLE.bit
+                    | Council.Area.DEFENSE.bit | Council.Area.TRADE.bit | Council.Area.EVENTS.bit;
             var opens = Council.openings(l, st);
             check(!opens.containsKey(Professions.GUARD.id()) && !opens.containsKey(Professions.WARRIOR.id())
                     && !opens.containsKey(Professions.ARCHER.id()) && !opens.containsKey(Professions.BARD.id()),
@@ -345,7 +347,9 @@ final class WaveS1Test {
             Settlement st = town(s);
             st.addRenown(6000);
             st.rescan(l);
-            st.councilOff = Council.Area.GROWTH.bit;
+            st.councilOff = Council.Area.GROWTH.bit
+                    | Council.Area.BUILD.bit | Council.Area.PEOPLE.bit
+                    | Council.Area.DEFENSE.bit | Council.Area.TRADE.bit | Council.Area.EVENTS.bit;
             st.stats.remove("council_hire_day");
             if (st.candidates.size() < 2) {
                 st.candidates.add(new SettlerProfile(1, false, Appearance.PRESETS.get(0).pack(), List.of(5, 5, 5, 5, 5), List.of(), false, -1));
@@ -564,17 +568,17 @@ final class WaveS1Test {
         ctx.takeScreenshot("hh_s1_council");
 
         // Toggle first area (SUPPLY) OFF via real C2S button click
-        ctx.clickScreenButton("council.hearthholm.mode_on");
+        TestKit.clickButtonKey(ctx, "council.hearthholm.grid_on");
         int toggleWait = waitFor(ctx, sp, 100, s -> (town(s).councilOff & Council.Area.SUPPLY.bit) != 0);
-        check(toggleWait >= 0, "clicking mode_on must toggle SUPPLY off on server via C2S");
+        check(toggleWait >= 0, "clicking grid_on must toggle SUPPLY off on server via C2S");
         ctx.waitTicks(15);
         ctx.runOnClient(mc -> {
             if (!(mc.gui.screen() instanceof TownHallScreen th)) { fail("TownHallScreen missing after COUNCIL_TOGGLE"); return; }
             check(th.truncatedLabels().isEmpty(), "Council tab RU off state truncated labels: " + th.truncatedLabels());
             boolean hasOffBtn = th.children().stream().anyMatch(c -> c instanceof AbstractWidget w
                     && w.getMessage().getContents() instanceof TranslatableContents tc
-                    && tc.getKey().equals("council.hearthholm.mode_off"));
-            check(hasOffBtn, "after C2S toggle, UI must show mode_off button");
+                    && tc.getKey().equals("council.hearthholm.grid_off"));
+            check(hasOffBtn, "after C2S toggle, UI must show grid_off button");
         });
         ctx.takeScreenshot("hh_s1_council_off");
 

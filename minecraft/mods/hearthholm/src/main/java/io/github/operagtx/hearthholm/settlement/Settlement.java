@@ -196,11 +196,12 @@ public final class Settlement {
         ).apply(i, Extra5::new));
     }
 
-    /** Wave B2/S1/S2: sixth extension (city districts, theatre schedule, town council switches, decrees, rejected plots). */
+    /** Wave B2/S1/S2/S3/S4: sixth extension (city districts, theatre schedule, town council switches, decrees, rejected plots, apprentices, militia). */
     private record Extra6(int districts, long theatreLastDay, int theatrePlay, int councilOff,
                           List<io.github.operagtx.hearthholm.town.council.Decree> decrees,
                           List<io.github.operagtx.hearthholm.town.council.RejectedPlot> rejectedPlots,
-                          Map<UUID, Identifier> apprentices) {
+                          Map<UUID, Identifier> apprentices,
+                          List<io.github.operagtx.hearthholm.town.council.MilitiaRecord> militia) {
         static final MapCodec<Extra6> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.INT.optionalFieldOf("districts", 0).forGetter(Extra6::districts),
                 Codec.LONG.optionalFieldOf("theatre_last_day", -1L).forGetter(Extra6::theatreLastDay),
@@ -208,7 +209,8 @@ public final class Settlement {
                 Codec.INT.optionalFieldOf("council_off", 0).forGetter(Extra6::councilOff),
                 io.github.operagtx.hearthholm.town.council.Decree.CODEC.listOf().optionalFieldOf("decrees", List.of()).forGetter(Extra6::decrees),
                 io.github.operagtx.hearthholm.town.council.RejectedPlot.CODEC.listOf().optionalFieldOf("rejected_plots", List.of()).forGetter(Extra6::rejectedPlots),
-                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Identifier.CODEC).optionalFieldOf("apprentices", Map.of()).forGetter(Extra6::apprentices)
+                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Identifier.CODEC).optionalFieldOf("apprentices", Map.of()).forGetter(Extra6::apprentices),
+                io.github.operagtx.hearthholm.town.council.MilitiaRecord.CODEC.listOf().optionalFieldOf("militia", List.of()).forGetter(Extra6::militia)
         ).apply(i, Extra6::new));
     }
 
@@ -271,6 +273,7 @@ public final class Settlement {
         s.decrees.addAll(top.getSecond().decrees());
         s.rejectedPlots.addAll(top.getSecond().rejectedPlots());
         s.apprentices.putAll(top.getSecond().apprentices());
+        s.militia.addAll(top.getSecond().militia());
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -283,7 +286,7 @@ public final class Settlement {
             new Extra5(List.copyOf(s.damageLog), List.copyOf(s.ballads), List.copyOf(s.gazetteIssues),
                     List.copyOf(s.noticeBoards), s.lastGazetteDay, s.lastBalladDay)),
             new Extra6(s.districts, s.theatreLastDay, s.theatrePlay, s.councilOff, List.copyOf(s.decrees),
-                    List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices)))).codec();
+                    List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -360,6 +363,7 @@ public final class Settlement {
     public final List<io.github.operagtx.hearthholm.town.council.Decree> decrees = new ArrayList<>();
     public final List<io.github.operagtx.hearthholm.town.council.RejectedPlot> rejectedPlots = new ArrayList<>();
     public final Map<UUID, Identifier> apprentices = new HashMap<>();
+    public final List<io.github.operagtx.hearthholm.town.council.MilitiaRecord> militia = new ArrayList<>();
     public final Map<net.minecraft.world.item.Item, Integer> councilStock = new HashMap<>();
 
     public @Nullable FallenHero fallenById(UUID heroId) {

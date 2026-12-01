@@ -2734,6 +2734,8 @@
  "council.hearthholm.trade_budget.tip": "Сколько марок со склада совет может потратить за один приезд каравана. Нажмите, чтобы изменить. 20 марок совет всегда оставляет про запас.",
  "status.hearthholm.militia": "В ополчении: защищает город",
  "thought.hearthholm.militia_served": "Отстоял город с оружием в руках (+4)",
+ "council.hearthholm.grid_on": "✔ %1$s",
+ "council.hearthholm.grid_off": "• %1$s",
  "settler.hearthholm.name.m.0": "Ивар",
  "settler.hearthholm.name.f.0": "Мира",
  "settler.hearthholm.name.m.1": "Борис",

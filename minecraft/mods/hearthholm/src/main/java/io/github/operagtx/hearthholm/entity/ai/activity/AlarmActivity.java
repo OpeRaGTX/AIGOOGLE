@@ -104,7 +104,9 @@ public final class AlarmActivity implements Activity {
         }
         BlockPos post = post(s, st);
         boolean rift = s.isCombatant() && post.equals(st.rift.core);
-        s.setStatus(rift ? "rift_duty" : s.isCombatant() ? "at_the_bell" : "sheltering");
+        s.setStatus(rift ? "rift_duty" : s.isCombatant()
+                ? (io.github.operagtx.hearthholm.town.council.CouncilDefense.isMilitia(st, s.getUUID()) ? "militia" : "at_the_bell")
+                : "sheltering");
         if (walk != null) {
             if (walk.tick(s) == Task.Status.RUNNING) return true;
             walk = null;
