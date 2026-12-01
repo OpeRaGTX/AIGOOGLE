@@ -60,12 +60,23 @@ public final class SpareTime {
         };
     }
 
+    /**
+     * Spare time while an order lacks ingredients: the same useful work, but a rest keeps the "lacks X" status (what the player must
+     * bring) instead of "resting", so the reason is still visible on the settler.
+     */
+    public static Task whileLacking(SettlerEntity s, Workshop kind, BlockPos station, @Nullable BuildingRecord shop, Runnable lacksStatus) {
+        Task t = next(s, kind, station, shop);
+        if (t == null || t instanceof SpareRest.Rest) lacksStatus.run();
+        return t != null ? t : new io.github.operagtx.hearthholm.entity.ai.tasks.Wait(60);
+    }
+
     public static void reset() {
         RepairBuildings.reset();
         LunchRound.reset();
         HelpConstruction.reset();
         ShearHelp.reset();
         SpareRest.reset();
+        MakeGoods.reset();
     }
 
     public static @Nullable BlockPos findWith(ServerLevel level, List<BlockPos> positions,

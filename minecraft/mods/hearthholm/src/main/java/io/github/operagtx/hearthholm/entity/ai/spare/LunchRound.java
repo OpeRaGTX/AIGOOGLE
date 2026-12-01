@@ -61,6 +61,8 @@ public final class LunchRound {
     public static @Nullable Task next(SettlerEntity cook) {
         Settlement st = cook.settlement();
         if (st == null || !(cook.level() instanceof ServerLevel level)) return null;
+        // a round cut short by a save/quit leaves the basket in hand (the task that would put it away is gone)
+        if (cook.getMainHandItem().is(ModItems.LUNCH_BASKET)) cook.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         long tod = Math.floorMod(level.getOverworldClockTime(), 24000L);
         if (tod < 5000L || tod > 7000L) return null;
 

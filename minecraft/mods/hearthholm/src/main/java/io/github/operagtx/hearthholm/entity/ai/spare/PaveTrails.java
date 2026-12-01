@@ -15,6 +15,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -61,7 +62,7 @@ public final class PaveTrails {
     }
 
     public static boolean canPave(ServerLevel level, Settlement st, BlockPos pos) {
-        if (!level.getBlockState(pos.above()).isAir()) return false;
+        if (!clearAbove(level.getBlockState(pos.above()))) return false;
         BlockState state = level.getBlockState(pos);
         if (!state.is(Blocks.GRASS_BLOCK) && !state.is(Blocks.DIRT) && !state.is(Blocks.COARSE_DIRT)
                 && !state.is(Blocks.PODZOL) && !state.is(Blocks.ROOTED_DIRT)) {
@@ -83,6 +84,13 @@ public final class PaveTrails {
             }
         }
         return true;
+    }
+
+    /** Air, or a grass tuft / fern / dead bush the shovel clears away (never a flower, snow, water or a placed block). */
+    private static boolean clearAbove(BlockState above) {
+        if (above.isAir()) return true;
+        return above.canBeReplaced() && above.getFluidState().isEmpty() && !above.is(BlockTags.FLOWERS)
+                && !above.is(Blocks.SNOW) && !above.is(BlockTags.FIRE);
     }
 
     private static final class PaveTask implements Task {
@@ -114,6 +122,7 @@ public final class PaveTrails {
             }
             if (ticks < 20) return Status.RUNNING;
             BlockState old = level.getBlockState(target);
+            if (!level.getBlockState(target.above()).isAir()) level.destroyBlock(target.above(), false);
             level.setBlock(target, Blocks.DIRT_PATH.defaultBlockState(), 3);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, old),
                     target.getX() + 0.5, target.getY() + 1.0, target.getZ() + 0.5, 6, 0.25, 0.05, 0.25, 0.02);

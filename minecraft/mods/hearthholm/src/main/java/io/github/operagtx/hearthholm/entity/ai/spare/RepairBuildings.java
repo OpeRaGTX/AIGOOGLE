@@ -1,5 +1,10 @@
 package io.github.operagtx.hearthholm.entity.ai.spare;
 
+import net.minecraft.world.phys.AABB;
+import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
+import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
+import io.github.operagtx.hearthholm.blueprint.BuildProject;
+import io.github.operagtx.hearthholm.blueprint.BlueprintLibrary;
 import io.github.operagtx.hearthholm.blueprint.Blueprint;
 import io.github.operagtx.hearthholm.blueprint.Blueprint.BuildOp;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
@@ -56,6 +61,7 @@ public final class RepairBuildings {
     public static void reset() {
         SCANS.clear();
         DAILY.clear();
+        LEGACY_CHECKED.clear();
     }
 
     public static void invalidate(UUID settlementId) {
@@ -69,7 +75,13 @@ public final class RepairBuildings {
         for (BuiltStructure bs : s.builtStructures) {
             if (bs.origin.equals(origin) && bs.blueprintId.equals(blueprintId) && bs.facing == dir) return;
         }
-        s.builtStructures.add(new BuiltStructure(blueprintId, origin, dir, List.of()));
+        BuiltStructure added = new BuiltStructure(blueprintId, origin, dir, List.of());
+        AABB box = added.worldBox();
+        if (box == null) return;
+        // the new building stands where an older one stood (a rebuild or an upgrade on the same stake): the old plan is void,
+        // or the carpenter would "repair" the old walls into the new doorways
+        s.builtStructures.removeIf(old -> { AABB ob = old.worldBox(); return ob == null || ob.intersects(box); });
+        s.builtStructures.add(added);
         invalidate(s.id);
     }
 
@@ -117,6 +129,8 @@ public final class RepairBuildings {
         }
         ScanCache next = new ScanCache();
         next.scannedAt = now;
+        discoverLegacy(level, st);
+        List<AABB> building = activeConstructionBoxes(level, st);
         for (BuiltStructure bs : st.builtStructures) {
             if (!level.isLoaded(bs.origin)) continue;
             Blueprint bp = bs.blueprint();
@@ -124,6 +138,7 @@ public final class RepairBuildings {
             for (BuildOp op : bp.ops(bs.origin, bs.facing)) {
                 if (op.clear() || op.desk()) continue;
                 BlockPos pos = op.pos();
+                if (inside(building, pos)) continue;
                 if (!isDamagedCell(level, bs, pos)) continue;
                 if (op.companionPos() != null && !isDamagedCell(level, bs, op.companionPos())) continue;
                 if (Blueprint.needsSupport(op.state()) && !PlaceBlock.hasSupport(level, pos, op.state())) continue;
@@ -134,9 +149,65 @@ public final class RepairBuildings {
         return next;
     }
 
+    private static boolean inside(List<AABB> boxes, BlockPos p) {
+        for (AABB b : boxes) if (b.inflate(1).contains(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5)) return true;
+        return false;
+    }
+
+    /** Boxes of the constructions under way: queued projects that are active and construction stakes with building switched on. */
+    static List<AABB> activeConstructionBoxes(ServerLevel level, Settlement st) {
+        List<AABB> out = new ArrayList<>();
+        for (BuildProject p : st.buildQueue) {
+            Blueprint bp = p.blueprint();
+            if (p.active && bp != null) out.add(bp.worldBox(p.origin, p.facing));
+        }
+        for (Settlement.SiteRecord sr : st.sites) {
+            if (!sr.type().equals(WorkSiteTypes.CONSTRUCTION_ID) || !level.isLoaded(sr.pos())) continue;
+            if (level.getBlockEntity(sr.pos()) instanceof WorkSiteBlockEntity w && w.flag("build")) {
+                Blueprint bp = BlueprintLibrary.byIndex(w.option("blueprint"));
+                if (bp != null) out.add(bp.worldBox(w.getBlockPos(), w.facing()));
+            }
+        }
+        return out;
+    }
+
+    /** Settlements already checked for buildings finished before P1 (once per server run). */
+    private static final Set<UUID> LEGACY_CHECKED = new HashSet<>();
+
+    /**
+     * Buildings finished before wave P1 were never recorded. A construction stake that still stands remembers its blueprint and facing:
+     * when at least 90% of that blueprint's blocks are in place in the world, the building is recorded as finished there.
+     */
+    private static void discoverLegacy(ServerLevel level, Settlement st) {
+        if (LEGACY_CHECKED.contains(st.id)) return;
+        boolean allLoaded = true;
+        for (Settlement.SiteRecord sr : st.sites) {
+            if (!sr.type().equals(WorkSiteTypes.CONSTRUCTION_ID)) continue;
+            if (!level.isLoaded(sr.pos())) { allLoaded = false; continue; }
+            if (!(level.getBlockEntity(sr.pos()) instanceof WorkSiteBlockEntity w) || w.flag("build")) continue;
+            Blueprint bp = BlueprintLibrary.byIndex(w.option("blueprint"));
+            if (bp == null) continue;
+            int total = 0, matched = 0;
+            for (BuildOp op : bp.ops(w.getBlockPos(), w.facing())) {
+                if (op.clear() || op.desk()) continue;
+                total++;
+                BlockState cur = level.getBlockState(op.pos());
+                if (cur.getBlock() == op.state().getBlock()) { matched++; continue; }
+                Item cost = Blueprint.cost(op.state());
+                if (cost != null && !cur.isAir() && Blueprint.accepts(cost, new ItemStack(cur.getBlock().asItem()))) matched++;
+            }
+            if (total >= 20 && matched * 10 >= total * 9) {
+                int before = st.builtStructures.size();
+                recordFinished(st, bp.id(), w.getBlockPos(), w.facing());
+                if (st.builtStructures.size() != before) SettlementService.manager(level).setDirty();
+            }
+        }
+        if (allLoaded) LEGACY_CHECKED.add(st.id);
+    }
+
     public static @Nullable Task next(SettlerEntity s, boolean carpenter) {
         Settlement st = s.settlement();
-        if (st == null || st.builtStructures.isEmpty() || !(s.level() instanceof ServerLevel level)) return null;
+        if (st == null || !(s.level() instanceof ServerLevel level)) return null;
         ScanCache cache = getOrScan(level, st);
         List<RepairTarget> list = carpenter ? cache.wood : cache.stone;
         if (list.isEmpty()) return null;

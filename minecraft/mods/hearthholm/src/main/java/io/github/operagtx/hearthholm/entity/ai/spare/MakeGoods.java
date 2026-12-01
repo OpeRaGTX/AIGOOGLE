@@ -33,7 +33,21 @@ import java.util.function.Predicate;
 public final class MakeGoods {
     private record Rule(Item output, Predicate<ItemStack> reserveMatch, int reserve) {}
 
+    /** Goods made today per settlement and workshop ({@code settlementId/kind} -> day, count); a day cap keeps marks from flooding. */
+    private static final Map<String, long[]> MADE_TODAY = new HashMap<>();
+
     private MakeGoods() {}
+
+    public static void reset() {
+        MADE_TODAY.clear();
+    }
+
+    private static long[] today(ServerLevel level, Settlement st, Workshop kind) {
+        long day = io.github.operagtx.hearthholm.settlement.SettlementService.day(level);
+        long[] rec = MADE_TODAY.computeIfAbsent(st.id + "/" + kind.name(), k -> new long[]{day, 0});
+        if (rec[0] != day) { rec[0] = day; rec[1] = 0; }
+        return rec;
+    }
 
     private static @Nullable Rule ruleFor(Workshop kind) {
         return switch (kind) {
@@ -56,6 +70,9 @@ public final class MakeGoods {
         Map<Item, Integer> fullStock = CraftPlanner.stock(storage);
         int haveGoods = fullStock.getOrDefault(rule.output(), 0);
         if (haveGoods >= Balance.GOODS_CAP) return null;
+        long[] made = today(level, st, kind);
+        int dayRoom = Balance.GOODS_PER_DAY - (int) made[1];
+        if (dayRoom <= 0) return null;
 
         Map<Item, Integer> surplusStock = withholdReserve(fullStock, rule.reserveMatch(), rule.reserve());
         if (surplusStock == null) return null;
@@ -65,7 +82,7 @@ public final class MakeGoods {
 
         Option opt = opts.getFirst();
         int perBatch = Math.max(1, opt.output().getCount());
-        int wantBatches = Math.min(4, (Balance.GOODS_CAP - haveGoods + perBatch - 1) / perBatch);
+        int wantBatches = Math.min(4, (Math.min(Balance.GOODS_CAP - haveGoods, dayRoom) + perBatch - 1) / perBatch);
         Map<Item, Integer> take = new HashMap<>();
         int batches = CraftPlanner.batches(opt, surplusStock, wantBatches, take);
         if (batches <= 0 || take.isEmpty()) return null;
@@ -74,6 +91,7 @@ public final class MakeGoods {
         BlockPos chest = SpareTime.findWith(level, st.storagePositions(), s.blockPosition(), stack -> stack.is(first));
         if (chest == null) return null;
 
+        made[1] += (long) batches * perBatch;
         s.setStatus("making_goods", opt.output().getHoverName());
         Task fetch = new ContainerTrip(chest, (who, c) -> takeExact(level, st, who, take));
         Task craft = new CraftAtStation(station, kind, opt, batches);

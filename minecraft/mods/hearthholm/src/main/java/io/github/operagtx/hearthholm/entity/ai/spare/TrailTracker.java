@@ -32,6 +32,8 @@ public final class TrailTracker {
         for (ResidentRecord r : s.residents) {
             if (!(level.getEntity(r.uuid) instanceof SettlerEntity e) || !e.isAlive() || e.isSleeping()) continue;
             if (!e.onGround() || !s.contains(level.dimension(), e.blockPosition())) continue;
+            // only feet on the move tread a trail: a guard on his post or a fisher on the shore must not wear a bald patch
+            if (!e.getNavigation().isInProgress() || e.getDeltaMovement().horizontalDistanceSqr() < 0.0025) continue;
             heat(s, e.blockPosition().below(), 1);
         }
     }

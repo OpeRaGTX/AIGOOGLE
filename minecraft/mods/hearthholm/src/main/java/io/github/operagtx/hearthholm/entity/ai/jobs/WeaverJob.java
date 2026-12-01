@@ -104,7 +104,9 @@ public final class WeaverJob extends BaseJob {
         Map<Item, Integer> take = new HashMap<>();
         int batches = CraftPlanner.batches(opt, stock, wantBatches, take);
         if (batches <= 0 || take.isEmpty()) {
-            return spareOrIdle(s, station, shop, now);
+            nextPlan = now + 80;
+            return SpareTime.whileLacking(s, Workshop.WEAVING, station, shop,
+                    () -> s.setStatus("lacks", opt.output().getHoverName(), CraftPlanner.lacking(opt, stock)));
         }
 
         Item first = take.keySet().iterator().next();

@@ -401,6 +401,18 @@ final class WaveP1Test {
                 look(player(s), repairStake.getX() - 3.5, repairStake.getY() + 2.8, repairStake.getZ() - 4.5,
                         repairStake.getX() + 3.0, repairStake.getY() + 1.5, repairStake.getZ() + 3.0);
             }
+            // review: a building recorded where an older one stands replaces the old record (no repairs of the old plan)
+            Blueprint first = BlueprintLibrary.byIndex(0), other = BlueprintLibrary.byIndex(1);
+            if (first != null && other != null && !other.id().equals(first.id())) {
+                java.util.List<io.github.operagtx.hearthholm.settlement.BuiltStructure> saved = new java.util.ArrayList<>(st.builtStructures);
+                RepairBuildings.recordFinished(st, other.id(), repairStake, Direction.SOUTH);
+                long same = st.builtStructures.stream().filter(x -> x.origin.equals(repairStake)).count();
+                check(same == 1 && st.builtStructures.stream().anyMatch(x -> x.blueprintId.equals(other.id()) && x.origin.equals(repairStake)),
+                        "a new building on the same spot replaces the old record (records here=" + same + ")");
+                st.builtStructures.clear();
+                st.builtStructures.addAll(saved);
+                RepairBuildings.invalidate(st.id);
+            }
             log("P1 (1) repair check OK: repaired=" + restored);
         });
         if (!repairShotTaken[0]) {
@@ -634,6 +646,7 @@ final class WaveP1Test {
             st.builtStructures.clear();
             st.trailHeat.clear();
             RepairBuildings.invalidate(st.id);
+            io.github.operagtx.hearthholm.entity.ai.spare.MakeGoods.reset();   // goods of the earlier steps count towards today's cap
             removeWarehouseItem(sl, st, stack -> stack.is(net.minecraft.tags.ItemTags.PLANKS)
                     || stack.is(net.minecraft.tags.ItemTags.WOODEN_SLABS) || stack.is(ModItems.CARPENTRY_GOODS));
             if (sl.getEntity(carpenterId[0]) instanceof SettlerEntity carp) {

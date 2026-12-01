@@ -93,10 +93,6 @@ public final class ShearHelp {
                         sh -> sh.isAlive() && sh.readyForShearing()));
             }
         }
-        if (candidates.isEmpty()) {
-            candidates.addAll(level.getEntitiesOfClass(Sheep.class, new AABB(st.center).inflate(48, 12, 48),
-                    sh -> sh.isAlive() && sh.readyForShearing()));
-        }
         if (candidates.isEmpty()) return null;
         return Collections.min(candidates, Comparator.comparingDouble(weaver::distanceToSqr));
     }

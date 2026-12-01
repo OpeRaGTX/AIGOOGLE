@@ -113,7 +113,12 @@ public final class TailorJob extends BaseJob {
             if (t != null) return t;
         }
 
-        return spareOrIdle(s, station, shop, now);
+        nextPlan = now + 80;
+        Item lackingItem = coatsHave < coatTarget ? ModItems.WARM_COAT : ModItems.WOOL_HAT;
+        List<Option> lackOpts = Recipes.usable(level, lackingItem, Workshop.TAILORING, false);
+        return SpareTime.whileLacking(s, Workshop.TAILORING, station, shop, () -> {
+            if (!lackOpts.isEmpty()) s.setStatus("lacks", lackOpts.getFirst().output().getHoverName(), CraftPlanner.lacking(lackOpts.getFirst(), stock));
+        });
     }
 
     private Task spareOrIdle(SettlerEntity s, BlockPos station, @Nullable BuildingRecord shop, long now) {

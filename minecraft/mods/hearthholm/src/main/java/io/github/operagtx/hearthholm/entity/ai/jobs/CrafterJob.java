@@ -99,8 +99,8 @@ public class CrafterJob extends BaseJob {
         }
         if (v.plan() == null) {
             if (kind != Workshop.TAVERN) {
-                Task spare = idleTask(s, station);
-                if (spare != null) return spare;
+                nextPlan = now + 80;
+                return SpareTime.whileLacking(s, kind, station, shop, () -> s.setStatus("lacks", new ItemStack(v.item()).getHoverName(), v.status()));
             }
             nextPlan = now + 80;
             s.setStatus("lacks", new ItemStack(v.item()).getHoverName(), v.status());

@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -55,10 +56,16 @@ public final class SharpenWeapons {
 
     private static boolean canSharpen(SettlerEntity fighter, long now) {
         if (!fighter.isAlive() || fighter.isSleeping() || fighter.inParty() || !fighter.isCombatant()) return false;
+        if (inFight(fighter)) return false;   // never hold a fighter still in the middle of a fight
         if (fighter.sharpenedUntil() > now) return false;
         ItemStack weapon = fighter.getMainHandItem();
         if (weapon.isEmpty() || weapon.is(Items.BOW) || weapon.is(Items.CROSSBOW)) return false;
         return weapon.is(ItemTags.SWORDS) || weapon.is(ItemTags.AXES) || weapon.isDamageableItem();
+    }
+
+    private static boolean inFight(SettlerEntity fighter) {
+        LivingEntity t = fighter.getTarget();
+        return (t != null && t.isAlive()) || fighter.getLastHurtByMobTimestamp() + 100 > fighter.tickCount;
     }
 
     public static @Nullable Task next(SettlerEntity smith) {
@@ -92,7 +99,7 @@ public final class SharpenWeapons {
 
         @Override
         public Status tick(SettlerEntity s) {
-            if (!target.isAlive() || !(s.level() instanceof ServerLevel level)) return Status.FAILED;
+            if (!target.isAlive() || inFight(target) || !(s.level() instanceof ServerLevel level)) return Status.FAILED;
             if (s.distanceToSqr(target) > 2.5 * 2.5) {
                 if (walk == null || ticks++ % 30 == 0) walk = MoveTo.block(target.blockPosition(), 1.8);
                 Status st = walk.tick(s);

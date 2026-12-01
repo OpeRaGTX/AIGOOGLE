@@ -407,6 +407,8 @@ public final class Balance {
     public static int SHARPEN_TICKS = 24000;
     public static int LUNCH_MOOD = 3;
     public static int GOODS_CAP = 16;
+    /** Trade goods one workshop makes per in-game day at most (each mints 1 mark, sells for 2). */
+    public static int GOODS_PER_DAY = 6;
     public static int SAPLING_STORAGE_CAP = 32;
     public static int GOODS_MIN_PLANKS = 64;
     public static int GOODS_MIN_STONE = 64;

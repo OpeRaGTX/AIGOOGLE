@@ -63,6 +63,19 @@ public final class SpareRest {
             }
         }
         MoveTo walk = new MoveTo(Vec3.atBottomCenterOf(dest), 2.5, 0.45).noHop();
-        return new Sequence(walk, new Wait(60 + s.getRandom().nextInt(41)));
+        return new Rest(new Sequence(walk, new Wait(60 + s.getRandom().nextInt(41))));
+    }
+
+    /** The rest walk, recognisable to {@link SpareTime#whileLacking}. */
+    public static final class Rest implements Task {
+        private final Task inner;
+
+        Rest(Task inner) { this.inner = inner; }
+
+        @Override
+        public Status tick(SettlerEntity s) { return inner.tick(s); }
+
+        @Override
+        public void stop(SettlerEntity s) { inner.stop(s); }
     }
 }
