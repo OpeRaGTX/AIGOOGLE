@@ -439,4 +439,8 @@ public final class Balance {
     public static int COUNCIL_MEALS_PER_RESIDENT = 3, COUNCIL_SPARE_TOOLS_MAX = 4, COUNCIL_TORCHES = 16;
     /** Food (nutrition points) per resident: below this food jobs go first; kept back after paying for a newcomer. */
     public static int COUNCIL_FOOD_SHORT_PER_RESIDENT = 10, COUNCIL_FOOD_RESERVE_PER_RESIDENT = 12;
+
+    // ---- wave S2: autonomous town council building proposals and plot search
+    public static int COUNCIL_BUILD_NOTICE_TICKS = 24000, COUNCIL_FREE_BEDS_MIN = 2, COUNCIL_STORAGE_FULL_PERCENT = 85;
+    public static int COUNCIL_PLOT_CHECKS = 300, COUNCIL_PLOT_MAX_STEP = 1, COUNCIL_BUILD_MATERIALS_PERCENT = 60, COUNCIL_REJECT_DAYS = 7;
 }

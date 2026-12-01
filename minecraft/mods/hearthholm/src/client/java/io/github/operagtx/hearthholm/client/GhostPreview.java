@@ -64,10 +64,15 @@ public final class GhostPreview {
 
     /** Shows one round of translucent ghost blocks for any blueprint placement. */
     public static int showBlueprint(ClientLevel level, LocalPlayer player, Blueprint bp, BlockPos anchor, net.minecraft.core.Direction facing) {
+        return showBlueprint(level, player, bp, anchor, facing, 0f);
+    }
+
+    /** Shows one round of translucent ghost blocks with optional opacity override ({@code 0} = default 30%). */
+    public static int showBlueprint(ClientLevel level, LocalPlayer player, Blueprint bp, BlockPos anchor, net.minecraft.core.Direction facing, float alpha) {
         int n = 0;
         for (Blueprint.BuildOp op : pendingForBlueprint(level, player, bp, anchor, facing)) {
             BlockPos p = op.pos();
-            level.addParticle(new BlockParticleOption(ModParticles.GHOST_BLOCK, op.state()), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, 0, 0, 0);
+            level.addParticle(new BlockParticleOption(ModParticles.GHOST_BLOCK, op.state()), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, alpha, 0, 0);
             n++;
         }
         return n;

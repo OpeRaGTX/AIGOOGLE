@@ -75,18 +75,18 @@ public final class HearthParticles {
         @Override protected Layer getLayer() { return Layer.TRANSLUCENT; }
     }
 
-    /** A block's own picture at 30% opacity, still, for {@code lifetime} ticks: the ghost blueprint preview. */
+    /** A block's own picture at 30% opacity (or dimmer when {@code alpha > 0} is requested), still, for {@code lifetime} ticks: the ghost blueprint preview. */
     public static final class GhostBlockParticle extends SingleQuadParticle {
         public static final float ALPHA = 0.30f;
 
-        GhostBlockParticle(ClientLevel level, double x, double y, double z, BlockState state) {
+        GhostBlockParticle(ClientLevel level, double x, double y, double z, BlockState state, float alpha) {
             super(level, x, y, z, Minecraft.getInstance().getModelManager().getBlockStateModelSet().getParticleMaterial(state).sprite());
             this.lifetime = 14;
             this.gravity = 0f;
             this.hasPhysics = false;
             this.xd = 0; this.yd = 0; this.zd = 0;
             this.quadSize = 0.5f;
-            this.alpha = ALPHA;
+            this.alpha = alpha > 0f ? alpha : ALPHA;
         }
 
         @Override public float getQuadSize(float partial) { return 0.5f; }
@@ -96,7 +96,7 @@ public final class HearthParticles {
         public static final class Provider implements ParticleProvider<BlockParticleOption> {
             @Override
             public @Nullable Particle createParticle(BlockParticleOption o, ClientLevel level, double x, double y, double z, double dx, double dy, double dz, RandomSource rnd) {
-                return new GhostBlockParticle(level, x, y, z, o.getState());
+                return new GhostBlockParticle(level, x, y, z, o.getState(), (float) dx);
             }
         }
     }

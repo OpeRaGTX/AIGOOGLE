@@ -44,6 +44,8 @@ public final class HammerPlacement {
     private static final List<Payloads.QueuedGhost> queuedGhosts = new ArrayList<>();
     /** Last ghost count spawned for the active hammer preview (readable by tests). */
     public static int lastHammerGhosts;
+    /** Last ghost count spawned for waiting council proposals (readable by tests). */
+    public static int lastCouncilGhosts;
 
     // Edge-triggered key states so one press = exactly 1 block nudge or 1 rotation
     private static boolean prevUp, prevDown, prevLeft, prevRight, prevPgUp, prevPgDn, prevR;
@@ -237,19 +239,24 @@ public final class HammerPlacement {
             }
         }
 
-        // Also show 3D ghost blocks for queued buildings when holding the Hammer
-        if (holding && !queuedGhosts.isEmpty()) {
+        // Also show 3D ghost blocks for queued buildings when holding the Hammer, or paler ghosts for waiting council plans always
+        int councilShown = 0;
+        if (!queuedGhosts.isEmpty()) {
             for (Payloads.QueuedGhost g : queuedGhosts) {
+                boolean councilWaiting = g.council() && !g.active();
+                if (!holding && !councilWaiting) continue;
                 if (player.distanceToSqr(g.origin().getX() + 0.5, g.origin().getY(), g.origin().getZ() + 0.5) > GhostPreview.RANGE * GhostPreview.RANGE) {
                     continue;
                 }
                 Blueprint bp = BlueprintLibrary.get(g.blueprintId());
                 if (bp != null) {
                     Direction dir = Direction.from2DDataValue(g.facing());
-                    GhostPreview.showBlueprint(level, player, bp, g.origin(), dir);
+                    int shown = GhostPreview.showBlueprint(level, player, bp, g.origin(), dir, councilWaiting ? 0.15f : 0f);
+                    if (councilWaiting) councilShown += shown;
                 }
             }
         }
+        lastCouncilGhosts = councilShown;
     }
 
     /** Crisp glowing GPU wireframe bounding boxes rendered via LevelRenderEvents.BEFORE_GIZMOS. */
@@ -257,10 +264,11 @@ public final class HammerPlacement {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         LocalPlayer player = mc.player;
-        if (level == null || player == null || !holdingHammer(player)) return;
+        if (level == null || player == null) return;
+        boolean holding = holdingHammer(player);
 
         // 1. Active Hammer placement box (Gold = aiming/previewing, Bright Cyan-Emerald = locked & nudging)
-        if (state != State.IDLE && selectedBlueprint != null && anchorPos != null) {
+        if (holding && state != State.IDLE && selectedBlueprint != null && anchorPos != null) {
             Blueprint bp = BlueprintLibrary.get(selectedBlueprint);
             if (bp != null) {
                 AABB box = bp.worldBox(anchorPos, facing).inflate(0.02);
@@ -271,8 +279,10 @@ public final class HammerPlacement {
             }
         }
 
-        // 2. Queued buildings outlines (Green = active building, Gray = paused)
+        // 2. Queued buildings outlines (Green = active building, Gray = paused, Pale Sky-Blue = waiting council proposal)
         for (Payloads.QueuedGhost g : queuedGhosts) {
+            boolean councilWaiting = g.council() && !g.active();
+            if (!holding && !councilWaiting) continue;
             if (player.distanceToSqr(g.origin().getX() + 0.5, g.origin().getY(), g.origin().getZ() + 0.5) > 64 * 64) continue;
             Blueprint bp = BlueprintLibrary.get(g.blueprintId());
             if (bp == null) continue;
@@ -280,7 +290,9 @@ public final class HammerPlacement {
             AABB box = bp.worldBox(g.origin(), dir).inflate(0.01);
             GizmoStyle style = g.active()
                     ? GizmoStyle.strokeAndFill(0xFF8FD46B, 2.0f, 0x146FE04A)
-                    : GizmoStyle.stroke(0xAA999999, 1.5f);
+                    : councilWaiting
+                            ? GizmoStyle.strokeAndFill(0x66A8E0FF, 1.5f, 0x0C88D0FF)
+                            : GizmoStyle.stroke(0xAA999999, 1.5f);
             Gizmos.cuboid(box, style);
         }
     }

@@ -101,7 +101,7 @@ public final class Views {
                              List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
                              TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story,
                              Component neighboursSummary, List<io.github.operagtx.hearthholm.town.bard.Ballad> ballads,
-                             List<Component> decrees) {
+                             List<Component> decrees, Component councilProposal) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settlement> CODEC = StreamCodec.of(Settlement::write, Settlement::read);
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -114,7 +114,7 @@ public final class Views {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
                     quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, WinterReadiness.HIDDEN,
-                    io.github.operagtx.hearthholm.quest.StoryView.NONE, Component.empty(), List.of(), List.of());
+                    io.github.operagtx.hearthholm.quest.StoryView.NONE, Component.empty(), List.of(), List.of(), Component.empty());
         }
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -126,7 +126,7 @@ public final class Views {
                           TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story) {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
-                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, Component.empty(), List.of(), List.of());
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, Component.empty(), List.of(), List.of(), Component.empty());
         }
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -139,7 +139,7 @@ public final class Views {
                           Component neighboursSummary) {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
-                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, neighboursSummary, List.of(), List.of());
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, neighboursSummary, List.of(), List.of(), Component.empty());
         }
 
         static void write(RegistryFriendlyByteBuf b, Settlement v) {
@@ -196,6 +196,7 @@ public final class Views {
             for (var bl : v.ballads) io.github.operagtx.hearthholm.town.bard.Ballad.STREAM_CODEC.encode(b, bl);
             b.writeVarInt(v.decrees.size());   // wave S1: the council's decrees
             for (Component c : v.decrees) COMP.encode(b, c);
+            COMP.encode(b, v.councilProposal);   // wave S2: waiting council proposal summary
         }
 
         static Settlement read(RegistryFriendlyByteBuf b) {
@@ -245,9 +246,10 @@ public final class Views {
                     decrees.add(COMP.decode(b));
                 }
             }
+            Component proposal = b.isReadable() ? COMP.decode(b) : Component.empty();
             return new Settlement(desk, name, tier, renown, next, nextTier, residents, cap, beds, free, food, cost, radius,
                     hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests,
-                    fallen, chronicle, heroMorale, memCount, goals, winter, story, neighbours, ballads, decrees);
+                    fallen, chronicle, heroMorale, memCount, goals, winter, story, neighbours, ballads, decrees, proposal);
         }
     }
 
@@ -593,7 +595,13 @@ public final class Views {
     /** One project in the settlement's Build Queue (max 3). */
     public record QueuedBuild(UUID id, Identifier blueprintId, BlockPos origin, int facing,
                               int progress, int total, boolean active,
-                              Component worker, Component status, int[] stock) {}
+                              Component worker, Component status, int[] stock, boolean council) {
+        public QueuedBuild(UUID id, Identifier blueprintId, BlockPos origin, int facing,
+                           int progress, int total, boolean active,
+                           Component worker, Component status, int[] stock) {
+            this(id, blueprintId, origin, facing, progress, total, active, worker, status, stock, false);
+        }
+    }
 
     /** Construction Hammer / Construction Stake unified menu: Blueprints catalog + Build Queue (max 3). */
     public record ConstructionMenu(Component settlementName, int tierIndex, List<String> unlocked,
@@ -625,6 +633,7 @@ public final class Views {
                 COMP.encode(b, q.status);
                 b.writeVarInt(q.stock.length);
                 for (int x : q.stock) b.writeVarInt(x);
+                b.writeBoolean(q.council);
             }
             b.writeBoolean(v.openQueueTab);
             b.writeBoolean(v.stakePos != null);
@@ -654,7 +663,8 @@ public final class Views {
                 int slen = b.readVarInt();
                 int[] st = new int[slen];
                 for (int k = 0; k < slen; k++) st[k] = b.readVarInt();
-                queue.add(new QueuedBuild(id, bpId, orig, facing, prog, tot, act, worker, status, st));
+                boolean council = b.readBoolean();
+                queue.add(new QueuedBuild(id, bpId, orig, facing, prog, tot, act, worker, status, st, council));
             }
             boolean openQ = b.readBoolean();
             BlockPos stake = b.readBoolean() ? b.readBlockPos() : null;

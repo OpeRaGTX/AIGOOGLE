@@ -79,7 +79,8 @@ public final class TownHallViews {
                 TierGoals.compute(s), Heating.readiness(level, s), io.github.operagtx.hearthholm.quest.StoryUi.view(level, s),
                 io.github.operagtx.hearthholm.world.village.VillageManager.overviewSummary(level, s),
                 List.copyOf(s.ballads),
-                s.decrees.stream().map(io.github.operagtx.hearthholm.town.council.Decree::line).toList());
+                s.decrees.stream().map(io.github.operagtx.hearthholm.town.council.Decree::line).toList(),
+                io.github.operagtx.hearthholm.town.council.CouncilBuild.proposalLine(level, s));
     }
 
     /** Saved stats plus the wave C defence figures the town hall shows (not saved). */

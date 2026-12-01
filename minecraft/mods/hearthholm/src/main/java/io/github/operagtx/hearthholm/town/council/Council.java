@@ -32,7 +32,8 @@ public final class Council {
         SUPPLY(1, "supply"),
         WORK(2, "work"),
         HIRE(4, "hire"),
-        GROWTH(8, "growth");
+        GROWTH(8, "growth"),
+        BUILD(16, "build");
 
         public final int bit;
         public final String key;
@@ -72,6 +73,7 @@ public final class Council {
     public static void reset() {
         LAST_RUN.clear();
         STOCK_DECREE_DAY.clear();
+        CouncilBuild.reset();
     }
 
     public static boolean on(Settlement st, Area a) {
@@ -123,6 +125,7 @@ public final class Council {
         else st.councilStock.clear();
         if (on(st, Area.WORK)) work(level, st);
         if (on(st, Area.HIRE)) hire(level, st);
+        if (on(st, Area.BUILD)) CouncilBuild.session(level, st);
         if (on(st, Area.GROWTH) && Districts.ready(st)) {
             int before = st.districts;
             Districts.foundBy(level, st, null);
@@ -216,6 +219,9 @@ public final class Council {
         for (Workshop w : Workshop.values()) {
             if (w.profession().getPath().endsWith("_none") || CraftPlanner.workshop(st, w) == null) continue;
             slots.merge(w.profession(), 1, Integer::sum);
+        }
+        for (io.github.operagtx.hearthholm.blueprint.BuildProject p : st.buildQueue) {
+            if (p.active) slots.merge(Professions.BUILDER.id(), 1, Integer::sum);
         }
         for (ResidentRecord r : st.residents) {
             slots.computeIfPresent(r.profession, (k, v) -> v - 1);

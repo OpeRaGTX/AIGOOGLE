@@ -99,7 +99,7 @@ public final class ConstructionService {
             }
             int[] stock = bp == null ? new int[0] : io.github.operagtx.hearthholm.crafting.MaterialOrders.stock(level, s, bp, p.origin);
             queue.add(new Views.QueuedBuild(p.id, p.blueprintId, p.origin, p.facing.get2DDataValue(),
-                    Math.min(p.progress, total), total, p.active, worker, status, stock));
+                    Math.min(p.progress, total), total, p.active, worker, status, stock, p.council));
         }
         return new Views.ConstructionMenu(s.displayName(), s.tier().index(), List.copyOf(s.civic.unlocked),
                 bpStocks, queue, openQueueTab, stakePos);
@@ -149,6 +149,7 @@ public final class ConstructionService {
                 case Payloads.BuildQueueAction.TOGGLE_ACTIVE -> {
                     p.active = !p.active;
                     if (!p.active) p.workerId = null;
+                    else if (p.council && p.startAt > 0L) io.github.operagtx.hearthholm.town.council.CouncilBuild.onQueueStarted(level, s, p);
                     manager(level).setDirty();
                     syncBuildQueue(level, s);
                 }
@@ -169,6 +170,7 @@ public final class ConstructionService {
                 case Payloads.BuildQueueAction.CANCEL -> {
                     Blueprint bp = p.blueprint();
                     s.buildQueue.remove(idx);
+                    if (p.council) io.github.operagtx.hearthholm.town.council.CouncilBuild.onQueueRemoved(level, s, p);
                     manager(level).setDirty();
                     syncBuildQueue(level, s);
                     if (bp != null) {
@@ -208,7 +210,7 @@ public final class ConstructionService {
     public static void syncBuildQueue(ServerLevel level, Settlement s) {
         List<Payloads.QueuedGhost> ghosts = new ArrayList<>();
         for (var p : s.buildQueue) {
-            ghosts.add(new Payloads.QueuedGhost(p.blueprintId, p.origin, p.facing.get2DDataValue(), p.active));
+            ghosts.add(new Payloads.QueuedGhost(p.blueprintId, p.origin, p.facing.get2DDataValue(), p.active, p.council));
         }
         Payloads.BuildQueueSync pkt = new Payloads.BuildQueueSync(ghosts);
         for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {

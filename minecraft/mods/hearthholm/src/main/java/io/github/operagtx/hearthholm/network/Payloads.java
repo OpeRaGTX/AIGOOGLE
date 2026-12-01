@@ -47,7 +47,8 @@ public final class Payloads {
                 TOGGLE_TRAILS = 15,   // wave P1: toggle whether the mason paves trodden dirt into dirt_path
                 TAKE_BALLAD = 16,   // wave B1: take a written-book copy of a ballad from the Town Hall Songbook
                 FOUND_DISTRICT = 17,   // wave B2: found the next city district (Goals tab, top tier)
-                COUNCIL_TOGGLE = 18;   // wave S1: switch a council area (arg = its bit) between the council and the player
+                COUNCIL_TOGGLE = 18,   // wave S1: switch a council area (arg = its bit) between the council and the player
+                COUNCIL_BUILD = 19;    // wave S2: waiting council plan (0 = start now, 1 = cancel & reject plot)
         public static final Type<TownHallAction> TYPE = new Type<>(Hearthholm.id("town_hall_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TownHallAction> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, TownHallAction::desk,
@@ -419,7 +420,11 @@ public final class Payloads {
     }
 
     /** Lightweight ghost descriptor synced to nearby players so queued buildings render in 3D. */
-    public record QueuedGhost(Identifier blueprintId, BlockPos origin, int facing, boolean active) {}
+    public record QueuedGhost(Identifier blueprintId, BlockPos origin, int facing, boolean active, boolean council) {
+        public QueuedGhost(Identifier blueprintId, BlockPos origin, int facing, boolean active) {
+            this(blueprintId, origin, facing, active, false);
+        }
+    }
 
     public record BuildQueueSync(List<QueuedGhost> ghosts) implements CustomPacketPayload {
         public static final Type<BuildQueueSync> TYPE = new Type<>(Hearthholm.id("build_queue_sync"));
@@ -432,6 +437,7 @@ public final class Payloads {
                 b.writeBlockPos(g.origin);
                 b.writeVarInt(g.facing);
                 b.writeBoolean(g.active);
+                b.writeBoolean(g.council);
             }
         }
 
@@ -439,7 +445,12 @@ public final class Payloads {
             int n = b.readVarInt();
             List<QueuedGhost> list = new java.util.ArrayList<>(n);
             for (int i = 0; i < n; i++) {
-                list.add(new QueuedGhost(Identifier.STREAM_CODEC.decode(b), b.readBlockPos(), b.readVarInt(), b.readBoolean()));
+                Identifier bpId = Identifier.STREAM_CODEC.decode(b);
+                BlockPos orig = b.readBlockPos();
+                int dir = b.readVarInt();
+                boolean act = b.readBoolean();
+                boolean c = b.isReadable() && b.readBoolean();
+                list.add(new QueuedGhost(bpId, orig, dir, act, c));
             }
             return new BuildQueueSync(list);
         }

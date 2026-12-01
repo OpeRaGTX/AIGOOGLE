@@ -341,6 +341,7 @@ public final class SettlementService {
             }
             case Payloads.TownHallAction.TOGGLE_TRAILS -> s.paveTrails = !s.paveTrails;
             case Payloads.TownHallAction.COUNCIL_TOGGLE -> io.github.operagtx.hearthholm.town.council.Council.toggle(level, s, a.arg());
+            case Payloads.TownHallAction.COUNCIL_BUILD -> io.github.operagtx.hearthholm.town.council.CouncilBuild.handleAction(level, s, a.arg());
             case Payloads.TownHallAction.FOUND_DISTRICT -> io.github.operagtx.hearthholm.town.Districts.found(player, level, s);
             case Payloads.TownHallAction.TAKE_BALLAD -> io.github.operagtx.hearthholm.town.bard.Songbook.handleTakeBook(player, s, a.arg());
             case Payloads.TownHallAction.FESTIVAL -> {

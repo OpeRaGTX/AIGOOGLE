@@ -311,7 +311,21 @@ public final class ConstructionScreen extends HhScreen {
 
             Blueprint bp = BlueprintLibrary.get(q.blueprintId());
             String titleStr = "#" + (i + 1) + "  " + (bp != null ? bp.label().getString() : q.blueprintId().getPath());
-            text(g, font.plainSubstrByWidth(titleStr, lw - 140), lx + 6, y + 5, q.active() ? TITLE : DIM);
+            int titleColor = q.active() ? TITLE : DIM;
+            if (q.council()) {
+                String badge = "[" + Component.translatable("gui.hearthholm.queue.council").getString() + "]";
+                int badgeW = font.width(badge);
+                int maxTitleW = Math.max(40, lw - 144 - badgeW);
+                String drawnTitle = font.plainSubstrByWidth(titleStr, maxTitleW);
+                text(g, drawnTitle, lx + 6, y + 5, titleColor);
+                int bx = lx + 6 + font.width(drawnTitle) + 4;
+                text(g, badge, bx, y + 5, 0xFF55D6D6);
+                if (inside(mx, my, bx, y + 4, badgeW, 10)) {
+                    g.setTooltipForNextFrame(font, font.split(Component.translatable("gui.hearthholm.queue.council_tip"), 200), mx, my);
+                }
+            } else {
+                text(g, font.plainSubstrByWidth(titleStr, lw - 140), lx + 6, y + 5, titleColor);
+            }
 
             int pct = q.total() > 0 ? q.progress() * 100 / q.total() : 0;
             String coords = "(" + q.origin().getX() + ", " + q.origin().getY() + ", " + q.origin().getZ() + ")  ·  " + pct + "%";
@@ -331,8 +345,20 @@ public final class ConstructionScreen extends HhScreen {
         int x = left + 8, w = panelW - 16;
 
         String name = bp != null ? bp.label().getString() : q.blueprintId().getPath();
-        int pct = q.total() > 0 ? q.progress() * 100 / q.total() : 0;
-        text(g, name + "  (" + pct + "%)", x + 100, top + 46, TITLE);
+        String head = name + "  (" + (q.total() > 0 ? q.progress() * 100 / q.total() : 0) + "%)";
+        if (q.council()) {
+            String badge = "[" + Component.translatable("gui.hearthholm.queue.council").getString() + "]";
+            int badgeW = font.width(badge);
+            String drawnHead = font.plainSubstrByWidth(head, Math.max(40, w - 108 - badgeW));
+            text(g, drawnHead, x + 100, top + 46, TITLE);
+            int bx = x + 100 + font.width(drawnHead) + 4;
+            text(g, badge, bx, top + 46, 0xFF55D6D6);
+            if (inside(mx, my, bx, top + 45, badgeW, 10)) {
+                g.setTooltipForNextFrame(font, font.split(Component.translatable("gui.hearthholm.queue.council_tip"), 200), mx, my);
+            }
+        } else {
+            text(g, head, x + 100, top + 46, TITLE);
+        }
 
         int infoY = top + 64;
         fitText(g, Component.translatable("gui.hearthholm.worker").append(": ").append(q.worker()), x, infoY, w / 2, TEXT, mx, my);
