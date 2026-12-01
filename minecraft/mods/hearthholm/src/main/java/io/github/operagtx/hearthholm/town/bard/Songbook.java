@@ -28,7 +28,7 @@ import java.util.*;
  * and prints one written-book copy per ballad, day, and player from the Town Hall Songbook.
  */
 public final class Songbook {
-    public static final int MAX_BALLADS = 16;
+    public static final int MAX_BALLADS = 32;
 
     private static final Map<String, Integer> EVENT_PRIORITY = Map.ofEntries(
             Map.entry(ChronicleEntry.KIND_GREAT_WORK, 11),
@@ -155,8 +155,9 @@ public final class Songbook {
         if (best != null) {
             created = fromChronicle(s, best, day);
         } else {
+            // No new event: a generic song only for an empty songbook, otherwise daily filler would push real ballads out.
             String genKey = "generic:" + day;
-            if (seen.contains(genKey)) return false;
+            if (!s.ballads.isEmpty() || seen.contains(genKey)) return false;
             created = new Ballad("generic", 0, s.displayName(),
                     bard != null ? bard.getDisplayName() : s.displayName(), Component.empty(), day, false, genKey);
         }

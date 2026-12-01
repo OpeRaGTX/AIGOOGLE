@@ -82,7 +82,7 @@ public final class GazetteService {
         if (tod < 800L || tod > 2500L) return;
 
         long displayDay = currentDisplayDay(level);
-        if (displayDay < PERIOD_DAYS) return;
+        // The first issue comes out the morning after a board stands (no week-long wait), then every PERIOD_DAYS.
         if (s.lastGazetteDay >= 0 && displayDay - s.lastGazetteDay < PERIOD_DAYS) return;
 
         publishNow(level, s);

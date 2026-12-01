@@ -165,6 +165,48 @@ public final class RepairBuildings {
         return true;
     }
 
+    /** One entity query for all candidates (not one per logged block): drops cells with an enemy within 16 blocks. */
+    private static void dropNearEnemies(ServerLevel level, List<DamageEntry> candidates) {
+        if (candidates.isEmpty()) return;
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE;
+        int x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE, z1 = Integer.MIN_VALUE;
+        for (DamageEntry e : candidates) {
+            BlockPos p = e.pos();
+            x0 = Math.min(x0, p.getX()); y0 = Math.min(y0, p.getY()); z0 = Math.min(z0, p.getZ());
+            x1 = Math.max(x1, p.getX()); y1 = Math.max(y1, p.getY()); z1 = Math.max(z1, p.getZ());
+        }
+        AABB all = new AABB(x0, y0, z0, x1 + 1, y1 + 1, z1 + 1).inflate(16);
+        List<LivingEntity> enemies = level.getEntitiesOfClass(LivingEntity.class, all,
+                e -> e.isAlive() && DamageHooks.isHostileEntity(e));
+        if (enemies.isEmpty()) return;
+        candidates.removeIf(c -> {
+            AABB near = new AABB(c.pos()).inflate(16);
+            for (LivingEntity en : enemies) if (near.intersects(en.getBoundingBox())) return true;
+            return false;
+        });
+    }
+
+    /**
+     * Survival-friendly material (rule 3): ground blocks that only drop dirt or need Silk Touch are restored from dirt, stone
+     * and deepslate from their cobbled forms. Everything else costs its own item, as in {@link Blueprint#cost}.
+     */
+    static @Nullable Item repairCost(BlockState state) {
+        Block b = state.getBlock();
+        if (b == Blocks.GRASS_BLOCK || b == Blocks.PODZOL || b == Blocks.MYCELIUM || b == Blocks.DIRT_PATH
+                || b == Blocks.FARMLAND) {
+            return net.minecraft.world.item.Items.DIRT;
+        }
+        if (b == Blocks.STONE) return net.minecraft.world.item.Items.COBBLESTONE;
+        if (b == Blocks.DEEPSLATE) return net.minecraft.world.item.Items.COBBLED_DEEPSLATE;
+        return Blueprint.cost(state);
+    }
+
+    private static boolean substituted(BlockState state) {
+        Item own = Blueprint.cost(state);
+        Item c = repairCost(state);
+        return c != null && !c.equals(own);
+    }
+
     private static boolean hasEnemyNear(ServerLevel level, BlockPos pos) {
         return !level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(16),
                 e -> e.isAlive() && DamageHooks.isHostileEntity(e)).isEmpty();
@@ -205,10 +247,10 @@ public final class RepairBuildings {
             boolean wantsCarp = isCarpenterBlock(entry.state());
             if (otherPresent && wantsCarp != carpenter) continue;
             if (Blueprint.needsSupport(entry.state()) && !PlaceBlock.hasSupport(level, pos, entry.state())) continue;
-            if (hasEnemyNear(level, pos)) continue;
             candidates.add(entry);
         }
         if (pruned) SettlementService.manager(level).setDirty();
+        dropNearEnemies(level, candidates);
         if (candidates.isEmpty()) return null;
 
         // Lowest Y first (ground/wall before attached/upper blocks), then closest.
@@ -222,7 +264,7 @@ public final class RepairBuildings {
         boolean fetchExact = true;
 
         for (DamageEntry entry : candidates) {
-            Item cost = Blueprint.cost(entry.state());
+            Item cost = repairCost(entry.state());
             Item carried = cost == null ? null : pickCarried(s, cost);
             if (cost == null || carried != null) {
                 s.setStatus("repairing_building");
@@ -259,7 +301,7 @@ public final class RepairBuildings {
                 for (DamageEntry cand : candidates) {
                     if (batch.size() >= 8) break;
                     if (cand == fetchLead || companionPos(cand) != null || Blueprint.needsSupport(cand.state())) continue;
-                    if (chosenCost.equals(Blueprint.cost(cand.state()))) {
+                    if (chosenCost.equals(repairCost(cand.state()))) {
                         batch.add(cand);
                     }
                 }
@@ -343,11 +385,12 @@ public final class RepairBuildings {
             if (hasEnemyNear(sl, pos)) return Status.FAILED;
 
             if (inner == null) {
-                Item cost = Blueprint.cost(entry.state());
+                Item cost = repairCost(entry.state());
                 Item carried = presetCarried != null ? presetCarried : (cost == null ? null : pickCarried(s, cost));
                 if (cost != null && carried == null) return Status.FAILED;
                 presetCarried = carried;
-                BlockState placed = carried == null ? entry.state() : Blueprint.variant(entry.state(), carried);
+                BlockState placed = carried == null || substituted(entry.state())
+                        ? entry.state() : Blueprint.variant(entry.state(), carried);
                 s.setStatus("repairing_building");
                 inner = new PlaceBlock(pos, placed, carried, 6, who -> {
                     completeCompanionHalf(sl, pos, placed);

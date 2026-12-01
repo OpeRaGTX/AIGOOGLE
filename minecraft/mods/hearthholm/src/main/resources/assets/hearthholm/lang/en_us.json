@@ -1968,7 +1968,7 @@
  "message.hearthholm.bard_limit": "This settlement already has a bard.",
  "message.hearthholm.ballad_book_given": "You received a copy of \"%1$s\".",
  "message.hearthholm.ballad_book_limit": "You already took a copy of this ballad today.",
- "message.hearthholm.gazette_published": "A fresh Herald is pinned to the notice board by the town hall.",
+ "message.hearthholm.gazette_published": "A fresh Herald is pinned to the notice board.",
  "ballad.hearthholm.defenders": "the defenders",
  "ballad.hearthholm.founder_fallback": "the founder",
  "chronicle.hearthholm.repaired_explosion": "%s %s repaired %s blocks after an explosion.",

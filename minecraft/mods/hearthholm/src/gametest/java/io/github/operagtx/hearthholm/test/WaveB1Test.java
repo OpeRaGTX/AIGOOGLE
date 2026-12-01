@@ -256,6 +256,7 @@ final class WaveB1Test {
                 c.setItem(1, new ItemStack(Blocks.OAK_PLANKS, 64));
                 c.setItem(2, new ItemStack(Blocks.SPRUCE_PLANKS, 64));
                 c.setItem(3, new ItemStack(Items.OAK_DOOR, 4));
+                c.setItem(4, new ItemStack(Items.DIRT, 16));   // B1 review: grass is restored from plain dirt
             }
             if (sl.getBlockEntity(O.offset(11, 0, 2)) instanceof Container c) {
                 c.setItem(2, new ItemStack(Items.IRON_PICKAXE, 2));
@@ -316,6 +317,15 @@ final class WaveB1Test {
             nonEmptyGuardPos[0] = creeperDamaged.removeLast();
             sl.setBlock(nonEmptyGuardPos[0], Blocks.GOLD_BLOCK.defaultBlockState(), 3);
 
+            // B1 review, rule 3: Silk-Touch-only ground (grass) must be restored from plain dirt in the warehouse
+            BlockPos grassPos = O.offset(-16, -1, -9);
+            var grass = sl.getBlockState(grassPos);
+            check(grass.is(Blocks.GRASS_BLOCK), "test ground cell is grass");
+            DamageLog.record(sl, st, grassPos, grass, DamageLog.REASON_EXPLOSION);
+            beforeExplosion.put(grassPos, grass);
+            sl.setBlock(grassPos, Blocks.AIR.defaultBlockState(), 3);
+            creeperDamaged.add(grassPos);
+
             // Player-broken block on east edge of cottage (never logged, never repaired)
             playerBreakPos[0] = O.offset(-8, 2, -6);
             sl.setBlock(playerBreakPos[0], Blocks.AIR.defaultBlockState(), 3);
@@ -329,6 +339,12 @@ final class WaveB1Test {
             sl.explode(pl, tntPos[0].getX() + 0.5, tntPos[0].getY() + 0.5, tntPos[0].getZ() + 0.5, 1.5f, Level.ExplosionInteraction.TNT);
             check(sl.getBlockState(tntPos[0]).isAir(), "TNT test block destroyed");
             check(!hasLogAt(st, tntPos[0]), "player TNT explosion was NOT added to damageLog");
+            // B1 review: spec test 3 — TNT with no owner at all is not logged either
+            sl.setBlock(tntPos[0].below(), Blocks.STONE.defaultBlockState(), 3);
+            sl.setBlock(tntPos[0], Blocks.COBBLESTONE.defaultBlockState(), 3);
+            sl.explode(null, tntPos[0].getX() + 0.5, tntPos[0].getY() + 0.5, tntPos[0].getZ() + 0.5, 1.5f, Level.ExplosionInteraction.TNT);
+            check(sl.getBlockState(tntPos[0]).isAir() && !hasLogAt(st, tntPos[0]) && !hasLogAt(st, tntPos[0].below()),
+                    "ownerless TNT explosion was NOT added to damageLog");
 
             // Fire & Mob Break hooks unit checks
             BlockPos hookPos = O.offset(-13, 2, -11);

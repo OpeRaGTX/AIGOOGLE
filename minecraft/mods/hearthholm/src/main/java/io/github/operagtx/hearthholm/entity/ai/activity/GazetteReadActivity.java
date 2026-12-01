@@ -31,6 +31,7 @@ public final class GazetteReadActivity implements Activity {
     private @Nullable BlockPos board;
     private @Nullable MoveTo walk;
     private int ticks;
+    private int readTicks;
     private boolean finished;
 
     public GazetteReadActivity(SettlerEntity s) {
@@ -61,6 +62,7 @@ public final class GazetteReadActivity implements Activity {
         this.board = targetBoard.immutable();
         this.walk = null;
         this.ticks = 0;
+        this.readTicks = 0;
         this.finished = false;
         return true;
     }
@@ -76,6 +78,7 @@ public final class GazetteReadActivity implements Activity {
         board = nearestBoard(st);
         walk = null;
         ticks = 0;
+        readTicks = 0;
         finished = board == null;
     }
 
@@ -116,11 +119,12 @@ public final class GazetteReadActivity implements Activity {
         s.getNavigation().stop();
         s.getLookControl().setLookAt(Vec3.atCenterOf(board));
         s.setStatus("reading_gazette");
-        if (ticks == 0) {
+        // Reading time counts from arrival: the walk used to eat it, so a reader turned away the moment it reached the board.
+        if (readTicks == 0) {
             Social.say(s, "gazette_read", 4);
         }
-        ticks++;
-        if (ticks >= READ_TICKS) {
+        readTicks++;
+        if (readTicks >= READ_TICKS) {
             completeRead(sl, st, s);
             finished = true;
             return false;

@@ -2033,8 +2033,8 @@ T.update({
  "status.hearthholm.bard_composing": ("Composing a ballad", "Сочиняет балладу"),
  "status.hearthholm.bard_singing": ("Singing at the tavern", "Поёт в таверне"),
  "status.hearthholm.reading_gazette": ("Reading the Herald", "Читает «Вестник»"),
- "thought.hearthholm.ballad": ("Heartened by a ballad (+3)", "Вдохновлён балладой (+3)"),
- "thought.hearthholm.fresh_news": ("Read the fresh Herald (+1)", "Прочёл свежий «Вестник» (+1)"),
+ "thought.hearthholm.ballad": ("Heartened by a ballad (+3)", "Песня барда согрела душу (+3)"),
+ "thought.hearthholm.fresh_news": ("Read the fresh Herald (+1)", "Свежие новости из «Вестника» (+1)"),
  "gui.hearthholm.chronicle.filter_songbook": ("Songbook", "Песенник"),
  "gui.hearthholm.songbook.take": ("Take copy", "Взять список"),
  "gui.hearthholm.songbook.empty": ("The bard has not composed any ballads yet.", "Бард ещё не сложил ни одной баллады."),
@@ -2044,12 +2044,12 @@ T.update({
  "message.hearthholm.bard_limit": ("This settlement already has a bard.", "В поселении уже есть бард."),
  "message.hearthholm.ballad_book_given": ("You received a copy of \"%1$s\".", "Вы взяли список баллады «%1$s»."),
  "message.hearthholm.ballad_book_limit": ("You already took a copy of this ballad today.", "Вы уже брали список этой баллады сегодня."),
- "message.hearthholm.gazette_published": ("A fresh Herald is pinned to the notice board by the town hall.", "Свежий «Вестник» на доске у ратуши."),
+ "message.hearthholm.gazette_published": ("A fresh Herald is pinned to the notice board.", "Свежий «Вестник» вывешен на доске вестей."),
  "ballad.hearthholm.defenders": ("the defenders", "защитники"),
  "ballad.hearthholm.founder_fallback": ("the founder", "основатель"),
- "chronicle.hearthholm.repaired_explosion": ("%s %s repaired %s blocks after an explosion.", "%s %s починил(а) %s бл. после взрыва."),
- "chronicle.hearthholm.repaired_fire": ("%s %s repaired %s blocks after a fire.", "%s %s починил(а) %s бл. после пожара."),
- "chronicle.hearthholm.repaired_mob": ("%s %s repaired %s blocks after a monster attack.", "%s %s починил(а) %s бл. после нападения врагов."),
+ "chronicle.hearthholm.repaired_explosion": ("%s %s repaired %s blocks after an explosion.", "%s %s: после взрыва восстановлено блоков — %s."),
+ "chronicle.hearthholm.repaired_fire": ("%s %s repaired %s blocks after a fire.", "%s %s: после пожара восстановлено блоков — %s."),
+ "chronicle.hearthholm.repaired_mob": ("%s %s repaired %s blocks after a monster attack.", "%s %s: после нападения врагов восстановлено блоков — %s."),
 })
 
 # speech bubbles
