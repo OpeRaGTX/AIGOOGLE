@@ -2033,6 +2033,12 @@ for sit, lines in POOLS.items():
     for n, (en, ru) in enumerate(lines):
         T[f"bubble.hearthholm.{sit}.{n}"] = (en, ru)
 
+# Wave B1 (Claude): ballads, gazette and bard/listener lines live in b1_texts.py
+import sys as _sys
+_sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import b1_texts
+T.update(b1_texts.TEXTS)
+
 # Wave M1 guard: every blueprint in index.json needs a name (EN+RU come from the same tuple), otherwise the stake list shows the raw key.
 _bp = json.load(open(os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "data", "hearthholm", "blueprints", "index.json")))["blueprints"]
 _missing = [b for b in _bp if f"blueprint.hearthholm.{b if isinstance(b, str) else b['id']}" not in T]

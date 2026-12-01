@@ -93,5 +93,10 @@
  "mentor_learn": 4,
  "for_the_fallen": 4,
  "memorial_visit_hero": 4,
- "memorial_visit": 4
+ "memorial_visit": 4,
+ "bard_announce": 3,
+ "bard_compose": 3,
+ "ballad_listen": 5,
+ "gazette_read": 4,
+ "hero_of_ballad": 2
 }
