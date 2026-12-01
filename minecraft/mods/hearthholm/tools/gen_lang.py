@@ -2078,6 +2078,7 @@ import s4_texts   # wave S4 (Claude): the council takes on defence, trade and ev
 T.update(s4_texts.TEXTS)
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")
+T["status.hearthholm.idle"] = ("Free for now", "Пока без дела")   # S4.2 review: released militia and returning expedition members (was a raw key)
 
 # Wave M1 guard: every blueprint in index.json needs a name (EN+RU come from the same tuple), otherwise the stake list shows the raw key.
 _bp = json.load(open(os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "data", "hearthholm", "blueprints", "index.json")))["blueprints"]

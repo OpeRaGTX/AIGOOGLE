@@ -2736,6 +2736,7 @@
  "thought.hearthholm.militia_served": "Defended the town with a weapon in hand (+4)",
  "council.hearthholm.grid_on": "✔ %1$s",
  "council.hearthholm.grid_off": "• %1$s",
+ "status.hearthholm.idle": "Free for now",
  "settler.hearthholm.name.m.0": "Ivar",
  "settler.hearthholm.name.f.0": "Mira",
  "settler.hearthholm.name.m.1": "Boris",
