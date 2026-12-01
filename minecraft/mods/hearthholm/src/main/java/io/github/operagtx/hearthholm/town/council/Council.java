@@ -64,11 +64,14 @@ public final class Council {
     };
     private static final Set<String> FOOD_JOBS = Set.of("farmer", "fisher", "cook");
     private static final Map<UUID, Long> LAST_RUN = new HashMap<>();
+    /** review S1: the day a norm of an item was last written as a decree, so a norm that moves during a day does not spam the list. */
+    private static final Map<UUID, Map<Item, Long>> STOCK_DECREE_DAY = new HashMap<>();
 
     private Council() {}
 
     public static void reset() {
         LAST_RUN.clear();
+        STOCK_DECREE_DAY.clear();
     }
 
     public static boolean on(Settlement st, Area a) {
@@ -160,10 +163,14 @@ public final class Council {
             Map<Item, Integer> prev = new LinkedHashMap<>(st.councilStock);
             st.councilStock.clear();
             st.councilStock.putAll(want);
+            long day = SettlementService.day(level);
+            Map<Item, Long> written = STOCK_DECREE_DAY.computeIfAbsent(st.id, k -> new HashMap<>());
             for (Map.Entry<Item, Integer> e : want.entrySet()) {
                 Item it = e.getKey();
                 int count = e.getValue();
                 Integer old = prev.get(it);
+                if (old != null && old != count && Long.valueOf(day).equals(written.get(it))) continue;   // already told today
+                if (old == null || old != count) written.put(it, day);
                 if (old == null) {
                     decree(level, st, Area.SUPPLY,
                             Component.translatable("council.hearthholm.stock", new ItemStack(it).getHoverName(), count), false);
@@ -221,20 +228,26 @@ public final class Council {
         return slots;
     }
 
+    /** Unemployed adults in town who could take a job now. */
+    static List<SettlerEntity> idle(ServerLevel level, Settlement st) {
+        List<SettlerEntity> idle = new ArrayList<>();
+        for (ResidentRecord r : st.residents) {
+            if (!r.profession.equals(Professions.UNEMPLOYED_ID) || r.isAway()) continue;
+            if (level.getEntity(r.uuid) instanceof SettlerEntity e && e.isAlive()
+                    && !e.isChild() && !e.isRetired() && !e.isLeaving() && e.hasArrived() && !e.inParty()) {
+                idle.add(e);
+            }
+        }
+        return idle;
+    }
+
     static void work(ServerLevel level, Settlement st) {
         boolean foodShort = Storage.totalNutrition(Storage.resolve(level, st.storagePositions()))
                 < st.residents.size() * Balance.COUNCIL_FOOD_SHORT_PER_RESIDENT;
         for (int guard = 0; guard < 8; guard++) {
             Map<Identifier, Integer> open = openings(level, st);
             if (open.isEmpty()) return;
-            List<SettlerEntity> idle = new ArrayList<>();
-            for (ResidentRecord r : st.residents) {
-                if (!r.profession.equals(Professions.UNEMPLOYED_ID) || r.isAway()) continue;
-                if (level.getEntity(r.uuid) instanceof SettlerEntity e && e.isAlive()
-                        && !e.isChild() && !e.isRetired() && !e.isLeaving() && e.hasArrived() && !e.inParty()) {
-                    idle.add(e);
-                }
-            }
+            List<SettlerEntity> idle = idle(level, st);
             if (idle.isEmpty()) return;
             Identifier job = null;
             for (Identifier id : open.keySet()) {
@@ -263,6 +276,11 @@ public final class Council {
         List<Container> storage = Storage.resolve(level, st.storagePositions());
         int food = Storage.totalNutrition(storage);
         if (food < cost + st.residents.size() * Balance.COUNCIL_FOOD_RESERVE_PER_RESIDENT) return;
+        // review S1: no extra mouths - while the unemployed already outnumber the free workplaces, nobody new is taken in
+        int idle = idle(level, st).size();
+        int free = 0;
+        for (int v : openings(level, st).values()) free += v;
+        if (idle > 0 && idle >= free) return;
         int pick = 0;
         for (int i = 0; i < st.candidates.size(); i++) {
             if (st.candidates.get(i).legendary()) {

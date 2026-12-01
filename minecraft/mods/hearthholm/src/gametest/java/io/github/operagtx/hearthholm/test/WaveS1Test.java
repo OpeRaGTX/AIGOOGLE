@@ -403,6 +403,28 @@ final class WaveS1Test {
             Council.run(l, st);
             check(st.residents.size() == resBefore + 1, "HIRE max 1 newcomer per day");
 
+            // Case E (review): no extra mouths - unemployed already outnumber the free workplaces -> nobody new
+            int offBefore = st.councilOff;
+            st.councilOff |= Council.Area.WORK.bit;   // keep the idle ones idle for this check
+            int free = 0;
+            for (int v : Council.openings(l, st).values()) free += v;
+            List<SettlerEntity> idlers = new ArrayList<>();
+            for (int i = 0; i <= free; i++) idlers.add(spawnAdult(l, st, DESK.north(), Professions.UNEMPLOYED, 5, 5, 5, 5, false));
+            st.assignBeds();
+            st.stats.remove("council_hire_day");
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.BREAD, 64));
+            int resIdle = st.residents.size();
+            boolean bedLeft = st.freeBeds() > 0 && st.residents.size() < st.popCap();
+            Council.run(l, st);
+            check(!bedLeft || st.residents.size() == resIdle, "HIRE skips while the unemployed (" + idlers.size() + ") outnumber free workplaces (" + free + ")");
+            for (SettlerEntity e : idlers) {
+                e.discard();
+                st.residents.removeIf(r -> r.uuid.equals(e.getUUID()));
+            }
+            st.assignBeds();
+            st.councilOff = offBefore;
+            st.stats.put("council_hire_day", (int) SettlementService.day(l));
+
             ResidentRecord hiredRec = st.residents.getLast();
             if (l.getEntity(hiredRec.uuid) instanceof SettlerEntity he) {
                 he.getNavigation().stop();

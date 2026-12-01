@@ -25,7 +25,8 @@
 - [23. Волна L2: зоны фермера, рыбака и воина](docs/design/L2.md)
 - [24. Волна L3: частицы и призрачный чертёж](docs/design/L3.md)
 - [25. Скотовод (Herder): загон, стрижка, лимиты по видам, калитки](docs/design/Herder.md)
-- [26. Волна S1: стабилизация, потоп семян у фермера, разбиение SettlerEntity/SettlementService](docs/design/S1.md)
+- [26. Волна Stab (бывшая S1): стабилизация, потоп семян у фермера, разбиение SettlerEntity/SettlementService](docs/design/Stab.md)
+- [Волна S1: городской совет — запасы, работа, новосёлы, кварталы](docs/design/S1.md)
 
 ## 20. Дальше (идеи)
 
