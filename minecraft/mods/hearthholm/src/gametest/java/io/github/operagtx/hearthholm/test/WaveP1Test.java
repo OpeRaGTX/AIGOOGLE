@@ -328,11 +328,15 @@ final class WaveP1Test {
                         "enough repair ops on small_house (wood=" + woodOps.size() + " stone=" + stoneOps.size() + ")");
                 for (int i = 0; i < 3 && i < woodOps.size(); i++) {
                     BlockPos p = woodOps.get(i).pos();
+                    io.github.operagtx.hearthholm.world.damage.DamageLog.record(sl, st, p, sl.getBlockState(p),
+                            io.github.operagtx.hearthholm.world.damage.DamageLog.REASON_EXPLOSION);
                     sl.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                     repairedCheckPos.add(p);
                 }
                 for (int i = 0; i < 3 && i < stoneOps.size(); i++) {
                     BlockPos p = stoneOps.get(i).pos();
+                    io.github.operagtx.hearthholm.world.damage.DamageLog.record(sl, st, p, sl.getBlockState(p),
+                            io.github.operagtx.hearthholm.world.damage.DamageLog.REASON_EXPLOSION);
                     sl.setBlock(p, Blocks.AIR.defaultBlockState(), 3);
                     repairedCheckPos.add(p);
                 }
@@ -343,7 +347,16 @@ final class WaveP1Test {
                 }
                 if (stoneOps.size() > 3) {
                     goldGuardRef[0] = stoneOps.get(3).pos();
+                    io.github.operagtx.hearthholm.world.damage.DamageLog.record(sl, st, goldGuardRef[0],
+                            sl.getBlockState(goldGuardRef[0]),
+                            io.github.operagtx.hearthholm.world.damage.DamageLog.REASON_EXPLOSION);
                     sl.setBlock(goldGuardRef[0], Blocks.GOLD_BLOCK.defaultBlockState(), 3);
+                }
+                long past = sl.getGameTime() - io.github.operagtx.hearthholm.core.Balance.REPAIR_DELAY_TICKS - 20L;
+                for (int i = 0; i < st.damageLog.size(); i++) {
+                    var de = st.damageLog.get(i);
+                    st.damageLog.set(i, new io.github.operagtx.hearthholm.world.damage.DamageEntry(
+                            de.pos(), de.state(), de.reason(), past));
                 }
                 RepairBuildings.invalidate(st.id);
             }

@@ -188,13 +188,16 @@ public final class Songbook {
         String authorLine = Component.translatable("ballad.hearthholm.book_author", authorName, b.townName()).getString();
         if (authorLine.length() > 64) authorLine = authorLine.substring(0, 64);
 
-        MutableComponent page = Component.empty()
+        MutableComponent page1 = Component.empty()
                 .append(b.title().copy().withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD))
                 .append("\n\n");
         for (int i = 0; i < 4; i++) {
-            page.append(b.line(i)).append("\n");
+            page1.append(b.line(i)).append(i < 3 ? "\n" : "");
         }
-        page.append("\n")
+        MutableComponent page2 = Component.empty()
+                .append(Component.translatable("ballad.hearthholm.book_author", authorName, b.townName())
+                        .copy().withStyle(ChatFormatting.DARK_GRAY))
+                .append("\n\n")
                 .append(Component.translatable("ballad.hearthholm.book_footer", b.townName(), b.day())
                         .copy().withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
 
@@ -203,7 +206,7 @@ public final class Songbook {
                 Filterable.passThrough(rawTitle),
                 authorLine,
                 0,
-                List.of(Filterable.passThrough(page)),
+                List.of(Filterable.passThrough(page1), Filterable.passThrough(page2)),
                 true));
         if (!player.getInventory().add(book)) {
             player.spawnAtLocation(level, book);

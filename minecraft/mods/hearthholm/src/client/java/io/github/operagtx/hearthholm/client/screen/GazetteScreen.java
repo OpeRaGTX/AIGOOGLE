@@ -185,8 +185,7 @@ public final class GazetteScreen extends HhScreen {
     }
 
     private void renderColumn(GuiGraphicsExtractor g, int x, int y, int w, int h, List<Line> lines, int scrollLines) {
-        int lineH = 8;
-        int maxLines = (int) Math.floor(h / (lineH * 1.0f));
+        int maxLines = Math.max(1, (int) Math.floor((h - 9f * COL_SCALE) / (10f * COL_SCALE)) + 1);
         g.enableScissor(x, y, x + w, y + h);
         int start = Math.max(0, Math.min(Math.max(0, lines.size() - maxLines), scrollLines));
         int drawY = 0;
@@ -194,12 +193,12 @@ public final class GazetteScreen extends HhScreen {
         g.pose().translate(x, y);
         g.pose().scale(COL_SCALE, COL_SCALE);
         for (int i = start; i < lines.size(); i++) {
+            if ((drawY + 9f) * COL_SCALE > h) break;
             Line line = lines.get(i);
             if (line.text != FormattedCharSequence.EMPTY) {
                 g.text(font, line.text, 0, drawY, line.color, false);
             }
             drawY += 10;
-            if (drawY * COL_SCALE > h) break;
         }
         g.pose().popMatrix();
         g.disableScissor();
