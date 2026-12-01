@@ -613,6 +613,10 @@ public class SettlerEntity extends PathfinderMob {
             boolean sprint = retreating || (t != null && t.isAlive());
             float walk = (float) Math.sqrt((double) io.github.operagtx.hearthholm.core.Balance.COMBAT_WALK_BPS_X10 / io.github.operagtx.hearthholm.core.Balance.COMBAT_SPRINT_BPS_X10);
             v = (float) getAttributeValue(Attributes.MOVEMENT_SPEED) * (sprint ? 1f : walk);
+        } else if (v > 0.0001f) {
+            // Peaceful settlers: speed 0.5 x a factor of 1.0-1.35 (fleeing, hurrying) gave 11-20 b/s, twice a sprinting player. Cap at a player's sprint.
+            float cap = (float) Math.sqrt(io.github.operagtx.hearthholm.core.Balance.COMBAT_SPRINT_BPS_X10 / 10.0 / io.github.operagtx.hearthholm.core.Balance.COMBAT_BPS_PER_ATTR_SQ);
+            v = Math.min(v, isChild() ? cap * 0.9f : cap);
         }
         super.setSpeed(v);
     }
