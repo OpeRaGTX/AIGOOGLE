@@ -204,7 +204,8 @@ public final class CouncilBuild {
 
     public static @Nullable BuildProject findWaitingCouncilProject(Settlement st) {
         for (BuildProject p : st.buildQueue) {
-            if (p.council && !p.active) return p;
+            // a council plan the player paused later (startAt == 0) is an ordinary paused project, not a waiting proposal
+            if (p.council && !p.active && p.startAt > 0L) return p;
         }
         return null;
     }
