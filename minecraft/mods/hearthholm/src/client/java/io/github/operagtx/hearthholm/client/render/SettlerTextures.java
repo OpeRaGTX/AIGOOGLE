@@ -33,6 +33,8 @@ public final class SettlerTextures {
 
     /** Wave C1: warm coat / wool hat colours, picked per resident from the look bits. */
     public static final int[] COAT = {0x8A5A36, 0x5E6E3A, 0x3E5A7E, 0x7E3A36, 0x6A5A4A, 0x4A5A5A};
+    /** Wave B2: stage costumes by id (1-based, see town/theatre/TheatrePlays): textures profession/costume_<name>_<arms>.png. */
+    public static final String[] COSTUMES = {"king", "knight", "jester", "ash_lord"};
     public static final int[] HAT = {0xB8423A, 0x3D6AA8, 0x4F7A3C, 0xC2973A, 0xEDEDE6, 0x7E4C8A};
 
     public static Identifier get(int lookBits, Identifier profession) {
@@ -41,7 +43,12 @@ public final class SettlerTextures {
 
     /** {@code clothing}: bit 1 = warm coat, bit 2 = wool hat (wave C1), composed into the skin. */
     public static Identifier get(int lookBits, Identifier profession, int clothing) {
+        int costume = (clothing >> 2) & 7;   // wave B2: a stage costume replaces the work outfit and the winter clothes
         clothing &= 3;
+        if (costume > 0 && costume <= COSTUMES.length) {
+            profession = Hearthholm.id("costume_" + COSTUMES[costume - 1]);
+            clothing = 0;
+        }
         String key = lookBits + "_" + profession.getNamespace() + "_" + profession.getPath() + "_" + clothing;
         Identifier cached = CACHE.get(key);
         if (cached != null) return cached;

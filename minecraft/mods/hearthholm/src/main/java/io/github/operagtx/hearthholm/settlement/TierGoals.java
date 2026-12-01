@@ -53,8 +53,13 @@ public final class TierGoals {
      *
      * @param maxTier  the settlement already is at the highest tier (no rows)
      * @param unlocks  what the next tier brings: blueprints, territory radius, resident cap
+     * @param district wave B2: past the top tier, the number of the district these rows are for (0 = tier goals)
      */
-    public record Goals(boolean maxTier, List<Row> rows, List<Component> unlocks) {
+    public record Goals(boolean maxTier, List<Row> rows, List<Component> unlocks, int district) {
+        public Goals(boolean maxTier, List<Row> rows, List<Component> unlocks) {
+            this(maxTier, rows, unlocks, 0);
+        }
+
         /** "No data" (a view written by an older version): the client falls back to the plain renown line. */
         public static final Goals NONE = new Goals(false, List.of(), List.of());
         public static final StreamCodec<RegistryFriendlyByteBuf, Goals> CODEC = StreamCodec.of(Goals::write, Goals::read);
@@ -65,6 +70,7 @@ public final class TierGoals {
             for (Row r : g.rows) Row.write(b, r);
             b.writeVarInt(g.unlocks.size());
             for (Component c : g.unlocks) COMP.encode(b, c);
+            b.writeVarInt(g.district);
         }
 
         static Goals read(RegistryFriendlyByteBuf b) {
@@ -73,7 +79,7 @@ public final class TierGoals {
             for (int i = b.readVarInt(); i > 0; i--) rows.add(Row.read(b));
             List<Component> unlocks = new ArrayList<>();
             for (int i = b.readVarInt(); i > 0; i--) unlocks.add(COMP.decode(b));
-            return new Goals(max, List.copyOf(rows), List.copyOf(unlocks));
+            return new Goals(max, List.copyOf(rows), List.copyOf(unlocks), b.readVarInt());
         }
 
         /** Every row the tier check really needs is done (info rows do not count). */
@@ -92,7 +98,7 @@ public final class TierGoals {
 
     public static Goals compute(Settlement s) {
         SettlementTier next = s.nextTier();
-        if (next == null) return new Goals(true, List.of(), List.of());
+        if (next == null) return io.github.operagtx.hearthholm.town.Districts.goals(s);   // wave B2: districts past the top tier
         List<Row> rows = new ArrayList<>();
         rows.add(new Row(RENOWN, Component.translatable("goal.hearthholm.renown"), s.renown, next.renown(), s.renown >= next.renown(), true, false, Component.empty()));
         if (next.needsBuildings()) {
@@ -136,7 +142,8 @@ public final class TierGoals {
     /** One chat line: what to aim for after reaching a tier (or that there is nothing higher). */
     public static Component nextGoalLine(Settlement s) {
         SettlementTier next = s.nextTier();
-        if (next == null) return Component.translatable("message.hearthholm.tier_max");
+        if (next == null) return Component.translatable("gui.hearthholm.goals.district_title", s.districts + 1,
+                io.github.operagtx.hearthholm.town.Districts.name(s.districts + 1));   // wave B2
         return Component.translatable(next.needsBuildings() ? "message.hearthholm.tier_next" : "message.hearthholm.tier_next_renown",
                 next.label(), next.renown());
     }

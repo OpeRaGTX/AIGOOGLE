@@ -57,6 +57,9 @@ final class SettlerSchedule {
                 || io.github.operagtx.hearthholm.town.bard.BardPerformance.isActiveFor(s.settlement()))) {
             start = 14500;
         }
+        if (!s.isSleeping() && io.github.operagtx.hearthholm.town.theatre.TheatreShow.active(s.settlement()) != null) {
+            start = Math.max(start, io.github.operagtx.hearthholm.town.theatre.TheatreShow.END);   // wave B2: the town stays up for the play
+        }
         return t >= start && t < 23400;
     }
 

@@ -403,6 +403,24 @@
     ]
   },
   {
+    "id": "costume_trunk",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:planks",
+      "#minecraft:wool",
+      "#minecraft:planks",
+      "#minecraft:wool",
+      "minecraft:chest",
+      "#minecraft:wool",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks"
+    ]
+  },
+  {
     "id": "counter",
     "count": 1,
     "kind": "shaped",
@@ -1715,6 +1733,21 @@
       null,
       null,
       null
+    ]
+  },
+  {
+    "id": "theatre_curtain",
+    "count": 6,
+    "kind": "shaped",
+    "w": 3,
+    "h": 2,
+    "grid": [
+      "minecraft:red_wool",
+      "minecraft:gold_nugget",
+      "minecraft:red_wool",
+      "minecraft:red_wool",
+      "minecraft:red_wool",
+      "minecraft:red_wool"
     ]
   },
   {

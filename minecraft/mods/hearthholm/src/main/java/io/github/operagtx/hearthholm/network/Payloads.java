@@ -45,7 +45,8 @@ public final class Payloads {
                 STORY = 13,   // wave N6: story button (arg = StoryUi.A_*)
                 FEST_HANDIN = 14,   // wave F1: hand the crops in for the Harvest fair contest (no management rights needed, desk within 8 blocks)
                 TOGGLE_TRAILS = 15,   // wave P1: toggle whether the mason paves trodden dirt into dirt_path
-                TAKE_BALLAD = 16;   // wave B1: take a written-book copy of a ballad from the Town Hall Songbook
+                TAKE_BALLAD = 16,
+                FOUND_DISTRICT = 17;   // wave B2: found the next city district (Goals tab, top tier)   // wave B1: take a written-book copy of a ballad from the Town Hall Songbook
         public static final Type<TownHallAction> TYPE = new Type<>(Hearthholm.id("town_hall_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TownHallAction> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, TownHallAction::desk,

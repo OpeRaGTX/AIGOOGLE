@@ -90,6 +90,10 @@ public final class OrdersService {
                     Component.translatable("problem.hearthholm." + b.problem())).withStyle(ChatFormatting.RED));
             return;
         }
+        if (kind == Workshop.THEATRE) {   // wave B2: seats, the next play, what is missing
+            io.github.operagtx.hearthholm.town.theatre.TheatreShow.describe(player, s);
+            return;
+        }
         if (kind == Workshop.BARRACKS) {
             int fighters = 0;
             for (ResidentRecord r : s.residents) if (Professions.get(r.profession).isCombat()) fighters++;

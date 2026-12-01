@@ -36,6 +36,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.world.village.VillageManager.reset();
             io.github.operagtx.hearthholm.entity.ai.spare.SpareTime.reset();
             io.github.operagtx.hearthholm.town.bard.BardPerformance.reset();
+            io.github.operagtx.hearthholm.town.theatre.TheatreShow.reset();   // wave B2
             io.github.operagtx.hearthholm.town.bard.Songbook.reset();
             io.github.operagtx.hearthholm.entity.ai.activity.GazetteReadActivity.reset();
         });
@@ -198,6 +199,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.Caravan.tick(level, s);
             io.github.operagtx.hearthholm.town.TavernMasters.tick(level, s);
             io.github.operagtx.hearthholm.town.gazette.GazetteService.tick(level, s);
+            io.github.operagtx.hearthholm.town.theatre.TheatreShow.tick(level, s);   // wave B2: the evening play
             io.github.operagtx.hearthholm.threat.Threats.tick(level, s);
             Social.tickSettlement(level, s);
             io.github.operagtx.hearthholm.social.Families.tickSettlement(level, s);

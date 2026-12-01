@@ -54,6 +54,9 @@ public record ChronicleEntry(
     public static final String KIND_GREAT_WORK = "great_work";
     /** Wave P1: craftsman building repairs after damage. */
     public static final String KIND_REPAIR = "repair";
+    /** Wave B2: a play staged at the theatre / a new city district. */
+    public static final String KIND_THEATRE = "theatre";
+    public static final String KIND_DISTRICT = "district";
 
     public static final Codec<ChronicleEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.optionalFieldOf("day", 1L).forGetter(ChronicleEntry::day),

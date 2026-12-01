@@ -35,6 +35,7 @@ public final class SettlerBrain {
                 new SeasonFestivalActivity(settler),   // wave F1: the seasonal festival day
                 new FestivalActivity(settler),
                 new FairActivity(settler),
+                new io.github.operagtx.hearthholm.entity.ai.activity.TheatreActivity(settler),   // wave B2: show night
                 new io.github.operagtx.hearthholm.entity.ai.activity.GazetteReadActivity(settler),
                 new TavernActivity(settler),
                 new ChatActivity(settler),

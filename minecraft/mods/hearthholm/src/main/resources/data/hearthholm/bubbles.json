@@ -98,5 +98,9 @@
  "bard_compose": 3,
  "ballad_listen": 5,
  "gazette_read": 4,
- "hero_of_ballad": 2
+ "hero_of_ballad": 2,
+ "theatre_dress": 4,
+ "theatre_watch": 7,
+ "theatre_applause": 5,
+ "theatre_bow": 2
 }

@@ -423,4 +423,14 @@ public final class Balance {
     public static int BALLAD_RENOWN = 5;
     public static int GAZETTE_READ_PERCENT = 25;
     public static int GAZETTE_MOOD = 1;
+
+    // ---- wave B2: city districts (past the top tier, founded from the town hall's Goals tab) and the theatre
+    /** Each district: +residents, +territory radius (until DISTRICT_RADIUS_MAX), and needs this much more renown than the one before. */
+    public static int DISTRICT_POP = 6, DISTRICT_RADIUS = 8, DISTRICT_RADIUS_MAX = 168, DISTRICT_RENOWN_STEP = 1000;
+    /** Server-wide ceiling for residents per settlement (0 = no ceiling: districts can be founded forever). */
+    public static int POP_HARD_CAP = 0;
+    /** A play every THEATRE_PERIOD_DAYS evenings (12000..), audience mood and renown, minimum seats near the stage. */
+    public static int THEATRE_PERIOD_DAYS = 3, THEATRE_MOOD = 4, THEATRE_STAR_MOOD = 6, THEATRE_RENOWN = 8, THEATRE_SEATS_MIN = 6;
+    /** Ticks between two lines of a play (10 lines). */
+    public static int THEATRE_LINE_TICKS = 160;
 }

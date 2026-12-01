@@ -196,9 +196,19 @@ public final class Settlement {
         ).apply(i, Extra5::new));
     }
 
-    public static final Codec<Settlement> CODEC = Codec.mapPair(
+    /** Wave B2: sixth extension (city districts beyond the top tier, the theatre's schedule and play rotation). */
+    private record Extra6(int districts, long theatreLastDay, int theatrePlay) {
+        static final MapCodec<Extra6> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Codec.INT.optionalFieldOf("districts", 0).forGetter(Extra6::districts),
+                Codec.LONG.optionalFieldOf("theatre_last_day", -1L).forGetter(Extra6::theatreLastDay),
+                Codec.INT.optionalFieldOf("theatre_play", 0).forGetter(Extra6::theatrePlay)
+        ).apply(i, Extra6::new));
+    }
+
+    public static final Codec<Settlement> CODEC = Codec.mapPair(Codec.mapPair(
             Codec.mapPair(Codec.mapPair(Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC), Extra3.CODEC), Extra4.CODEC),
-            Extra5.CODEC).xmap(root -> {
+            Extra5.CODEC), Extra6.CODEC).xmap(top -> {
+        var root = top.getFirst();
         var e4 = root.getFirst();
         var e3 = e4.getFirst();
         var outer = e3.getFirst();
@@ -247,8 +257,11 @@ public final class Settlement {
         s.noticeBoards.addAll(root.getSecond().noticeBoards());
         s.lastGazetteDay = root.getSecond().lastGazetteDay();
         s.lastBalladDay = root.getSecond().lastBalladDay();
+        s.districts = Math.max(0, top.getSecond().districts());
+        s.theatreLastDay = top.getSecond().theatreLastDay();
+        s.theatrePlay = top.getSecond().theatrePlay();
         return s;
-    }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
+    }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
@@ -257,7 +270,8 @@ public final class Settlement {
                     s.expeditionDestDay, List.copyOf(s.expeditionHistory), List.copyOf(s.pendingWidowed), List.copyOf(s.pendingFamily), s.story, s.festival)),
             new Extra4(List.copyOf(s.builtStructures), s.paveTrails)),
             new Extra5(List.copyOf(s.damageLog), List.copyOf(s.ballads), List.copyOf(s.gazetteIssues),
-                    List.copyOf(s.noticeBoards), s.lastGazetteDay, s.lastBalladDay))).codec();
+                    List.copyOf(s.noticeBoards), s.lastGazetteDay, s.lastBalladDay)),
+            new Extra6(s.districts, s.theatreLastDay, s.theatrePlay))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -325,6 +339,10 @@ public final class Settlement {
     public final List<BlockPos> noticeBoards = new ArrayList<>();
     public long lastGazetteDay = -1L;
     public long lastBalladDay = -1L;
+    /** Wave B2: districts founded beyond the top tier (each adds residents and territory), the theatre's last show day and next play. */
+    public int districts = 0;
+    public long theatreLastDay = -1L;
+    public int theatrePlay = 0;
 
     public @Nullable FallenHero fallenById(UUID heroId) {
         for (FallenHero h : fallen) if (h.id().equals(heroId)) return h;
@@ -513,8 +531,20 @@ public final class Settlement {
         return i + 1 < SettlementTier.TIERS.size() ? SettlementTier.TIERS.get(i + 1) : null;
     }
 
-    public int radius() { return tier().radius(); }
-    public int popCap() { return tier().popCap(); }
+    /** Wave B2: past the top tier every founded district widens the territory (up to a ceiling) and raises the resident cap. */
+    public int radius() {
+        int base = tier().radius();
+        if (districts <= 0 || nextTier() != null) return base;
+        return Math.max(base, Math.min(io.github.operagtx.hearthholm.core.Balance.DISTRICT_RADIUS_MAX,
+                base + districts * io.github.operagtx.hearthholm.core.Balance.DISTRICT_RADIUS));
+    }
+
+    public int popCap() {
+        int cap = tier().popCap();
+        if (districts > 0 && nextTier() == null) cap += districts * io.github.operagtx.hearthholm.core.Balance.DISTRICT_POP;
+        int hard = io.github.operagtx.hearthholm.core.Balance.POP_HARD_CAP;
+        return hard > 0 ? Math.min(cap, hard) : cap;
+    }
 
     public boolean contains(ResourceKey<Level> dim, BlockPos pos) {
         if (!dim.equals(dimension)) return false;

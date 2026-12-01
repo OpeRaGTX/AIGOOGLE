@@ -216,6 +216,14 @@ public class SettlerEntity extends PathfinderMob {
     public boolean hasWoolHat() { return woolHatDur > 0; }
     public boolean isWarmlyDressed() { return warmCoatDur > 0 && woolHatDur > 0; }
     public int warmClothingMask() { return entityData.get(DATA_WARM_CLOTHING) & 0xFF; }
+
+    /** Wave B2: stage costume (1..7, 0 = none) in bits 2-4 of the synced clothing byte; not saved, a show puts it on and takes it off. */
+    public int costume() { return (entityData.get(DATA_WARM_CLOTHING) >> 2) & 7; }
+
+    public void setCostume(int costume) {
+        int bits = entityData.get(DATA_WARM_CLOTHING) & 3;
+        entityData.set(DATA_WARM_CLOTHING, (byte) (bits | ((costume & 7) << 2)));
+    }
     public long sharpenedUntil() { return sharpenedUntil; }
 
     public void setSharpenedUntil(long untilTick) {
@@ -227,7 +235,7 @@ public class SettlerEntity extends PathfinderMob {
         this.warmCoatDur = Math.max(0, coatDur);
         this.woolHatDur = Math.max(0, hatDur);
         int mask = (this.warmCoatDur > 0 ? 1 : 0) | (this.woolHatDur > 0 ? 2 : 0);
-        entityData.set(DATA_WARM_CLOTHING, (byte) mask);
+        entityData.set(DATA_WARM_CLOTHING, (byte) (mask | (costume() << 2)));   // wave B2: keep a stage costume on
         syncRecord();
     }
 

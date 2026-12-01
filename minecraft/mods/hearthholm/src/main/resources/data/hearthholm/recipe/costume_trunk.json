@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "W": "#minecraft:wool",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "PWP",
+    "WCW",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:costume_trunk"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:red_wool",
+    "N": "minecraft:gold_nugget"
+  },
+  "pattern": [
+    "RNR",
+    "RRR"
+  ],
+  "result": {
+    "count": 6,
+    "id": "hearthholm:theatre_curtain"
+  }
+}

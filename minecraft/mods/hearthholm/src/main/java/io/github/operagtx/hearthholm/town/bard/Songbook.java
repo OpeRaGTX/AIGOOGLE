@@ -38,6 +38,7 @@ public final class Songbook {
             Map.entry(ChronicleEntry.KIND_FALLEN_HERO, 8),
             Map.entry(ChronicleEntry.KIND_FALLEN, 8),
             Map.entry(ChronicleEntry.KIND_VILLAGE, 7),
+            Map.entry(ChronicleEntry.KIND_DISTRICT, 7),
             Map.entry(ChronicleEntry.KIND_WEDDING, 6),
             Map.entry(ChronicleEntry.KIND_FESTIVAL, 5),
             Map.entry(ChronicleEntry.KIND_FAIR, 5),
@@ -85,6 +86,7 @@ public final class Songbook {
             case ChronicleEntry.KIND_FESTIVAL, ChronicleEntry.KIND_FAIR -> "festival";
             case ChronicleEntry.KIND_WEDDING -> "wedding";
             case ChronicleEntry.KIND_EXPEDITION -> "expedition";
+            case ChronicleEntry.KIND_DISTRICT -> "district";
             default -> "generic";
         };
         int variants = "generic".equals(balladKind) ? 1 : 2;

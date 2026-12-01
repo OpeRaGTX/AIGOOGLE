@@ -914,7 +914,7 @@ shapeless("charred_planks", [f"{NS}:charred_log"], 4)
 shaped("ash_brazier", ["ICI", " I "], {"I": "minecraft:iron_ingot", "C": "#minecraft:coals"})
 for _tag, _vals in (("item/logs", ["charred_log"]), ("item/planks", ["charred_planks"]), ("block/logs", ["charred_log"]),
                     ("block/planks", ["charred_planks"]), ("block/mineable/axe", ["charred_log", "charred_planks", "ash_war_banner", "hearth_banner",
-                                                  "village_banner_forest", "village_banner_fishing", "village_banner_mining", "notice_board"]),
+                                                  "village_banner_forest", "village_banner_fishing", "village_banner_mining", "notice_board", "costume_trunk", "theatre_curtain"]),
                     ("block/mineable/pickaxe", ["ash_brazier", "cathedral_altar", "lighthouse_fire", "great_anvil", "founder_plinth"])):
     w(f"data/minecraft/tags/{_tag}.json", {"replace": False, "values": [f"{NS}:{v}" for v in _vals]})
 
@@ -949,6 +949,24 @@ item("notice_board")
 loot("notice_board")
 gen_item("lute")
 shaped("notice_board", ["SSS", "XXX", "L L"], {"S": "#minecraft:wooden_slabs", "X": "minecraft:paper", "L": "#minecraft:logs"}, 1)
+
+# ---- wave B2: the theatre - costume trunk (station) and velvet stage curtain (models: tools/b2_models.py, art: tools/gen_b2_tex.py)
+import b2_models
+block_model("costume_trunk", *b2_models.costume_trunk())
+item("costume_trunk")
+loot("costume_trunk")
+for _bottom in (False, True):
+    _ct, _ce = b2_models.theatre_curtain(_bottom)
+    w(f"assets/{NS}/models/block/theatre_curtain{'_bottom' if _bottom else ''}.json",
+      {"parent": "block/block", "display": DISPLAY, "textures": _ct, "elements": _ce})
+w(f"assets/{NS}/blockstates/theatre_curtain.json", {"variants": {
+    f"bottom={str(_b).lower()},facing={d}": ({"model": f"{NS}:block/theatre_curtain{'_bottom' if _b else ''}", "y": STD[d]} if STD[d]
+                                              else {"model": f"{NS}:block/theatre_curtain{'_bottom' if _b else ''}"})
+    for _b in (False, True) for d in STD}})
+w(f"assets/{NS}/items/theatre_curtain.json", {"model": {"type": "minecraft:model", "model": f"{NS}:block/theatre_curtain_bottom"}})
+loot("theatre_curtain")
+shaped("costume_trunk", ["PWP", "WCW", "PPP"], {"P": "#minecraft:planks", "W": "#minecraft:wool", "C": "minecraft:chest"}, 1)
+shaped("theatre_curtain", ["RNR", "RRR"], {"R": "minecraft:red_wool", "N": "minecraft:gold_nugget"}, 6)
 
 # ---- wave K1: picture list of all crafting recipes for the Founder's Chronicle (client asset; the server data stays the source)
 def _norm_ing(v):

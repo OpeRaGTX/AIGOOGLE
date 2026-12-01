@@ -53,6 +53,9 @@ public final class ModBlocks {
     public static Block LAMP_POST, SIGNPOST, BENCH, WELL, COUNTER, FLOWER_BOX, SETTLEMENT_BANNER, BULLETIN_BOARD, MARKET_STALL;
     /** Wave B1 (model & textures by Claude): notice board for weekly town gazettes. */
     public static Block NOTICE_BOARD;
+    /** Wave B2: the theatre - costume trunk (station) and stage curtain. */
+    public static WorkshopBlock COSTUME_TRUNK;
+    public static Block THEATRE_CURTAIN;
     public static final List<Block> SIGNS = new ArrayList<>();
     /** Wave H1: coziness. */
     public static Block WELL_PART, ROUND_TABLE, LONG_TABLE, CHAIR, STOOL, BOTTLES, MUG, PLATE_BREAD, PLATE_ROAST, PLATE_FISH, CANDLES, CANDLESTICK,
@@ -192,6 +195,10 @@ public final class ModBlocks {
                 .mapColor(MapColor.COLOR_RED).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
         BULLETIN_BOARD = register("bulletin_board", BulletinBoardBlock::new, wood);
         NOTICE_BOARD = register("notice_board", NoticeBoardBlock::new, wood);
+        COSTUME_TRUNK = register("costume_trunk", p -> new WorkshopBlock(p, Workshop.THEATRE, Block.box(1, 0, 3, 15, 13, 13)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
+        THEATRE_CURTAIN = register("theatre_curtain", TheatreCurtainBlock::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.COLOR_RED).strength(0.8f).sound(SoundType.WOOL).noOcclusion().noCollision());
         MARKET_STALL = register("market_stall", MarketStallBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
         MEMORIAL_STONE = register("memorial_stone", MemorialStoneBlock::new, BlockBehaviour.Properties.of()

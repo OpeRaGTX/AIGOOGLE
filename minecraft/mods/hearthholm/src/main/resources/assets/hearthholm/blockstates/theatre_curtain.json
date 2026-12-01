@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "bottom=false,facing=north": {
+      "model": "hearthholm:block/theatre_curtain"
+    },
+    "bottom=false,facing=east": {
+      "model": "hearthholm:block/theatre_curtain",
+      "y": 90
+    },
+    "bottom=false,facing=south": {
+      "model": "hearthholm:block/theatre_curtain",
+      "y": 180
+    },
+    "bottom=false,facing=west": {
+      "model": "hearthholm:block/theatre_curtain",
+      "y": 270
+    },
+    "bottom=true,facing=north": {
+      "model": "hearthholm:block/theatre_curtain_bottom"
+    },
+    "bottom=true,facing=east": {
+      "model": "hearthholm:block/theatre_curtain_bottom",
+      "y": 90
+    },
+    "bottom=true,facing=south": {
+      "model": "hearthholm:block/theatre_curtain_bottom",
+      "y": 180
+    },
+    "bottom=true,facing=west": {
+      "model": "hearthholm:block/theatre_curtain_bottom",
+      "y": 270
+    }
+  }
+}

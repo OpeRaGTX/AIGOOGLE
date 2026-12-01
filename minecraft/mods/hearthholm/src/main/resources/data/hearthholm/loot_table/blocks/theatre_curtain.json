@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "hearthholm:theatre_curtain"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "hearthholm:blocks/theatre_curtain"
+}

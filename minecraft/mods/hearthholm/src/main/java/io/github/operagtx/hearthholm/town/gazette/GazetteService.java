@@ -46,6 +46,8 @@ public final class GazetteService {
             Map.entry(ChronicleEntry.KIND_FALLEN_HERO, 11),
             Map.entry(ChronicleEntry.KIND_FALLEN, 10),
             Map.entry(ChronicleEntry.KIND_VILLAGE, 9),
+            Map.entry(ChronicleEntry.KIND_DISTRICT, 9),
+            Map.entry(ChronicleEntry.KIND_THEATRE, 6),
             Map.entry(ChronicleEntry.KIND_TIER, 8),
             Map.entry(ChronicleEntry.KIND_WEDDING, 7),
             Map.entry(ChronicleEntry.KIND_FESTIVAL, 6),

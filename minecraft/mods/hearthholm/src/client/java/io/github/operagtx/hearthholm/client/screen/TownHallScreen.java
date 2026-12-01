@@ -130,6 +130,15 @@ public final class TownHallScreen extends HhScreen {
                     hand.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.fest_handin_tip")));
                 }
             }
+            case GOALS -> {   // wave B2: found the next district once its rows are all done
+                TierGoals.Goals gl = view.goals();
+                if (gl.district() > 0) {
+                    Button found = button(fitLabel(Component.translatable("gui.hearthholm.found_district"), 112), left + panelW - 128, top + 48, 118, 16,
+                            b -> send(Payloads.TownHallAction.FOUND_DISTRICT, 0, ""));
+                    found.active = gl.allDone();
+                    found.setTooltip(net.minecraft.client.gui.components.Tooltip.create(gl.unlocks().isEmpty() ? Component.empty() : gl.unlocks().getFirst()));
+                }
+            }
             case DEFENSE -> {
                 boolean on = view.stats().getOrDefault("d.alarm", 0) == 1;
                 Button alarm = button(Component.translatable(on ? "gui.hearthholm.alarm_off" : "gui.hearthholm.alarm_on"), left + 8, bottom, 160, 18,
@@ -412,7 +421,10 @@ public final class TownHallScreen extends HhScreen {
             if (wr.visible()) drawWinterReadiness(g, wr, x, maxY - 52, w, mx, my);
             return;
         }
-        text(g, Component.translatable("gui.hearthholm.goals.title", Component.translatable("tier.hearthholm." + view.nextTier())), x, y, TITLE);
+        Component goalTitle = gl.district() > 0   // wave B2: past the top tier the rows are those of the next district
+                ? Component.translatable("gui.hearthholm.goals.district_title", gl.district(), io.github.operagtx.hearthholm.town.Districts.name(gl.district()))
+                : Component.translatable("gui.hearthholm.goals.title", Component.translatable("tier.hearthholm." + view.nextTier()));
+        fitText(g, goalTitle, x, y, gl.district() > 0 ? w - 124 : w, TITLE, mx, my);
         y += 14;
         for (TierGoals.Row r : gl.rows()) {
             int color = r.info() ? DIM : r.done() ? GOOD : BAD;

@@ -27,7 +27,7 @@ public enum Workshop {
                     Items.BED.red(), Items.BED.blue(), Items.BED.green(), Items.TORCH,
                     // wave H2: roof stairs/slabs, awning wool
                     Items.OAK_STAIRS, Items.OAK_SLAB, Items.SPRUCE_STAIRS, Items.SPRUCE_SLAB, Items.WOOL.red(), Items.WOOL.white(),
-                    deco(ModBlocks.CARPENTER_BENCH), deco(ModBlocks.WEAPON_RACK), deco(ModBlocks.MARKET_STALL), deco(ModBlocks.ALARM_BELL), deco(ModBlocks.TAVERN_KEG), deco(ModBlocks.BENCH), deco(ModBlocks.COUNTER),
+                    deco(ModBlocks.CARPENTER_BENCH), deco(ModBlocks.WEAPON_RACK), deco(ModBlocks.MARKET_STALL), deco(ModBlocks.ALARM_BELL), deco(ModBlocks.TAVERN_KEG), deco(ModBlocks.COSTUME_TRUNK), deco(ModBlocks.BENCH), deco(ModBlocks.COUNTER),
                     deco(ModBlocks.FLOWER_BOX), deco(ModBlocks.SIGNPOST), deco(ModBlocks.SIGNS.get(0)), deco(ModBlocks.SIGNS.get(4)),
                     // wave H1: furniture and table things (data only)
                     deco(ModBlocks.ROUND_TABLE), deco(ModBlocks.LONG_TABLE), deco(ModBlocks.CHAIR), deco(ModBlocks.STOOL), deco(ModBlocks.BARREL_RACK),
@@ -104,13 +104,15 @@ public enum Workshop {
             )),
     /** Wave C1: weaver loom room — weaves cloth from wool (#minecraft:wool). */
     WEAVING("weaving", 1024, "weaver", false, List.of(RecipeType.CRAFTING),
-            () -> List.of(io.github.operagtx.hearthholm.registry.ModItems.CLOTH,
+            () -> List.of(io.github.operagtx.hearthholm.registry.ModItems.CLOTH, deco(ModBlocks.THEATRE_CURTAIN),
                     io.github.operagtx.hearthholm.registry.ModItems.WEAVING_GOODS)),
     /** Wave C1: tailor workshop — sews warm coats and wool hats from cloth & leather. */
     TAILORING("tailoring", 2048, "tailor", false, List.of(RecipeType.CRAFTING),
             () -> List.of(io.github.operagtx.hearthholm.registry.ModItems.WARM_COAT,
                     io.github.operagtx.hearthholm.registry.ModItems.WOOL_HAT,
-                    io.github.operagtx.hearthholm.registry.ModItems.TAILORING_GOODS));
+                    io.github.operagtx.hearthholm.registry.ModItems.TAILORING_GOODS)),
+    /** Wave B2: a theatre is a room with a costume trunk; the bard stages plays there in the evening. Has no crafter. */
+    THEATRE("theatre", 4096, "theatre_none", false, List.of(), List::of);
 
     /** Without any kitchen order, cooks keep this many meals in the warehouse. */
     public static final int DEFAULT_MEALS = 32;
@@ -158,7 +160,7 @@ public enum Workshop {
 
     /** Whether orders can be placed for this kind (it has a catalogue). */
     public boolean hasCatalog() {
-        return this != HERBALISM && this != BARRACKS && this != TAVERN && this != WEAVING && this != TAILORING;
+        return this != HERBALISM && this != BARRACKS && this != TAVERN && this != WEAVING && this != TAILORING && this != THEATRE;
     }
 
     public Component label() {
@@ -174,6 +176,7 @@ public enum Workshop {
             case HERBALISM, BARRACKS, TAVERN -> io.github.operagtx.hearthholm.registry.ModSounds.SIZZLE;
             case WEAVING -> net.minecraft.sounds.SoundEvents.WOOL_PLACE;
             case TAILORING -> net.minecraft.sounds.SoundEvents.SHEEP_SHEAR;
+            case THEATRE -> net.minecraft.sounds.SoundEvents.WOOL_PLACE;
         };
     }
 

@@ -2066,6 +2066,8 @@ import sys as _sys
 _sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import b1_texts
 T.update(b1_texts.TEXTS)
+import b2_texts   # wave B2 (Claude): the theatre's plays, actor/audience lines, city districts
+T.update(b2_texts.TEXTS)
 
 # Wave M1 guard: every blueprint in index.json needs a name (EN+RU come from the same tuple), otherwise the stake list shows the raw key.
 _bp = json.load(open(os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "data", "hearthholm", "blueprints", "index.json")))["blueprints"]

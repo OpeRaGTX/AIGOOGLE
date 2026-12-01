@@ -340,6 +340,7 @@ public final class SettlementService {
                 io.github.operagtx.hearthholm.threat.Defense.setAlarm(level, s, !s.alarm, player);
             }
             case Payloads.TownHallAction.TOGGLE_TRAILS -> s.paveTrails = !s.paveTrails;
+            case Payloads.TownHallAction.FOUND_DISTRICT -> io.github.operagtx.hearthholm.town.Districts.found(player, level, s);
             case Payloads.TownHallAction.TAKE_BALLAD -> io.github.operagtx.hearthholm.town.bard.Songbook.handleTakeBook(player, s, a.arg());
             case Payloads.TownHallAction.FESTIVAL -> {
                 if (Festival.active(level, s)) say(player, "festival_running");

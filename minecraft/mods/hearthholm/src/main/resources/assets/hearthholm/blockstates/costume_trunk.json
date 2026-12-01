@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/costume_trunk"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/costume_trunk",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/costume_trunk",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/costume_trunk",
+      "y": 270
+    }
+  }
+}
