@@ -74,6 +74,7 @@ public final class PlaceBlock implements Task {
         if (cost != null && !s.takeItem(cost, 1)) return Status.FAILED;
         BlockState toPlace = joinChest(level, pos, state);
         level.setBlock(pos, toPlace, 3);
+        io.github.operagtx.hearthholm.world.damage.DamageLog.clearAt(level, pos);
         registerPlacedSettlementBlock(level, pos, toPlace);
         if (toPlace.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) {   // the other half becomes the opposite half
             net.minecraft.world.level.block.state.properties.ChestType t = toPlace.getValue(net.minecraft.world.level.block.ChestBlock.TYPE);
@@ -172,6 +173,8 @@ public final class PlaceBlock implements Task {
             io.github.operagtx.hearthholm.settlement.SettlementService.onLedgerPlaced(level, pos, null);
         } else if (b instanceof io.github.operagtx.hearthholm.block.WorkshopBlock) {
             io.github.operagtx.hearthholm.settlement.SettlementService.onWorkshopPlaced(level, pos, null);
+        } else if (b instanceof io.github.operagtx.hearthholm.block.NoticeBoardBlock) {
+            io.github.operagtx.hearthholm.town.gazette.GazetteService.registerBoard(level, pos);
         }
     }
 }

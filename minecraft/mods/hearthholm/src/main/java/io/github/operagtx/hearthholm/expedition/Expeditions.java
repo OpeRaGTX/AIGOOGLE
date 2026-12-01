@@ -425,7 +425,9 @@ public final class Expeditions {
         Component chronText = Component.translatable(
                 res.success() ? "chronicle.hearthholm.expedition_won" : "chronicle.hearthholm.expedition_lost",
                 dest.title(), survivors.size(), lootItemCount(res.loot()));
-        Memorials.recordEvent(level, s, ChronicleEntry.KIND_EXPEDITION, chronText, fallenId);
+        String leaderName = memberNames.isEmpty() ? s.ownerName : memberNames.getFirst();
+        Memorials.recordEvent(level, s, ChronicleEntry.KIND_EXPEDITION, chronText, fallenId,
+                leaderName, dest.title().getString());
 
         if (res.success()) {
             s.addRenown(6 + dest.danger() * 3);

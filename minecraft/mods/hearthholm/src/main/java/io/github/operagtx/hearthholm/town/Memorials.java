@@ -72,7 +72,8 @@ public final class Memorials {
         Component text = Component.translatable(
                 defender ? "chronicle.hearthholm.fallen_hero" : "chronicle.hearthholm.fallen_civilian",
                 victim.profile().listName(), victim.profession().label(), lvl, cause);
-        s.addChronicle(new ChronicleEntry(day, defender ? ChronicleEntry.KIND_FALLEN_HERO : ChronicleEntry.KIND_FALLEN, text, victim.getUUID()));
+        s.addChronicle(new ChronicleEntry(day, defender ? ChronicleEntry.KIND_FALLEN_HERO : ChronicleEntry.KIND_FALLEN,
+                text, victim.getUUID(), victim.profile().listName().getString(), ""));
         SettlementService.notify(level, s, Component.translatable(
                 defender ? "message.hearthholm.chronicle_fallen_hero" : "message.hearthholm.chronicle_fallen",
                 victim.profile().listName()).withStyle(defender ? ChatFormatting.GOLD : ChatFormatting.GRAY));
@@ -82,7 +83,13 @@ public final class Memorials {
     }
 
     public static void recordEvent(ServerLevel level, Settlement s, String kind, Component text, @Nullable UUID heroId) {
-        s.addChronicle(new ChronicleEntry(SettlementService.day(level.getServer().overworld()) + 1, kind, text, heroId));
+        recordEvent(level, s, kind, text, heroId, "", "");
+    }
+
+    public static void recordEvent(ServerLevel level, Settlement s, String kind, Component text, @Nullable UUID heroId,
+                                   String subject, String detail) {
+        s.addChronicle(new ChronicleEntry(SettlementService.day(level.getServer().overworld()) + 1, kind, text, heroId,
+                subject == null ? "" : subject, detail == null ? "" : detail));
         SettlementService.manager(level).setDirty();
     }
 
@@ -99,7 +106,8 @@ public final class Memorials {
         Component text = Component.translatable(
                 defender ? "chronicle.hearthholm.fallen_hero" : "chronicle.hearthholm.fallen_civilian",
                 profile.listName(), Professions.get(profession).label(), levelVal, cause);
-        s.addChronicle(new ChronicleEntry(day, defender ? ChronicleEntry.KIND_FALLEN_HERO : ChronicleEntry.KIND_FALLEN, text, id));
+        s.addChronicle(new ChronicleEntry(day, defender ? ChronicleEntry.KIND_FALLEN_HERO : ChronicleEntry.KIND_FALLEN,
+                text, id, profile.listName().getString(), destTitle.getString()));
         SettlementService.notify(level, s, Component.translatable(
                 defender ? "message.hearthholm.chronicle_fallen_hero" : "message.hearthholm.chronicle_fallen",
                 profile.listName()).withStyle(defender ? ChatFormatting.GOLD : ChatFormatting.GRAY));

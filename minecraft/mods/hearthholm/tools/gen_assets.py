@@ -914,7 +914,7 @@ shapeless("charred_planks", [f"{NS}:charred_log"], 4)
 shaped("ash_brazier", ["ICI", " I "], {"I": "minecraft:iron_ingot", "C": "#minecraft:coals"})
 for _tag, _vals in (("item/logs", ["charred_log"]), ("item/planks", ["charred_planks"]), ("block/logs", ["charred_log"]),
                     ("block/planks", ["charred_planks"]), ("block/mineable/axe", ["charred_log", "charred_planks", "ash_war_banner", "hearth_banner",
-                                                  "village_banner_forest", "village_banner_fishing", "village_banner_mining"]),
+                                                  "village_banner_forest", "village_banner_fishing", "village_banner_mining", "notice_board"]),
                     ("block/mineable/pickaxe", ["ash_brazier", "cathedral_altar", "lighthouse_fire", "great_anvil", "founder_plinth"])):
     w(f"data/minecraft/tags/{_tag}.json", {"replace": False, "values": [f"{NS}:{v}" for v in _vals]})
 
@@ -941,6 +941,14 @@ shaped("masonry_goods", ["S S", "SSS", " S "], {"S": "#minecraft:stone_crafting_
 shaped("smithy_goods", ["I I", "I I", " I "], {"I": "minecraft:iron_ingot"}, 2)
 shapeless("weaving_goods", ["#minecraft:wool", "#minecraft:wool", "#minecraft:wool", "minecraft:string"], 1)
 shapeless("tailoring_goods", [f"{NS}:cloth", f"{NS}:cloth", f"{NS}:cloth", "minecraft:string"], 1)
+
+# ---- wave B1: notice board (model: tools/b1_models.py, textures: tools/gen_b1_tex.py)
+import b1_models
+block_model("notice_board", *b1_models.notice_board())
+item("notice_board")
+loot("notice_board")
+gen_item("lute")
+shaped("notice_board", ["SSS", "XXX", "L L"], {"S": "#minecraft:wooden_slabs", "X": "minecraft:paper", "L": "#minecraft:logs"}, 1)
 
 # ---- wave K1: picture list of all crafting recipes for the Founder's Chronicle (client asset; the server data stays the source)
 def _norm_ing(v):

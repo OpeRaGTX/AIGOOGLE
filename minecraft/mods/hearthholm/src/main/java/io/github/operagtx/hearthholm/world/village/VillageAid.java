@@ -357,7 +357,8 @@ public final class VillageAid {
                 }
             }
             Memorials.recordEvent(level, s, ChronicleEntry.KIND_VILLAGE,
-                    Component.translatable("chronicle.hearthholm.village_saved", v.displayName()), null);
+                    Component.translatable("chronicle.hearthholm.village_saved", v.displayName()), null,
+                    s.ownerName, "village.hearthholm.name." + Math.floorMod(v.nameIndex, 48));
             SettlementService.notify(level, s, Component.translatable("message.hearthholm.village_help_won",
                     v.displayName(), Balance.VILLAGE_RAID_WIN_RELATION, Balance.VILLAGE_RAID_WIN_RENOWN,
                     Balance.VILLAGE_RAID_WIN_MARKS).withStyle(ChatFormatting.GOLD));

@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -178,10 +179,28 @@ public final class Settlement {
         ).apply(i, Extra4::new));
     }
 
+    /** Wave B1: fifth extension map codec (enemy damage log, bard songbook, town gazette). */
+    private record Extra5(List<io.github.operagtx.hearthholm.world.damage.DamageEntry> damageLog,
+                          List<io.github.operagtx.hearthholm.town.bard.Ballad> ballads,
+                          List<io.github.operagtx.hearthholm.town.gazette.GazetteIssue> gazetteIssues,
+                          List<BlockPos> noticeBoards,
+                          long lastGazetteDay,
+                          long lastBalladDay) {
+        static final MapCodec<Extra5> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                io.github.operagtx.hearthholm.world.damage.DamageEntry.CODEC.listOf().optionalFieldOf("damage_log", List.of()).forGetter(Extra5::damageLog),
+                io.github.operagtx.hearthholm.town.bard.Ballad.CODEC.listOf().optionalFieldOf("ballads", List.of()).forGetter(Extra5::ballads),
+                io.github.operagtx.hearthholm.town.gazette.GazetteIssue.CODEC.listOf().optionalFieldOf("gazette_issues", List.of()).forGetter(Extra5::gazetteIssues),
+                BlockPos.CODEC.listOf().optionalFieldOf("notice_boards", List.of()).forGetter(Extra5::noticeBoards),
+                Codec.LONG.optionalFieldOf("last_gazette_day", -1L).forGetter(Extra5::lastGazetteDay),
+                Codec.LONG.optionalFieldOf("last_ballad_day", -1L).forGetter(Extra5::lastBalladDay)
+        ).apply(i, Extra5::new));
+    }
+
     public static final Codec<Settlement> CODEC = Codec.mapPair(
-            Codec.mapPair(Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC), Extra3.CODEC),
-            Extra4.CODEC).xmap(root -> {
-        var e3 = root.getFirst();
+            Codec.mapPair(Codec.mapPair(Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC), Extra3.CODEC), Extra4.CODEC),
+            Extra5.CODEC).xmap(root -> {
+        var e4 = root.getFirst();
+        var e3 = e4.getFirst();
         var outer = e3.getFirst();
         var p = outer.getFirst();
         Settlement s = p.getFirst();
@@ -220,17 +239,25 @@ public final class Settlement {
         s.pendingFamily.addAll(e3.getSecond().pendingFamily());
         s.story = e3.getSecond().story();
         s.festival = e3.getSecond().festival();
-        s.builtStructures.addAll(root.getSecond().builtStructures());
-        s.paveTrails = root.getSecond().paveTrails();
+        s.builtStructures.addAll(e4.getSecond().builtStructures());
+        s.paveTrails = e4.getSecond().paveTrails();
+        s.damageLog.addAll(root.getSecond().damageLog());
+        s.ballads.addAll(root.getSecond().ballads());
+        s.gazetteIssues.addAll(root.getSecond().gazetteIssues());
+        s.noticeBoards.addAll(root.getSecond().noticeBoards());
+        s.lastGazetteDay = root.getSecond().lastGazetteDay();
+        s.lastBalladDay = root.getSecond().lastBalladDay();
         return s;
-    }, s -> Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
+    }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
                     List.copyOf(s.fallen), List.copyOf(s.chronicle), List.copyOf(s.memorials), s.nextMemorialVisitTick, s.deskGraceUntil)),
             new Extra3(s.fair, List.copyOf(s.expeditions), List.copyOf(s.expeditionDestinations), s.expeditionDestSeed,
                     s.expeditionDestDay, List.copyOf(s.expeditionHistory), List.copyOf(s.pendingWidowed), List.copyOf(s.pendingFamily), s.story, s.festival)),
-            new Extra4(List.copyOf(s.builtStructures), s.paveTrails))).codec();
+            new Extra4(List.copyOf(s.builtStructures), s.paveTrails)),
+            new Extra5(List.copyOf(s.damageLog), List.copyOf(s.ballads), List.copyOf(s.gazetteIssues),
+                    List.copyOf(s.noticeBoards), s.lastGazetteDay, s.lastBalladDay))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -291,6 +318,13 @@ public final class Settlement {
     public boolean paveTrails = true;
     public transient final Map<BlockPos, Integer> trailHeat = new HashMap<>();
     public transient long lastTrailDecayDay = -1;
+    /** Wave B1: enemy damage journal, bard songbook, town gazette issues & notice boards (persisted in Extra5). */
+    public final List<io.github.operagtx.hearthholm.world.damage.DamageEntry> damageLog = new ArrayList<>();
+    public final List<io.github.operagtx.hearthholm.town.bard.Ballad> ballads = new ArrayList<>();
+    public final List<io.github.operagtx.hearthholm.town.gazette.GazetteIssue> gazetteIssues = new ArrayList<>();
+    public final List<BlockPos> noticeBoards = new ArrayList<>();
+    public long lastGazetteDay = -1L;
+    public long lastBalladDay = -1L;
 
     public @Nullable FallenHero fallenById(UUID heroId) {
         for (FallenHero h : fallen) if (h.id().equals(heroId)) return h;
@@ -594,20 +628,26 @@ public final class Settlement {
                 w.setSettlementId(id);
             }
         }
-        // Wave C1: also discover unregistered WorkshopBlocks (e.g., loom_station, tailor_table in old saves or direct placements)
+        // Wave C1 / B1: also discover unregistered WorkshopBlocks and NoticeBoardBlocks in loaded sections
         LevelChunkSection[] sections = chunk.getSections();
         for (int i = 0; i < sections.length; i++) {
             LevelChunkSection sec = sections[i];
-            if (sec.hasOnlyAir() || !sec.maybeHas(st -> st.getBlock() instanceof WorkshopBlock)) continue;
+            if (sec.hasOnlyAir() || !sec.maybeHas(st -> st.getBlock() instanceof WorkshopBlock
+                    || st.getBlock() instanceof io.github.operagtx.hearthholm.block.NoticeBoardBlock)) continue;
             int baseY = chunk.getSectionYFromSectionIndex(i) << 4;
             for (int y = 0; y < 16; y++) {
                 for (int z = 0; z < 16; z++) {
                     for (int x = 0; x < 16; x++) {
-                        if (!(sec.getBlockState(x, y, z).getBlock() instanceof WorkshopBlock)) continue;
+                        Block b = sec.getBlockState(x, y, z).getBlock();
                         BlockPos wp = new BlockPos(chunk.getPos().getMinBlockX() + x, baseY + y, chunk.getPos().getMinBlockZ() + z);
-                        if (!contains(level.dimension(), wp) || workshops.contains(wp)) continue;
-                        workshops.add(wp.immutable());
-                        added = true;
+                        if (!contains(level.dimension(), wp)) continue;
+                        if (b instanceof WorkshopBlock && !workshops.contains(wp)) {
+                            workshops.add(wp.immutable());
+                            added = true;
+                        } else if (b instanceof io.github.operagtx.hearthholm.block.NoticeBoardBlock && !noticeBoards.contains(wp)) {
+                            noticeBoards.add(wp.immutable());
+                            added = true;
+                        }
                     }
                 }
             }

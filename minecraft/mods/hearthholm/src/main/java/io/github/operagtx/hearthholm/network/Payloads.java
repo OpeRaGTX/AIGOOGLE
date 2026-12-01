@@ -4,6 +4,7 @@ import io.github.operagtx.hearthholm.Hearthholm;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -43,7 +44,8 @@ public final class Payloads {
                 OWNERS = 9, ADD_OWNER = 10, REMOVE_OWNER = 11, START_QUEST = 12,   // wave K1: co-owners (text = player uuid)
                 STORY = 13,   // wave N6: story button (arg = StoryUi.A_*)
                 FEST_HANDIN = 14,   // wave F1: hand the crops in for the Harvest fair contest (no management rights needed, desk within 8 blocks)
-                TOGGLE_TRAILS = 15;   // wave P1: toggle whether the mason paves trodden dirt into dirt_path
+                TOGGLE_TRAILS = 15,   // wave P1: toggle whether the mason paves trodden dirt into dirt_path
+                TAKE_BALLAD = 16;   // wave B1: take a written-book copy of a ballad from the Town Hall Songbook
         public static final Type<TownHallAction> TYPE = new Type<>(Hearthholm.id("town_hall_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TownHallAction> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, TownHallAction::desk,
@@ -688,6 +690,34 @@ public final class Payloads {
                 ByteBufCodecs.VAR_INT, VillageMessengerAction::entityId,
                 ByteBufCodecs.VAR_INT, VillageMessengerAction::action,
                 VillageMessengerAction::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    // ---- Wave B1: Town Gazette -----------------------------------------------------------------
+
+    public record OpenGazette(BlockPos boardPos, Component townName,
+                              List<io.github.operagtx.hearthholm.town.gazette.GazetteIssue> issues)
+            implements CustomPacketPayload {
+        public static final Type<OpenGazette> TYPE = new Type<>(Hearthholm.id("open_gazette"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenGazette> CODEC = StreamCodec.of(
+                OpenGazette::write, OpenGazette::read);
+
+        static void write(RegistryFriendlyByteBuf b, OpenGazette p) {
+            b.writeBlockPos(p.boardPos);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, p.townName);
+            b.writeVarInt(p.issues.size());
+            for (var issue : p.issues) io.github.operagtx.hearthholm.town.gazette.GazetteIssue.STREAM_CODEC.encode(b, issue);
+        }
+
+        static OpenGazette read(RegistryFriendlyByteBuf b) {
+            BlockPos pos = b.readBlockPos();
+            Component name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
+            int n = b.readVarInt();
+            List<io.github.operagtx.hearthholm.town.gazette.GazetteIssue> list = new java.util.ArrayList<>(n);
+            for (int i = 0; i < n; i++) list.add(io.github.operagtx.hearthholm.town.gazette.GazetteIssue.STREAM_CODEC.decode(b));
+            return new OpenGazette(pos, name, list);
+        }
+
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 }

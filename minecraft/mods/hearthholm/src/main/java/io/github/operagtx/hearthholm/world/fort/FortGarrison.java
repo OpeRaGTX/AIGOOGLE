@@ -466,7 +466,8 @@ public final class FortGarrison {
         if (s != null) {
             s.addRenown(Balance.FORT_CLEAR_RENOWN);
             Memorials.recordEvent(level, s, ChronicleEntry.KIND_FORT,
-                    Component.translatable("chronicle.hearthholm.fort_cleared", fortName), null);
+                    Component.translatable("chronicle.hearthholm.fort_cleared", fortName), null,
+                    s.ownerName, fortName.getString());
             SettlementService.manager(level).setDirty();
         }
         Hearthholm.LOG.info("Ash fort {} ({}) cleared at {}", fort.id, fort.kind.id(), fort.center);

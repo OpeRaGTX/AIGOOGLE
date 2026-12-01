@@ -127,12 +127,19 @@ public final class BreakBarrierGoal extends Goal {
 
     /** Breaks the block and the rest of its column of barrier blocks (two-high walls, doors) so the gap is passable. */
     private void clear(BlockPos pos) {
-        mob.level().destroyBlock(pos, true, mob, 512);
+        breakAndLog(pos);
         for (int dy = -2; dy <= 2; dy++) {
             BlockPos p = pos.above(dy);
             if (!p.equals(pos) && isBarrier(mob.level().getBlockState(p), palisades)
                     && (mob.level().getBlockState(p).getBlock() instanceof PalisadeBlock || mob.level().getBlockState(p).getBlock() instanceof PalisadeGateBlock || mob.level().getBlockState(p).getBlock() instanceof DoorBlock))
-                mob.level().destroyBlock(p, true, mob, 512);
+                breakAndLog(p);
+        }
+    }
+
+    private void breakAndLog(BlockPos p) {
+        BlockState prev = mob.level().getBlockState(p);
+        if (mob.level().destroyBlock(p, true, mob, 512) && mob.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            io.github.operagtx.hearthholm.world.damage.DamageHooks.onMobBreak(sl, p, prev, mob);
         }
     }
 

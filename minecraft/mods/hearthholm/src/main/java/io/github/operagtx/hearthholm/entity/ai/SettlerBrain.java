@@ -38,6 +38,7 @@ public final class SettlerBrain {
                 new TavernActivity(settler),
                 new ChatActivity(settler),
                 new MemorialVisitActivity(settler),
+                new io.github.operagtx.hearthholm.entity.ai.activity.GazetteReadActivity(settler),
                 new ChildPlayActivity(settler),
                 new WorkActivity(settler),
                 new IdleActivity(settler));

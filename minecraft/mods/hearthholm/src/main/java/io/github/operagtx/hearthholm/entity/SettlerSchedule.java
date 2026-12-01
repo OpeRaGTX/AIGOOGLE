@@ -1,6 +1,7 @@
 package io.github.operagtx.hearthholm.entity;
 
 import io.github.operagtx.hearthholm.core.Balance;
+import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import net.minecraft.core.BlockPos;
@@ -52,6 +53,10 @@ final class SettlerSchedule {
     boolean sleepAt(SettlerEntity s, long t) {
         if (nightWindow(s)) return t >= 3000 && t < 9000;
         long start = s.hasTrait("night_owl") ? 14500 : 12600;
+        if (!s.isSleeping() && (s.profession() == Professions.BARD
+                || io.github.operagtx.hearthholm.town.bard.BardPerformance.isActiveFor(s.settlement()))) {
+            start = 14500;
+        }
         return t >= start && t < 23400;
     }
 

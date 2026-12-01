@@ -415,4 +415,12 @@ public final class Balance {
     public static int GOODS_MIN_IRON = 32;
     public static int GOODS_MIN_WOOL = 16;
     public static int GOODS_MIN_CLOTH = 8;
+
+    // ---- wave B1: enemy damage log repair, bard & town gazette
+    public static int DAMAGE_LOG_CAP = 2048;
+    public static int REPAIR_DELAY_TICKS = 200;
+    public static int BALLAD_MOOD = 3;
+    public static int BALLAD_RENOWN = 5;
+    public static int GAZETTE_READ_PERCENT = 25;
+    public static int GAZETTE_MOOD = 1;
 }

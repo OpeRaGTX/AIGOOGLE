@@ -198,7 +198,8 @@ public final class SettlementService {
         desk.setSettlementId(s.id);
         s.rescan(level);
         io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_FOUNDED,
-                Component.translatable("chronicle.hearthholm.founded", s.displayName()), null);
+                Component.translatable("chronicle.hearthholm.founded", s.displayName()), null,
+                s.ownerName, "");
         level.playSound(null, pos, ModSounds.BELL, SoundSource.BLOCKS, 2f, 1f);
         level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 20, 0.6, 0.4, 0.6, 0.1);
         player.sendSystemMessage(Component.translatable("message.hearthholm.founded").withStyle(ChatFormatting.GOLD));
@@ -339,6 +340,7 @@ public final class SettlementService {
                 io.github.operagtx.hearthholm.threat.Defense.setAlarm(level, s, !s.alarm, player);
             }
             case Payloads.TownHallAction.TOGGLE_TRAILS -> s.paveTrails = !s.paveTrails;
+            case Payloads.TownHallAction.TAKE_BALLAD -> io.github.operagtx.hearthholm.town.bard.Songbook.handleTakeBook(player, s, a.arg());
             case Payloads.TownHallAction.FESTIVAL -> {
                 if (Festival.active(level, s)) say(player, "festival_running");
                 else if (!Festival.start(level, s, true)) say(player, "festival_denied", Festival.cost(s));
@@ -780,6 +782,10 @@ public final class SettlementService {
                 Identifier id = Identifier.tryParse(a.arg());
                 Profession p = id == null ? null : Professions.REGISTRY.get(id).orElse(null);
                 if (p != null && !p.promotionOnly()) {
+                    if (p == Professions.BARD && io.github.operagtx.hearthholm.town.bard.BardPerformance.isUniqueProfessionTaken(s, e)) {
+                        say(player, "bard_limit");
+                        break;
+                    }
                     e.setProfession(p);
                     say(player, "profession_set", e.getName(), p.label());
                 }

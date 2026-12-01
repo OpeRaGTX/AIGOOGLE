@@ -35,6 +35,9 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.world.fort.FortManager.reset();
             io.github.operagtx.hearthholm.world.village.VillageManager.reset();
             io.github.operagtx.hearthholm.entity.ai.spare.SpareTime.reset();
+            io.github.operagtx.hearthholm.town.bard.BardPerformance.reset();
+            io.github.operagtx.hearthholm.town.bard.Songbook.reset();
+            io.github.operagtx.hearthholm.entity.ai.activity.GazetteReadActivity.reset();
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -181,7 +184,8 @@ public final class SettlementEvents {
                 if (tierSeen > 0 && tierNow > tierSeen) {
                     io.github.operagtx.hearthholm.town.Fx.levelUp(level, s.center, true);
                     io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_TIER,
-                            Component.translatable("chronicle.hearthholm.tier_up", s.tier().label()), null);
+                            Component.translatable("chronicle.hearthholm.tier_up", s.tier().label()), null,
+                            s.ownerName, "tier.hearthholm." + s.tier().key());
                     SettlementService.notify(level, s, net.minecraft.network.chat.Component.translatable("message.hearthholm.tier_up", s.tier().label()).withStyle(net.minecraft.ChatFormatting.GOLD));
                     SettlementService.notify(level, s, TierGoals.nextGoalLine(s).copy().withStyle(net.minecraft.ChatFormatting.YELLOW));   // wave N1: what to aim for next
                     io.github.operagtx.hearthholm.quest.StoryChain.onTierChanged(level, s, tierNow - 1);   // wave N6
@@ -193,6 +197,7 @@ public final class SettlementEvents {
             Festival.tick(level, s);
             io.github.operagtx.hearthholm.town.Caravan.tick(level, s);
             io.github.operagtx.hearthholm.town.TavernMasters.tick(level, s);
+            io.github.operagtx.hearthholm.town.gazette.GazetteService.tick(level, s);
             io.github.operagtx.hearthholm.threat.Threats.tick(level, s);
             Social.tickSettlement(level, s);
             io.github.operagtx.hearthholm.social.Families.tickSettlement(level, s);

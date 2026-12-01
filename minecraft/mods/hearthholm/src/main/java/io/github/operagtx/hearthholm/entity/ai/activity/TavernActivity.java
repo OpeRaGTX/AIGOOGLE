@@ -55,6 +55,23 @@ public final class TavernActivity implements Activity {
         Settlement st = s.settlement();
         if (keg == null || st == null || s.isChild() || !Tavern.offDuty(s) || s.isSleeping() || !(s.level() instanceof ServerLevel sl)) return false;
         boolean keeper = s.profession() == Professions.INNKEEPER;
+        if (s.profession() == Professions.BARD) {
+            if (s.getVehicle() instanceof SeatEntity) s.stopRiding();
+            if (s.blockPosition().distSqr(keg) > 9 && walk == null) {
+                walk = MoveTo.block(keg, 1.8).noHop();
+            }
+            if (walk != null) {
+                s.setStatus("going_tavern");
+                if (walk.tick(s) != Task.Status.RUNNING) walk = null;
+                return true;
+            }
+            if (io.github.operagtx.hearthholm.town.bard.BardPerformance.tickEvening(sl, st, s, keg)) {
+                return true;
+            }
+            s.setStatus("at_tavern");
+            s.getLookControl().setLookAt(Vec3.atCenterOf(keg));
+            return true;
+        }
 
         if (keeper) {
             if (s.getVehicle() instanceof SeatEntity) s.stopRiding();
@@ -81,11 +98,17 @@ public final class TavernActivity implements Activity {
             s.getNavigation().stop();
             s.setStatus("at_tavern");
             Tavern.arrive(s);
-            if (s.getRandom().nextInt(40) == 0) {
-                s.getLookControl().setLookAt(Vec3.atCenterOf(keg));
-            }
-            if (s.getRandom().nextInt(150) == 0) {
-                Social.say(s, "tavern", 4);
+            SettlerEntity singingBard = io.github.operagtx.hearthholm.town.bard.BardPerformance.activeBard(sl, st);
+            if (singingBard != null && s.distanceToSqr(singingBard) <= 144.0) {
+                if (s.getRandom().nextInt(25) == 0) s.getLookControl().setLookAt(singingBard);
+                if (s.getRandom().nextInt(140) == 0) Social.say(s, "ballad_listen", 4);
+            } else {
+                if (s.getRandom().nextInt(40) == 0) {
+                    s.getLookControl().setLookAt(Vec3.atCenterOf(keg));
+                }
+                if (s.getRandom().nextInt(150) == 0) {
+                    Social.say(s, "tavern", 4);
+                }
             }
             return true;
         }
@@ -148,7 +171,13 @@ public final class TavernActivity implements Activity {
         }
         s.setStatus("at_tavern");
         Tavern.arrive(s);
-        s.getLookControl().setLookAt(Vec3.atCenterOf(keg));
+        SettlerEntity singingBard = io.github.operagtx.hearthholm.town.bard.BardPerformance.activeBard(sl, st);
+        if (singingBard != null && s.distanceToSqr(singingBard) <= 144.0) {
+            s.getLookControl().setLookAt(singingBard);
+            if (s.getRandom().nextInt(140) == 0) Social.say(s, "ballad_listen", 4);
+        } else {
+            s.getLookControl().setLookAt(Vec3.atCenterOf(keg));
+        }
         if (--wander <= 0) {
             wander = 80 + s.getRandom().nextInt(60);
             walk = new MoveTo(Vec3.atBottomCenterOf(keg).add(s.getRandom().nextInt(7) - 3, 0, s.getRandom().nextInt(7) - 3), 1.5, 0.4).noHop();

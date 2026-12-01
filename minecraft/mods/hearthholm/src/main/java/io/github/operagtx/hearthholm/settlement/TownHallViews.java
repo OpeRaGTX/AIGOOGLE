@@ -77,7 +77,8 @@ public final class TownHallViews {
                 Festival.daysUntil(level, s), Festival.cost(s), Map.copyOf(s.quests),
                 List.copyOf(s.fallen), List.copyOf(s.chronicle), s.hasHeroMemorial(), s.dedicatedMemorialCount(),
                 TierGoals.compute(s), Heating.readiness(level, s), io.github.operagtx.hearthholm.quest.StoryUi.view(level, s),
-                io.github.operagtx.hearthholm.world.village.VillageManager.overviewSummary(level, s));
+                io.github.operagtx.hearthholm.world.village.VillageManager.overviewSummary(level, s),
+                List.copyOf(s.ballads));
     }
 
     /** Saved stats plus the wave C defence figures the town hall shows (not saved). */

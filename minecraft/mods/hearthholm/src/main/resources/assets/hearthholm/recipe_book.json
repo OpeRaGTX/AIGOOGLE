@@ -1035,6 +1035,24 @@
     ]
   },
   {
+    "id": "notice_board",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:wooden_slabs",
+      "#minecraft:wooden_slabs",
+      "#minecraft:wooden_slabs",
+      "minecraft:paper",
+      "minecraft:paper",
+      "minecraft:paper",
+      "#minecraft:logs",
+      null,
+      "#minecraft:logs"
+    ]
+  },
+  {
     "id": "obsidian_pickaxe",
     "count": 1,
     "kind": "shaped",

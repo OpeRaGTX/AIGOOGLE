@@ -92,7 +92,8 @@ public final class FortOutpost {
 
         Component fortName = fort.kind.label();
         Memorials.recordEvent(level, s, ChronicleEntry.KIND_FORT,
-                Component.translatable("chronicle.hearthholm.fort_captured", fortName), null);
+                Component.translatable("chronicle.hearthholm.fort_captured", fortName), null,
+                s.ownerName, fortName.getString());
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.fort_captured",
                 fortName, s.displayName()).withStyle(ChatFormatting.GOLD));
         SettlementService.manager(level).setDirty();

@@ -76,6 +76,8 @@ public final class ModItems {
     public static Item WEAVING_GOODS;
     public static Item TAILORING_GOODS;
     public static Item LUNCH_BASKET;
+    /** Wave B1 (art by Claude): the bard's lute. */
+    public static Item LUTE;
     public static final net.minecraft.world.item.ToolMaterial OBSIDIAN_TOOL_MATERIAL = new net.minecraft.world.item.ToolMaterial(
             net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
             3122,
@@ -191,6 +193,7 @@ public final class ModItems {
         WEAVING_GOODS = reg("weaving_goods", Item::new, new Item.Properties().stacksTo(64));
         TAILORING_GOODS = reg("tailoring_goods", Item::new, new Item.Properties().stacksTo(64));
         LUNCH_BASKET = reg("lunch_basket", Item::new, new Item.Properties().stacksTo(1));
+        LUTE = reg("lute", Item::new, new Item.Properties().stacksTo(1));
         egg("ash_raider", ModEntities.ASH_RAIDER);
         egg("ash_arsonist", ModEntities.ASH_ARSONIST);
         egg("ash_archer", ModEntities.ASH_ARCHER);

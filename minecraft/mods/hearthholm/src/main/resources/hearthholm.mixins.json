@@ -2,6 +2,19 @@
   "required": true,
   "package": "io.github.operagtx.hearthholm.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["MobAccessor", "MobSpawnMixin", "WalkNodeEvaluatorMixin", "HostileTargetMixin", "CropGrowthMixin", "BiomeWinterMixin", "ShardArmorMixin"],
+  "mixins": [
+    "MobAccessor",
+    "MobSpawnMixin",
+    "WalkNodeEvaluatorMixin",
+    "HostileTargetMixin",
+    "CropGrowthMixin",
+    "BiomeWinterMixin",
+    "ShardArmorMixin",
+    "ServerExplosionMixin",
+    "FireBlockMixin",
+    "EndermanTakeBlockMixin",
+    "BreakDoorGoalMixin",
+    "WitherBossMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }

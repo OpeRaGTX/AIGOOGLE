@@ -32,7 +32,7 @@ public final class TownHallScreen extends HhScreen {
     private Views.Settlement view;
     private int tab = lastTab;
     private int scroll;
-    private boolean chronicleHeroesOnly;
+    private int chronicleSub;
     /** Wave N6: the quests tab shows the main story (0) or the side quests (1); -1 = pick by whether the story has begun. */
     private static int questSub = -1;
     private EditBox nameBox;
@@ -207,20 +207,37 @@ public final class TownHallScreen extends HhScreen {
                 }
             }
             case CHRONICLE -> {
-                Button allBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_all"), 98),
-                        left + 8, top + 74, 102, 15, b -> {
-                            chronicleHeroesOnly = false;
+                Button allBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_all"), 92),
+                        left + 8, top + 74, 96, 15, b -> {
+                            chronicleSub = 0;
                             scroll = 0;
                             rebuildWidgets();
                         });
-                allBtn.active = chronicleHeroesOnly;
-                Button heroesBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_heroes"), 114),
-                        left + 114, top + 74, 118, 15, b -> {
-                            chronicleHeroesOnly = true;
+                allBtn.active = chronicleSub != 0;
+                Button heroesBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_heroes"), 126),
+                        left + 108, top + 74, 130, 15, b -> {
+                            chronicleSub = 1;
                             scroll = 0;
                             rebuildWidgets();
                         });
-                heroesBtn.active = !chronicleHeroesOnly;
+                heroesBtn.active = chronicleSub != 1;
+                Button songBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_songbook"), 144),
+                        left + 242, top + 74, 150, 15, b -> {
+                            chronicleSub = 2;
+                            scroll = 0;
+                            rebuildWidgets();
+                        });
+                songBtn.active = chronicleSub != 2;
+                if (chronicleSub == 2) {
+                    var ballads = view.ballads();
+                    for (int i = scroll, row = 0; i < ballads.size() && row < 4; i++, row++) {
+                        int idx = i;
+                        int rowY = top + 93 + row * 27;
+                        button(fitLabel(Component.translatable("gui.hearthholm.songbook.take"), 86),
+                                left + panelW - 102, rowY + 4, 90, 17,
+                                b -> send(Payloads.TownHallAction.TAKE_BALLAD, idx, ""));
+                    }
+                }
             }
             default -> {}
         }
@@ -761,7 +778,31 @@ public final class TownHallScreen extends HhScreen {
         int maxRows = 4;
         int rowStep = 27;
 
-        if (chronicleHeroesOnly) {
+        if (chronicleSub == 2) {
+            var list = view.ballads();
+            if (list.isEmpty()) {
+                inset(g, x, listY, w, 54);
+                g.textWithWordWrap(font, Component.translatable("gui.hearthholm.songbook.empty"), x + 10, listY + 18, w - 20, DIM);
+                return;
+            }
+            for (int i = scroll; i < list.size() && i < scroll + maxRows; i++, listY += rowStep) {
+                var b = list.get(i);
+                inset(g, x, listY, w, 25);
+                String note = b.sung() ? "♪" : "✦";
+                text(g, note, x + 6, listY + 8, b.sung() ? GOOD : WARN);
+                int maxW = w - 122;
+                fitText(g, b.title(), x + 18, listY + 3, maxW, TITLE, mx, my);
+                Component sub = Component.translatable("gui.hearthholm.chronicle.day", b.day()).append(" · ").append(b.person());
+                fitText(g, sub, x + 18, listY + 14, maxW, TEXT, mx, my);
+            }
+            if (list.size() > maxRows) {
+                text(g, (scroll + 1) + "-" + Math.min(list.size(), scroll + maxRows) + " / " + list.size(),
+                        left + panelW - 58, top + panelH - 13, DIM);
+            }
+            return;
+        }
+
+        if (chronicleSub == 1) {
             var list = view.fallen();
             if (list.isEmpty()) {
                 inset(g, x, listY, w, 54);
@@ -920,8 +961,10 @@ public final class TownHallScreen extends HhScreen {
     @Override
     public boolean mouseScrolled(double mx, double my, double sx, double sy) {
         if (tab == CHRONICLE) {
-            int size = chronicleHeroesOnly ? view.fallen().size() : view.chronicle().size();
+            int size = chronicleSub == 2 ? view.ballads().size()
+                    : chronicleSub == 1 ? view.fallen().size() : view.chronicle().size();
             scroll = Math.max(0, Math.min(Math.max(0, size - 4), scroll - (int) Math.signum(sy)));
+            if (chronicleSub == 2) rebuildWidgets();
             return true;
         }
         int size = tab == PEOPLE ? view.people().size() : tab == BUILDINGS ? view.buildings().size() : 0;

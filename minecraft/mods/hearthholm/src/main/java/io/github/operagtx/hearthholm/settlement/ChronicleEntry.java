@@ -17,8 +17,14 @@ public record ChronicleEntry(
         long day,
         String kind,
         Component text,
-        @Nullable UUID heroId
+        @Nullable UUID heroId,
+        String subject,
+        String detail
 ) {
+    public ChronicleEntry(long day, String kind, Component text, @Nullable UUID heroId) {
+        this(day, kind, text, heroId, "", "");
+    }
+
     public static final int MAX_ENTRIES = 60;
 
     public static final String KIND_FOUNDED = "founded";
@@ -53,8 +59,10 @@ public record ChronicleEntry(
             Codec.LONG.optionalFieldOf("day", 1L).forGetter(ChronicleEntry::day),
             Codec.STRING.optionalFieldOf("kind", KIND_FOUNDED).forGetter(ChronicleEntry::kind),
             ComponentSerialization.CODEC.optionalFieldOf("text", Component.empty()).forGetter(ChronicleEntry::text),
-            UUIDUtil.CODEC.optionalFieldOf("hero_id").forGetter(e -> Optional.ofNullable(e.heroId()))
-    ).apply(i, (day, kind, text, hero) -> new ChronicleEntry(day, kind, text, hero.orElse(null))));
+            UUIDUtil.CODEC.optionalFieldOf("hero_id").forGetter(e -> Optional.ofNullable(e.heroId())),
+            Codec.STRING.optionalFieldOf("subject", "").forGetter(e -> e.subject() == null ? "" : e.subject()),
+            Codec.STRING.optionalFieldOf("detail", "").forGetter(e -> e.detail() == null ? "" : e.detail())
+    ).apply(i, (day, kind, text, hero, subj, det) -> new ChronicleEntry(day, kind, text, hero.orElse(null), subj, det)));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ChronicleEntry> STREAM_CODEC = StreamCodec.of(
             ChronicleEntry::write, ChronicleEntry::read);
@@ -65,6 +73,8 @@ public record ChronicleEntry(
         ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, e.text);
         b.writeBoolean(e.heroId != null);
         if (e.heroId != null) UUIDUtil.STREAM_CODEC.encode(b, e.heroId);
+        b.writeUtf(e.subject == null ? "" : e.subject, 128);
+        b.writeUtf(e.detail == null ? "" : e.detail, 128);
     }
 
     private static ChronicleEntry read(RegistryFriendlyByteBuf b) {
@@ -72,6 +82,8 @@ public record ChronicleEntry(
         String kind = b.readUtf(32);
         Component text = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
         UUID hero = b.readBoolean() ? UUIDUtil.STREAM_CODEC.decode(b) : null;
-        return new ChronicleEntry(day, kind, text, hero);
+        String subject = b.isReadable() ? b.readUtf(128) : "";
+        String detail = b.isReadable() ? b.readUtf(128) : "";
+        return new ChronicleEntry(day, kind, text, hero, subject, detail);
     }
 }

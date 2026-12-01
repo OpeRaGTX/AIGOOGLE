@@ -160,7 +160,7 @@ public final class Families {
 
         Memorials.recordEvent(level, s, ChronicleEntry.KIND_WEDDING,
                 Component.translatable("chronicle.hearthholm.wedding", a.profile().listName(), b.profile().listName()),
-                null);
+                null, a.profile().listName().getString(), b.profile().listName().getString());
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.wedding",
                 a.profile().listName(), b.profile().listName()).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
@@ -331,7 +331,7 @@ public final class Families {
         Memorials.recordEvent(level, s, ChronicleEntry.KIND_BIRTH,
                 Component.translatable("chronicle.hearthholm.birth",
                         a.profile().listName(), b.profile().listName(), childProfile.listName()),
-                null);
+                null, childProfile.listName().getString(), "");
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.birth",
                 a.profile().listName(), b.profile().listName(), childProfile.listName()).withStyle(ChatFormatting.GOLD));
         SettlementService.manager(level).setDirty();
@@ -361,7 +361,8 @@ public final class Families {
 
         Fx.levelUp(level, child.blockPosition(), false);
         Memorials.recordEvent(level, s, ChronicleEntry.KIND_GROWN,
-                Component.translatable("chronicle.hearthholm.grown_up", child.profile().listName()), null);
+                Component.translatable("chronicle.hearthholm.grown_up", child.profile().listName()), null,
+                child.profile().listName().getString(), "");
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.grown_up",
                 child.profile().listName()).withStyle(ChatFormatting.GREEN));
     }

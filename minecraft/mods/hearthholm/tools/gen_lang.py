@@ -2024,6 +2024,34 @@ T.update({
  "gui.hearthholm.mint_saplings": ("Saplings", "Саженцы"),
 })
 
+# Wave B1 (Gemini): bard profession, notice board, statuses, thoughts, chronicle/gazette messages
+T.update({
+ "profession.hearthholm.bard": ("Bard", "Бард"),
+ "profession.hearthholm.bard.desc": ("Composes ballads from the chronicle and sings in the tavern at dusk.", "Складывает баллады по хронике и поёт их вечером в таверне."),
+ "item.hearthholm.lute": ("Lute", "Лютня"),
+ "block.hearthholm.notice_board": ("Notice Board", "Доска вестей"),
+ "status.hearthholm.bard_composing": ("Composing a ballad", "Сочиняет балладу"),
+ "status.hearthholm.bard_singing": ("Singing at the tavern", "Поёт в таверне"),
+ "status.hearthholm.reading_gazette": ("Reading the Herald", "Читает «Вестник»"),
+ "thought.hearthholm.ballad": ("Heartened by a ballad (+3)", "Вдохновлён балладой (+3)"),
+ "thought.hearthholm.fresh_news": ("Read the fresh Herald (+1)", "Прочёл свежий «Вестник» (+1)"),
+ "gui.hearthholm.chronicle.filter_songbook": ("Songbook", "Песенник"),
+ "gui.hearthholm.songbook.take": ("Take copy", "Взять список"),
+ "gui.hearthholm.songbook.empty": ("The bard has not composed any ballads yet.", "Бард ещё не сложил ни одной баллады."),
+ "gui.hearthholm.gazette.prev": ("Prev", "Назад"),
+ "gui.hearthholm.gazette.next": ("Next", "Вперёд"),
+ "message.hearthholm.bard_performs": ("Bard %1$s performs \"%2$s\"", "Бард %1$s исполняет «%2$s»"),
+ "message.hearthholm.bard_limit": ("This settlement already has a bard.", "В поселении уже есть бард."),
+ "message.hearthholm.ballad_book_given": ("You received a copy of \"%1$s\".", "Вы взяли список баллады «%1$s»."),
+ "message.hearthholm.ballad_book_limit": ("You already took a copy of this ballad today.", "Вы уже брали список этой баллады сегодня."),
+ "message.hearthholm.gazette_published": ("A fresh Herald is pinned to the notice board by the town hall.", "Свежий «Вестник» на доске у ратуши."),
+ "ballad.hearthholm.defenders": ("the defenders", "защитники"),
+ "ballad.hearthholm.founder_fallback": ("the founder", "основатель"),
+ "chronicle.hearthholm.repaired_explosion": ("%s %s repaired %s blocks after an explosion.", "%s %s починил(а) %s бл. после взрыва."),
+ "chronicle.hearthholm.repaired_fire": ("%s %s repaired %s blocks after a fire.", "%s %s починил(а) %s бл. после пожара."),
+ "chronicle.hearthholm.repaired_mob": ("%s %s repaired %s blocks after a monster attack.", "%s %s починил(а) %s бл. после нападения врагов."),
+})
+
 # speech bubbles
 import sys
 sys.path.insert(0, os.path.dirname(__file__))

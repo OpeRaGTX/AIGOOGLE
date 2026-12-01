@@ -190,7 +190,8 @@ public final class GreatWorks {
         s.addRenown(Balance.GREAT_WORK_RENOWN);
         SettlementService.manager(level).setDirty();
         Memorials.recordEvent(level, s, ChronicleEntry.KIND_GREAT_WORK,
-                Component.translatable("chronicle.hearthholm.great_work", kind.label()), null);
+                Component.translatable("chronicle.hearthholm.great_work", kind.label()), null,
+                s.ownerName, "great_work.hearthholm." + kind.id());
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.great_work_done", kind.label(),
                 Component.translatable("great_work.hearthholm." + kind.id + ".effect"), Balance.GREAT_WORK_RENOWN).withStyle(ChatFormatting.GOLD));
         Fx.levelUp(level, p, true);

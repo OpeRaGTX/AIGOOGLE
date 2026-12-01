@@ -15,6 +15,7 @@ public final class HhNetwork {
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenOrders.TYPE, Payloads.OpenOrders.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenTrade.TYPE, Payloads.OpenTrade.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenBoard.TYPE, Payloads.OpenBoard.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenGazette.TYPE, Payloads.OpenGazette.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.TradeAction.TYPE, Payloads.TradeAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.BoardAction.TYPE, Payloads.BoardAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.OrderAction.TYPE, Payloads.OrderAction.CODEC);

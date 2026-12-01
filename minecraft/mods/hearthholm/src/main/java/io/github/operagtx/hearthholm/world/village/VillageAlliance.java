@@ -55,8 +55,10 @@ public final class VillageAlliance {
         Fx.levelUp(level, player.blockPosition(), false);
         level.playSound(null, player.blockPosition(), SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1.0f, 1.15f);
 
+        String vKey = "village.hearthholm.name." + Math.floorMod(v.nameIndex, 48);
         Memorials.recordEvent(level, s, ChronicleEntry.KIND_VILLAGE,
-                Component.translatable("chronicle.hearthholm.village_allied", v.displayName()), null);
+                Component.translatable("chronicle.hearthholm.village_allied", v.displayName()), null,
+                s.ownerName, vKey);
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.village_alliance_formed",
                 v.displayName()).withStyle(ChatFormatting.GOLD));
         return true;

@@ -255,11 +255,12 @@ public final class VillageResidents {
 
         Component msg = Component.translatable("message.hearthholm.village_ruined", v.displayName()).withStyle(ChatFormatting.DARK_RED);
         Component ch = Component.translatable("chronicle.hearthholm.village_ruined", v.displayName());
+        String vKey = "village.hearthholm.name." + Math.floorMod(v.nameIndex, 48);
         for (Settlement s : SettlementManager.get(level.getServer()).all()) {
             if (!s.dimension.equals(level.dimension())) continue;
             if (NeighbourState.horizDist(s.center, v.center) <= Balance.VILLAGE_NEIGHBOUR_RADIUS) {
                 SettlementService.notify(level, s, msg);
-                Memorials.recordEvent(level, s, ChronicleEntry.KIND_VILLAGE, ch, null);
+                Memorials.recordEvent(level, s, ChronicleEntry.KIND_VILLAGE, ch, null, s.ownerName, vKey);
             }
         }
     }

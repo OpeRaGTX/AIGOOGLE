@@ -315,7 +315,8 @@ public final class Festivals {
         s.addRenown(renown);
         if (t != null) {
             Memorials.recordEvent(level, s, ChronicleEntry.KIND_FESTIVAL,
-                    Component.translatable("chronicle.hearthholm.festival." + t.key, renown), null);
+                    Component.translatable("chronicle.hearthholm.festival." + t.key, renown), null,
+                    "", "festival.hearthholm." + t.key);
             SettlementService.notify(level, s, Component.translatable("message.hearthholm.festival_end", t.label(), renown, f.attended)
                     .withStyle(ChatFormatting.GOLD).append(extra.getString().isEmpty() ? Component.empty() : Component.literal(" ").append(extra)));
         }
