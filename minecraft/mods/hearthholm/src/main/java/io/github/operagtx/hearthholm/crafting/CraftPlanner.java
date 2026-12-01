@@ -115,6 +115,14 @@ public final class CraftPlanner {
         List<Settlement.Order> out = new ArrayList<>();
         List<Settlement.Order> source = kind == Workshop.TAVERN ? st.tavernOrders : st.orders;
         for (Settlement.Order o : source) if (kind.catalog().contains(o.item())) out.add(o);
+        if (kind != Workshop.TAVERN) {   // wave S1: the council's stock norms, unless the player ordered the same item
+            for (Map.Entry<Item, Integer> e : st.councilStock.entrySet()) {
+                if (!kind.catalog().contains(e.getKey())) continue;
+                boolean mine = false;
+                for (Settlement.Order o : source) if (o.item() == e.getKey()) { mine = true; break; }
+                if (!mine) out.add(new Settlement.Order(e.getKey(), e.getValue()));
+            }
+        }
         return out;
     }
 
@@ -173,8 +181,9 @@ public final class CraftPlanner {
         if (orders.isEmpty() && kind == Workshop.KITCHEN) {
             int meals = 0;
             for (Item it : kind.catalog()) meals += stock.getOrDefault(it, 0);
-            if (meals >= Workshop.DEFAULT_MEALS) return null;
-            for (Item it : kind.catalog()) orders.add(new Settlement.Order(it, stock.getOrDefault(it, 0) + Workshop.DEFAULT_MEALS - meals));
+            int targetMeals = io.github.operagtx.hearthholm.town.council.Council.mealTarget(st);
+            if (meals >= targetMeals) return null;
+            for (Item it : kind.catalog()) orders.add(new Settlement.Order(it, stock.getOrDefault(it, 0) + targetMeals - meals));
         }
         Verdict firstProblem = null;
         for (Settlement.Order o : orders) {

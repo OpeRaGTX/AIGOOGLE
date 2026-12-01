@@ -77,12 +77,17 @@ public final class Districts {
 
     /** The Goals tab button (owner checked by the caller): founds the next district if every row is done. */
     public static void found(ServerPlayer player, ServerLevel level, Settlement s) {
+        foundBy(level, s, player);
+    }
+
+    /** Founds the next district; {@code player} null = the town council (wave S1) decided, no chat answers. */
+    public static void foundBy(ServerLevel level, Settlement s, @org.jetbrains.annotations.Nullable ServerPlayer player) {
         if (atHardCap(s)) {
-            player.sendSystemMessage(Component.translatable("message.hearthholm.district_hard_cap", Balance.POP_HARD_CAP).withStyle(ChatFormatting.YELLOW));
+            if (player != null) player.sendSystemMessage(Component.translatable("message.hearthholm.district_hard_cap", Balance.POP_HARD_CAP).withStyle(ChatFormatting.YELLOW));
             return;
         }
         if (!ready(s)) {
-            player.sendSystemMessage(Component.translatable("message.hearthholm.district_not_ready").withStyle(ChatFormatting.YELLOW));
+            if (player != null) player.sendSystemMessage(Component.translatable("message.hearthholm.district_not_ready").withStyle(ChatFormatting.YELLOW));
             return;
         }
         s.districts++;

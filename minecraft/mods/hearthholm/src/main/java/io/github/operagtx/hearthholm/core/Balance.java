@@ -433,4 +433,10 @@ public final class Balance {
     public static int THEATRE_PERIOD_DAYS = 3, THEATRE_MOOD = 4, THEATRE_STAR_MOOD = 6, THEATRE_RENOWN = 8, THEATRE_SEATS_MIN = 6;
     /** Ticks between two lines of a play (10 lines). */
     public static int THEATRE_LINE_TICKS = 160;
+
+    // ---- wave S1: the town council (town/council/Council)
+    /** Meals per resident the cook keeps; spare tools per trade (half the workers, at most this); torches in stock. */
+    public static int COUNCIL_MEALS_PER_RESIDENT = 3, COUNCIL_SPARE_TOOLS_MAX = 4, COUNCIL_TORCHES = 16;
+    /** Food (nutrition points) per resident: below this food jobs go first; kept back after paying for a newcomer. */
+    public static int COUNCIL_FOOD_SHORT_PER_RESIDENT = 10, COUNCIL_FOOD_RESERVE_PER_RESIDENT = 12;
 }

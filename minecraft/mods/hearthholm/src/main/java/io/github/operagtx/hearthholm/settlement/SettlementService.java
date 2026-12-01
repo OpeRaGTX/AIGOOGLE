@@ -340,6 +340,7 @@ public final class SettlementService {
                 io.github.operagtx.hearthholm.threat.Defense.setAlarm(level, s, !s.alarm, player);
             }
             case Payloads.TownHallAction.TOGGLE_TRAILS -> s.paveTrails = !s.paveTrails;
+            case Payloads.TownHallAction.COUNCIL_TOGGLE -> io.github.operagtx.hearthholm.town.council.Council.toggle(level, s, a.arg());
             case Payloads.TownHallAction.FOUND_DISTRICT -> io.github.operagtx.hearthholm.town.Districts.found(player, level, s);
             case Payloads.TownHallAction.TAKE_BALLAD -> io.github.operagtx.hearthholm.town.bard.Songbook.handleTakeBook(player, s, a.arg());
             case Payloads.TownHallAction.FESTIVAL -> {
@@ -387,15 +388,13 @@ public final class SettlementService {
         return true;
     }
 
-    private static void hire(ServerPlayer player, ServerLevel level, Settlement s, int index) {
-        if (index < 0 || index >= s.candidates.size()) return;
-        if (s.residents.size() >= s.popCap()) { say(player, "pop_cap", s.popCap()); return; }
-        if (s.freeBeds() <= 0) { say(player, "no_free_bed"); return; }
-        int cost = s.hireCost();
-        if (!pay(player, level, s, cost)) { say(player, "not_enough_food", cost); return; }
+    /** Spawns and registers a hired candidate into the settlement without charging food (caller pays first). */
+    public static @Nullable SettlerEntity spawnHire(ServerLevel level, Settlement s, int index) {
+        if (index < 0 || index >= s.candidates.size()) return null;
+        if (s.residents.size() >= s.popCap() || s.freeBeds() <= 0) return null;
         SettlerProfile profile = s.candidates.remove(index);
         SettlerEntity e = ModEntities.SETTLER.create(level, EntitySpawnReason.MOB_SUMMONED);
-        if (e == null) return;
+        if (e == null) return null;
         e.setup(profile, s.id);
         BlockPos spawn = arrivalSpot(level, s);
         e.snapTo(spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, level.getRandom().nextFloat() * 360f, 0f);
@@ -405,6 +404,18 @@ public final class SettlementService {
         manager(level).setDirty();
         level.playSound(null, s.center, SoundEvents.VILLAGER_CELEBRATE, SoundSource.NEUTRAL, 1f, 1f);
         level.playSound(null, s.center, ModSounds.BELL, SoundSource.NEUTRAL, 1.2f, 1.3f);
+        return e;
+    }
+
+    private static void hire(ServerPlayer player, ServerLevel level, Settlement s, int index) {
+        if (index < 0 || index >= s.candidates.size()) return;
+        if (s.residents.size() >= s.popCap()) { say(player, "pop_cap", s.popCap()); return; }
+        if (s.freeBeds() <= 0) { say(player, "no_free_bed"); return; }
+        int cost = s.hireCost();
+        if (!pay(player, level, s, cost)) { say(player, "not_enough_food", cost); return; }
+        SettlerEntity e = spawnHire(level, s, index);
+        if (e == null) return;
+        SettlerProfile profile = e.profile();
         if (profile.legendary()) player.sendSystemMessage(Component.translatable("message.hearthholm.legend_hired", profile.fullName(), s.displayName()).withStyle(ChatFormatting.GOLD));
         player.sendSystemMessage(Component.translatable("message.hearthholm.hired", profile.name()).withStyle(ChatFormatting.GREEN));
     }

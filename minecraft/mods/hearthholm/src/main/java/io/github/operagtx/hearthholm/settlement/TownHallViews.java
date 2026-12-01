@@ -78,7 +78,8 @@ public final class TownHallViews {
                 List.copyOf(s.fallen), List.copyOf(s.chronicle), s.hasHeroMemorial(), s.dedicatedMemorialCount(),
                 TierGoals.compute(s), Heating.readiness(level, s), io.github.operagtx.hearthholm.quest.StoryUi.view(level, s),
                 io.github.operagtx.hearthholm.world.village.VillageManager.overviewSummary(level, s),
-                List.copyOf(s.ballads));
+                List.copyOf(s.ballads),
+                s.decrees.stream().map(io.github.operagtx.hearthholm.town.council.Decree::line).toList());
     }
 
     /** Saved stats plus the wave C defence figures the town hall shows (not saved). */
@@ -104,6 +105,7 @@ public final class TownHallViews {
         out.put("d.outposts", io.github.operagtx.hearthholm.world.fort.FortManager.outpostCount(level, s.id));
         out.put("d.great_works", io.github.operagtx.hearthholm.town.GreatWorks.standingCount(level.getServer(), s));   // wave G4
         out.put("p1.trails", s.paveTrails ? 1 : 0);   // wave P1
+        out.put("council.off", s.councilOff);         // wave S1
         int guards = 0;
         for (ResidentRecord rr : s.residents) if (Professions.get(rr.profession).isCombat()) guards++;
         out.put("d.defenders", guards);

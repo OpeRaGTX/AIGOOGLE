@@ -24,10 +24,10 @@ import java.util.List;
 
 /** The town hall: overview with next steps, tier goals, residents, hiring, buildings, defense, owners, quests and chronicle. */
 public final class TownHallScreen extends HhScreen {
-    private static final int OVERVIEW = 0, PEOPLE = 1, HIRE = 2, BUILDINGS = 3, DEFENSE = 4, OWNERS = 5, QUESTS = 6, CHRONICLE = 7, GOALS = 8;
+    private static final int OVERVIEW = 0, PEOPLE = 1, HIRE = 2, BUILDINGS = 3, DEFENSE = 4, OWNERS = 5, QUESTS = 6, CHRONICLE = 7, GOALS = 8, COUNCIL = 9;
     /** Tab ids in display order (the numbers stay as they are: tests set {@code lastTab} by number); the label key is {@code gui.hearthholm.tab.<name>}. */
-    private static final int[] ORDER = {OVERVIEW, GOALS, PEOPLE, HIRE, BUILDINGS, DEFENSE, OWNERS, QUESTS, CHRONICLE};
-    private static final String[] NAMES = {"overview", "goals", "people", "hire", "buildings", "defense", "owners", "quests", "chronicle"};
+    private static final int[] ORDER = {OVERVIEW, GOALS, COUNCIL, PEOPLE, HIRE, BUILDINGS, DEFENSE, OWNERS, QUESTS, CHRONICLE};
+    private static final String[] NAMES = {"overview", "goals", "council", "people", "hire", "buildings", "defense", "owners", "quests", "chronicle"};
     private static int lastTab = OVERVIEW;
     private Views.Settlement view;
     private int tab = lastTab;
@@ -39,7 +39,7 @@ public final class TownHallScreen extends HhScreen {
     private Payloads.OwnersView owners;   // wave K1: last "Owners" answer of the server
 
     public TownHallScreen(Views.Settlement view) {
-        super(Component.translatable("gui.hearthholm.town_hall"), 400, 232);
+        super(Component.translatable("gui.hearthholm.town_hall"), 420, 232);
         this.view = view;
     }
 
@@ -137,6 +137,18 @@ public final class TownHallScreen extends HhScreen {
                             b -> send(Payloads.TownHallAction.FOUND_DISTRICT, 0, ""));
                     found.active = gl.allDone();
                     found.setTooltip(net.minecraft.client.gui.components.Tooltip.create(gl.unlocks().isEmpty() ? Component.empty() : gl.unlocks().getFirst()));
+                }
+            }
+            case COUNCIL -> {   // wave S1: one toggle per council area
+                int off = view.stats().getOrDefault("council.off", 0);
+                var areas = io.github.operagtx.hearthholm.town.council.Council.Area.values();
+                for (int i = 0; i < areas.length; i++) {
+                    var a = areas[i];
+                    boolean on = (off & a.bit) == 0;
+                    Button t = button(fitLabel(Component.translatable(on ? "council.hearthholm.mode_on" : "council.hearthholm.mode_off"), 94),
+                            left + panelW - 110, top + 67 + i * 20, 100, 16,
+                            b -> send(Payloads.TownHallAction.COUNCIL_TOGGLE, a.bit, ""));
+                    t.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("council.hearthholm.area." + a.key + ".tip")));
                 }
             }
             case DEFENSE -> {
@@ -291,6 +303,7 @@ public final class TownHallScreen extends HhScreen {
         switch (tab) {
             case OVERVIEW -> overview(g, mx, my);
             case GOALS -> goals(g, mx, my);
+            case COUNCIL -> council(g, mx, my);
             case PEOPLE -> people(g, mx, my);
             case HIRE -> hire(g, mx, my);
             case BUILDINGS -> buildings(g);
@@ -400,6 +413,36 @@ public final class TownHallScreen extends HhScreen {
             text(g, Component.translatable("gui.hearthholm.quest.reward", q.reward()), left + 14, y + cardH - 11, 0xFFC9A04A);
 
             y += cardH + 4;
+        }
+    }
+
+    /** Wave S1: the town council — switches and recent decrees. */
+    private void council(GuiGraphicsExtractor g, int mx, int my) {
+        int x = left + 10, w = panelW - 20, maxY = top + panelH - 8;
+        wrapped(g, Component.translatable("council.hearthholm.intro"), x, top + 50, w, DIM, 2, top + 66);
+        int off = view.stats().getOrDefault("council.off", 0);
+        var areas = io.github.operagtx.hearthholm.town.council.Council.Area.values();
+        for (int i = 0; i < areas.length; i++) {
+            var a = areas[i];
+            boolean on = (off & a.bit) == 0;
+            int y = top + 71 + i * 20;
+            text(g, on ? "✔" : "•", x, y, on ? GOOD : DIM);
+            fitText(g, Component.translatable("council.hearthholm.area." + a.key).append(" — ")
+                    .append(Component.translatable("council.hearthholm.area." + a.key + ".short")),
+                    x + 12, y, w - 120, on ? TEXT : DIM, mx, my);
+        }
+        int y = top + 71 + areas.length * 20;
+        text(g, Component.translatable("council.hearthholm.decrees"), x, y, TITLE);
+        y += 12;
+        if (view.decrees().isEmpty()) {
+            wrapped(g, Component.translatable("council.hearthholm.no_decrees"), x, y, w, DIM, 2, maxY);
+            return;
+        }
+        int visible = Math.max(1, (maxY - y) / 10);
+        int from = Math.max(0, Math.min(scroll, Math.max(0, view.decrees().size() - visible)));
+        for (int i = from; i < view.decrees().size() && y + 9 <= maxY; i++) {
+            fitText(g, view.decrees().get(i), x, y, w, TEXT, mx, my);
+            y += 10;
         }
     }
 
@@ -977,6 +1020,11 @@ public final class TownHallScreen extends HhScreen {
                     : chronicleSub == 1 ? view.fallen().size() : view.chronicle().size();
             scroll = Math.max(0, Math.min(Math.max(0, size - 4), scroll - (int) Math.signum(sy)));
             if (chronicleSub == 2) rebuildWidgets();
+            return true;
+        }
+        if (tab == COUNCIL) {
+            int maxScroll = Math.max(0, view.decrees().size() - Math.max(1, (panelH - 171) / 10));
+            scroll = Math.max(0, Math.min(maxScroll, scroll - (int) Math.signum(sy)));
             return true;
         }
         int size = tab == PEOPLE ? view.people().size() : tab == BUILDINGS ? view.buildings().size() : 0;

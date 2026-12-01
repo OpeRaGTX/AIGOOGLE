@@ -196,12 +196,15 @@ public final class Settlement {
         ).apply(i, Extra5::new));
     }
 
-    /** Wave B2: sixth extension (city districts beyond the top tier, the theatre's schedule and play rotation). */
-    private record Extra6(int districts, long theatreLastDay, int theatrePlay) {
+    /** Wave B2/S1: sixth extension (city districts beyond the top tier, theatre schedule, town council switches & decrees). */
+    private record Extra6(int districts, long theatreLastDay, int theatrePlay, int councilOff,
+                          List<io.github.operagtx.hearthholm.town.council.Decree> decrees) {
         static final MapCodec<Extra6> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.INT.optionalFieldOf("districts", 0).forGetter(Extra6::districts),
                 Codec.LONG.optionalFieldOf("theatre_last_day", -1L).forGetter(Extra6::theatreLastDay),
-                Codec.INT.optionalFieldOf("theatre_play", 0).forGetter(Extra6::theatrePlay)
+                Codec.INT.optionalFieldOf("theatre_play", 0).forGetter(Extra6::theatrePlay),
+                Codec.INT.optionalFieldOf("council_off", 0).forGetter(Extra6::councilOff),
+                io.github.operagtx.hearthholm.town.council.Decree.CODEC.listOf().optionalFieldOf("decrees", List.of()).forGetter(Extra6::decrees)
         ).apply(i, Extra6::new));
     }
 
@@ -260,6 +263,8 @@ public final class Settlement {
         s.districts = Math.max(0, top.getSecond().districts());
         s.theatreLastDay = top.getSecond().theatreLastDay();
         s.theatrePlay = top.getSecond().theatrePlay();
+        s.councilOff = top.getSecond().councilOff();
+        s.decrees.addAll(top.getSecond().decrees());
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -271,7 +276,7 @@ public final class Settlement {
             new Extra4(List.copyOf(s.builtStructures), s.paveTrails)),
             new Extra5(List.copyOf(s.damageLog), List.copyOf(s.ballads), List.copyOf(s.gazetteIssues),
                     List.copyOf(s.noticeBoards), s.lastGazetteDay, s.lastBalladDay)),
-            new Extra6(s.districts, s.theatreLastDay, s.theatrePlay))).codec();
+            new Extra6(s.districts, s.theatreLastDay, s.theatrePlay, s.councilOff, List.copyOf(s.decrees)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -343,6 +348,10 @@ public final class Settlement {
     public int districts = 0;
     public long theatreLastDay = -1L;
     public int theatrePlay = 0;
+    /** Wave S1: council areas switched off (bitmask of Council.Area) and recent decrees; live council stock targets are transient. */
+    public int councilOff = 0;
+    public final List<io.github.operagtx.hearthholm.town.council.Decree> decrees = new ArrayList<>();
+    public final Map<net.minecraft.world.item.Item, Integer> councilStock = new HashMap<>();
 
     public @Nullable FallenHero fallenById(UUID heroId) {
         for (FallenHero h : fallen) if (h.id().equals(heroId)) return h;

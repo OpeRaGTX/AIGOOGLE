@@ -100,7 +100,8 @@ public final class Views {
                              int marks, Component mintInfo, int festivalDays, int festivalCost, Map<String, String> quests,
                              List<FallenHero> fallen, List<ChronicleEntry> chronicle, boolean heroMoraleActive, int memorialCount,
                              TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story,
-                             Component neighboursSummary, List<io.github.operagtx.hearthholm.town.bard.Ballad> ballads) {
+                             Component neighboursSummary, List<io.github.operagtx.hearthholm.town.bard.Ballad> ballads,
+                             List<Component> decrees) {
         public static final StreamCodec<RegistryFriendlyByteBuf, Settlement> CODEC = StreamCodec.of(Settlement::write, Settlement::read);
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -113,7 +114,7 @@ public final class Views {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
                     quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, WinterReadiness.HIDDEN,
-                    io.github.operagtx.hearthholm.quest.StoryView.NONE, Component.empty(), List.of());
+                    io.github.operagtx.hearthholm.quest.StoryView.NONE, Component.empty(), List.of(), List.of());
         }
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -125,7 +126,7 @@ public final class Views {
                           TierGoals.Goals goals, WinterReadiness winter, io.github.operagtx.hearthholm.quest.StoryView story) {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
-                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, Component.empty(), List.of());
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, Component.empty(), List.of(), List.of());
         }
 
         public Settlement(BlockPos desk, Component name, String tier, int renown, int nextRenown, String nextTier,
@@ -138,7 +139,7 @@ public final class Views {
                           Component neighboursSummary) {
             this(desk, name, tier, renown, nextRenown, nextTier, residents, cap, beds, freeBeds, food, hireCost, radius,
                     hall, warehouse, people, buildings, cands, hints, stats, marks, mintInfo, festivalDays, festivalCost,
-                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, neighboursSummary, List.of());
+                    quests, fallen, chronicle, heroMoraleActive, memorialCount, goals, winter, story, neighboursSummary, List.of(), List.of());
         }
 
         static void write(RegistryFriendlyByteBuf b, Settlement v) {
@@ -193,6 +194,8 @@ public final class Views {
             COMP.encode(b, v.neighboursSummary);   // wave G3
             b.writeVarInt(v.ballads.size());   // wave B1, last so older readers stop before it
             for (var bl : v.ballads) io.github.operagtx.hearthholm.town.bard.Ballad.STREAM_CODEC.encode(b, bl);
+            b.writeVarInt(v.decrees.size());   // wave S1: the council's decrees
+            for (Component c : v.decrees) COMP.encode(b, c);
         }
 
         static Settlement read(RegistryFriendlyByteBuf b) {
@@ -236,9 +239,15 @@ public final class Views {
                     ballads.add(io.github.operagtx.hearthholm.town.bard.Ballad.STREAM_CODEC.decode(b));
                 }
             }
+            List<Component> decrees = new ArrayList<>();
+            if (b.isReadable()) {
+                for (int i = b.readVarInt(); i > 0; i--) {
+                    decrees.add(COMP.decode(b));
+                }
+            }
             return new Settlement(desk, name, tier, renown, next, nextTier, residents, cap, beds, free, food, cost, radius,
                     hall, wh, people, buildings, cands, hints, stats, marks, mint, festDays, festCost, quests,
-                    fallen, chronicle, heroMorale, memCount, goals, winter, story, neighbours, ballads);
+                    fallen, chronicle, heroMorale, memCount, goals, winter, story, neighbours, ballads, decrees);
         }
     }
 
