@@ -1,53 +1,69 @@
 package io.github.operagtx.hearthholm.test;
 
 import io.github.operagtx.hearthholm.Hearthholm;
-import io.github.operagtx.hearthholm.blueprint.BlueprintLibrary;
+import io.github.operagtx.hearthholm.block.HorizontalBlock;
 import io.github.operagtx.hearthholm.client.screen.TownHallScreen;
 import io.github.operagtx.hearthholm.core.Balance;
+import io.github.operagtx.hearthholm.core.Profession;
 import io.github.operagtx.hearthholm.core.Professions;
+import io.github.operagtx.hearthholm.crafting.CraftPlanner;
+import io.github.operagtx.hearthholm.crafting.Workshop;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
-import io.github.operagtx.hearthholm.expedition.ExpeditionRewards;
+import io.github.operagtx.hearthholm.network.Payloads;
+import io.github.operagtx.hearthholm.registry.ModBlocks;
 import io.github.operagtx.hearthholm.registry.ModEntities;
-import io.github.operagtx.hearthholm.settlement.ApiaryEcology;
 import io.github.operagtx.hearthholm.settlement.Appearance;
 import io.github.operagtx.hearthholm.settlement.ResidentRecord;
-import io.github.operagtx.hearthholm.settlement.SeedPolicy;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.SettlerProfile;
 import io.github.operagtx.hearthholm.settlement.Storage;
-import io.github.operagtx.hearthholm.world.Seasons;
+import io.github.operagtx.hearthholm.town.Districts;
+import io.github.operagtx.hearthholm.town.council.Council;
+import io.github.operagtx.hearthholm.worksite.WorkSiteBlock;
+import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CropBlock;
-import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.block.state.properties.BedPart;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
 
 import static io.github.operagtx.hearthholm.test.HearthholmClientTest.*;
 
 /**
- * Wave S1 (stabilization + farmer seed flood), fast branch {@code HH_FAST_S1}:
+ * Wave S1 (Town Council), fast branch {@code HH_FAST_S1}:
  * <ol>
- *   <li>(a) the numbers: defaults of the new Balance values, scroll-only rare plans (no tier opens them);</li>
- *   <li>(b) apiary pollination: ONE growth step per hive per pulse, 40 pulses a day, none in winter;</li>
- *   <li>(c) a day of harvests with a hive nearby: the seeds in the warehouse never exceed the cap, the farmer keeps only the reserve, the surplus stays on the ground;</li>
- *   <li>(d) the seasonal growth multiplier applies only inside a settlement's claim (and everywhere with {@code SEASONS_WORLDWIDE_CROPS = 1});</li>
- *   <li>(e) the Town Hall tab strip fits the panel in EN and RU (screenshots {@code hh_s1_*}).</li>
+ *   <li>Settlement.CODEC persistence of {@code councilOff} &amp; {@code decrees} (cap 24) + old-save compatibility;</li>
+ *   <li>SUPPLY: spare worker tools, 16 torches, cook meal target, real Smith crafting, player override, off toggle;</li>
+ *   <li>WORK: idle adults fill free non-combat/non-bard sites with food priority when hungry (FARMER before LUMBERJACK) &amp; max aptitude, off toggle;</li>
+ *   <li>HIRE: max 1/day, legendary first, bed + popCap + food reserve guard, warehouse-only payment + screenshot;</li>
+ *   <li>GROWTH: auto-found next district when ready (null player), off toggle;</li>
+ *   <li>Alarm suppresses council session;</li>
+ *   <li>10-tab Town Hall strip fits cleanly in EN and RU ({@code panelW=420});</li>
+ *   <li>Council tab UI + C2S {@code COUNCIL_TOGGLE} switch + RU screenshots ({@code hh_s1_council}, {@code hh_s1_council_off}).</li>
  * </ol>
  */
 final class WaveS1Test {
@@ -64,258 +80,512 @@ final class WaveS1Test {
         if (!ok) fail(msg);
     }
 
-    private static int wheatAge(ServerLevel sl, List<BlockPos> crops) {
-        int sum = 0;
-        for (BlockPos p : crops) {
-            BlockState st = sl.getBlockState(p);
-            if (st.getBlock() instanceof CropBlock cb) sum += cb.getAge(st);
+    private static void placeBed(ServerLevel l, BlockPos foot) {
+        BlockState b = Blocks.BED.red().defaultBlockState().setValue(BedBlock.FACING, Direction.SOUTH);
+        l.setBlock(foot.south(), b.setValue(BedBlock.PART, BedPart.HEAD), 2);
+        l.setBlock(foot, b.setValue(BedBlock.PART, BedPart.FOOT), 3);
+    }
+
+    private static void clearFoodFromWarehouse(ServerLevel l, Settlement st) {
+        for (Container c : Storage.resolve(l, st.storagePositions())) {
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                ItemStack s = c.getItem(i);
+                if (!s.isEmpty() && Storage.isFood(s)) c.setItem(i, ItemStack.EMPTY);
+            }
+            c.setChanged();
         }
-        return sum;
     }
 
-    private static void plant(ServerLevel sl, List<BlockPos> crops, int age) {
-        for (BlockPos p : crops) {
-            sl.setBlock(p.below(), Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7), 3);
-            sl.setBlock(p, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, age), 3);
+    private static void removeItemFromWarehouse(ServerLevel l, Settlement st, Item item) {
+        for (Container c : Storage.resolve(l, st.storagePositions())) {
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                if (c.getItem(i).is(item)) c.setItem(i, ItemStack.EMPTY);
+            }
+            c.setChanged();
         }
     }
 
-    private static int groundItems(ServerLevel sl, BlockPos around, Item item) {
-        int n = 0;
-        for (ItemEntity e : sl.getEntitiesOfClass(ItemEntity.class, new AABB(around).inflate(14, 6, 14), x -> x.isAlive() && x.getItem().is(item))) n += e.getItem().getCount();
-        return n;
-    }
-
-    private static SettlerEntity spawnFarmer(ServerLevel sl, Settlement st, BlockPos pos) {
-        SettlerProfile profile = new SettlerProfile(3, false, Appearance.PRESETS.get(2).pack(), List.of(6, 5, 6, 5, 5),
-                List.of(Hearthholm.id("brave")), false, -1);
-        SettlerEntity e = ModEntities.SETTLER.create(sl, EntitySpawnReason.COMMAND);
+    private static SettlerEntity spawnAdult(ServerLevel l, Settlement st, BlockPos pos, Profession prof,
+                                            int str, int end, int wits, int dex, boolean legendary) {
+        SettlerProfile profile = new SettlerProfile(
+                Math.abs(str * 7 + wits * 3) % 10, false,
+                Appearance.PRESETS.get((str + wits) % Appearance.PRESETS.size()).pack(),
+                List.of(str, end, wits, dex, 6),
+                List.of(Hearthholm.id("hardworking")),
+                legendary, -1);
+        SettlerEntity e = ModEntities.SETTLER.create(l, EntitySpawnReason.COMMAND);
+        if (e == null) throw new AssertionError("Failed to spawn SettlerEntity");
         e.setup(profile, st.id);
         e.markArrived();
-        e.setProfession(Professions.FARMER);
+        e.setProfession(prof);
         e.setFood(SettlerEntity.MAX_FOOD);
         e.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0f, 0f);
-        e.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_HOE));
-        sl.addFreshEntity(e);
+        l.addFreshEntity(e);
         ResidentRecord rec = new ResidentRecord(e.getUUID(), profile);
-        rec.profession = Professions.FARMER.id();
+        rec.profession = prof.id();
         st.residents.add(rec);
         e.syncRecord();
         return e;
     }
 
+    private static void snapClean(ClientGameTestContext ctx, TestSingleplayerContext sp, String shotName) {
+        ctx.waitTicks(5);
+        ctx.setScreen(() -> null);
+        sp.getServer().runCommand("title @a clear");
+        sp.getServer().runOnServer(s -> player(s).getInventory().clearContent());
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+        ctx.waitTicks(110);   // let any vanilla recipe/advancement toast fade before screenshot
+        ctx.setScreen(() -> null);
+        ctx.getInput().pressKey(o -> o.keyToggleGui);
+        sp.getConnection().waitForChunksRender();
+        ctx.waitTicks(10);
+        ctx.takeScreenshot(shotName);
+        ctx.getInput().pressKey(o -> o.keyToggleGui);
+    }
+
+    private static int waitFor(ClientGameTestContext ctx, TestSingleplayerContext sp, int maxTicks, Predicate<MinecraftServer> cond) {
+        for (int t = 0; t < maxTicks; t += 10) {
+            final boolean[] ok = {false};
+            sp.getServer().runOnServer(s -> ok[0] = cond.test(s));
+            if (ok[0]) return t;
+            ctx.waitTicks(10);
+        }
+        return -1;
+    }
+
     static void run(ClientGameTestContext ctx, TestSingleplayerContext sp) {
         FAILS.clear();
-        log("S1 TEST START");
-        TestKit.setWindow(ctx, 854, 480);
+        log("WAVE S1 TEST START");
+        TestKit.setWindow(ctx, 1280, 720);
+        TestKit.setLang(ctx, "en_us");
         sp.getServer().runCommand("gamemode creative @a");
         sp.getServer().runCommand("weather clear");
+        sp.getServer().runCommand("time set 1500");
 
-        // ---- (a) numbers and scroll-only plans ----
-        sp.getServer().runOnServer(server -> {
-            check(Balance.FARMER_SEED_RESERVE == 64 && Balance.SEED_STORAGE_CAP == 128, "seed reserve/cap defaults must be 64/128");
-            check(Balance.ROOT_CROP_STORAGE_CAP == 1280 && Balance.WHEAT_STORAGE_CAP == 1920, "root/wheat caps must be 1280 (20 stacks) / 1920 (30 stacks)");
-            check(Balance.APIARY_MAX_HIVES == 3 && Balance.APIARY_CROPS_PER_HIVE == 1 && Balance.APIARY_POLLINATION_INTERVAL_TICKS == 600,
-                    "pollination defaults must be 3 hives / 1 crop / 600 ticks");
-            check(Balance.SEASONS_WORLDWIDE_CROPS == 0, "SEASONS_WORLDWIDE_CROPS must default to 0");
-            check(SeedPolicy.cap(Items.WHEAT_SEEDS) == 128 && SeedPolicy.cap(Items.POTATO) == 1280 && SeedPolicy.cap(Items.CARROT) == 1280
-                    && SeedPolicy.cap(Items.WHEAT) == 1920 && SeedPolicy.cap(Items.STONE) == Integer.MAX_VALUE, "SeedPolicy caps");
-            for (String r : ExpeditionRewards.RARE_BLUEPRINT_IDS) {
-                var id = Hearthholm.id(r);
-                check(BlueprintLibrary.isScrollOnly(id), r + " must be scroll-only");
-                for (int tier = 0; tier <= 4; tier++) check(!BlueprintLibrary.isUnlocked(id, tier, List.of()), r + " must stay locked at tier " + tier);
-                check(BlueprintLibrary.isUnlocked(id, 0, List.of(r)), r + " must open with the scroll");
-                for (int tier = 0; tier <= 4; tier++) check(!BlueprintLibrary.unlockedAt(tier).contains(r), r + " must not be listed as a tier unlock");
-            }
-            Settlement city = town(server);
-            city.addRenown(5000);
-            var roll = ExpeditionRewards.rollBonus(city, 3, RandomSource.create(5));
-            check(roll.unlockedBlueprintId() != null, "even a big settlement must still roll a rare plan scroll, got " + roll);
-            log("S1 (a) numbers ok; tier=" + city.tier().key() + " roll=" + roll.unlockedBlueprintId());
-            city.renown = 0;
+        final BlockPos[] anvilPos = {null};
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            ServerPlayer p = player(s);
+            Settlement st = town(s);
+            BlockState planks = Blocks.OAK_PLANKS.defaultBlockState();
+            BlockState spruce = Blocks.SPRUCE_PLANKS.defaultBlockState();
+            // Smithy east of kitchen (close to warehouse)
+            box(l, 16, 0, -11, 22, 3, -6, planks, spruce);
+            door(l, O.offset(19, 0, -6));
+            anvilPos[0] = O.offset(17, 0, -10);
+            l.setBlock(anvilPos[0], ModBlocks.SMITH_ANVIL.defaultBlockState().setValue(HorizontalBlock.FACING, Direction.SOUTH), 3);
+            l.setBlock(O.offset(21, 0, -10), Blocks.BLAST_FURNACE.defaultBlockState(), 3);
+            l.setBlock(O.offset(19, 2, -10), Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH), 3);
+            placeBed(l, O.offset(19, 0, -10));
+            placeBed(l, O.offset(21, 0, -8));
+            SettlementService.onWorkshopPlaced(l, anvilPos[0], p);
+
+            // Patrol post (GUARD - combat role, council must NEVER assign)
+            BlockPos patrol = O.offset(-5, 0, 2);
+            l.setBlock(patrol, ModBlocks.PATROL_POST.defaultBlockState().setValue(WorkSiteBlock.FACING, Direction.SOUTH), 3);
+            SettlementService.onWorkSitePlaced(l, patrol, p);
+
+            // Keep construction stake paused during S1 council tests so builder slot stays deterministic
+            if (l.getBlockEntity(STAKE) instanceof WorkSiteBlockEntity w) w.setOption("build", 0);
+
+            st.rescan(l);
+            st.councilOff = 0;
+            st.decrees.clear();
+            st.councilStock.clear();
+            st.orders.clear();
         });
 
-        // ---- (b) pollination: one step per pulse ----
-        final BlockPos hive = O.offset(-10, 0, -8);
-        final List<BlockPos> plot = new ArrayList<>();
-        sp.getServer().runOnServer(server -> {
-            ServerLevel sl = server.overworld();
-            for (int dx = -3; dx <= 3; dx++) for (int dz = -3; dz <= 3; dz++) {
-                if (dx == 0 && dz == 0) continue;
-                BlockPos p = hive.offset(dx, 0, dz);
-                sl.setBlock(p.above(), Blocks.AIR.defaultBlockState(), 2);
-                plot.add(p);
+        // ---- 1. Codec & old-save compatibility ----
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            Settlement st = town(s);
+            st.councilOff = Council.Area.SUPPLY.bit | Council.Area.GROWTH.bit;
+            for (int i = 0; i < 28; i++) {
+                Council.decree(l, st, Council.Area.WORK, Component.literal("decree-" + i), false);
             }
-            plant(sl, plot, 0);
-            sl.setBlock(hive, Blocks.BEEHIVE.defaultBlockState(), 3);
-        });
-        sp.getServer().runCommand("time set 1000");   // spring: crops grow
-        sp.getServer().runOnServer(server -> {
-            ServerLevel sl = server.overworld();
-            int before = wheatAge(sl, plot);
-            int pulsesPerDay = 24000 / Balance.APIARY_POLLINATION_INTERVAL_TICKS;
-            int grown = 0;
-            for (int i = 0; i < pulsesPerDay; i++) grown += ApiaryEcology.pollinateAround(sl, hive, Balance.APIARY_POLLINATION_RADIUS, Balance.APIARY_CROPS_PER_HIVE);
-            int steps = wheatAge(sl, plot) - before;
-            log("S1 (b) one hive, one day (" + pulsesPerDay + " pulses): growth steps=" + steps + " crops touched=" + grown + " (before S1: ~2500 steps)");
-            check(steps == pulsesPerDay && grown == pulsesPerDay, "a hive must give exactly one growth step per pulse (" + pulsesPerDay + "), got " + steps + "/" + grown);
-            check(steps <= 7 * 6, "one hive must not ripen more than ~6 crops a day, got " + steps / 7.0);
-        });
-        sp.getServer().runCommand("time set 532000");   // winter: outdoor crops do not grow, pollination neither
-        sp.getServer().runOnServer(server -> {
-            ServerLevel sl = server.overworld();
-            plant(sl, plot, 0);
-            int grown = 0;
-            for (int i = 0; i < 20; i++) grown += ApiaryEcology.pollinateAround(sl, hive, Balance.APIARY_POLLINATION_RADIUS, 3);
-            check(grown == 0 && wheatAge(sl, plot) == 0, "no pollination in winter, got " + grown);
-        });
-        sp.getServer().runCommand("time set 1000");
+            check(st.decrees.size() == Council.MAX_DECREES, "decrees capped at " + Council.MAX_DECREES + ", got " + st.decrees.size());
+            CompoundTag tag = (CompoundTag) Settlement.CODEC.encodeStart(NbtOps.INSTANCE, st).getOrThrow();
+            Settlement decoded = Settlement.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
+            check(decoded.councilOff == st.councilOff, "codec councilOff roundtrip mismatch: " + decoded.councilOff);
+            check(decoded.decrees.size() == Council.MAX_DECREES, "codec decrees roundtrip size mismatch: " + decoded.decrees.size());
+            check(decoded.decrees.getFirst().text().getString().equals("decree-27"), "codec newest decree order mismatch");
 
-        // ---- (c) a day of harvests with a hive nearby ----
-        final BlockPos fieldOrigin = FARM.offset(-2, 0, 2);
-        final List<BlockPos> field = new ArrayList<>();
-        final SettlerEntity[] farmer = new SettlerEntity[1];
-        final int[] saved = new int[4];
-        sp.getServer().runOnServer(server -> {
-            ServerLevel sl = server.overworld();
-            Settlement st = town(server);
-            st.rescan(sl);
-            for (int dx = 0; dx < 4; dx++) for (int dz = 0; dz < 4; dz++) field.add(fieldOrigin.offset(dx, 0, dz).immutable());
-            plant(sl, field, 7);
-            saved[0] = Balance.FARMER_SEED_RESERVE; saved[1] = Balance.SEED_STORAGE_CAP; saved[2] = Balance.WHEAT_STORAGE_CAP; saved[3] = Balance.ROOT_CROP_STORAGE_CAP;
-            int seedsStored = SeedPolicy.stored(sl, st, Items.WHEAT_SEEDS), wheatStored = SeedPolicy.stored(sl, st, Items.WHEAT);
-            log("S1 (c) warehouse before: seeds=" + seedsStored + " wheat=" + wheatStored);
-            // small numbers so the cap is reached in three rounds: reserve 4, seeds may reach stored + 8, wheat stored + 12
-            Balance.FARMER_SEED_RESERVE = 4;
-            Balance.SEED_STORAGE_CAP = seedsStored + 8;
-            Balance.WHEAT_STORAGE_CAP = wheatStored + 12;
-            if (sl.getBlockEntity(FARM) instanceof io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity fw) fw.setOption("till", 0);   // only the 16 prepared crops: no tilling of the whole box
-            farmer[0] = spawnFarmer(sl, st, FARM.north());
+            CompoundTag oldTag = tag.copy();
+            oldTag.remove("council_off");
+            oldTag.remove("decrees");
+            Settlement oldDecoded = Settlement.CODEC.parse(NbtOps.INSTANCE, oldTag).getOrThrow();
+            check(oldDecoded.councilOff == 0 && oldDecoded.decrees.isEmpty(), "old save without S1 fields must decode cleanly");
+
+            st.councilOff = 0;
+            st.decrees.clear();
+            st.councilStock.clear();
+            log("S1 (1) codec & old-save ok");
         });
-        final int[] seedCap = {0}, wheatCap = {0};
-        sp.getServer().runOnServer(server -> { seedCap[0] = Balance.SEED_STORAGE_CAP; wheatCap[0] = Balance.WHEAT_STORAGE_CAP; });
-        final int[] harvested = {0};
-        for (int round = 0; round < 3; round++) {
-            for (int i = 0; i < 120; i++) {   // up to 2400 ticks for the farmer to cut the 16 ripe crops
-                ctx.waitTicks(20);
-                final boolean[] done = {false};
-                sp.getServer().runOnServer(server -> {
-                    ServerLevel sl = server.overworld();
-                    int ripe = 0;
-                    for (BlockPos p : field) { BlockState st = sl.getBlockState(p); if (st.getBlock() instanceof CropBlock cb && cb.isMaxAge(st)) ripe++; }
-                    done[0] = ripe == 0;
-                });
-                if (done[0]) break;
+
+        // ---- 2. SUPPLY: spare tools, torches, mealTarget, real Smith crafting, override, off toggle ----
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            Settlement st = town(s);
+            st.rescan(l);
+            removeItemFromWarehouse(l, st, Items.IRON_HOE);
+            removeItemFromWarehouse(l, st, Items.IRON_PICKAXE);
+            removeItemFromWarehouse(l, st, Items.IRON_AXE);
+            removeItemFromWarehouse(l, st, Items.TORCH);
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.IRON_INGOT, 64));
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.STICK, 64));
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.OAK_PLANKS, 64));
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.COAL, 32));
+
+            spawnAdult(l, st, anvilPos[0].south(), Professions.SMITH, 8, 8, 8, 8, false);
+            spawnAdult(l, st, BENCH.south(), Professions.CARPENTER, 8, 8, 8, 8, false);
+            spawnAdult(l, st, STOVE.south(), Professions.COOK, 7, 7, 8, 7, false);
+            spawnAdult(l, st, FARM.north(), Professions.FARMER, 6, 7, 6, 6, false);
+            spawnAdult(l, st, MINE.north(), Professions.MINER, 8, 7, 5, 5, false);
+            spawnAdult(l, st, FOREST.south(), Professions.LUMBERJACK, 8, 7, 5, 5, false);
+
+            var smithyRec = CraftPlanner.workshop(st, Workshop.SMITHY);
+            check(smithyRec != null, "smithy must be valid for SUPPLY test");
+            Council.run(l, st);
+            check(st.councilStock.getOrDefault(Items.IRON_HOE, 0) == 1, "expected 1 spare iron hoe, got " + st.councilStock.get(Items.IRON_HOE));
+            check(st.councilStock.getOrDefault(Items.IRON_PICKAXE, 0) == 1, "expected 1 spare iron pickaxe");
+            check(st.councilStock.getOrDefault(Items.IRON_AXE, 0) == 1, "expected 1 spare iron axe");
+            check(st.councilStock.getOrDefault(Items.TORCH, 0) == Balance.COUNCIL_TORCHES, "expected " + Balance.COUNCIL_TORCHES + " torches");
+
+            var smithOrders = CraftPlanner.ordersFor(st, Workshop.SMITHY);
+            check(smithOrders.stream().anyMatch(o -> o.item() == Items.IRON_HOE && o.amount() == 1), "CraftPlanner.ordersFor must include council IRON_HOE");
+            check(CraftPlanner.choose(l, st, Workshop.SMITHY, smithyRec) != null, "CraftPlanner.choose must pick a council tool when stock is 0");
+
+            // Player order wins over council target for the same item
+            SettlementService.setOrder(st, Items.IRON_HOE, 5);
+            var overrideOrders = CraftPlanner.ordersFor(st, Workshop.SMITHY);
+            long hoeOrders = overrideOrders.stream().filter(o -> o.item() == Items.IRON_HOE).count();
+            int hoeTarget = overrideOrders.stream().filter(o -> o.item() == Items.IRON_HOE).mapToInt(Settlement.Order::amount).findFirst().orElse(-1);
+            check(hoeOrders == 1 && hoeTarget == 5, "player order (5) must override council stock without duplicate");
+            SettlementService.setOrder(st, Items.IRON_HOE, 0);
+
+            // Increasing miners to 3 raises pickaxe target from 1 to 2 and logs stock_changed
+            spawnAdult(l, st, MINE.north(), Professions.MINER, 7, 7, 5, 5, false);
+            spawnAdult(l, st, MINE.north(), Professions.MINER, 7, 7, 5, 5, false);
+            Council.run(l, st);
+            check(st.councilStock.getOrDefault(Items.IRON_PICKAXE, 0) == 2, "3 miners -> ceil(3/2)=2 spare pickaxes, got " + st.councilStock.get(Items.IRON_PICKAXE));
+
+            int expectMeals = Math.max(Workshop.DEFAULT_MEALS, st.residents.size() * Balance.COUNCIL_MEALS_PER_RESIDENT);
+            check(Council.mealTarget(st) == expectMeals, "mealTarget mismatch: " + Council.mealTarget(st) + " vs " + expectMeals);
+
+            Council.toggle(l, st, Council.Area.SUPPLY.bit);
+            check(!Council.on(st, Council.Area.SUPPLY) && st.councilStock.isEmpty(), "SUPPLY off must clear councilStock");
+            check(Council.mealTarget(st) == Workshop.DEFAULT_MEALS, "SUPPLY off must restore DEFAULT_MEALS");
+            Council.toggle(l, st, Council.Area.SUPPLY.bit);
+            Council.run(l, st);
+        });
+
+        int smithCraftWait = waitFor(ctx, sp, 600, s ->
+                stock(s, Items.IRON_HOE) >= 1 || stock(s, Items.IRON_PICKAXE) >= 1 || stock(s, Items.IRON_AXE) >= 1);
+        check(smithCraftWait >= 0, "real Smith must craft at least one council spare tool into warehouse");
+        log("S1 (2) SUPPLY + real Smith craft wait=" + smithCraftWait + " ticks");
+
+        // ---- 3. WORK: food priority (FARMER before LUMBERJACK) when hungry, best aptitude, never guard/bard, off toggle ----
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            Settlement st = town(s);
+            for (SettlerEntity e : settlers(s)) {
+                if (e.profession() == Professions.FARMER || e.profession() == Professions.LUMBERJACK) {
+                    e.discard();
+                    st.residents.removeIf(r -> r.uuid.equals(e.getUUID()));
+                }
             }
-            sp.getServer().runOnServer(server -> {
-                ServerLevel sl = server.overworld();
-                Settlement st = town(server);
-                int pockets = farmer[0].count(x -> x.is(Items.WHEAT_SEEDS));
-                int stored = SeedPolicy.stored(sl, st, Items.WHEAT_SEEDS);
-                int wheatPockets = farmer[0].count(x -> x.is(Items.WHEAT));
-                log("S1 (c) round: seeds pockets=" + pockets + " warehouse=" + stored + " onGround=" + groundItems(sl, FARM, Items.WHEAT_SEEDS)
-                        + "; wheat pockets=" + wheatPockets + " warehouse=" + SeedPolicy.stored(sl, st, Items.WHEAT) + " onGround=" + groundItems(sl, FARM, Items.WHEAT));
-                check(stored <= seedCap[0], "seeds in the warehouse " + stored + " exceed the cap " + seedCap[0]);
-                check(pockets <= Balance.FARMER_SEED_RESERVE + Math.max(0, seedCap[0] - stored), "farmer holds " + pockets + " seeds, more than reserve + room");
-                harvested[0] += 16;
-                // the hive ripens the field again within "a day" of pulses: 16 crops from age 6 need 16 pulses
-                plant(sl, field, 6);
-                int pulses = 0;
-                for (int i = 0; i < 40 && wheatAge(sl, field) < 16 * 7; i++, pulses++) ApiaryEcology.pollinateAround(sl, fieldOrigin.offset(2, 0, 2), 10, Balance.APIARY_CROPS_PER_HIVE);
-                check(wheatAge(sl, field) == 16 * 7, "the hive must ripen the 16 crops, pulses=" + pulses);
+            clearFoodFromWarehouse(l, st);
+            st.councilOff = Council.Area.HIRE.bit | Council.Area.GROWTH.bit;
+            var opens = Council.openings(l, st);
+            check(!opens.containsKey(Professions.GUARD.id()) && !opens.containsKey(Professions.WARRIOR.id())
+                    && !opens.containsKey(Professions.ARCHER.id()) && !opens.containsKey(Professions.BARD.id()),
+                    "council openings must exclude combat & bard: " + opens.keySet());
+            check(opens.containsKey(Professions.FARMER.id()) && opens.containsKey(Professions.LUMBERJACK.id()),
+                    "expected FARMER & LUMBERJACK openings, got " + opens);
+
+            SettlerEntity idle1 = spawnAdult(l, st, DESK.north(), Professions.UNEMPLOYED, 8, 8, 8, 8, false);
+            Council.run(l, st);
+            check(idle1.profession() == Professions.FARMER, "when food is short, council must pick food job FARMER before LUMBERJACK, got " + idle1.professionId());
+
+            // Restore food, verify only LUMBERJACK is open, then spawn low & high aptitude unemployed
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.BREAD, 64));
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.BREAD, 64));
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.BREAD, 64));
+            var openNow = Council.openings(l, st);
+            check(openNow.size() == 1 && openNow.getOrDefault(Professions.LUMBERJACK.id(), 0) == 1,
+                    "expected only 1 LUMBERJACK opening for aptitude test, got " + openNow);
+
+            SettlerEntity lowApt = spawnAdult(l, st, DESK.north(), Professions.UNEMPLOYED, 2, 2, 2, 2, false);
+            SettlerEntity highApt = spawnAdult(l, st, DESK.north(), Professions.UNEMPLOYED, 10, 10, 8, 8, false);
+            Council.run(l, st);
+            check(highApt.profession() == Professions.LUMBERJACK && lowApt.profession() == Professions.UNEMPLOYED,
+                    "council must assign highest aptitude settler to single free FOREST: high=" + highApt.professionId() + " low=" + lowApt.professionId());
+
+            // Open a MINER slot again -> toggle WORK off -> lowApt must stay unemployed
+            for (SettlerEntity e : settlers(s)) {
+                if (e.profession() == Professions.MINER) {
+                    e.discard();
+                    st.residents.removeIf(r -> r.uuid.equals(e.getUUID()));
+                    break;
+                }
+            }
+            Council.toggle(l, st, Council.Area.WORK.bit);
+            Council.run(l, st);
+            check(lowApt.profession() == Professions.UNEMPLOYED, "with WORK off, unemployed settler must remain unemployed");
+            Council.toggle(l, st, Council.Area.WORK.bit);
+            lowApt.discard();
+            st.residents.removeIf(r -> r.uuid.equals(lowApt.getUUID()));
+            log("S1 (3) WORK ok");
+        });
+
+        // ---- 4. HIRE: bed check, food reserve + warehouse-only payment, 1/day limit, legendary first, screenshot ----
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            ServerPlayer p = player(s);
+            Settlement st = town(s);
+            st.addRenown(6000);
+            st.rescan(l);
+            st.councilOff = Council.Area.GROWTH.bit;
+            st.stats.remove("council_hire_day");
+            if (st.candidates.size() < 2) {
+                st.candidates.add(new SettlerProfile(1, false, Appearance.PRESETS.get(0).pack(), List.of(5, 5, 5, 5, 5), List.of(), false, -1));
+                st.candidates.add(new SettlerProfile(2, true, Appearance.PRESETS.get(1).pack(), List.of(6, 6, 6, 6, 6), List.of(), false, -1));
+            }
+
+            // Case A: 0 free beds -> must not hire
+            List<SettlerEntity> tempFill = new ArrayList<>();
+            while (st.freeBeds() > 0 && st.residents.size() < st.popCap()) {
+                tempFill.add(spawnAdult(l, st, DESK.north(), Professions.FARMER, 5, 5, 5, 5, false));
+                st.assignBeds();
+            }
+            int countNoBed = st.residents.size();
+            Council.run(l, st);
+            check(st.residents.size() == countNoBed, "HIRE must skip when freeBeds == 0");
+            for (SettlerEntity e : tempFill) {
+                e.discard();
+                st.residents.removeIf(r -> r.uuid.equals(e.getUUID()));
+            }
+            st.assignBeds();
+            check(st.freeBeds() > 0, "expected >= 1 free bed after releasing temp settlers");
+
+            // Case B: warehouse low food EVEN when player holds 3 stacks of bread -> must not hire
+            clearFoodFromWarehouse(l, st);
+            p.getInventory().clearContent();
+            p.getInventory().add(new ItemStack(Items.BREAD, 64));
+            p.getInventory().add(new ItemStack(Items.BREAD, 64));
+            p.getInventory().add(new ItemStack(Items.BREAD, 64));
+            int beforeLowFood = st.residents.size();
+            Council.run(l, st);
+            check(st.residents.size() == beforeLowFood, "HIRE must check warehouse reserve only and skip");
+
+            // Case C: warehouse funded + legendary candidate 2nd -> hires legendary, spends warehouse only
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.BREAD, 64));
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.BREAD, 64));
+            Storage.insert(Storage.resolve(l, st.storagePositions()), new ItemStack(Items.BREAD, 64));
+            SettlerProfile normalProf = new SettlerProfile(1, false, Appearance.PRESETS.get(0).pack(), List.of(5, 5, 5, 5, 5), List.of(), false, -1);
+            SettlerProfile legendProf = new SettlerProfile(2, true, Appearance.PRESETS.get(1).pack(), List.of(9, 9, 9, 9, 9), List.of(Hearthholm.id("brave")), true, -1);
+            st.candidates.clear();
+            st.candidates.add(normalProf);
+            st.candidates.add(legendProf);
+
+            int foodBefore = Storage.totalNutrition(Storage.resolve(l, st.storagePositions()));
+            int cost = st.hireCost();
+            int resBefore = st.residents.size();
+            int playerBreadBefore = p.getInventory().countItem(Items.BREAD);
+            Council.run(l, st);
+            int foodAfter = Storage.totalNutrition(Storage.resolve(l, st.storagePositions()));
+            check(st.residents.size() == resBefore + 1, "HIRE must add 1 resident, before=" + resBefore + " after=" + st.residents.size());
+            check(st.candidates.size() == 1 && !st.candidates.getFirst().legendary(), "HIRE must prefer legendary candidate");
+            check(p.getInventory().countItem(Items.BREAD) == playerBreadBefore, "HIRE must never spend player inventory bread");
+            check(foodBefore - foodAfter >= cost, "HIRE must consume warehouse food >= cost (" + cost + "), spent=" + (foodBefore - foodAfter));
+
+            // Case D: 1/day cap
+            Council.run(l, st);
+            check(st.residents.size() == resBefore + 1, "HIRE max 1 newcomer per day");
+
+            ResidentRecord hiredRec = st.residents.getLast();
+            if (l.getEntity(hiredRec.uuid) instanceof SettlerEntity he) {
+                he.getNavigation().stop();
+                he.snapTo(O.getX() + 4.5, O.getY(), O.getZ() - 2.0, 180f, 0f);
+                he.setYHeadRot(180f);
+            }
+            p.teleportTo(l, O.getX() + 6.2, O.getY() + 0.4, O.getZ() - 4.8, Set.of(), 27f, 5f, false);
+        });
+        ctx.waitTicks(100);
+        sp.getServer().runOnServer(s -> {
+            Settlement st = town(s);
+            ResidentRecord hiredRec = st.residents.getLast();
+            if (s.overworld().getEntity(hiredRec.uuid) instanceof SettlerEntity he) {
+                he.getNavigation().stop();
+                he.snapTo(O.getX() + 4.5, O.getY(), O.getZ() - 1.5, 207f, 0f);
+                he.setYHeadRot(207f);
+            }
+        });
+        snapClean(ctx, sp, "hh_s1_newcomer");
+
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            Settlement st = town(s);
+            int beforeDay2 = st.residents.size();
+            Council.toggle(l, st, Council.Area.HIRE.bit);
+            st.stats.remove("council_hire_day");
+            Council.run(l, st);
+            check(st.residents.size() == beforeDay2, "HIRE off toggle must suppress hiring on next day");
+            Council.toggle(l, st, Council.Area.HIRE.bit);
+            log("S1 (4) HIRE ok");
+        });
+
+        // ---- 5. GROWTH: auto-found district when ready, off toggle ----
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            Settlement st = town(s);
+            BlockState planks = Blocks.OAK_PLANKS.defaultBlockState();
+            BlockState spruce = Blocks.SPRUCE_PLANKS.defaultBlockState();
+            // Three enclosed dorms each <= 13 blocks wide (< RoomScanner.MAX_SPAN=20): 12 + 12 + 10 + 9 existing = 43 beds (>= 36)
+            box(l, -15, 0, -11, -2, 3, -3, planks, spruce);
+            door(l, O.offset(-8, 0, -3));
+            for (int bx = -14; bx <= -4; bx += 2) {
+                placeBed(l, O.offset(bx, 0, -10));
+                placeBed(l, O.offset(bx, 0, -6));
+            }
+            box(l, -16, 0, 18, -4, 3, 24, planks, spruce);
+            door(l, O.offset(-10, 0, 18));
+            for (int bx = -15; bx <= -5; bx += 2) {
+                placeBed(l, O.offset(bx, 0, 19));
+                placeBed(l, O.offset(bx, 0, 22));
+            }
+            box(l, -3, 0, 18, 8, 3, 24, planks, spruce);
+            door(l, O.offset(2, 0, 18));
+            for (int bx = -2; bx <= 7; bx++) {
+                if (bx == 2) continue;   // keep lower door half reachable by RoomScanner
+                placeBed(l, O.offset(bx, 0, 19));
+                placeBed(l, O.offset(bx, 0, 22));
+            }
+
+            st.addRenown(30000);
+            st.rescan(l);
+            int cap = st.popCap();
+            SettlerProfile filler = new SettlerProfile(0, false, Appearance.PRESETS.get(0).pack(), List.of(5, 5, 5, 5, 5), List.of(), false, -1);
+            while (st.residents.size() < cap) {
+                st.residents.add(new ResidentRecord(UUID.randomUUID(), filler));
+            }
+            st.assignBeds();
+            log("S1 (5) district readiness: districts=" + st.districts + " tier=" + st.tier().key()
+                    + " cap=" + cap + " res=" + st.residents.size() + " beds=" + st.housingBeds().size() + " ready=" + Districts.ready(st));
+            check(Districts.ready(st), "setup must satisfy Districts.ready(st)");
+
+            st.councilOff = 0;
+            int beforeDistricts = st.districts;
+            Council.run(l, st);
+            check(st.districts == beforeDistricts + 1, "GROWTH must auto-found next district when ready");
+            check(!st.decrees.isEmpty() && st.decrees.getFirst().area().equals("growth"), "GROWTH must log growth decree");
+
+            int cap2 = st.popCap();
+            while (st.residents.size() < cap2) {
+                st.residents.add(new ResidentRecord(UUID.randomUUID(), filler));
+            }
+            st.assignBeds();
+            check(Districts.ready(st), "district 2 setup must also satisfy Districts.ready");
+            Council.toggle(l, st, Council.Area.GROWTH.bit);
+            Council.run(l, st);
+            check(st.districts == beforeDistricts + 1, "with GROWTH off, council must NOT found district");
+            Council.toggle(l, st, Council.Area.GROWTH.bit);
+            log("S1 (5) GROWTH ok");
+        });
+
+        // ---- 6. Alarm skips council run ----
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            Settlement st = town(s);
+            st.alarm = true;
+            int decreesBefore = st.decrees.size();
+            int districtsBefore = st.districts;
+            Council.run(l, st);
+            check(st.decrees.size() == decreesBefore && st.districts == districtsBefore, "alarm must suppress Council.run completely");
+            st.alarm = false;
+            log("S1 (6) alarm ok");
+        });
+
+        // ---- 7 & 8. 10-tab fit (EN + RU), Council UI, C2S COUNCIL_TOGGLE, screenshots ----
+        tabStrip(ctx, sp, "en_us");
+        TestKit.setLang(ctx, "ru_ru");
+        tabStrip(ctx, sp, "ru_ru");
+
+        // Keep top decrees focused on genuine council actions before shooting hh_s1_council.png
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            Settlement st = town(s);
+            st.councilOff = 0;
+            st.decrees.removeIf(d -> !d.area().equals("growth") && !d.area().equals("hire")
+                    && !d.area().equals("work") && !d.area().equals("supply"));
+            // Keep only the non-toggle action decrees at the top for crisp visual inspection
+            while (st.decrees.size() > 6 && st.decrees.getFirst().text().getString().contains("теперь")) {
+                st.decrees.removeFirst();
+            }
+            st.decrees.removeIf(d -> {
+                String k = d.text().getContents() instanceof TranslatableContents tc ? tc.getKey() : "";
+                return k.equals("council.hearthholm.area_on") || k.equals("council.hearthholm.area_off");
             });
-        }
-        // end of the shift: what the farmer hands in must still fit under the caps
-        sp.getServer().runCommand("time set 9600");
-        ctx.waitTicks(900);
-        sp.getServer().runOnServer(server -> {
-            ServerLevel sl = server.overworld();
-            Settlement st = town(server);
-            int stored = SeedPolicy.stored(sl, st, Items.WHEAT_SEEDS), wheat = SeedPolicy.stored(sl, st, Items.WHEAT);
-            int ground = groundItems(sl, FARM, Items.WHEAT_SEEDS) + groundItems(sl, FARM, Items.WHEAT);
-            log("S1 (c) after the shift: seeds warehouse=" + stored + "/" + seedCap[0] + " pockets=" + farmer[0].count(x -> x.is(Items.WHEAT_SEEDS))
-                    + " wheat warehouse=" + wheat + "/" + wheatCap[0] + " left on the ground=" + ground);
-            check(stored <= seedCap[0], "after the shift the warehouse holds " + stored + " seeds, cap " + seedCap[0]);
-            check(wheat <= wheatCap[0], "after the shift the warehouse holds " + wheat + " wheat, cap " + wheatCap[0]);
-            check(farmer[0].count(x -> x.is(Items.WHEAT_SEEDS)) <= Balance.FARMER_SEED_RESERVE + Math.max(0, seedCap[0] - stored) + 1, "the farmer keeps only the reserve at night");
-            check(ground > 0, "the surplus must stay on the ground (3 rounds of 16 crops produce far more than the caps allow)");
-            Balance.FARMER_SEED_RESERVE = saved[0];
-            Balance.SEED_STORAGE_CAP = saved[1];
-            Balance.WHEAT_STORAGE_CAP = saved[2];
-            Balance.ROOT_CROP_STORAGE_CAP = saved[3];
-            farmer[0].discard();
+            ServerPlayer p = player(s);
+            p.getInventory().clearContent();
+            p.teleportTo(l, DESK.getX() + 0.5, DESK.getY(), DESK.getZ() + 1.8, Set.of(), 180f, 12f, false);
+            SettlementService.openTownHall(p, DESK);
         });
-        sp.getServer().runCommand("time set 1000");
-
-        // ---- (d) seasonal growth only inside a settlement's claim ----
-        sp.getServer().runCommand("time set 532000");   // winter, day 2
-        sp.getServer().runOnServer(server -> {
-            ServerLevel sl = server.overworld();
-            Settlement st = town(server);
-            BlockPos inside = O.offset(-10, 0, -6);
-            BlockPos outside = O.offset(st.radius() + 150, 0, 0);
-            sl.getChunk(outside);   // load the chunk
-            Seasons.invalidateTerritory();
-            check(Seasons.inTerritory(sl, inside) && !Seasons.inTerritory(sl, outside), "territory lookup: inside/outside");
-            check(Seasons.cropGrowthPercent(sl, inside.above()) == 0, "winter outdoor crop inside the claim must not grow");
-            check(Seasons.cropGrowthPercent(sl, outside) == 100, "a crop far outside every claim keeps vanilla growth in winter, got " + Seasons.cropGrowthPercent(sl, outside));
-            int saveFlag = Balance.SEASONS_WORLDWIDE_CROPS;
-            Balance.SEASONS_WORLDWIDE_CROPS = 1;
-            check(Seasons.cropGrowthPercent(sl, outside) == 0, "with SEASONS_WORLDWIDE_CROPS=1 winter stops crops everywhere");
-            Balance.SEASONS_WORLDWIDE_CROPS = saveFlag;
-            // a real random-tick sample outside the claim: it grows in winter
-            BlockPos base = new BlockPos(outside.getX(), sl.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, outside.getX(), outside.getZ()) + 1, outside.getZ());
-            List<BlockPos> far = new ArrayList<>();
-            for (int dx = 0; dx < 5; dx++) for (int dz = 0; dz < 5; dz++) {
-                BlockPos p = base.offset(dx, 0, dz);
-                for (int dy = 0; dy <= 3; dy++) sl.setBlock(p.above(dy), Blocks.AIR.defaultBlockState(), 2);
-                far.add(p);
-            }
-            int total = 0;
-            for (int r = 0; r < 40; r++) {
-                plant(sl, far, 0);
-                for (BlockPos p : far) for (int k = 0; k < 3; k++) sl.getBlockState(p).randomTick(sl, p, sl.getRandom());
-                total += wheatAge(sl, far);
-            }
-            log("S1 (d) winter growth outside the claim: age sum=" + total + " (inside the claim: 0)");
-            check(total > 0, "wheat outside every settlement must still grow in winter");
+        ctx.waitForScreen(TownHallScreen.class);
+        ctx.clickScreenButton("gui.hearthholm.tab.council");
+        ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
+        ctx.waitTicks(110);
+        ctx.runOnClient(mc -> {
+            if (!(mc.gui.screen() instanceof TownHallScreen th)) { fail("TownHallScreen missing on Council tab"); return; }
+            check(th.truncatedLabels().isEmpty(), "Council tab RU truncated labels: " + th.truncatedLabels());
         });
-        sp.getServer().runCommand("time set 1000");
+        ctx.takeScreenshot("hh_s1_council");
 
-        // ---- (e) the Town Hall tab strip fits in EN and RU ----
-        tabStrip(ctx, sp, "en_us", "hh_s1_01_tabs_en");
-        tabStrip(ctx, sp, "ru_ru", "hh_s1_02_tabs_ru");
+        // Toggle first area (SUPPLY) OFF via real C2S button click
+        ctx.clickScreenButton("council.hearthholm.mode_on");
+        int toggleWait = waitFor(ctx, sp, 100, s -> (town(s).councilOff & Council.Area.SUPPLY.bit) != 0);
+        check(toggleWait >= 0, "clicking mode_on must toggle SUPPLY off on server via C2S");
+        ctx.waitTicks(15);
+        ctx.runOnClient(mc -> {
+            if (!(mc.gui.screen() instanceof TownHallScreen th)) { fail("TownHallScreen missing after COUNCIL_TOGGLE"); return; }
+            check(th.truncatedLabels().isEmpty(), "Council tab RU off state truncated labels: " + th.truncatedLabels());
+            boolean hasOffBtn = th.children().stream().anyMatch(c -> c instanceof AbstractWidget w
+                    && w.getMessage().getContents() instanceof TranslatableContents tc
+                    && tc.getKey().equals("council.hearthholm.mode_off"));
+            check(hasOffBtn, "after C2S toggle, UI must show mode_off button");
+        });
+        ctx.takeScreenshot("hh_s1_council_off");
+
+        ctx.setScreen(() -> null);
         TestKit.setLang(ctx, "en_us");
-
         log("S1 RESULT: fails=" + FAILS.size() + (FAILS.isEmpty() ? " PASS" : " " + FAILS));
         if (!FAILS.isEmpty()) throw new AssertionError("WaveS1Test failed: " + FAILS);
     }
 
-    private static void tabStrip(ClientGameTestContext ctx, TestSingleplayerContext sp, String lang, String shot) {
-        TestKit.setLang(ctx, lang);
+    private static void tabStrip(ClientGameTestContext ctx, TestSingleplayerContext sp, String lang) {
         sp.getServer().runOnServer(s -> {
-            net.minecraft.server.level.ServerPlayer p = player(s);
-            p.teleportTo(s.overworld(), DESK.getX() + 0.5, DESK.getY(), DESK.getZ() + 1.8, java.util.Set.of(), 180f, 12f, false);
+            ServerPlayer p = player(s);
+            p.teleportTo(s.overworld(), DESK.getX() + 0.5, DESK.getY(), DESK.getZ() + 1.8, Set.of(), 180f, 12f, false);
             SettlementService.openTownHall(p, DESK);
         });
         ctx.waitForScreen(TownHallScreen.class);
         ctx.waitTicks(10);
         ctx.runOnClient(mc -> {
             if (!(mc.gui.screen() instanceof TownHallScreen th)) { fail(lang + ": no town hall screen"); return; }
-            int panelRight = (th.width + 400) / 2, panelLeft = (th.width - 400) / 2;
+            int panelRight = (th.width + 420) / 2, panelLeft = (th.width - 420) / 2;
             int tabs = 0;
             for (var c : th.children()) {
-                if (!(c instanceof AbstractWidget w) || w.getHeight() != 16 || w.getWidth() > 90) continue;
-                if (w.getY() != (th.height - 232) / 2 + 30) continue;   // the tab row
+                if (!(c instanceof AbstractWidget w) || w.getHeight() != 16 || w.getWidth() > 95) continue;
+                if (w.getY() != (th.height - 232) / 2 + 30) continue;
                 tabs++;
-                check(w.getX() >= panelLeft && w.getX() + w.getWidth() <= panelRight, lang + ": tab '" + w.getMessage().getString() + "' leaves the panel");
+                check(w.getX() >= panelLeft && w.getX() + w.getWidth() <= panelRight,
+                        lang + ": tab '" + w.getMessage().getString() + "' leaves panel [" + panelLeft + "," + panelRight + "]");
                 String label = w.getMessage().getString();
                 check(!label.endsWith("…"), lang + ": tab label cut: " + label);
                 check(mc.font.width(label) <= w.getWidth() - 2, lang + ": tab '" + label + "' wider than its button");
             }
-            check(tabs == 9, lang + ": expected 9 tabs in the strip, found " + tabs);
+            check(tabs == 10, lang + ": expected 10 tabs in the strip, found " + tabs);
         });
-        ctx.takeScreenshot(shot);
         ctx.setScreen(() -> null);
     }
 }

@@ -145,8 +145,8 @@ public final class TownHallScreen extends HhScreen {
                 for (int i = 0; i < areas.length; i++) {
                     var a = areas[i];
                     boolean on = (off & a.bit) == 0;
-                    Button t = button(fitLabel(Component.translatable(on ? "council.hearthholm.mode_on" : "council.hearthholm.mode_off"), 94),
-                            left + panelW - 110, top + 67 + i * 20, 100, 16,
+                    Button t = button(fitLabel(Component.translatable(on ? "council.hearthholm.mode_on" : "council.hearthholm.mode_off"), 80),
+                            left + panelW - 96, top + 64 + i * 22, 86, 16,
                             b -> send(Payloads.TownHallAction.COUNCIL_TOGGLE, a.bit, ""));
                     t.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("council.hearthholm.area." + a.key + ".tip")));
                 }
@@ -419,19 +419,21 @@ public final class TownHallScreen extends HhScreen {
     /** Wave S1: the town council — switches and recent decrees. */
     private void council(GuiGraphicsExtractor g, int mx, int my) {
         int x = left + 10, w = panelW - 20, maxY = top + panelH - 8;
-        wrapped(g, Component.translatable("council.hearthholm.intro"), x, top + 50, w, DIM, 2, top + 66);
+        wrapped(g, Component.translatable("council.hearthholm.intro"), x, top + 49, w, DIM, 2, top + 62);
         int off = view.stats().getOrDefault("council.off", 0);
         var areas = io.github.operagtx.hearthholm.town.council.Council.Area.values();
+        int textW = w - 104;
         for (int i = 0; i < areas.length; i++) {
             var a = areas[i];
             boolean on = (off & a.bit) == 0;
-            int y = top + 71 + i * 20;
-            text(g, on ? "✔" : "•", x, y, on ? GOOD : DIM);
-            fitText(g, Component.translatable("council.hearthholm.area." + a.key).append(" — ")
-                    .append(Component.translatable("council.hearthholm.area." + a.key + ".short")),
-                    x + 12, y, w - 120, on ? TEXT : DIM, mx, my);
+            int rowTop = top + 63 + i * 22;
+            Component rowText = Component.translatable("council.hearthholm.area." + a.key).append(" — ")
+                    .append(Component.translatable("council.hearthholm.area." + a.key + ".short"));
+            boolean multi = font.split(rowText, textW).size() > 1;
+            text(g, on ? "✔" : "•", x, rowTop + 4, on ? GOOD : DIM);
+            wrapped(g, rowText, x + 12, multi ? rowTop : rowTop + 4, textW, on ? TEXT : DIM, 2, rowTop + 21);
         }
-        int y = top + 71 + areas.length * 20;
+        int y = top + 63 + areas.length * 22;
         text(g, Component.translatable("council.hearthholm.decrees"), x, y, TITLE);
         y += 12;
         if (view.decrees().isEmpty()) {
