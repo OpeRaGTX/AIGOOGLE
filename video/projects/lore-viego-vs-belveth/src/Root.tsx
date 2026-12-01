@@ -1,7 +1,7 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {DURATION, FPS, Video} from './Video';
+import {FPS, FRAMES, ViegoVsBelveth} from './ViegoVsBelveth';
 
 export const RemotionRoot: React.FC = () => (
-	<Composition id="lore-viego-vs-belveth" component={Video} durationInFrames={DURATION} fps={FPS} width={1080} height={1920} />
+	<Composition id="viego-vs-belveth" component={ViegoVsBelveth} durationInFrames={FRAMES} fps={FPS} width={1080} height={1920} />
 );

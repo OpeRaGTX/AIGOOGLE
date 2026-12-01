@@ -1,0 +1,253 @@
+{
+ "fps": 30,
+ "voice": "voice.mp3",
+ "voice_end": 101.48,
+ "segments": [
+  {
+   "start": 0.0,
+   "file": "00.mp4",
+   "src_in": 0,
+   "cue": "против",
+   "dur": 2.1,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 2.1,
+   "file": "01.mp4",
+   "src_in": 0,
+   "cue": "король который",
+   "dur": 7.22,
+   "type": "video",
+   "speed": 0.84,
+   "hold": 0.03
+  },
+  {
+   "start": 9.32,
+   "file": "02.mp4",
+   "src_in": 0,
+   "cue": "виего был",
+   "dur": 2.4,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 11.72,
+   "file": "03.mp4",
+   "src_in": 0,
+   "cue": "когда умирала",
+   "dur": 6.56,
+   "type": "video",
+   "speed": 0.92,
+   "hold": 0
+  },
+  {
+   "start": 18.28,
+   "file": "04.mp4",
+   "src_in": 0,
+   "cue": "из его разбитого",
+   "dur": 3.26,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 21.54,
+   "file": "05.mp4",
+   "src_in": 0,
+   "cue": "всё живое",
+   "dur": 4.72,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 26.26,
+   "file": "05.mp4",
+   "src_in": 3.0,
+   "cue": "а в тела",
+   "dur": 3.78,
+   "type": "video",
+   "speed": 0.8,
+   "hold": 0
+  },
+  {
+   "start": 30.04,
+   "file": "06.mp4",
+   "src_in": 0,
+   "cue": "бельвет родилась",
+   "dur": 3.78,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 33.82,
+   "file": "07.mp4",
+   "src_in": 0,
+   "cue": "жители",
+   "dur": 4.92,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 38.74,
+   "file": "08.mp4",
+   "src_in": 0,
+   "cue": "ей мало",
+   "dur": 6.22,
+   "type": "video",
+   "speed": 0.97,
+   "hold": 0
+  },
+  {
+   "start": 44.96,
+   "file": "09.mp4",
+   "src_in": 0,
+   "cue": "и больше всего",
+   "dur": 3.66,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 48.62,
+   "file": "10.mp4",
+   "src_in": 0,
+   "cue": "сильнее",
+   "dur": 6.74,
+   "type": "video",
+   "speed": 0.9,
+   "hold": 0.03
+  },
+  {
+   "start": 55.36,
+   "file": "09.mp4",
+   "src_in": 2.0,
+   "cue": "для бельвет",
+   "dur": 3.16,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 58.52,
+   "file": "11.mp4",
+   "src_in": 0,
+   "cue": "туман накрывает",
+   "dur": 4.52,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 63.04,
+   "file": "07.mp4",
+   "src_in": 3.0,
+   "cue": "жизни в ней",
+   "dur": 2.8,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 65.84,
+   "file": "12.mp4",
+   "src_in": 0,
+   "cue": "тогда виего",
+   "dur": 5.96,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 71.8,
+   "file": "13.mp4",
+   "src_in": 0,
+   "cue": "и тонет",
+   "dur": 6.7,
+   "type": "video",
+   "speed": 0.9,
+   "hold": 0,
+   "freeze": {
+    "at": 71.98,
+    "dur": 0.3
+   }
+  },
+  {
+   "start": 78.5,
+   "file": "14.mp4",
+   "src_in": 0,
+   "cue": "бельвет находит",
+   "dur": 3.98,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 82.48,
+   "file": "15.png",
+   "src_in": 0,
+   "cue": "и начинает",
+   "dur": 4.5,
+   "type": "image",
+   "speed": null,
+   "hold": 0
+  },
+  {
+   "start": 86.98,
+   "file": "16.png",
+   "src_in": 0,
+   "cue": "побеждает",
+   "dur": 1.62,
+   "type": "image",
+   "speed": null,
+   "hold": 0
+  },
+  {
+   "start": 88.6,
+   "file": "10.mp4",
+   "src_in": 3.0,
+   "cue": "туман держится",
+   "dur": 2.22,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 90.82,
+   "file": "15.png",
+   "src_in": 0,
+   "cue": "а она съела",
+   "dur": 2.72,
+   "type": "image",
+   "speed": null,
+   "hold": 0,
+   "mirror": true
+  },
+  {
+   "start": 93.54,
+   "file": "17.mp4",
+   "src_in": 0,
+   "cue": "король ещё",
+   "dur": 4.08,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 97.62,
+   "file": "00.mp4",
+   "src_in": 0,
+   "cue": "согласен",
+   "dur": 3.86,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  }
+ ],
+ "offset": 0
+}
