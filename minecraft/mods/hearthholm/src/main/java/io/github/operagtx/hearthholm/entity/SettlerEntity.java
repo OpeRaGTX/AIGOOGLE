@@ -820,7 +820,8 @@ public class SettlerEntity extends PathfinderMob {
     /** Combatants defend inside the settlement, their territory, or a perimeter just outside walls/gates. */
     public boolean canDefend(LivingEntity target) {
         if (io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(target)) return false;
-        if (io.github.operagtx.hearthholm.world.village.VillageAlliance.isAllyDefending(this, target)) return true;
+        if (io.github.operagtx.hearthholm.world.village.VillageAlliance.isAllyDefending(this, target)
+                || io.github.operagtx.hearthholm.town.diplomacy.Aid.isHelperDefending(this, target)) return true;
         Settlement s = settlement();
         if (s != null && s.contains(level().dimension(), target.blockPosition())) return true;
         if (inParty() && distanceToSqr(target) < 28 * 28 && Math.abs(target.getY() - getY()) <= 8.0) return true;
@@ -858,6 +859,12 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     public void refreshName() {
+        if (io.github.operagtx.hearthholm.town.diplomacy.Aid.isHelper(this)
+                || io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.isGuest(this)) {
+            Component v1Name = io.github.operagtx.hearthholm.town.diplomacy.Aid.customDisplayName(this);
+            if (v1Name != null) setCustomName(v1Name);
+            return;
+        }
         Profession p = profession();
         Component customRole = io.github.operagtx.hearthholm.world.village.VillageResidents.customRoleLabel(professionId());
         Component roleLbl = customRole != null ? customRole
@@ -1401,6 +1408,9 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (atSea && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;   // wave T4: out in a boat
+        if (io.github.operagtx.hearthholm.town.diplomacy.GuestRights.blocksResidentDamage(this, source)) return false;   // wave V1
+        if (io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.isGuest(this)
+                && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if (io.github.operagtx.hearthholm.world.village.VillageResidents.ignoresDamage(this, source)) return false;   // wave G3
         if (source.getEntity() instanceof SettlerEntity) return false;   // no friendly fire (arrows, stray blows): it would start a brawl
         amount = io.github.operagtx.hearthholm.combat.Shields.reduce(this, level, source, amount);   // wave L1: any fighter with a shield in the off hand
@@ -1487,6 +1497,8 @@ public class SettlerEntity extends PathfinderMob {
                 SettlementService.markDirty(this);
             } else if (io.github.operagtx.hearthholm.world.village.VillageResidents.isVillageNpc(this)) {
                 io.github.operagtx.hearthholm.world.village.VillageResidents.onNpcDied(sl, this);
+            } else if (io.github.operagtx.hearthholm.town.diplomacy.Aid.isHelper(this)) {
+                io.github.operagtx.hearthholm.town.diplomacy.Aid.onHelperDied(sl, this);
             }
             if (partyOwner != null) {
                 io.github.operagtx.hearthholm.party.PartyRoster.get(sl.getServer()).remove(getUUID());

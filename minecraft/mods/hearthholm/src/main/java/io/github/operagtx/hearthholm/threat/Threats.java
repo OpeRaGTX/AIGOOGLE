@@ -253,6 +253,7 @@ public final class Threats {
         }
         dirty(level);
         Hearthholm.LOG.info("Raid warning for {}: strength {} from {}", s.id, strength, r.dir);
+        io.github.operagtx.hearthholm.town.diplomacy.Aid.onRaidWarning(level, s);
     }
 
     private static void horn(ServerLevel level, Settlement s) {
@@ -283,6 +284,7 @@ public final class Threats {
         horn(level, s);
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.raid_start", direction(r.dir)).withStyle(ChatFormatting.DARK_RED));
         io.github.operagtx.hearthholm.world.village.VillageAlliance.onSettlementRaidStart(level, s);
+        io.github.operagtx.hearthholm.town.diplomacy.Aid.onRaidWarning(level, s);
         dirty(level);
     }
 
@@ -384,6 +386,7 @@ public final class Threats {
             int marks = io.github.operagtx.hearthholm.core.Balance.RAID_WIN_MARKS_BASE + r.strength;
             s.addRenown(renown);
             reward(level, s, new ItemStack(ModItems.HEARTH_MARK, marks));
+            io.github.operagtx.hearthholm.town.diplomacy.Aid.onRaidEnd(level, s, true, marks);
             thought(level, s, "held_line", io.github.operagtx.hearthholm.core.Balance.MOOD_HELD_LINE);
             io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_RAID_WON,
                     Component.translatable("chronicle.hearthholm.raid_won", r.killed), null,
@@ -391,6 +394,7 @@ public final class Threats {
             SettlementService.notify(level, s, Component.translatable("message.hearthholm.raid_won", r.killed, renown, marks).withStyle(ChatFormatting.GOLD));
         } else {
             r.lost++;
+            io.github.operagtx.hearthholm.town.diplomacy.Aid.onRaidEnd(level, s, false, 0);
             thought(level, s, "raid_losses", io.github.operagtx.hearthholm.core.Balance.MOOD_RAID_LOSSES);
             io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_RAID_LOST,
                     Component.translatable("chronicle.hearthholm.raid_lost", r.deaths), null,

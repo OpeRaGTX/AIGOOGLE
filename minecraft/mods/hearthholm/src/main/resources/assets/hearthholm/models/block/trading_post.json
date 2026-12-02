@@ -1,0 +1,36 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/oak_planks",
+    "wood": "minecraft:block/oak_planks",
+    "barrel_side": "minecraft:block/barrel_side",
+    "barrel_top": "minecraft:block/barrel_top",
+    "cloth": "minecraft:block/green_wool"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 10, 15],
+      "faces": {
+        "north": {"texture": "#barrel_side"},
+        "south": {"texture": "#barrel_side"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#barrel_top"},
+        "down": {"texture": "#wood"}
+      }
+    },
+    {
+      "from": [1, 10, 2],
+      "to": [15, 14, 14],
+      "faces": {
+        "north": {"texture": "#cloth"},
+        "south": {"texture": "#cloth"},
+        "east": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "up": {"texture": "#cloth"},
+        "down": {"texture": "#wood"}
+      }
+    }
+  ]
+}

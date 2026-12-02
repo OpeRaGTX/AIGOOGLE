@@ -89,6 +89,9 @@ public final class Convoys {
     /** Daily dispatch pass from loaded settlement A to settlement B along {@code link}. */
     public static boolean tryDailyDispatch(ServerLevel aLevel, Settlement a, Settlement b,
                                            RoadLink link, long day, long now) {
+        if (!a.owner.equals(b.owner)) {
+            return io.github.operagtx.hearthholm.town.diplomacy.Treaty.tryDaily(aLevel, a, b, link, day, now);
+        }
         if (day - link.lastConvoyDay() < Balance.ROAD_CONVOY_GAP_DAYS) return false;
         if (a.raid.phase != RaidState.NONE) return false;
         boolean wantFood = link.hasFlag(RoadLink.CONVOY_FOOD);
@@ -288,6 +291,7 @@ public final class Convoys {
 
             List<ItemStack> remaining = new ArrayList<>();
             boolean insertedAny = false;
+            int remMarks = Math.max(0, c.marks());
             if (!c.cargo().isEmpty()) {
                 if (bStorage.isEmpty()) {
                     for (ItemStack st : c.cargo()) if (!st.isEmpty()) remaining.add(st);
@@ -300,13 +304,40 @@ public final class Convoys {
                     }
                 }
             }
+            if (remMarks > 0 && !bStorage.isEmpty()) {
+                while (remMarks > 0) {
+                    ItemStack part = new ItemStack(ModItems.HEARTH_MARK, Math.min(64, remMarks));
+                    ItemStack rest = Storage.insert(bStorage, part);
+                    int moved = part.getCount() - rest.getCount();
+                    if (moved > 0) insertedAny = true;
+                    remMarks -= moved;
+                    if (moved <= 0) break;
+                }
+            }
 
-            if (remaining.isEmpty()) {
+            if (remaining.isEmpty() && remMarks <= 0) {
                 dirty = true;
                 markLogArrived(mgr, b, c.id(), arrivedDay);
-                if (!c.cargo().isEmpty() && insertedAny) {
+                boolean hadDelivery = insertedAny && (!c.cargo().isEmpty() || c.marks() > 0);
+                if (hadDelivery) {
                     BlockPos chestPos = firstStoragePos(bLevel, b);
                     if (chestPos != null) Fx.sparks(bLevel, chestPos.getX() + 0.5, chestPos.getY() + 1.0, chestPos.getZ() + 0.5, 10, 0.35);
+                }
+                if (c.kind().startsWith("parcel:")) {
+                    int sentMarks = 0;
+                    try { sentMarks = Integer.parseInt(c.kind().substring("parcel:".length())); } catch (NumberFormatException ignored) {}
+                    Component sum = c.cargo().isEmpty() ? Component.literal("-") : cargoSummary(c.cargo(), false);
+                    SettlementService.notify(bLevel, b, Component.translatable("message.hearthholm.parcel_arrived",
+                            Component.literal(c.fromName()), sum, sentMarks).withStyle(ChatFormatting.GREEN));
+                    Settlement from = mgr.byId(c.from());
+                    if (from != null) {
+                        SettlementService.notify(server.getLevel(from.dimension), from,
+                                Component.translatable("message.hearthholm.parcel_arrived",
+                                        Component.literal(c.fromName()), sum, sentMarks).withStyle(ChatFormatting.AQUA));
+                    }
+                    Memorials.recordEvent(bLevel, b, ChronicleEntry.KIND_TRADE,
+                            Component.translatable("chronicle.hearthholm.parcel", Component.literal(c.fromName()), sum), null);
+                } else if (c.kind().isEmpty() && !c.cargo().isEmpty() && insertedAny) {
                     Component sum = cargoSummary(c.cargo(), false);
                     SettlementService.notify(bLevel, b, Component.translatable("message.hearthholm.convoy_arrived",
                             Component.literal(c.fromName()), sum).withStyle(ChatFormatting.GREEN));
@@ -325,9 +356,9 @@ public final class Convoys {
                     }
                 }
             } else {
-                // Full warehouse or partial delivery: keep remaining cargo in B's convoy queue and retry next minute.
+                // Full warehouse or partial delivery: keep remaining cargo & marks in B's convoy queue and retry next minute.
                 if (hadMover || insertedAny) dirty = true;
-                updated.add(c.withRemainingCargo(remaining));
+                updated.add(c.withRemaining(remaining, remMarks));
             }
         }
         if (dirty) {
@@ -390,6 +421,153 @@ public final class Convoys {
             int daysLeft = log.arrived() ? 0 : (int) Math.max(1L, (log.arriveTick() - now + 23999L) / 24000L);
             out.add(new Payloads.RoadsData.ConvoyLine(log.other(), log.outgoing(), fromName, toName,
                     log.summary(), log.arrived(), log.day(), daysLeft));
+        }
+        return out;
+    }
+
+    public record TreatyPick(Container container, int slot, ItemStack stack,
+                             io.github.operagtx.hearthholm.town.CaravanCatalog.SellRate rate) {}
+
+    /** Selects surplus food & goods candidates from {@code aStorage} without mutating containers. */
+    public static List<TreatyPick> planTreatyPicks(
+            List<Container> aStorage, Settlement a, Settlement b, TownSnapshot snapB,
+            boolean wantFood, boolean wantGoods,
+            java.util.function.Function<Item, io.github.operagtx.hearthholm.town.CaravanCatalog.SellRate> rateLookup) {
+        List<TreatyPick> picks = new ArrayList<>();
+        if (wantFood) {
+            int aFood = Storage.totalNutrition(aStorage);
+            int aReserve = (int) Math.ceil(Council.mealTarget(a) * (double) Balance.ROAD_CONVOY_FOOD_RESERVE_PCT / 100.0);
+            int budget = Math.min(aFood - aReserve, snapB.mealTarget() - snapB.foodNutrition());
+            for (Container c : aStorage) {
+                for (int i = 0; i < c.getContainerSize() && budget > 0 && picks.size() < Balance.ROAD_CONVOY_STACKS * 2; i++) {
+                    ItemStack st = c.getItem(i);
+                    if (isForbiddenCargo(st)) continue;
+                    int nut = Storage.nutrition(st);
+                    if (nut <= 0 || nut > budget) continue;
+                    var rate = rateLookup.apply(st.getItem());
+                    if (rate == null) continue;
+                    int takeN = Math.min(st.getCount(), Math.min(st.getMaxStackSize(), budget / nut));
+                    if (takeN <= 0) continue;
+                    picks.add(new TreatyPick(c, i, st.copyWithCount(takeN), rate));
+                    budget -= nut * takeN;
+                }
+            }
+        }
+        if (wantGoods) {
+            Map<Item, Integer> bDeficits = new LinkedHashMap<>();
+            for (Map.Entry<Item, Integer> e : snapB.councilTargets().entrySet()) {
+                Item it = e.getKey();
+                if (isForbiddenCargo(new ItemStack(it))) continue;
+                int miss = e.getValue() - snapB.stock().getOrDefault(it, 0);
+                if (miss > 0) bDeficits.merge(it, miss, Integer::sum);
+            }
+            Map<Item, Integer> bBuildNeed = buildMaterialNeeds(b);
+            for (Map.Entry<Item, Integer> e : bBuildNeed.entrySet()) {
+                Item need = e.getKey();
+                if (isForbiddenCargo(new ItemStack(need))) continue;
+                int miss = e.getValue() - countBlueprintCompatible(snapB.stock(), need);
+                if (miss > 0) bDeficits.merge(need, miss, Integer::sum);
+            }
+            Map<Item, Integer> aReserve = new LinkedHashMap<>(a.councilStock);
+            for (Map.Entry<Item, Integer> e : buildMaterialNeeds(a).entrySet()) {
+                aReserve.merge(e.getKey(), e.getValue(), Integer::sum);
+            }
+            Map<Item, Integer> aHave = new LinkedHashMap<>();
+            for (Container c : aStorage) {
+                for (int i = 0; i < c.getContainerSize(); i++) {
+                    ItemStack st = c.getItem(i);
+                    if (!isForbiddenCargo(st)) aHave.merge(st.getItem(), st.getCount(), Integer::sum);
+                }
+            }
+            Set<Long> usedSlots = new HashSet<>();
+            for (TreatyPick p : picks) usedSlots.add(((long) System.identityHashCode(p.container()) << 16) | p.slot());
+            for (Map.Entry<Item, Integer> def : bDeficits.entrySet()) {
+                if (picks.size() >= Balance.ROAD_CONVOY_STACKS * 2) break;
+                Item need = def.getKey();
+                int want = def.getValue();
+                for (Container c : aStorage) {
+                    for (int i = 0; i < c.getContainerSize() && want > 0 && picks.size() < Balance.ROAD_CONVOY_STACKS * 2; i++) {
+                        long skey = ((long) System.identityHashCode(c) << 16) | i;
+                        if (usedSlots.contains(skey)) continue;
+                        ItemStack st = c.getItem(i);
+                        if (isForbiddenCargo(st)) continue;
+                        boolean match = st.is(need) || (bBuildNeed.containsKey(need) && Blueprint.accepts(need, st));
+                        if (!match) continue;
+                        var rate = rateLookup.apply(st.getItem());
+                        if (rate == null) continue;
+                        int avail = aHave.getOrDefault(st.getItem(), 0) - reservedForItem(aReserve, st.getItem());
+                        if (avail <= 0) continue;
+                        int takeN = Math.min(st.getCount(), Math.min(want, Math.min(st.getMaxStackSize(), avail)));
+                        if (takeN <= 0) continue;
+                        usedSlots.add(skey);
+                        picks.add(new TreatyPick(c, i, st.copyWithCount(takeN), rate));
+                        aHave.put(st.getItem(), aHave.getOrDefault(st.getItem(), 0) - takeN);
+                        want -= takeN;
+                    }
+                }
+            }
+        }
+        return picks;
+    }
+
+    /** Wave V1 Union Stone: sends up to half of {@code blueprintPath} missing materials from {@code partner}'s surplus. */
+    public static List<ItemStack> collectBuildHalfForProject(ServerLevel pLevel, Settlement partner,
+                                                             Settlement builder, String blueprintPath) {
+        List<Container> pStorage = Storage.resolve(pLevel, partner.storagePositions());
+        if (pStorage.isEmpty()) return List.of();
+        ServerLevel bLevel = pLevel.getServer().getLevel(builder.dimension);
+        TownSnapshot snapB = bLevel != null ? snapshot(bLevel, builder) : SNAPSHOTS.getOrDefault(builder.id,
+                new TownSnapshot(0, Council.mealTarget(builder), Map.of(), Map.copyOf(builder.councilStock), 0));
+
+        Map<Item, Integer> needed = new LinkedHashMap<>();
+        for (BuildProject p : builder.buildQueue) {
+            if (!blueprintPath.equals(p.blueprintId.getPath())) continue;
+            Blueprint bp = p.blueprint();
+            if (bp == null) continue;
+            int totalOps = Math.max(1, bp.ops(p.origin, p.facing).size());
+            int remainingPct = Math.max(10, 100 - (p.progress * 100) / totalOps);
+            for (Blueprint.Material m : bp.materialList()) {
+                int rem = Math.max(1, (m.count() * remainingPct + 99) / 100);
+                int have = countBlueprintCompatible(snapB.stock(), m.icon());
+                int miss = Math.max(0, rem - have);
+                int half = (miss + 1) / 2;
+                if (half > 0) needed.merge(m.icon(), half, Integer::sum);
+            }
+        }
+        if (needed.isEmpty()) return List.of();
+
+        Map<Item, Integer> pReserve = new LinkedHashMap<>(partner.councilStock);
+        for (Map.Entry<Item, Integer> e : buildMaterialNeeds(partner).entrySet()) {
+            pReserve.merge(e.getKey(), e.getValue(), Integer::sum);
+        }
+        Map<Item, Integer> pHave = new LinkedHashMap<>();
+        for (Container c : pStorage) {
+            for (int i = 0; i < c.getContainerSize(); i++) {
+                ItemStack st = c.getItem(i);
+                if (!isForbiddenCargo(st)) pHave.merge(st.getItem(), st.getCount(), Integer::sum);
+            }
+        }
+        List<ItemStack> out = new ArrayList<>();
+        for (Map.Entry<Item, Integer> e : needed.entrySet()) {
+            if (out.size() >= Balance.ROAD_CONVOY_STACKS) break;
+            Item need = e.getKey();
+            int want = e.getValue();
+            for (Container c : pStorage) {
+                for (int i = 0; i < c.getContainerSize() && want > 0 && out.size() < Balance.ROAD_CONVOY_STACKS; i++) {
+                    ItemStack st = c.getItem(i);
+                    if (isForbiddenCargo(st)) continue;
+                    if (!st.is(need) && !Blueprint.accepts(need, st)) continue;
+                    int avail = pHave.getOrDefault(st.getItem(), 0) - reservedForItem(pReserve, st.getItem());
+                    if (avail <= 0) continue;
+                    int takeN = Math.min(st.getCount(), Math.min(want, Math.min(st.getMaxStackSize(), avail)));
+                    if (takeN <= 0) continue;
+                    ItemStack taken = st.split(takeN);
+                    c.setChanged();
+                    pHave.put(st.getItem(), pHave.getOrDefault(st.getItem(), 0) - taken.getCount());
+                    out.add(taken);
+                    want -= taken.getCount();
+                }
+            }
         }
         return out;
     }

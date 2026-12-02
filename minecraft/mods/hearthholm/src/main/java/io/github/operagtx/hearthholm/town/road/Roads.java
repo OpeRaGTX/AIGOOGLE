@@ -76,6 +76,48 @@ public final class Roads {
         return Storage.count(Storage.resolve(level, s.storagePositions()), st -> st.is(ModItems.HEARTH_MARK));
     }
 
+    public static boolean canLink(MinecraftServer server, Settlement a, Settlement b) {
+        if (a.id.equals(b.id) || !a.dimension.equals(b.dimension)) return false;
+        return a.owner.equals(b.owner)
+                || io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.level(server, a.id, b.id)
+                >= io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.FRIENDS;
+    }
+
+    /** Finalizes a symmetric road link between two verified towns (used by both own roads and V1 Diplomacy acceptance). */
+    public static void linkVerifiedRoad(MinecraftServer server, Settlement a, Settlement b, long day) {
+        a.roads.add(new RoadLink(b.id, day));
+        b.roads.add(new RoadLink(a.id, day));
+        RoadPath.invalidate(a.id);
+        RoadPath.invalidate(b.id);
+        SettlementManager.get(server).setDirty();
+
+        ServerLevel aLvl = server.getLevel(a.dimension);
+        ServerLevel bLvl = server.getLevel(b.dimension);
+        if (!a.owner.equals(b.owner)) {
+            if (aLvl != null) {
+                SettlementService.notify(aLvl, a, Component.translatable("message.hearthholm.road_neighbour_built", b.displayName())
+                        .withStyle(ChatFormatting.GREEN));
+            }
+            if (bLvl != null) {
+                SettlementService.notify(bLvl, b, Component.translatable("message.hearthholm.road_neighbour_built", a.displayName())
+                        .withStyle(ChatFormatting.GREEN));
+            }
+        } else if (aLvl != null) {
+            SettlementService.notify(aLvl, a, Component.translatable("message.hearthholm.road_built", b.displayName())
+                    .withStyle(ChatFormatting.GREEN));
+        }
+        if (aLvl != null) {
+            Memorials.recordEvent(aLvl, a, ChronicleEntry.KIND_ROAD,
+                    Component.translatable("chronicle.hearthholm.road_built", b.displayName()), null,
+                    a.displayName().getString(), b.displayName().getString());
+        }
+        if (bLvl != null) {
+            Memorials.recordEvent(bLvl, b, ChronicleEntry.KIND_ROAD,
+                    Component.translatable("chronicle.hearthholm.road_built", a.displayName()), null,
+                    b.displayName().getString(), a.displayName().getString());
+        }
+    }
+
     /** Attempts to build a symmetric road between towns A and B, paying cost from A's warehouse. */
     public static boolean buildRoad(@Nullable ServerPlayer player, ServerLevel level, Settlement a, Settlement b) {
         if (a.id.equals(b.id) || !a.owner.equals(b.owner) || !a.dimension.equals(b.dimension)) {
@@ -129,20 +171,7 @@ public final class Roads {
         takeExactCount(storage, st -> st.is(ModItems.HEARTH_MARK), marksNeed);
 
         long day = SettlementService.day(level);
-        a.roads.add(new RoadLink(b.id, day));
-        b.roads.add(new RoadLink(a.id, day));
-        RoadPath.invalidate(a.id);
-        RoadPath.invalidate(b.id);
-        SettlementManager.get(level.getServer()).setDirty();
-
-        SettlementService.notify(level, a, Component.translatable("message.hearthholm.road_built", b.displayName())
-                .withStyle(ChatFormatting.GREEN));
-        Memorials.recordEvent(level, a, ChronicleEntry.KIND_ROAD,
-                Component.translatable("chronicle.hearthholm.road_built", b.displayName()), null,
-                a.displayName().getString(), b.displayName().getString());
-        Memorials.recordEvent(level, b, ChronicleEntry.KIND_ROAD,
-                Component.translatable("chronicle.hearthholm.road_built", a.displayName()), null,
-                b.displayName().getString(), a.displayName().getString());
+        linkVerifiedRoad(level.getServer(), a, b, day);
         return true;
     }
 
@@ -157,7 +186,7 @@ public final class Roads {
 
     public static boolean closeRoad(@Nullable ServerPlayer player, ServerLevel level, Settlement a, Settlement b) {
         if (!canManageAtDesk(player, a)) return false;
-        if (player != null && !SettlementService.canManage(player, b)) {
+        if (player != null && a.owner.equals(b.owner) && !SettlementService.canManage(player, b)) {
             player.sendSystemMessage(Component.translatable("message.hearthholm.road_not_yours").withStyle(ChatFormatting.RED));
             return false;
         }

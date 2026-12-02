@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "B": "minecraft:barrel",
+    "E": "minecraft:emerald"
+  },
+  "pattern": [
+    "PEP",
+    "PBP",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:trading_post"
+  }
+}

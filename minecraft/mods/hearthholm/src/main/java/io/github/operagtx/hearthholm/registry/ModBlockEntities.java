@@ -3,6 +3,7 @@ package io.github.operagtx.hearthholm.registry;
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.block.MemorialStoneBlockEntity;
 import io.github.operagtx.hearthholm.block.TownHallDeskBlockEntity;
+import io.github.operagtx.hearthholm.block.TradingPostBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.Registry;
@@ -14,6 +15,7 @@ public final class ModBlockEntities {
     public static BlockEntityType<TownHallDeskBlockEntity> TOWN_HALL_DESK;
     public static BlockEntityType<WorkSiteBlockEntity> WORK_SITE;
     public static BlockEntityType<MemorialStoneBlockEntity> MEMORIAL_STONE;
+    public static BlockEntityType<TradingPostBlockEntity> TRADING_POST;
 
     private ModBlockEntities() {}
 
@@ -24,5 +26,7 @@ public final class ModBlockEntities {
                 FabricBlockEntityTypeBuilder.create(WorkSiteBlockEntity::new, ModBlocks.WORK_SITES.toArray(Block[]::new)).build());
         MEMORIAL_STONE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Hearthholm.id("memorial_stone"),
                 FabricBlockEntityTypeBuilder.create(MemorialStoneBlockEntity::new, ModBlocks.MEMORIAL_STONE).build());
+        TRADING_POST = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Hearthholm.id("trading_post"),
+                FabricBlockEntityTypeBuilder.create(TradingPostBlockEntity::new, ModBlocks.TRADING_POST).build());
     }
 }

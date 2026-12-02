@@ -84,6 +84,7 @@ public final class SettlementManager extends SavedData {
         if (removed != null) {
             if (server != null) {
                 io.github.operagtx.hearthholm.expedition.Expeditions.cancelAllForSettlement(server, removed);
+                io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.onSettlementRemoved(server, removed);
                 io.github.operagtx.hearthholm.town.road.Roads.onSettlementRemoved(server, removed);
             }
             setDirty();

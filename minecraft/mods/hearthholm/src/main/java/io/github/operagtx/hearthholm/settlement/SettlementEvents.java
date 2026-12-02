@@ -44,6 +44,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.Treasury.reset();
             io.github.operagtx.hearthholm.town.road.Roads.reset();
             io.github.operagtx.hearthholm.world.village.VillageFeasts.reset();
+            io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.reset();
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -81,7 +82,15 @@ public final class SettlementEvents {
                 ));
             }
             io.github.operagtx.hearthholm.world.village.VillageManager.syncJoinWaypoint(sp);
+            io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.onPlayerJoin(sp);
         });
+        // Wave V1: per-settlement guest permissions (checked before interaction / breaking)
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(
+                io.github.operagtx.hearthholm.town.diplomacy.GuestRights::onUseBlock);
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register(
+                io.github.operagtx.hearthholm.town.diplomacy.GuestRights::onAttackEntity);
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(
+                io.github.operagtx.hearthholm.town.diplomacy.GuestRights::onUseEntity);
         // Shift+Right-click with empty hand on container to configure chest role
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
             if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || level.isClientSide()) return net.minecraft.world.InteractionResult.PASS;
@@ -130,8 +139,9 @@ public final class SettlementEvents {
                 }
             }
         });
-        // wave K1: only the founder breaks the town hall
+        // wave K1: only the founder breaks the town hall; wave V1: guest build right check inside settlements
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
+            if (!io.github.operagtx.hearthholm.town.diplomacy.GuestRights.onBreakBlock(level, player, pos)) return false;
             if (!(state.getBlock() instanceof io.github.operagtx.hearthholm.block.TownHallDeskBlock) || !(level instanceof ServerLevel sl)
                     || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) return true;
             Settlement st = SettlementService.deskSettlement(sl, pos);
@@ -147,6 +157,8 @@ public final class SettlementEvents {
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
             io.github.operagtx.hearthholm.quest.StoryChain.onEntityLoad(entity);   // wave N6: lair leftovers vanish
             io.github.operagtx.hearthholm.world.village.VillageAid.onEntityLoad(entity, level);   // wave G3: stale village raiders vanish
+            io.github.operagtx.hearthholm.town.diplomacy.Aid.onEntityLoad(entity, level);
+            io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.onEntityLoad(entity, level);
             if (entity instanceof Zombie || entity instanceof AbstractSkeleton || entity instanceof Spider || entity instanceof AbstractIllager) {
                 Mob mob = (Mob) entity;
                 ((MobAccessor) mob).hearthholm$targetSelector().addGoal(3, new NearestAttackableTargetGoal<>(
@@ -175,6 +187,7 @@ public final class SettlementEvents {
         io.github.operagtx.hearthholm.world.fort.FortManager.tick(server);
         io.github.operagtx.hearthholm.world.village.VillageManager.tick(server);
         io.github.operagtx.hearthholm.town.road.Roads.tickServer(server);
+        io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.tickServer(server);
         SettlementManager m = SettlementManager.get(server);
         for (Settlement s : m.all()) {
             ServerLevel level = server.getLevel(s.dimension);

@@ -38,7 +38,9 @@ public final class ForeignVillageActivity implements Activity {
 
     @Override
     public boolean wants() {
-        return VillageResidents.isForeign(s);
+        return VillageResidents.isForeign(s)
+                || io.github.operagtx.hearthholm.town.diplomacy.Aid.isHelper(s)
+                || io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.isGuest(s);
     }
 
     @Override
@@ -79,6 +81,12 @@ public final class ForeignVillageActivity implements Activity {
         if (!(s.level() instanceof ServerLevel sl)) return true;
         s.setFood(SettlerEntity.MAX_FOOD);
 
+        if (io.github.operagtx.hearthholm.town.diplomacy.Aid.isHelper(s)) {
+            return io.github.operagtx.hearthholm.town.diplomacy.Aid.tickHelper(sl, s, this);
+        }
+        if (io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.isGuest(s)) {
+            return io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.tickGuest(sl, s, this);
+        }
         if (VillageResidents.isGuest(s)) {
             return VillageFeasts.tickGuest(sl, s, this);
         }

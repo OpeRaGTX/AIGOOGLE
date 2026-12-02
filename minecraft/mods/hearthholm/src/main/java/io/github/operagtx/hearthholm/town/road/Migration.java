@@ -53,8 +53,13 @@ public final class Migration {
         if (!link.hasFlag(RoadLink.MIGRATION) || a.raid.phase != RaidState.NONE) return;
         ServerLevel bLevel = aLevel.getServer().getLevel(b.dimension);
 
-        // 1. Inter-town migration (when A has no free beds, B has free beds and open jobs)
-        if (day - link.lastMigrateDay() >= Balance.ROAD_MIGRATE_GAP_DAYS) {
+        // 1. Inter-town migration (when A has no free beds, B has free beds and open jobs; ally requires ACCEPT_MIGRANTS)
+        boolean canMigrate = a.owner.equals(b.owner)
+                || (io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.level(aLevel.getServer(), a.id, b.id)
+                    >= io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.UNION
+                    && io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.hasFlag(aLevel.getServer(), b.id, a.id,
+                        io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.ACCEPT_MIGRANTS));
+        if (canMigrate && day - link.lastMigrateDay() >= Balance.ROAD_MIGRATE_GAP_DAYS) {
             if (tryMigrateOne(aLevel, bLevel, a, b, link, day, now)) {
                 return;
             }
@@ -62,7 +67,11 @@ public final class Migration {
 
         // 2. Inter-town wedding (requires both sides loaded so live adults can be paired)
         if (day - link.lastWeddingDay() >= Balance.ROAD_WEDDING_GAP_DAYS && bLevel != null && bLevel.isLoaded(b.center)) {
-            tryInterTownWedding(aLevel, bLevel, a, b, link, day, now);
+            if (a.owner.equals(b.owner)
+                    || io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.level(aLevel.getServer(), a.id, b.id)
+                    >= io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.FRIENDS) {
+                tryInterTownWedding(aLevel, bLevel, a, b, link, day, now);
+            }
         }
     }
 
@@ -150,6 +159,25 @@ public final class Migration {
         }
         if (pickA == null || pickB == null) return;
 
+        if (!a.owner.equals(b.owner)) {
+            io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.proposeWedding(aLevel, a, b, pickA, pickB, day);
+            RoadLink la = a.roadTo(b.id);
+            RoadLink lb = b.roadTo(a.id);
+            if (la != null) a.replaceRoad(la.withLastWeddingDay(day));
+            if (lb != null) b.replaceRoad(lb.withLastWeddingDay(day));
+            SettlementManager.get(aLevel.getServer()).setDirty();
+            return;
+        }
+
+        executeInterTownWedding(aLevel, bLevel, a, b, pickA, pickB, day, now);
+    }
+
+    public static @Nullable SettlerEntity findSingleIfLoaded(ServerLevel level, Settlement s, @Nullable UUID id) {
+        return id == null ? null : findSingleAdult(level, s, id);
+    }
+
+    public static boolean executeInterTownWedding(ServerLevel aLevel, ServerLevel bLevel, Settlement a, Settlement b,
+                                                  SettlerEntity pickA, SettlerEntity pickB, long day, long now) {
         // Mover is from the town with fewer free beds (tie -> from A)
         boolean moveA = a.freeBeds() <= b.freeBeds();
         Settlement src = moveA ? a : b;
@@ -158,7 +186,7 @@ public final class Migration {
         SettlerEntity mover = moveA ? pickA : pickB;
         SettlerEntity partner = moveA ? pickB : pickA;
 
-        if (dest.residents.size() >= dest.popCap()) return;
+        if (dest.residents.size() >= dest.popCap()) return false;
 
         dispatchMover(srcLevel, src, dest, mover, null, partner.getUUID(), day, now, true);
         RoadLink la = a.roadTo(b.id);
@@ -166,6 +194,7 @@ public final class Migration {
         if (la != null) a.replaceRoad(la.withLastWeddingDay(day));
         if (lb != null) b.replaceRoad(lb.withLastWeddingDay(day));
         SettlementManager.get(srcLevel.getServer()).setDirty();
+        return true;
     }
 
     public static void dispatchMover(ServerLevel srcLevel, Settlement src, Settlement dest,
@@ -177,7 +206,7 @@ public final class Migration {
         CompoundTag spouseTag = spouse != null ? packAndRemove(srcLevel, src, spouse, mover.getUUID()) : new CompoundTag();
 
         int dist = Roads.horizontalDistance(src.center, dest.center);
-        int days = Convoys.transitDays(dist);
+        int days = io.github.operagtx.hearthholm.town.diplomacy.UnionStone.transitDays(srcLevel.getServer(), src, dest, dist, true);
         long arriveTick = now + days * 24000L;
         UUID convoyId = UUID.randomUUID();
         String srcName = src.displayName().getString();
@@ -262,10 +291,12 @@ public final class Migration {
             SettlerEntity partner = findSingleAdult(level, b, c.bride());
             if (partner != null && partner != main) {
                 Families.marry(level, b, main, partner, day);
+                String wedKey = (src != null && !src.owner.equals(b.owner))
+                        ? "chronicle.hearthholm.wedding_neighbour" : "chronicle.hearthholm.road_wedding";
                 Component wedMsg = Component.translatable("message.hearthholm.road_wedding",
                         main.profile().listName(), partner.profile().listName(), b.displayName())
                         .withStyle(ChatFormatting.LIGHT_PURPLE);
-                Component chMsg = Component.translatable("chronicle.hearthholm.road_wedding",
+                Component chMsg = Component.translatable(wedKey,
                         main.profile().listName(), partner.profile().listName(), b.displayName());
                 SettlementService.notify(level, b, wedMsg);
                 Memorials.recordEvent(level, b, ChronicleEntry.KIND_WEDDING, chMsg, null,

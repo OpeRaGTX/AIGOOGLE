@@ -1,0 +1,47 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/chiseled_stone_bricks",
+    "stone": "minecraft:block/chiseled_stone_bricks",
+    "bricks": "minecraft:block/stone_bricks",
+    "gold": "minecraft:block/gold_block"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 4, 15],
+      "faces": {
+        "north": {"texture": "#bricks"},
+        "south": {"texture": "#bricks"},
+        "east": {"texture": "#bricks"},
+        "west": {"texture": "#bricks"},
+        "up": {"texture": "#bricks"},
+        "down": {"texture": "#bricks"}
+      }
+    },
+    {
+      "from": [3, 4, 3],
+      "to": [13, 13, 13],
+      "faces": {
+        "north": {"texture": "#stone"},
+        "south": {"texture": "#stone"},
+        "east": {"texture": "#stone"},
+        "west": {"texture": "#stone"},
+        "up": {"texture": "#stone"},
+        "down": {"texture": "#stone"}
+      }
+    },
+    {
+      "from": [4, 13, 4],
+      "to": [12, 16, 12],
+      "faces": {
+        "north": {"texture": "#gold"},
+        "south": {"texture": "#gold"},
+        "east": {"texture": "#gold"},
+        "west": {"texture": "#gold"},
+        "up": {"texture": "#gold"},
+        "down": {"texture": "#gold"}
+      }
+    }
+  ]
+}

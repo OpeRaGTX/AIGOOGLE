@@ -57,6 +57,7 @@ public final class Festival {
         io.github.operagtx.hearthholm.town.Fx.festival(level, sq, 16);
         SettlementService.notify(level, s, Component.translatable("message.hearthholm.festival_start").withStyle(ChatFormatting.GOLD));
         io.github.operagtx.hearthholm.world.village.VillageFeasts.onTownFestivalStart(level, s);
+        io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.onTownFestivalStart(level, s);
         SettlementService.manager(level).setDirty();
         return true;
     }

@@ -66,6 +66,8 @@ public final class ModBlocks {
     public static Block VILLAGE_BANNER_FOREST, VILLAGE_BANNER_FISHING, VILLAGE_BANNER_MINING;
     public static Block CATHEDRAL_ALTAR, LIGHTHOUSE_FIRE, GREAT_ANVIL, FOUNDER_PLINTH;
     public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE, HARBOR_POST;
+    /** Wave V1: peaceful multiplayer trading post and shared union stone monument heart. */
+    public static Block TRADING_POST, UNION_STONE;
 
     private ModBlocks() {}
 
@@ -247,5 +249,9 @@ public final class ModBlocks {
                 .strength(2.0f).sound(SoundType.WOOD).noOcclusion());
         HARBOR_POST = register("harbor_post", io.github.operagtx.hearthholm.block.HarborPostBlock::new,   // wave T4
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
+        TRADING_POST = register("trading_post", io.github.operagtx.hearthholm.block.TradingPostBlock::new,   // wave V1
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
+        UNION_STONE = register("union_stone", io.github.operagtx.hearthholm.block.UnionStoneBlock::new,   // wave V1
+                BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0f).sound(SoundType.STONE).noOcclusion());
     }
 }

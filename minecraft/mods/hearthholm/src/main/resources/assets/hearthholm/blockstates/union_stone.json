@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/union_stone"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/union_stone",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/union_stone",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/union_stone",
+      "y": 270
+    }
+  }
+}

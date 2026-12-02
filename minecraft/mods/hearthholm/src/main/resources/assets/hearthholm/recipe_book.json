@@ -1781,6 +1781,42 @@
     ]
   },
   {
+    "id": "trading_post",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:planks",
+      "minecraft:emerald",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "minecraft:barrel",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks"
+    ]
+  },
+  {
+    "id": "union_stone",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:gold_ingot",
+      "minecraft:diamond",
+      "minecraft:gold_ingot",
+      "#minecraft:stone_bricks",
+      "#minecraft:stone_bricks",
+      "#minecraft:stone_bricks",
+      "#minecraft:stone_bricks",
+      "#minecraft:stone_bricks",
+      "#minecraft:stone_bricks"
+    ]
+  },
+  {
     "id": "wall_shelf",
     "count": 1,
     "kind": "shaped",
