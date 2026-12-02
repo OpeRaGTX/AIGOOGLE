@@ -19,7 +19,7 @@ public final class ChestRoleScreen extends HhScreen {
     private final String currentRole;
 
     public ChestRoleScreen(BlockPos pos, String currentRole) {
-        super(Component.translatable("gui.hearthholm.chest_role.title"), 260, 206);
+        super(Component.translatable("gui.hearthholm.chest_role.title"), 260, 224);
         this.pos = pos;
         this.currentRole = currentRole != null ? currentRole : "all";
     }
@@ -33,20 +33,20 @@ public final class ChestRoleScreen extends HhScreen {
         super.init();
 
         int bx = left + 14;
-        int by = top + 34;
+        int by = top + 32;
         int bw = panelW - 28;
-        int bh = 20;
+        int bh = 18;
 
         List<ChestRole> roles = ChestRole.all();
         for (int i = 0; i < roles.size(); i++) {
             ChestRole role = roles.get(i);
             boolean selected = role.id().equalsIgnoreCase(currentRole);
-            Component label = Component.literal(role.icon() + " ").append(role.title());
+            Component label = Component.literal(role.icon() + " ").append(fitLabel(role.title(), bw - 28));
             if (selected) {
-                label = Component.literal(role.icon() + " ✔ ").append(role.title());
+                label = Component.literal(role.icon() + " ✔ ").append(fitLabel(role.title(), bw - 38));
             }
 
-            Button btn = button(label, bx, by + i * 22, bw, bh, b -> {
+            Button btn = button(label, bx, by + i * 20, bw, bh, b -> {
                 ClientPlayNetworking.send(new Payloads.SetChestRole(pos, role.id()));
                 onClose();
             });

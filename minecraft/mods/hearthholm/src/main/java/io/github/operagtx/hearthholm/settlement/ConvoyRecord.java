@@ -15,8 +15,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Wave T3: an in-transit convoy stored on the destination {@link Settlement#convoys}.
- * Cargo and serialized settler NBT survive chunk unloads, world reloads, and full warehouses.
+ * Wave T3/V1: an in-transit convoy stored on the destination {@link Settlement#convoys}.
+ * Cargo, marks and serialized settler NBT survive chunk unloads, world reloads, and full warehouses.
  */
 public record ConvoyRecord(
         UUID id,
@@ -32,11 +32,21 @@ public record ConvoyRecord(
         @Nullable UUID bride,
         boolean fromVillage,
         String villageKind,
-        boolean returning
+        boolean returning,
+        int marks,
+        String kind
 ) {
     public ConvoyRecord(UUID from, List<ItemStack> cargo, long arriveTick, @Nullable UUID mover, @Nullable UUID bride) {
         this(UUID.randomUUID(), from, "", 0L, arriveTick, cargo, mover, new CompoundTag(),
-                null, new CompoundTag(), bride, false, "", false);
+                null, new CompoundTag(), bride, false, "", false, 0, "");
+    }
+
+    public ConvoyRecord(UUID id, UUID from, String fromName, long departTick, long arriveTick,
+                        List<ItemStack> cargo, @Nullable UUID mover, CompoundTag moverData,
+                        @Nullable UUID partnerMover, CompoundTag partnerMoverData, @Nullable UUID bride,
+                        boolean fromVillage, String villageKind, boolean returning) {
+        this(id, from, fromName, departTick, arriveTick, cargo, mover, moverData, partnerMover,
+                partnerMoverData, bride, fromVillage, villageKind, returning, 0, "");
     }
 
     public static final Codec<ConvoyRecord> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -57,20 +67,27 @@ public record ConvoyRecord(
             UUIDUtil.CODEC.optionalFieldOf("bride").forGetter(c -> Optional.ofNullable(c.bride())),
             Codec.BOOL.optionalFieldOf("from_village", false).forGetter(ConvoyRecord::fromVillage),
             Codec.STRING.optionalFieldOf("village_kind", "").forGetter(ConvoyRecord::villageKind),
-            Codec.BOOL.optionalFieldOf("returning", false).forGetter(ConvoyRecord::returning)
-    ).apply(i, (id, from, fromName, dep, arr, cargo, mover, mData, pMover, pData, bride, fromVil, vKind, ret) ->
+            Codec.BOOL.optionalFieldOf("returning", false).forGetter(ConvoyRecord::returning),
+            Codec.INT.optionalFieldOf("marks", 0).forGetter(ConvoyRecord::marks),
+            Codec.STRING.optionalFieldOf("kind", "").forGetter(ConvoyRecord::kind)
+    ).apply(i, (id, from, fromName, dep, arr, cargo, mover, mData, pMover, pData, bride, fromVil, vKind, ret, marks, kind) ->
             new ConvoyRecord(id, from, fromName, dep, arr, List.copyOf(cargo),
                     mover.orElse(null), mData, pMover.orElse(null), pData,
-                    bride.orElse(null), fromVil, vKind, ret)));
+                    bride.orElse(null), fromVil, vKind, ret, Math.max(0, marks), kind == null ? "" : kind)));
 
     public ConvoyRecord withRemainingCargo(List<ItemStack> remaining) {
+        return withRemaining(remaining, marks);
+    }
+
+    public ConvoyRecord withRemaining(List<ItemStack> remaining, int remainingMarks) {
         return new ConvoyRecord(id, from, fromName, departTick, arriveTick, List.copyOf(remaining),
-                null, new CompoundTag(), null, new CompoundTag(), null, fromVillage, villageKind, returning);
+                null, new CompoundTag(), null, new CompoundTag(), null, fromVillage, villageKind, returning,
+                Math.max(0, remainingMarks), kind);
     }
 
     public ConvoyRecord asReturning(long now) {
         return new ConvoyRecord(id, from, fromName, departTick, now, cargo,
-                mover, moverData, partnerMover, partnerMoverData, null, false, "", true);
+                mover, moverData, partnerMover, partnerMoverData, null, false, "", true, marks, kind);
     }
 
     /** Compact history/status entry for the Roads screen's "Latest convoys" list. */

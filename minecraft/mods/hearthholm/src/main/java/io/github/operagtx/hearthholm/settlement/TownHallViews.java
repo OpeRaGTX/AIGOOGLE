@@ -57,7 +57,7 @@ public final class TownHallViews {
         List<Views.Resident> people = new ArrayList<>();
         for (ResidentRecord r : s.residents) {
             int flags = (r.family.stage() & 3) | (r.family.partner() != null ? 4 : 0) | (r.family.retired() ? 8 : 0);
-            Component status = r.isAway()
+            Component status = r.expeditionId != null
                     ? io.github.operagtx.hearthholm.expedition.Expeditions.awayStatus(level, s, r)
                     : r.status;
             people.add(new Views.Resident(r.uuid, r.profile, r.profession, r.mood, r.food, status, r.bed != null,

@@ -23,7 +23,8 @@ public enum ChestRole {
     FOOD("food", "🌾", 0xFFFFD54F, "gui.hearthholm.chest_role.food", ChestRole::isFood),
     HERD("herd", "🐑", 0xFFF48FB1, "gui.hearthholm.chest_role.herd", ChestRole::isHerd),
     SMITH("smith", "⚒", 0xFFFF7043, "gui.hearthholm.chest_role.smith", ChestRole::isSmith),
-    BUILDING("building", "🧱", 0xFFFF8A65, "gui.hearthholm.chest_role.building", ChestRole::isBuilding);
+    BUILDING("building", "🧱", 0xFFFF8A65, "gui.hearthholm.chest_role.building", ChestRole::isBuilding),
+    PARCEL("parcel", "✉", 0xFFCE93D8, "gui.hearthholm.chest_role.parcel", stack -> false);
 
     private final String id;
     private final String icon;

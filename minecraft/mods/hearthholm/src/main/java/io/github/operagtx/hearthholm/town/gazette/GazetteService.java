@@ -46,10 +46,12 @@ public final class GazetteService {
             Map.entry(ChronicleEntry.KIND_FALLEN_HERO, 11),
             Map.entry(ChronicleEntry.KIND_FALLEN, 10),
             Map.entry(ChronicleEntry.KIND_VILLAGE, 9),
+            Map.entry(ChronicleEntry.KIND_UNION, 9),
             Map.entry(ChronicleEntry.KIND_DISTRICT, 9),
             Map.entry(ChronicleEntry.KIND_THEATRE, 6),
             Map.entry(ChronicleEntry.KIND_TIER, 8),
             Map.entry(ChronicleEntry.KIND_WEDDING, 7),
+            Map.entry(ChronicleEntry.KIND_AID, 6),
             Map.entry(ChronicleEntry.KIND_FESTIVAL, 6),
             Map.entry(ChronicleEntry.KIND_FAIR, 6),
             Map.entry(ChronicleEntry.KIND_EXPEDITION, 5),
@@ -59,6 +61,9 @@ public final class GazetteService {
             Map.entry(ChronicleEntry.KIND_MASTERPIECE_SOLD, 4),
             Map.entry(ChronicleEntry.KIND_ROAD, 4),
             Map.entry(ChronicleEntry.KIND_HARBOR, 4),
+            Map.entry(ChronicleEntry.KIND_CONTEST, 4),
+            Map.entry(ChronicleEntry.KIND_TRADE, 3),
+            Map.entry(ChronicleEntry.KIND_RELATION, 3),
             Map.entry(ChronicleEntry.KIND_CONVOY, 3),
             Map.entry(ChronicleEntry.KIND_MIGRANT, 3),
             Map.entry(ChronicleEntry.KIND_BIRTH, 3),
@@ -130,6 +135,9 @@ public final class GazetteService {
             Ballad resolved = Songbook.fromChronicle(s, bestEntry, displayDay);
             headlinePerson = resolved.person();
             headlineThing = resolved.thing();
+            if (ChronicleEntry.KIND_CONTEST.equals(headlineKind) && !bestEntry.subject().isBlank()) {
+                headlineTown = headlinePerson;
+            }
         } else {
             headlineKind = "quiet";
             headlinePerson = headlineTown;

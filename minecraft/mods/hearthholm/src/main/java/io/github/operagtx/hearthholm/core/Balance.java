@@ -494,4 +494,18 @@ public final class Balance {
     public static int HARBOR_TRIP_TICKS = 2400, HARBOR_TRIP_ROLLS = 5, HARBOR_TRIP_LUCK = 2, HARBOR_TRIP_XP = 6;
     public static int HARBOR_SHIP_PERIOD = 9, HARBOR_SHIP_FIRST = 3, HARBOR_SHIP_STAY = 24000;
     public static int HARBOR_SHIP_OFFERS = 6, HARBOR_SHIP_OFFERS_TOWN = 8;
+
+    // ---- wave V1: peaceful multiplayer "Neighbours"
+    public static int V1_REACH = 16, V1_PROPOSAL_DAYS = 7, V1_COOLDOWN_DAYS = 3;
+    public static int V1_POINTS_MAX = 100, V1_FRIENDS_POINTS = 20, V1_ALLY_POINTS = 50;
+    public static int V1_POINTS_TRADE = 2, V1_POINTS_PARCEL = 3, V1_POINTS_WEDDING = 10;
+    public static int V1_POINTS_STUDY = 5, V1_POINTS_AID = 15, V1_POINTS_FEAST = 5;
+    public static int V1_TRADE_GAP_DAYS = 2, V1_TREATY_PRICE_PCT = 150;
+    public static int V1_PARCEL_STACKS = 9, V1_PARCEL_MAX_MARKS = 64, V1_PARCEL_EXTRA_DAYS = 1;
+    public static int V1_LOT_MAX_PRICE = 999;
+    public static int V1_STUDY_MASTER_LEVEL = 4, V1_STUDY_DAYS = 3, V1_STUDY_FEE = 6;
+    public static int V1_STUDY_XP = 120, V1_STUDY_MASTER_XP = 20;
+    public static int V1_AID_FIGHTERS = 3, V1_AID_RETURN_DAYS = 1, V1_AID_XP = 40, V1_AID_TROPHY_PCT = 30;
+    public static int V1_FEAST_GUESTS = 3, V1_FEAST_MOOD = 3, V1_FEAST_GIFT_MARKS = 6, V1_CONTEST_RENOWN = 10;
+    public static int V1_UNION_MAX_DIST = 64, V1_UNION_MIN_BLOCKS = 120, V1_UNION_RENOWN = 25, V1_UNION_DISCOUNT = 10;
 }

@@ -230,9 +230,18 @@ public final class Settlement {
         ).apply(i, Extra6::new));
     }
 
-    public static final Codec<Settlement> CODEC = Codec.mapPair(Codec.mapPair(
-            Codec.mapPair(Codec.mapPair(Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC), Extra3.CODEC), Extra4.CODEC),
-            Extra5.CODEC), Extra6.CODEC).xmap(top -> {
+    private record Extra7(io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask guestRights) {
+        static final MapCodec<Extra7> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask.CODEC
+                        .optionalFieldOf("guest_rights", io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask.DEFAULT)
+                        .forGetter(Extra7::guestRights)
+        ).apply(i, Extra7::new));
+    }
+
+    public static final Codec<Settlement> CODEC = Codec.mapPair(Codec.mapPair(Codec.mapPair(Codec.mapPair(
+            Codec.mapPair(Codec.mapPair(Codec.mapPair(BASE_CODEC, Extra.CODEC), Extra2.CODEC), Extra3.CODEC), Extra4.CODEC),
+            Extra5.CODEC), Extra6.CODEC), Extra7.CODEC).xmap(outerTop -> {
+        var top = outerTop.getFirst();
         var root = top.getFirst();
         var e4 = root.getFirst();
         var e3 = e4.getFirst();
@@ -298,8 +307,9 @@ public final class Settlement {
         s.convoys.addAll(top.getSecond().convoys());
         s.convoyLog.addAll(top.getSecond().convoyLog());
         s.harbor = top.getSecond().harbor();
+        s.guestRights = outerTop.getSecond().guestRights();
         return s;
-    }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
+    }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
             List.copyOf(s.gates), List.copyOf(s.trophies), s.civic, List.copyOf(s.foremanTasks), Map.copyOf(s.quests), Map.copyOf(s.chestRoles))),
             new Extra2(List.copyOf(s.tavernOrders), List.copyOf(s.buildQueue), Map.copyOf(s.caravanBought), s.masterVisit,
@@ -312,7 +322,8 @@ public final class Settlement {
             new Extra6(s.districts, s.theatreLastDay, s.theatrePlay, s.councilOff, List.copyOf(s.decrees),
                     List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia), s.closedZone,
                     List.copyOf(s.masterpieces), s.lastMasterpieceDay, Map.copyOf(s.masterLastDay),
-                    List.copyOf(s.roads), List.copyOf(s.convoys), List.copyOf(s.convoyLog), s.harbor))).codec();
+                    List.copyOf(s.roads), List.copyOf(s.convoys), List.copyOf(s.convoyLog), s.harbor)),
+            new Extra7(s.guestRights))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -401,6 +412,8 @@ public final class Settlement {
     public final List<RoadLink> roads = new ArrayList<>();
     /** Wave T4: the harbour (mooring post, pier, trading ship, boats at sea). */
     public HarborState harbor = new HarborState();
+    /** Wave V1: per-settlement guest permissions (persisted in Extra7). */
+    public io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask guestRights = io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask.DEFAULT;
     public final List<ConvoyRecord> convoys = new ArrayList<>();
     public final List<ConvoyRecord.ConvoyLog> convoyLog = new ArrayList<>();
 
@@ -674,7 +687,9 @@ public final class Settlement {
         List<BlockPos> out = new ArrayList<>();
         for (BuildingRecord b : buildings) {
             if (!b.is(BuildingRecord.WAREHOUSE) || !b.valid()) continue;
-            for (BlockPos p : b.containers()) if (!TerritoryMask.closed(this, p)) out.add(p);
+            for (BlockPos p : b.containers()) {
+                if (!TerritoryMask.closed(this, p) && !ChestRole.PARCEL.id().equals(chestRole(p))) out.add(p);
+            }
         }
         return out;
     }

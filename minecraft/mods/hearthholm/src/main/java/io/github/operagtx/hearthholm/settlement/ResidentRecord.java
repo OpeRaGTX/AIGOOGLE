@@ -95,7 +95,7 @@ public final class ResidentRecord {
     public int warmCoatDur, woolHatDur;
 
     public boolean isAway() {
-        return expeditionId != null;
+        return expeditionId != null || awayUntil > 0L;
     }
 
     public ResidentRecord(UUID uuid, SettlerProfile profile) {
