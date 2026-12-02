@@ -2076,6 +2076,8 @@ import s3_texts   # wave S3 (Claude): the council looks after people
 T.update(s3_texts.TEXTS)
 import s4_texts   # wave S4 (Claude): the council takes on defence, trade and events
 T.update(s4_texts.TEXTS)
+import t1_texts   # wave T1 (Claude): named mobs and the territory map
+T.update(t1_texts.TEXTS)
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")
 T["status.hearthholm.idle"] = ("Free for now", "Пока без дела")   # S4.2 review: released militia and returning expedition members (was a raw key)
