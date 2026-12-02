@@ -31,3 +31,5 @@ ffmpeg -v error -y -i work/silent.mp4 -i out/voice.wav -map 0:v -map 1:a \
   -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart \
   out/viego-vs-belveth.mp4
 echo "done: out/viego-vs-belveth.mp4"
+# ad break (inbox/ad/*.webm, see pipeline/ad.sh) -> out/viego-vs-belveth-ad.mp4
+[ -f inbox/ad/nzt_overlay_alpha_1.webm ] && bash pipeline/ad.sh
