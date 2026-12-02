@@ -125,8 +125,6 @@ public final class TailorJob extends BaseJob {
         Task spare = SpareTime.next(s, Workshop.TAILORING, station, shop);
         if (spare != null) {
             nextPlan = now + 20;
-            // a plain rest keeps "clothing sewn" visible instead of "resting" (like SpareTime.whileLacking keeps "lacks X")
-            if (spare instanceof io.github.operagtx.hearthholm.entity.ai.spare.SpareRest.Rest) s.setStatus("tailor_idle");
             return spare;
         }
         nextPlan = now + 40;

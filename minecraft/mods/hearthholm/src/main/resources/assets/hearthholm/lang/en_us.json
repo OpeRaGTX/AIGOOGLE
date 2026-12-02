@@ -2874,6 +2874,7 @@
  "chronicle.hearthholm.migrant": "%1$s moves here from %2$s",
  "thought.hearthholm.moved_town": "Settling into a new town",
  "thought.hearthholm.village_guests": "Glad to see guests from the villages",
+ "gui.hearthholm.road_list_line": "%1$s blocks · %2$s",
  "council.hearthholm.grid_on": "✔ %1$s",
  "council.hearthholm.grid_off": "• %1$s",
  "status.hearthholm.idle": "Free for now",

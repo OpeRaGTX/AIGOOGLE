@@ -32,6 +32,7 @@
 - [Волна S4: совет берёт на себя оборону, торговлю и события — ополчение, караван и события](docs/design/S4.md)
 - [Волна T1: мобы с биркой и карта территории (`NamedMobs`, `TerritoryMask`, `TerritoryMapScreen`)](docs/design/T1.md)
 - [Волна T2: шедевры мастеров (`Masterpieces`, `MasterpieceData`, `Treasury`, `MasterpiecesScreen`)](docs/design/T2.md)
+- [Волна T3: дороги и союзы (`Roads`, `Convoys`, `Migration`, `RoadPath`, `VillageFeasts`, `RoadsScreen`)](docs/design/T3.md)
 
 ## 20. Дальше (идеи)
 

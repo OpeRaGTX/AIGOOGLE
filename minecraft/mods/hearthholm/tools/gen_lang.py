@@ -2082,6 +2082,7 @@ import t2_texts   # wave T2 (Claude): masterpieces and the town hall treasury
 T.update(t2_texts.TEXTS)
 import t3_texts   # wave T3 (Claude): roads, convoys, moving and weddings, village guests and feasts
 T.update(t3_texts.TEXTS)
+T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")
 T["status.hearthholm.idle"] = ("Free for now", "Пока без дела")   # S4.2 review: released militia and returning expedition members (was a raw key)

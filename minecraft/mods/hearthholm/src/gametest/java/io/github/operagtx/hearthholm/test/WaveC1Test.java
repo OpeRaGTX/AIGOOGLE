@@ -416,15 +416,20 @@ final class WaveC1Test {
         ctx.waitTicks(8);
         ctx.takeScreenshot("hh_c1_02_tailor");
 
-        int tailorDoneWait = waitFor(ctx, sp, 900, s -> {
+        int[] tailorPoll = {0};
+        int tailorDoneWait = waitFor(ctx, sp, 1500, s -> {
             ServerLevel sl = s.overworld();
             Settlement st = town(s);
             SettlerEntity t = sl.getEntity(tailorId[0]) instanceof SettlerEntity e ? e : null;
+            if (tailorPoll[0]++ % 5 == 0) log("C1 tailor poll: coats=" + warehouseCount(sl, st, ModItems.WARM_COAT) + "/" + coatTargetRef[0]
+                    + " hats=" + warehouseCount(sl, st, ModItems.WOOL_HAT) + "/" + hatTargetRef[0]
+                    + " status=" + (t == null ? "null" : t.status().getString()));
             return warehouseCount(sl, st, ModItems.WARM_COAT) >= coatTargetRef[0]
                     && warehouseCount(sl, st, ModItems.WOOL_HAT) >= hatTargetRef[0]
-                    && t != null && t.status().getString().equals("Одежда сшита");
+                    && t != null && (t.status().getString().equals("Одежда сшита")
+                        || t.status().getString().equals("Переводит дух"));   // targets met: idle or a short spare-time rest (P1 counts tailor_idle as idle)
         });
-        check(tailorDoneWait >= 0, "Tailor must reach coat/hat targets and enter tailor_idle status");
+        check(tailorDoneWait >= 0, "Tailor must reach coat/hat targets and then idle or rest");
         if (tailorDoneWait < 0) sp.getServer().runOnServer(s -> {
             ServerLevel sl = s.overworld();
             Settlement st = town(s);

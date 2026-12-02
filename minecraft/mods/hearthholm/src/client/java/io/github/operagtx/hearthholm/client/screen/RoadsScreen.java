@@ -74,7 +74,7 @@ public final class RoadsScreen extends HhScreen {
                         : Component.translatable("gui.hearthholm.road_status_none");
                 int color = t.linked() ? GOOD : (t.relocating() || t.atLimit() || t.otherAtLimit()) ? BAD : DIM;
                 rows.add(new ListRow(false, true, i, t.name(),
-                        Component.literal(t.distance() + "m · ").append(status), color));
+                        Component.translatable("gui.hearthholm.road_list_line", t.distance(), status), color));
             }
         }
         if (!data.villages().isEmpty()) {
@@ -142,12 +142,16 @@ public final class RoadsScreen extends HhScreen {
     }
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) {
+        super.extractBackground(g, mx, my, pt);
+        inset(g, left + LX, top + LY, LW, LH);
+        inset(g, left + RX, top + RY, RW, RH);
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float pt) {
         super.extractRenderState(g, mx, my, pt);
         text(g, title, left + 10, top + 9, TITLE);
-
-        inset(g, left + LX, top + LY, LW, LH);
-        inset(g, left + RX, top + RY, RW, RH);
 
         List<ListRow> rows = buildRows();
         if (rows.isEmpty()) {
