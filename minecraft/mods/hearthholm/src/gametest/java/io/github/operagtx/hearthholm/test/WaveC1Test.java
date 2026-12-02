@@ -246,6 +246,9 @@ final class WaveC1Test {
             // Direct setBlock bypassing setPlacedBy -> Settlement.discoverWorkSites must find BOTH!
             sl.setBlock(loomPos, ModBlocks.LOOM_STATION.defaultBlockState().setValue(HorizontalBlock.FACING, Direction.SOUTH), 3);
             sl.setBlock(tailorPos, ModBlocks.TAILOR_TABLE.defaultBlockState().setValue(HorizontalBlock.FACING, Direction.SOUTH), 3);
+            // Test isolation: the S1 council must not hire a newcomer mid-test - an extra resident raises the
+            // coat/hat targets after section 5 has measured them, so the tailor never reaches 'tailor_idle' in time.
+            st.councilOff |= io.github.operagtx.hearthholm.town.council.Council.Area.HIRE.bit;
             boolean discovered = st.discoverWorkSites(sl);
             st.rescan(sl);
             check(discovered, "discoverWorkSites must return true for directly placed loom_station/tailor_table");
@@ -422,6 +425,15 @@ final class WaveC1Test {
                     && t != null && t.status().getString().equals("Одежда сшита");
         });
         check(tailorDoneWait >= 0, "Tailor must reach coat/hat targets and enter tailor_idle status");
+        if (tailorDoneWait < 0) sp.getServer().runOnServer(s -> {
+            ServerLevel sl = s.overworld();
+            Settlement st = town(s);
+            SettlerEntity t = sl.getEntity(tailorId[0]) instanceof SettlerEntity e ? e : null;
+            log("C1 diag tailor: coats=" + warehouseCount(sl, st, ModItems.WARM_COAT) + "/" + coatTargetRef[0]
+                    + " (now " + Clothing.tailorCoatTarget(sl, st) + ") hats=" + warehouseCount(sl, st, ModItems.WOOL_HAT)
+                    + "/" + hatTargetRef[0] + " (now " + Clothing.tailorHatTarget(sl, st) + ") residents=" + st.residents.size()
+                    + " status=" + (t == null ? "null" : t.status().getString()));
+        });
 
         // ---- 6. Autumn dressing (adults + child) + ResidentRecord CODEC backward-compatibility ----
         sp.getServer().runCommand("time set " + (14L * 24000L + 3000L)); // Day 14 = Autumn day 1
