@@ -1029,4 +1029,259 @@ public final class Payloads {
                 RoadsAction::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    // ---- Wave V1: Peaceful Multiplayer Embassy & Trading Post ----
+
+    public record EmbassyRequest(BlockPos desk) implements CustomPacketPayload {
+        public static final Type<EmbassyRequest> TYPE = new Type<>(Hearthholm.id("embassy_request"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, EmbassyRequest> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, EmbassyRequest::desk, EmbassyRequest::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record EmbassyData(
+            BlockPos desk,
+            Component townName,
+            int tierIndex,
+            int parcelItems,
+            int warehouseMarks,
+            boolean atRoadLimit,
+            boolean relocating,
+            List<NeighbourEntry> neighbours,
+            List<ProposalView> inbox,
+            boolean contestActive,
+            Component contestCategory,
+            int contestDaysLeft,
+            List<ContestRow> contestRows,
+            List<PastContest> pastContests,
+            int rightsFriends,
+            int rightsOthers
+    ) implements CustomPacketPayload {
+        public record LotView(int slot, net.minecraft.world.item.ItemStack stack, int price) {}
+        public record StudentCandidate(UUID id, Component name, Component profession) {}
+        public record NeighbourEntry(
+                UUID id,
+                Component name,
+                String ownerName,
+                String tierKey,
+                int distance,
+                int relation,
+                int points,
+                int cooldownDays,
+                int flags,
+                int discount,
+                boolean roadLinked,
+                int roadStoneHalf,
+                int roadMarksHalf,
+                boolean pendingRelation,
+                boolean pendingRoad,
+                boolean pendingStudent,
+                boolean pendingUnion,
+                boolean unionAgreed,
+                boolean unionStands,
+                boolean unionEligibleTier,
+                List<LotView> lots,
+                List<StudentCandidate> students
+        ) {}
+        public record ProposalView(UUID id, boolean incoming, String kind, Component line, int expiresDays) {}
+        public record ContestRow(int place, Component townName, int score) {}
+        public record PastContest(Component category, String winners) {}
+
+        public static final Type<EmbassyData> TYPE = new Type<>(Hearthholm.id("embassy_data"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, EmbassyData> CODEC =
+                StreamCodec.of(EmbassyData::write, EmbassyData::read);
+
+        static void write(RegistryFriendlyByteBuf b, EmbassyData d) {
+            b.writeBlockPos(d.desk);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, d.townName);
+            b.writeVarInt(d.tierIndex);
+            b.writeVarInt(d.parcelItems);
+            b.writeVarInt(d.warehouseMarks);
+            b.writeBoolean(d.atRoadLimit);
+            b.writeBoolean(d.relocating);
+            b.writeVarInt(d.neighbours.size());
+            for (NeighbourEntry n : d.neighbours) {
+                UUIDUtil.STREAM_CODEC.encode(b, n.id);
+                ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, n.name);
+                b.writeUtf(n.ownerName == null ? "" : n.ownerName, 64);
+                b.writeUtf(n.tierKey == null ? "camp" : n.tierKey, 32);
+                b.writeVarInt(n.distance);
+                b.writeVarInt(n.relation);
+                b.writeVarInt(n.points);
+                b.writeVarInt(n.cooldownDays);
+                b.writeVarInt(n.flags);
+                b.writeVarInt(n.discount);
+                b.writeBoolean(n.roadLinked);
+                b.writeVarInt(n.roadStoneHalf);
+                b.writeVarInt(n.roadMarksHalf);
+                b.writeBoolean(n.pendingRelation);
+                b.writeBoolean(n.pendingRoad);
+                b.writeBoolean(n.pendingStudent);
+                b.writeBoolean(n.pendingUnion);
+                b.writeBoolean(n.unionAgreed);
+                b.writeBoolean(n.unionStands);
+                b.writeBoolean(n.unionEligibleTier);
+                b.writeVarInt(n.lots.size());
+                for (LotView lv : n.lots) {
+                    b.writeVarInt(lv.slot);
+                    net.minecraft.world.item.ItemStack.STREAM_CODEC.encode(b, lv.stack);
+                    b.writeVarInt(lv.price);
+                }
+                b.writeVarInt(n.students.size());
+                for (StudentCandidate sc : n.students) {
+                    UUIDUtil.STREAM_CODEC.encode(b, sc.id);
+                    ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, sc.name);
+                    ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, sc.profession);
+                }
+            }
+            b.writeVarInt(d.inbox.size());
+            for (ProposalView pv : d.inbox) {
+                UUIDUtil.STREAM_CODEC.encode(b, pv.id);
+                b.writeBoolean(pv.incoming);
+                b.writeUtf(pv.kind, 32);
+                ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, pv.line);
+                b.writeVarInt(pv.expiresDays);
+            }
+            b.writeBoolean(d.contestActive);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, d.contestCategory);
+            b.writeVarInt(d.contestDaysLeft);
+            b.writeVarInt(d.contestRows.size());
+            for (ContestRow cr : d.contestRows) {
+                b.writeVarInt(cr.place);
+                ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, cr.townName);
+                b.writeVarInt(cr.score);
+            }
+            b.writeVarInt(d.pastContests.size());
+            for (PastContest pc : d.pastContests) {
+                ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, pc.category);
+                b.writeUtf(pc.winners == null ? "" : pc.winners, 128);
+            }
+            b.writeVarInt(d.rightsFriends);
+            b.writeVarInt(d.rightsOthers);
+        }
+
+        static EmbassyData read(RegistryFriendlyByteBuf b) {
+            BlockPos desk = b.readBlockPos();
+            Component townName = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
+            int tierIdx = b.readVarInt(), parcelItems = b.readVarInt(), whMarks = b.readVarInt();
+            boolean atLimit = b.readBoolean(), reloc = b.readBoolean();
+            int nn = b.readVarInt();
+            List<NeighbourEntry> neighbours = new java.util.ArrayList<>(nn);
+            for (int i = 0; i < nn; i++) {
+                UUID id = UUIDUtil.STREAM_CODEC.decode(b);
+                Component name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
+                String owner = b.readUtf(64), tierKey = b.readUtf(32);
+                int dist = b.readVarInt(), rel = b.readVarInt(), pts = b.readVarInt(), cd = b.readVarInt();
+                int flags = b.readVarInt(), disc = b.readVarInt();
+                boolean linked = b.readBoolean();
+                int stHalf = b.readVarInt(), mkHalf = b.readVarInt();
+                boolean pRel = b.readBoolean(), pRoad = b.readBoolean(), pStud = b.readBoolean(), pUni = b.readBoolean();
+                boolean uAg = b.readBoolean(), uSt = b.readBoolean(), uElig = b.readBoolean();
+                int ln = b.readVarInt();
+                List<LotView> lots = new java.util.ArrayList<>(ln);
+                for (int j = 0; j < ln; j++) {
+                    lots.add(new LotView(b.readVarInt(), net.minecraft.world.item.ItemStack.STREAM_CODEC.decode(b), b.readVarInt()));
+                }
+                int sn = b.readVarInt();
+                List<StudentCandidate> students = new java.util.ArrayList<>(sn);
+                for (int j = 0; j < sn; j++) {
+                    students.add(new StudentCandidate(UUIDUtil.STREAM_CODEC.decode(b),
+                            ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b),
+                            ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b)));
+                }
+                neighbours.add(new NeighbourEntry(id, name, owner, tierKey, dist, rel, pts, cd, flags, disc, linked,
+                        stHalf, mkHalf, pRel, pRoad, pStud, pUni, uAg, uSt, uElig, lots, students));
+            }
+            int inN = b.readVarInt();
+            List<ProposalView> inbox = new java.util.ArrayList<>(inN);
+            for (int i = 0; i < inN; i++) {
+                inbox.add(new ProposalView(UUIDUtil.STREAM_CODEC.decode(b), b.readBoolean(), b.readUtf(32),
+                        ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b), b.readVarInt()));
+            }
+            boolean cAct = b.readBoolean();
+            Component cCat = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
+            int cLeft = b.readVarInt();
+            int crN = b.readVarInt();
+            List<ContestRow> cRows = new java.util.ArrayList<>(crN);
+            for (int i = 0; i < crN; i++) {
+                cRows.add(new ContestRow(b.readVarInt(), ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b), b.readVarInt()));
+            }
+            int pcN = b.readVarInt();
+            List<PastContest> pCont = new java.util.ArrayList<>(pcN);
+            for (int i = 0; i < pcN; i++) {
+                pCont.add(new PastContest(ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b), b.readUtf(128)));
+            }
+            return new EmbassyData(desk, townName, tierIdx, parcelItems, whMarks, atLimit, reloc,
+                    neighbours, inbox, cAct, cCat, cLeft, cRows, pCont, b.readVarInt(), b.readVarInt());
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record EmbassyAction(BlockPos desk, int kind, UUID target, int arg, int arg2) implements CustomPacketPayload {
+        public static final int PROPOSE_RELATION = 0, STEP_DOWN = 1, TOGGLE_FLAG = 2, CYCLE_DISCOUNT = 3,
+                PROPOSE_ROAD = 4, CLOSE_ROAD = 5, SEND_PARCEL = 6, BUY_LOT = 7, SEND_STUDENT = 8,
+                PROPOSE_UNION = 9, ACCEPT = 10, DECLINE = 11, WITHDRAW = 12, TOGGLE_RIGHT = 13;
+        public static final Type<EmbassyAction> TYPE = new Type<>(Hearthholm.id("embassy_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, EmbassyAction> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, EmbassyAction::desk,
+                ByteBufCodecs.VAR_INT, EmbassyAction::kind,
+                UUIDUtil.STREAM_CODEC, EmbassyAction::target,
+                ByteBufCodecs.VAR_INT, EmbassyAction::arg,
+                ByteBufCodecs.VAR_INT, EmbassyAction::arg2,
+                EmbassyAction::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record TradingPostData(
+            BlockPos pos,
+            Component townName,
+            List<net.minecraft.world.item.ItemStack> slots,
+            int[] prices,
+            List<net.minecraft.world.item.ItemStack> hotbar
+    ) implements CustomPacketPayload {
+        public static final Type<TradingPostData> TYPE = new Type<>(Hearthholm.id("trading_post_data"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TradingPostData> CODEC =
+                StreamCodec.of(TradingPostData::write, TradingPostData::read);
+
+        static void write(RegistryFriendlyByteBuf b, TradingPostData d) {
+            b.writeBlockPos(d.pos);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, d.townName);
+            b.writeVarInt(d.slots.size());
+            for (var st : d.slots) net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.encode(b, st);
+            b.writeVarInt(d.prices.length);
+            for (int p : d.prices) b.writeVarInt(p);
+            b.writeVarInt(d.hotbar.size());
+            for (var st : d.hotbar) net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.encode(b, st);
+        }
+
+        static TradingPostData read(RegistryFriendlyByteBuf b) {
+            BlockPos pos = b.readBlockPos();
+            Component name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
+            int sn = b.readVarInt();
+            List<net.minecraft.world.item.ItemStack> slots = new java.util.ArrayList<>(sn);
+            for (int i = 0; i < sn; i++) slots.add(net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.decode(b));
+            int pn = b.readVarInt();
+            int[] prices = new int[pn];
+            for (int i = 0; i < pn; i++) prices[i] = b.readVarInt();
+            int hn = b.readVarInt();
+            List<net.minecraft.world.item.ItemStack> hotbar = new java.util.ArrayList<>(hn);
+            for (int i = 0; i < hn; i++) hotbar.add(net.minecraft.world.item.ItemStack.OPTIONAL_STREAM_CODEC.decode(b));
+            return new TradingPostData(pos, name, slots, prices, hotbar);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record TradingPostAction(BlockPos pos, int slot, int action, int arg) implements CustomPacketPayload {
+        public static final int DEPOSIT = 0, WITHDRAW = 1, SET_PRICE = 2, DELTA_PRICE = 3;
+        public static final Type<TradingPostAction> TYPE = new Type<>(Hearthholm.id("trading_post_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TradingPostAction> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, TradingPostAction::pos,
+                ByteBufCodecs.VAR_INT, TradingPostAction::slot,
+                ByteBufCodecs.VAR_INT, TradingPostAction::action,
+                ByteBufCodecs.VAR_INT, TradingPostAction::arg,
+                TradingPostAction::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

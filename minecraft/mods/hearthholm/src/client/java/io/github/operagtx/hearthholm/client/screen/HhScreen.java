@@ -131,7 +131,7 @@ public abstract class HhScreen extends Screen {
             if (c instanceof Button b) {
                 String msg = b.getMessage().getString();
                 boolean allowedEllipsis = b.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
-                        && "gui.hearthholm.roads_open".equals(tc.getKey())
+                        && ("gui.hearthholm.roads_open".equals(tc.getKey()) || "gui.hearthholm.embassy_open".equals(tc.getKey()))
                         && font.width(msg) <= b.getWidth() - 4;
                 if (!allowedEllipsis && msg.endsWith("…")) {
                     out.add(msg);

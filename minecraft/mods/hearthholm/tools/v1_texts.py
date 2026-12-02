@@ -287,4 +287,13 @@ TEXTS = {
     "chronicle.hearthholm.wedding_neighbour": ("%1$s and %2$s marry and settle in %3$s", "%1$s и %2$s женятся и поселяются в %3$s"),
     "gazette.hearthholm.headline.contest": ("%1$s wins the contest of the week", "%1$s побеждает в конкурсе недели"),
     "gazette.hearthholm.headline.union": ("%1$s and %3$s raise the Union Stone", "%1$s и %3$s поднимают Камень союза"),
+    # --- Gemini ---
+    "gui.hearthholm.embassy_sub_rel": ("Relations", "Отношения"),
+    "gui.hearthholm.embassy_sub_cfg": ("Settings", "Настройки"),
+    "gui.hearthholm.embassy_sub_deal": ("Trade & shop", "Дела и лавка"),
+    "gui.hearthholm.trading_post_withdraw": ("Take item", "Забрать"),
+    "gui.hearthholm.trading_post_clear_price": ("Unlist (0)", "Снять цену"),
+    "gui.hearthholm.trading_post_put": ("Put in slot %1$s", "Положить в %1$s"),
+    "gui.hearthholm.embassy_confirm_lower": ("Confirm step down", "Подтвердить понижение"),
+    "gui.hearthholm.student_pick_next": ("Apprentice: %1$s", "Ученик: %1$s"),
 }

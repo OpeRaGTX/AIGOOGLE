@@ -129,11 +129,16 @@ public final class TownHallScreen extends HhScreen {
                         b -> send(Payloads.TownHallAction.MINT, 0, ""));
                 mint.setTooltip(net.minecraft.client.gui.components.Tooltip.create(view.mintInfo()));
                 mint.active = view.warehouse();
-                Button roadsBtn = button(Component.translatable("gui.hearthholm.roads_open"),
-                        left + 176, top + 105, 160, 12,
+                Button roadsBtn = button(fitLabel(Component.translatable("gui.hearthholm.roads_open"), 130),
+                        left + 176, top + 105, 134, 12,
                         b -> ClientPlayNetworking.send(new Payloads.RoadsRequest(view.desk())));
                 roadsBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                         Component.translatable("gui.hearthholm.roads_open.tip")));
+                Button embassyBtn = button(fitLabel(Component.translatable("gui.hearthholm.embassy_open"), 94),
+                        left + 312, top + 105, 98, 12,
+                        b -> ClientPlayNetworking.send(new Payloads.EmbassyRequest(view.desk())));
+                embassyBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("gui.hearthholm.embassy_open.tip")));
                 Button fest = button(Component.translatable("gui.hearthholm.festival_start", view.festivalCost()),
                         left + 178, top + 181, panelW - 188, 14, b -> send(Payloads.TownHallAction.FESTIVAL, 0, ""));
                 fest.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.festival_tip")));
@@ -1035,6 +1040,11 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_ROAD,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_CONVOY -> 0xFF6CD6FF;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_HARBOR -> 0xFF5CB8E6;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_TRADE,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_CONTEST,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_UNION -> 0xFFFFD35A;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_AID -> GOOD;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RELATION -> 0xFFCE93D8;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MIGRANT -> GOOD;
             default -> TITLE;
         };
@@ -1061,6 +1071,11 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_ROAD,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_CONVOY -> "➜";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_HARBOR -> "⚓";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_TRADE -> "⚖";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_CONTEST,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_UNION -> "★";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_AID -> "⚔";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RELATION -> "✦";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_STORY -> "✠";
             default -> "•";
         };

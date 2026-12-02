@@ -19,6 +19,8 @@ public final class HhNetwork {
         PayloadTypeRegistry.clientboundPlay().register(Payloads.TerritoryMapData.TYPE, Payloads.TerritoryMapData.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.MasterpiecesData.TYPE, Payloads.MasterpiecesData.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.RoadsData.TYPE, Payloads.RoadsData.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.EmbassyData.TYPE, Payloads.EmbassyData.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.TradingPostData.TYPE, Payloads.TradingPostData.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.TradeAction.TYPE, Payloads.TradeAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.BoardAction.TYPE, Payloads.BoardAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.OrderAction.TYPE, Payloads.OrderAction.CODEC);
@@ -63,6 +65,15 @@ public final class HhNetwork {
         PayloadTypeRegistry.serverboundPlay().register(Payloads.MasterpiecesAction.TYPE, Payloads.MasterpiecesAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.RoadsRequest.TYPE, Payloads.RoadsRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.RoadsAction.TYPE, Payloads.RoadsAction.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.EmbassyRequest.TYPE, Payloads.EmbassyRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.EmbassyAction.TYPE, Payloads.EmbassyAction.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.TradingPostAction.TYPE, Payloads.TradingPostAction.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.EmbassyRequest.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.handleRequest(ctx.player(), p)));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.EmbassyAction.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.handleAction(ctx.player(), p)));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.TradingPostAction.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.diplomacy.TradingPosts.handleAction(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.RoadsRequest.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.road.Roads.handleRequest(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.RoadsAction.TYPE,
