@@ -145,6 +145,8 @@ public final class HaulerJob extends BaseJob {
             return null;
         }
         for (Settlement.SiteRecord rec : st.sites) {
+            if (!rec.type().equals(WorkSiteTypes.CONSTRUCTION_ID)
+                    && io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, rec.pos())) continue;
             if (!level.isLoaded(rec.pos()) || !(level.getBlockEntity(rec.pos()) instanceof WorkSiteBlockEntity w)) continue;
             Set<Item> blueprint = Set.of();
             if (rec.type().equals(WorkSiteTypes.CONSTRUCTION_ID)) {

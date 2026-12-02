@@ -22,6 +22,6 @@ public final class SettlerMeleeGoal extends MeleeAttackGoal {
     @Override protected boolean isTimeToAttack() { return settler.level().getGameTime() >= nextBlow; }
     @Override protected void resetAttackCooldown() { nextBlow = settler.level().getGameTime() + interval(); }
 
-    @Override public boolean canUse() { return settler.fightsInMelee() && !settler.isSleeping() && !settler.isRetreating() && !settler.isRanged() && !settler.isCavalryMounted() && super.canUse(); }
-    @Override public boolean canContinueToUse() { return settler.fightsInMelee() && !settler.isRetreating() && !settler.isRanged() && !settler.isCavalryMounted() && super.canContinueToUse(); }
+    @Override public boolean canUse() { return !io.github.operagtx.hearthholm.combat.NamedMobs.clearIfPeaceful(settler) && settler.fightsInMelee() && !settler.isSleeping() && !settler.isRetreating() && !settler.isRanged() && !settler.isCavalryMounted() && super.canUse(); }
+    @Override public boolean canContinueToUse() { return !io.github.operagtx.hearthholm.combat.NamedMobs.clearIfPeaceful(settler) && settler.fightsInMelee() && !settler.isRetreating() && !settler.isRanged() && !settler.isCavalryMounted() && super.canContinueToUse(); }
 }

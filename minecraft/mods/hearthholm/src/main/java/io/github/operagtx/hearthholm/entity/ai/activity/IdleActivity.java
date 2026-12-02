@@ -41,8 +41,13 @@ public final class IdleActivity implements Activity {
             return true;
         }
         BlockPos home = s.bed() != null ? s.bed() : st != null ? st.center : s.blockPosition();
-        Vec3 t = Vec3.atBottomCenterOf(home).add(s.getRandom().nextInt(13) - 6, 0, s.getRandom().nextInt(13) - 6);
-        walk = new MoveTo(t, 2, 0.45).noHop();
+        for (int attempt = 0; attempt < 6; attempt++) {
+            Vec3 t = Vec3.atBottomCenterOf(home).add(s.getRandom().nextInt(13) - 6, 0, s.getRandom().nextInt(13) - 6);
+            if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, net.minecraft.util.Mth.floor(t.x), net.minecraft.util.Mth.floor(t.z))) {
+                walk = new MoveTo(t, 2, 0.45).noHop();
+                break;
+            }
+        }
         return true;
     }
 

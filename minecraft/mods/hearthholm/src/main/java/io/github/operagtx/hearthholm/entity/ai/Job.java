@@ -38,4 +38,7 @@ public interface Job {
 
     /** Settler changes profession or leaves: release claims. */
     default void release(SettlerEntity settler) {}
+
+    /** Wave T1: true only while building a player-placed project (Construction Hammer or stake), allowing entry to closed territory. */
+    default boolean isBuildingPlayerProject() { return false; }
 }

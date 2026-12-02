@@ -458,4 +458,7 @@ public final class Balance {
     public static int COUNCIL_FEAST_GAP_DAYS = 3, COUNCIL_FEAST_MOOD = 20, COUNCIL_FEAST_FOOD_MULT = 3;
     public static int COUNCIL_EXPEDITION_GAP_DAYS = 3, COUNCIL_EXPEDITION_MIN_IDLE = 2;
     public static int COUNCIL_EXPEDITION_MAX_DANGER = 2, COUNCIL_EXPEDITION_MIN_CHANCE = 85;
+
+    // ---- wave T1: territory map closed zones
+    public static int TERRITORY_CELL = 4, TERRITORY_MASK_CELLS = 84, TERRITORY_EDIT_REACH = 16;
 }

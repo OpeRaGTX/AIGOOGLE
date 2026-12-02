@@ -150,7 +150,7 @@ public final class MoveTo implements Task {
         }
 
         if (totalStuckTicks >= 200 || ticks > 1600) {
-            if (!hop) return Status.FAILED;
+            if (!hop || io.github.operagtx.hearthholm.settlement.TerritoryMask.blocksWalk(s, BlockPos.containing(target))) return Status.FAILED;
             boolean hopped = mount != null
                     ? io.github.operagtx.hearthholm.combat.Cavalry.hopMountNear(s, mount, target)
                     : s.hopNear(BlockPos.containing(target));

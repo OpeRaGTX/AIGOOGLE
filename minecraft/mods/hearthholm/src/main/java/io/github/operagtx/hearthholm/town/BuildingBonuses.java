@@ -370,6 +370,7 @@ public final class BuildingBonuses {
             if (duskNow(level)) options.addAll(found.getOrDefault(CHAPEL, List.of()));
             options.addAll(found.getOrDefault(BATHHOUSE, List.of()));
         }
+        options.removeIf(p -> io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(s, p));
         return options.isEmpty() ? null : options.get(rng.nextInt(options.size()));
     }
 }

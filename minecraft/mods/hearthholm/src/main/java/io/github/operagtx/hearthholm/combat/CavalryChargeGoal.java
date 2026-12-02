@@ -67,8 +67,9 @@ public final class CavalryChargeGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (NamedMobs.clearIfPeaceful(settler)) return false;
         LivingEntity t = settler.getTarget();
-        return t != null && t.isAlive() && settler.isCombatant() && !settler.isRetreating() && Cavalry.mountOf(settler) != null;
+        return t != null && t.isAlive() && !NamedMobs.isPeaceful(t) && settler.isCombatant() && !settler.isRetreating() && Cavalry.mountOf(settler) != null;
     }
 
     @Override
@@ -106,6 +107,7 @@ public final class CavalryChargeGoal extends Goal {
         Horse horse = Cavalry.mountOf(settler);
         LivingEntity target = settler.getTarget();
         if (horse == null || target == null || !(settler.level() instanceof ServerLevel level)) return;
+        if (NamedMobs.isPeaceful(target)) { settler.setTarget(null); return; }
 
         // Ensure horse stays responsive (never grazing or rearing mid-combat)
         if (horse.isEating()) horse.setEating(false);
@@ -199,7 +201,7 @@ public final class CavalryChargeGoal extends Goal {
         List<LivingEntity> bystanders = level.getEntitiesOfClass(LivingEntity.class,
                 target.getBoundingBox().inflate(1.8, 1.0, 1.8),
                 e -> e != target && e != settler && e != horse && e.isAlive()
-                        && e instanceof Enemy && !settler.isProtectedOwner(e));
+                        && e instanceof Enemy && !settler.isProtectedOwner(e) && !NamedMobs.isPeaceful(e));
         for (LivingEntity foe : bystanders) {
             Vec3 away = foe.position().subtract(horse.position()).multiply(1, 0, 1);
             Vec3 shoveDir = away.lengthSqr() > 0.01 ? away.normalize() : dir;

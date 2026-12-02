@@ -196,12 +196,13 @@ public final class Settlement {
         ).apply(i, Extra5::new));
     }
 
-    /** Wave B2/S1/S2/S3/S4: sixth extension (city districts, theatre schedule, town council switches, decrees, rejected plots, apprentices, militia). */
+    /** Wave B2/S1/S2/S3/S4/T1: sixth extension (city districts, theatre schedule, town council switches, decrees, rejected plots, apprentices, militia, closed territory). */
     private record Extra6(int districts, long theatreLastDay, int theatrePlay, int councilOff,
                           List<io.github.operagtx.hearthholm.town.council.Decree> decrees,
                           List<io.github.operagtx.hearthholm.town.council.RejectedPlot> rejectedPlots,
                           Map<UUID, Identifier> apprentices,
-                          List<io.github.operagtx.hearthholm.town.council.MilitiaRecord> militia) {
+                          List<io.github.operagtx.hearthholm.town.council.MilitiaRecord> militia,
+                          TerritoryMask closedZone) {
         static final MapCodec<Extra6> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.INT.optionalFieldOf("districts", 0).forGetter(Extra6::districts),
                 Codec.LONG.optionalFieldOf("theatre_last_day", -1L).forGetter(Extra6::theatreLastDay),
@@ -210,7 +211,8 @@ public final class Settlement {
                 io.github.operagtx.hearthholm.town.council.Decree.CODEC.listOf().optionalFieldOf("decrees", List.of()).forGetter(Extra6::decrees),
                 io.github.operagtx.hearthholm.town.council.RejectedPlot.CODEC.listOf().optionalFieldOf("rejected_plots", List.of()).forGetter(Extra6::rejectedPlots),
                 Codec.unboundedMap(UUIDUtil.STRING_CODEC, Identifier.CODEC).optionalFieldOf("apprentices", Map.of()).forGetter(Extra6::apprentices),
-                io.github.operagtx.hearthholm.town.council.MilitiaRecord.CODEC.listOf().optionalFieldOf("militia", List.of()).forGetter(Extra6::militia)
+                io.github.operagtx.hearthholm.town.council.MilitiaRecord.CODEC.listOf().optionalFieldOf("militia", List.of()).forGetter(Extra6::militia),
+                TerritoryMask.CODEC.optionalFieldOf("closed_zone", new TerritoryMask()).forGetter(Extra6::closedZone)
         ).apply(i, Extra6::new));
     }
 
@@ -274,6 +276,7 @@ public final class Settlement {
         s.rejectedPlots.addAll(top.getSecond().rejectedPlots());
         s.apprentices.putAll(top.getSecond().apprentices());
         s.militia.addAll(top.getSecond().militia());
+        s.closedZone = top.getSecond().closedZone();
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -286,7 +289,7 @@ public final class Settlement {
             new Extra5(List.copyOf(s.damageLog), List.copyOf(s.ballads), List.copyOf(s.gazetteIssues),
                     List.copyOf(s.noticeBoards), s.lastGazetteDay, s.lastBalladDay)),
             new Extra6(s.districts, s.theatreLastDay, s.theatrePlay, s.councilOff, List.copyOf(s.decrees),
-                    List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia)))).codec();
+                    List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia), s.closedZone))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -365,6 +368,8 @@ public final class Settlement {
     public final Map<UUID, Identifier> apprentices = new HashMap<>();
     public final List<io.github.operagtx.hearthholm.town.council.MilitiaRecord> militia = new ArrayList<>();
     public final Map<net.minecraft.world.item.Item, Integer> councilStock = new HashMap<>();
+    /** Wave T1: closed territory cells painted on the Town Hall map (persisted in Extra6). */
+    public TerritoryMask closedZone = new TerritoryMask();
 
     public @Nullable FallenHero fallenById(UUID heroId) {
         for (FallenHero h : fallen) if (h.id().equals(heroId)) return h;
@@ -612,19 +617,28 @@ public final class Settlement {
 
     public List<BlockPos> storagePositions() {
         List<BlockPos> out = new ArrayList<>();
-        for (BuildingRecord b : buildings) if (b.is(BuildingRecord.WAREHOUSE) && b.valid()) out.addAll(b.containers());
+        for (BuildingRecord b : buildings) {
+            if (!b.is(BuildingRecord.WAREHOUSE) || !b.valid()) continue;
+            for (BlockPos p : b.containers()) if (!TerritoryMask.closed(this, p)) out.add(p);
+        }
         return out;
     }
 
     public List<BlockPos> housingBeds() {
         List<BlockPos> out = new ArrayList<>();
-        for (BuildingRecord b : buildings) if (b.is(BuildingRecord.HOUSING) && b.valid()) out.addAll(b.beds());
+        for (BuildingRecord b : buildings) {
+            if (!b.is(BuildingRecord.HOUSING) || !b.valid()) continue;
+            for (BlockPos p : b.beds()) if (!TerritoryMask.closed(this, p)) out.add(p);
+        }
         return out;
     }
 
     public List<BlockPos> housingCradles() {
         List<BlockPos> out = new ArrayList<>();
-        for (BuildingRecord b : buildings) if (b.is(BuildingRecord.HOUSING) && b.valid()) out.addAll(b.cradles());
+        for (BuildingRecord b : buildings) {
+            if (!b.is(BuildingRecord.HOUSING) || !b.valid()) continue;
+            for (BlockPos p : b.cradles()) if (!TerritoryMask.closed(this, p)) out.add(p);
+        }
         return out;
     }
 
@@ -887,12 +901,16 @@ public final class Settlement {
         BuildingRecord best = null;
         int bestScore = -1;
         for (BuildingRecord br : buildings) {
-            if (!br.valid() || !br.is(BuildingRecord.HOUSING) || br.beds().size() < 2) continue;
-            int need = ((a.bed != null && br.beds().contains(a.bed)) ? 0 : 1)
-                    + ((b.bed != null && br.beds().contains(b.bed)) ? 0 : 1);
+            if (!br.valid() || !br.is(BuildingRecord.HOUSING)) continue;
+            int openBeds = 0;
+            for (BlockPos p : br.beds()) if (!TerritoryMask.closed(this, p)) openBeds++;
+            if (openBeds < 2) continue;
+            int need = ((a.bed != null && !TerritoryMask.closed(this, a.bed) && br.beds().contains(a.bed)) ? 0 : 1)
+                    + ((b.bed != null && !TerritoryMask.closed(this, b.bed) && br.beds().contains(b.bed)) ? 0 : 1);
             int directFree = 0;
             int displaceable = 0;
             for (BlockPos p : br.beds()) {
+                if (TerritoryMask.closed(this, p)) continue;
                 if (!used.contains(p)) { directFree++; continue; }
                 ResidentRecord occ = occupantOfBed(p);
                 if (occ != null && occ != a && occ != b && occ.family.partner() == null && !occ.family.isChild()) {
@@ -901,7 +919,7 @@ public final class Settlement {
             }
             int spareOutside = 0;
             for (BlockPos p : allBeds) {
-                if (br.beds().contains(p)) continue;
+                if (br.beds().contains(p) || TerritoryMask.closed(this, p)) continue;
                 boolean pUsed = used.contains(p) && !p.equals(a.bed) && !p.equals(b.bed);
                 if (!pUsed) spareOutside++;
             }
@@ -921,14 +939,15 @@ public final class Settlement {
 
     private @Nullable BlockPos pickCoupleBed(BuildingRecord target, List<BlockPos> allBeds, Set<BlockPos> used) {
         for (BlockPos p : target.beds()) {
-            if (!used.contains(p)) return p;
+            if (!TerritoryMask.closed(this, p) && !used.contains(p)) return p;
         }
         BlockPos spare = null;
         for (BlockPos p : allBeds) {
-            if (!target.beds().contains(p) && !used.contains(p)) { spare = p; break; }
+            if (!target.beds().contains(p) && !TerritoryMask.closed(this, p) && !used.contains(p)) { spare = p; break; }
         }
         if (spare == null) return null;
         for (BlockPos p : target.beds()) {
+            if (TerritoryMask.closed(this, p)) continue;
             ResidentRecord occ = occupantOfBed(p);
             if (occ != null && occ.family.partner() == null && !occ.family.isChild() && !occ.isAway()) {
                 occ.bed = spare;
@@ -950,13 +969,13 @@ public final class Settlement {
             }
         }
         for (BuildingRecord h : parentHomes) {
-            for (BlockPos c : h.cradles()) if (!used.contains(c)) return c;
+            for (BlockPos c : h.cradles()) if (!TerritoryMask.closed(this, c) && !used.contains(c)) return c;
         }
         for (BuildingRecord h : parentHomes) {
-            for (BlockPos b : h.beds()) if (!used.contains(b)) return b;
+            for (BlockPos b : h.beds()) if (!TerritoryMask.closed(this, b) && !used.contains(b)) return b;
         }
-        for (BlockPos c : cradles) if (!used.contains(c)) return c;
-        for (BlockPos b : beds) if (!used.contains(b)) return b;
+        for (BlockPos c : cradles) if (!TerritoryMask.closed(this, c) && !used.contains(c)) return c;
+        for (BlockPos b : beds) if (!TerritoryMask.closed(this, b) && !used.contains(b)) return b;
         return null;
     }
 

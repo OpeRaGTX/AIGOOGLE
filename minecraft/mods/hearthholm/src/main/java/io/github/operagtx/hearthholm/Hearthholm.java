@@ -51,6 +51,7 @@ public final class Hearthholm implements ModInitializer {
         io.github.operagtx.hearthholm.threat.ThreatConfig.load();
         RIFT_LANTERN_POI = net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper.register(id("rift_lantern"), 0, 1, ModBlocks.RIFT_LANTERN);
         SettlementEvents.init();
+        io.github.operagtx.hearthholm.combat.NamedMobs.init();
         io.github.operagtx.hearthholm.item.shard.ShardToolAbilities.init();
         io.github.operagtx.hearthholm.item.shard.ShardArmorAbilities.init();
         io.github.operagtx.hearthholm.world.fort.FortManager.init();

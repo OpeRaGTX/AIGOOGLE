@@ -436,7 +436,16 @@ public final class ZoneMapScreen extends HhScreen {
             g.text(font, fit(inf, RW), x0, top + panelH - 11, DIM, false);
             return;
         }
-        if (zone.cellCount(map.layer()) == 0) {
+        if (view.values().getOrDefault("_closed", 0) == 1) {
+            int bx = map.x, by = map.y + ZoneMapWidget.VIEW - 22;
+            g.fill(bx, by, bx + ZoneMapWidget.VIEW, by + 22, 0xCC120D09);
+            int ly = by + 2;
+            for (var line : font.split(Component.translatable("gui.hearthholm.territory_closed_site"), ZoneMapWidget.VIEW - 6)) {
+                if (ly + 9 > by + 21) break;
+                g.text(font, line, bx + 3, ly, BAD, false);
+                ly += 9;
+            }
+        } else if (zone.cellCount(map.layer()) == 0) {
             int bx = map.x, by = map.y + ZoneMapWidget.VIEW - 12;
             g.fill(bx, by, bx + ZoneMapWidget.VIEW, by + 12, 0xCC120D09);
             String s = fit(Component.translatable("gui.hearthholm.zone.empty", view.values().getOrDefault("radius", 0)), ZoneMapWidget.VIEW - 6);

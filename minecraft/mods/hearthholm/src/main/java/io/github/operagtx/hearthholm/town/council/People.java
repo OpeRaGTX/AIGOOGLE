@@ -197,7 +197,9 @@ public final class People {
         double bestDistSq = WATCH_RANGE_SQR;
         for (SettlerEntity cand : level.getEntitiesOfClass(SettlerEntity.class,
                 child.getBoundingBox().inflate(48.0, 16.0, 48.0),
-                x -> x != child && st.id.equals(x.settlementId()) && !x.isChild() && trade.equals(x.professionId()) && Mentorship.isWorkingState(x))) {
+                x -> x != child && st.id.equals(x.settlementId()) && !x.isChild() && trade.equals(x.professionId())
+                        && Mentorship.isWorkingState(x)
+                        && !io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, x.blockPosition()))) {
             double dSq = child.distanceToSqr(cand);
             if (dSq > WATCH_RANGE_SQR) continue;
             boolean isParent = child.family().parents().contains(cand.getUUID());
@@ -217,12 +219,14 @@ public final class People {
         if (trade == null) return null;
         if (!(level.getEntity(masterId) instanceof SettlerEntity m)) return null;
         if (!m.isAlive() || m.isChild() || !st.id.equals(m.settlementId()) || !trade.equals(m.professionId())) return null;
+        if (io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, m.blockPosition())) return null;
         if (!Mentorship.isWorkingState(m) || child.distanceToSqr(m) > WATCH_RANGE_SQR) return null;
         return m;
     }
 
     /** Picks a walkable observation tile 2–3 blocks away from {@code master}, never on {@code master}'s own block. */
     public static BlockPos watchSpot(ServerLevel level, SettlerEntity master, SettlerEntity child) {
+        Settlement st = child.settlement();
         BlockPos mc = master.blockPosition();
         BlockPos best = null;
         double bestDistSq = Double.MAX_VALUE;
@@ -232,6 +236,7 @@ public final class People {
                     if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
                     for (int dy : new int[]{0, -1, 1}) {
                         BlockPos pos = mc.offset(dx, dy, dz);
+                        if (io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, pos)) continue;
                         if (!isWalkableSpot(level, pos)) continue;
                         double dSq = child.blockPosition().distSqr(pos);
                         if (dSq < bestDistSq) {

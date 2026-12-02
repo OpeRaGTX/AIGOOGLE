@@ -226,6 +226,8 @@ public final class Council {
         for (Settlement.SiteRecord sr : st.sites) {
             Identifier type = sr.type();
             if (type.equals(WorkSiteTypes.PATROL_ID) || type.equals(WorkSiteTypes.TERRITORY_ID)) continue;
+            if (!type.equals(WorkSiteTypes.CONSTRUCTION_ID)
+                    && io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, sr.pos())) continue;
             if (type.equals(WorkSiteTypes.CONSTRUCTION_ID)
                     && !(level.isLoaded(sr.pos()) && level.getBlockEntity(sr.pos()) instanceof WorkSiteBlockEntity w && w.flag("build"))) {
                 continue;

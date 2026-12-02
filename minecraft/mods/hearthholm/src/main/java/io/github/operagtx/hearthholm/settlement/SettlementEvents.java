@@ -40,6 +40,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.council.Council.reset();   // wave S1
             io.github.operagtx.hearthholm.town.bard.Songbook.reset();
             io.github.operagtx.hearthholm.entity.ai.activity.GazetteReadActivity.reset();
+            TerritoryMask.reset();
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {

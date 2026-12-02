@@ -64,7 +64,9 @@ public final class HelpConstruction {
         Set<BlockPos> warehouseSet = Set.copyOf(st.storagePositions());
         List<BlockPos> siteChests = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(target.origin().offset(-6, -2, -6), target.origin().offset(6, 2, 6))) {
-            if (!warehouseSet.contains(p) && level.isLoaded(p) && level.getBlockEntity(p) instanceof Container) {
+            if (!warehouseSet.contains(p)
+                    && !io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, p)
+                    && level.isLoaded(p) && level.getBlockEntity(p) instanceof Container) {
                 siteChests.add(p.immutable());
             }
         }

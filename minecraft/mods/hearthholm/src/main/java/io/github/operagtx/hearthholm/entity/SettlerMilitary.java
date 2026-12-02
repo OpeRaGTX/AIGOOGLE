@@ -119,6 +119,7 @@ final class SettlerMilitary {
 
     /** Once a second: slow natural healing (fast in a barracks), salves, the knight's taunt, "comrades" mood. */
     static void tick(SettlerEntity s, ServerLevel sl) {
+        io.github.operagtx.hearthholm.combat.NamedMobs.clearIfPeaceful(s);
         long now = sl.getGameTime();
         io.github.operagtx.hearthholm.item.shard.ShardSettlerAbilities.tick(s, sl);   // G1.3: shard armour buffs and the sword dash
         // wave L1: a cavalryman gets off his horse when the shift is over (unless on raid alarm or in a war-horn party), when he retreats, sleeps, or is no cavalryman any more
@@ -151,7 +152,8 @@ final class SettlerMilitary {
         if (s.isKnight() && now >= s.nextTaunt() && s.getHealth() > s.getMaxHealth() * 0.35f) {
             int n = 0;
             for (Mob m : sl.getEntitiesOfClass(Mob.class, s.getBoundingBox().inflate(10, 4, 10),
-                    x -> x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive() && x.getTarget() != null && x.getTarget() != s)) {
+                    x -> x instanceof net.minecraft.world.entity.monster.Enemy && x.isAlive() && x.getTarget() != null && x.getTarget() != s
+                            && !io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(x))) {
                 m.setTarget(s);
                 n++;
             }

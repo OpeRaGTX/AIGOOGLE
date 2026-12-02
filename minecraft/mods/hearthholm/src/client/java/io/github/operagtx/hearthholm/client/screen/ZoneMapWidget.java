@@ -28,18 +28,22 @@ public final class ZoneMapWidget {
     /** Receives the diffs of the player's edits. */
     public interface Sink { void send(int op, List<Payloads.Rect> rects); }
 
-    public static final int VIEW = 200;   // viewport edge in GUI pixels
+    public static final int VIEW = 200;   // default viewport edge in GUI pixels
     private static final AtomicInteger IDS = new AtomicInteger();
     private static final int BLOCKED_RGB = 0xE03030, ORE_DOT = 0xFFE066;
     private static final int ZONE_RGB = 0xFFC832, TREE_TRUNK = 0xFF7A4B24, SITE = 0xFFFFFFFF, CHEST = 0xFFB5733A, WAREHOUSE = 0xFF4F9BE0;
+    private static final int HALL = 0xFFFFD35A, BED_OPEN = 0xFFFFFFFF, BED_CLOSED = 0xFF888888;
 
-    public final int x, y;
+    public final int x, y, viewSize;
     private final Sink sink;
     private Payloads.ZoneMapData data;
     private WorkZone zone;
     private final DynamicTexture mapTex, zoneTex, ghostTex;
     private final Identifier mapId, zoneId, ghostId;
     private final int n;
+
+    private boolean territoryMode;
+    private int terrCenterX, terrCenterZ, terrRadius;
 
     private Tool tool = Tool.BRUSH;
     private int brush = 3;
@@ -55,8 +59,13 @@ public final class ZoneMapWidget {
     private boolean pendingSet;
 
     public ZoneMapWidget(int x, int y, Payloads.ZoneMapData data, Sink sink) {
+        this(x, y, VIEW, data, sink);
+    }
+
+    public ZoneMapWidget(int x, int y, int viewSize, Payloads.ZoneMapData data, Sink sink) {
         this.x = x;
         this.y = y;
+        this.viewSize = viewSize;
         this.sink = sink;
         this.n = data.size();
         int id = IDS.incrementAndGet();
@@ -108,10 +117,27 @@ public final class ZoneMapWidget {
         return (argb & 0xFF00FF00) | ((argb & 0xFF) << 16) | ((argb >> 16) & 0xFF);
     }
 
+    public void setTerritoryMode(int centerX, int centerZ, int radius) {
+        this.territoryMode = true;
+        this.terrCenterX = centerX;
+        this.terrCenterZ = centerZ;
+        this.terrRadius = radius;
+        paintMap();
+        paintZone();
+    }
+
+    private boolean inTerritoryRadius(int ix, int iz) {
+        int wx = data.originX() + ix * data.cell() + data.cell() / 2;
+        int wz = data.originZ() + iz * data.cell() + data.cell() / 2;
+        long dx = (long) wx - terrCenterX, dz = (long) wz - terrCenterZ;
+        return dx * dx + dz * dz <= (long) terrRadius * terrRadius;
+    }
+
     private void paintMap() {
         NativeImage img = mapTex.getPixels();
         int unknown = abgr(0xFF1E1711);
         for (int i = 0; i < n * n; i++) {
+            int ix = i % n, iz = i / n;
             int b = data.colors()[i] & 0xFF;
             int c = b == 0 ? unknown : abgr(MapColor.getColorFromPackedId(b));   // the vanilla helper returns ARGB
             int flag = data.flag(i);
@@ -119,9 +145,24 @@ public final class ZoneMapWidget {
                 if (flag == Payloads.ZoneMapData.ORE) c = lighten(c, 0.45f);
             } else if (flag == Payloads.ZoneMapData.LEAF) c = darken(c, 0.82f);
             else if (flag == Payloads.ZoneMapData.LOG) c = abgr(0xFF000000 | TREE_TRUNK);
-            img.setPixelABGR(i % n, i / n, c);
+            if (territoryMode) {
+                if (!inTerritoryRadius(ix, iz)) {
+                    c = darken(c, 0.45f);
+                } else if (!inTerritoryRadius(ix - 1, iz) || !inTerritoryRadius(ix + 1, iz)
+                        || !inTerritoryRadius(ix, iz - 1) || !inTerritoryRadius(ix, iz + 1)) {
+                    c = blend(c, abgr(0xFFE0B85A), 0.72f);
+                }
+            }
+            img.setPixelABGR(ix, iz, c);
         }
         mapTex.upload();
+    }
+
+    private static int blend(int abgrA, int abgrB, float t) {
+        int ra = abgrA & 0xFF, ga = (abgrA >> 8) & 0xFF, ba = (abgrA >> 16) & 0xFF;
+        int rb = abgrB & 0xFF, gb = (abgrB >> 8) & 0xFF, bb = (abgrB >> 16) & 0xFF;
+        int r = (int) (ra + (rb - ra) * t), g = (int) (ga + (gb - ga) * t), b = (int) (ba + (bb - ba) * t);
+        return 0xFF000000 | (b << 16) | (g << 8) | r;
     }
 
     private static int lighten(int abgr, float k) {
@@ -165,6 +206,10 @@ public final class ZoneMapWidget {
     private int zoneColor(int ix, int iz) {
         int layer = data.layerY();
         boolean edge = !zone.get(layer, ix - 1, iz) || !zone.get(layer, ix + 1, iz) || !zone.get(layer, ix, iz - 1) || !zone.get(layer, ix, iz + 1);
+        if (territoryMode) {
+            if (edge) return abgr(0xE8E03030);
+            return abgr(((ix + iz) & 1) == 0 ? 0xC4D82828 : 0x58981818);
+        }
         if (layered() && data.flag(iz * n + ix) == Payloads.ZoneMapData.BLOCKED) return abgr((edge ? 0xD0000000 : 0xA0000000) | BLOCKED_RGB);   // red: the miner will not dig here
         return abgr((edge ? 0xB0000000 : 0x6A000000) | ZONE_RGB);
     }
@@ -177,11 +222,11 @@ public final class ZoneMapWidget {
     // ---- view -------------------------------------------------------------------------------
 
     public int ppc() {
-        int fit = Math.max(1, VIEW / n);
+        int fit = Math.max(1, viewSize / n);
         return fit << zoomLevel;
     }
 
-    public int visible() { return Math.min(n, VIEW / ppc()); }
+    public int visible() { return Math.min(n, viewSize / ppc()); }
 
     public int zoomLevel() { return zoomLevel; }
 
@@ -367,7 +412,7 @@ public final class ZoneMapWidget {
     public void render(GuiGraphicsExtractor g, int mx, int my) {
         hover(mx, my);
         int ppc = ppc(), vis = visible(), size = vis * ppc;
-        g.fill(x - 1, y - 1, x + VIEW + 1, y + VIEW + 1, 0xFF0C0805);
+        g.fill(x - 1, y - 1, x + viewSize + 1, y + viewSize + 1, 0xFF0C0805);
         g.blit(RenderPipelines.GUI_TEXTURED, mapId, x, y, viewX, viewZ, size, size, vis, vis, n, n);
         g.blit(RenderPipelines.GUI_TEXTURED, ghostId, x, y, viewX, viewZ, size, size, vis, vis, n, n);
         g.blit(RenderPipelines.GUI_TEXTURED, zoneId, x, y, viewX, viewZ, size, size, vis, vis, n, n);
@@ -414,18 +459,37 @@ public final class ZoneMapWidget {
             if (ix < viewX - 1 || iz < viewZ - 1 || ix > viewX + vis || iz > viewZ + vis) continue;
             int cx = x + (ix - viewX) * ppc + ppc / 2, cz = y + (iz - viewZ) * ppc + ppc / 2;
             int r = Math.max(2, Math.min(4, ppc));
-            int col = m.kind() == Payloads.MapMarker.SITE ? SITE : m.kind() == Payloads.MapMarker.CHEST ? CHEST : WAREHOUSE;
-            g.fill(cx - r - 1, cz - r - 1, cx + r + 1, cz + r + 1, 0xFF000000);
-            g.fill(cx - r, cz - r, cx + r, cz + r, 0xFF000000 | col);
-            if (m.kind() == Payloads.MapMarker.SITE) g.fill(cx - 1, cz - 1, cx + 1, cz + 1, 0xFF8B3A1A);
+            if (m.kind() == Payloads.MapMarker.HALL) {
+                int hr = r + 1;
+                g.fill(cx - hr - 1, cz - hr - 1, cx + hr + 1, cz + hr + 1, 0xFF000000);
+                g.fill(cx - hr, cz - hr, cx + hr, cz + hr, HALL);
+                g.fill(cx - 1, cz - 1, cx + 1, cz + 1, 0xFF5C3A10);
+            } else if (m.kind() == Payloads.MapMarker.BED_CLOSED) {
+                g.fill(cx - r - 1, cz - r - 1, cx + r + 1, cz + r + 1, 0xFF8A2020);
+                g.fill(cx - r, cz - r, cx + r, cz + r, BED_CLOSED);
+            } else if (m.kind() == Payloads.MapMarker.BED_OPEN) {
+                g.fill(cx - r - 1, cz - r - 1, cx + r + 1, cz + r + 1, 0xFF000000);
+                g.fill(cx - r, cz - r, cx + r, cz + r, BED_OPEN);
+            } else {
+                int col = m.kind() == Payloads.MapMarker.SITE ? SITE : m.kind() == Payloads.MapMarker.CHEST ? CHEST : WAREHOUSE;
+                g.fill(cx - r - 1, cz - r - 1, cx + r + 1, cz + r + 1, 0xFF000000);
+                g.fill(cx - r, cz - r, cx + r, cz + r, 0xFF000000 | col);
+                if (m.kind() == Payloads.MapMarker.SITE) g.fill(cx - 1, cz - 1, cx + 1, cz + 1, 0xFF8B3A1A);
+            }
         }
         g.disableScissor();
-        g.outline(x - 1, y - 1, VIEW + 2, VIEW + 2, HhScreen.TRIM_DARK);
+        g.outline(x - 1, y - 1, viewSize + 2, viewSize + 2, HhScreen.TRIM_DARK);
     }
 
     public static int legendColor(int kind) {
         return 0xFF000000 | (kind == 0 ? SITE : kind == 1 ? CHEST : WAREHOUSE);
     }
+
+    public static int hallRgb() { return HALL; }
+
+    public static int bedOpenRgb() { return BED_OPEN; }
+
+    public static int bedClosedRgb() { return BED_CLOSED; }
 
     public static int zoneRgb() { return 0xFF000000 | ZONE_RGB; }
 

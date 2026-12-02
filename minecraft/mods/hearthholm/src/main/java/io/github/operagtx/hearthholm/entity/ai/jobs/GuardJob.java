@@ -29,9 +29,12 @@ public class GuardJob extends SiteJob {
     @Override protected boolean exclusive() { return false; }
     @Override protected int toolRetryTicks() { return Balance.WEAPON_RETRY_TICKS; }
 
-    /** Patrol posts of the settlement, in route order. */
+    /** Patrol posts of the settlement, in route order (excluding closed territory). */
     private List<Settlement.SiteRecord> posts(Settlement st) {
-        List<Settlement.SiteRecord> posts = st.sitesOf(WorkSiteTypes.PATROL_ID);
+        List<Settlement.SiteRecord> posts = new ArrayList<>();
+        for (Settlement.SiteRecord r : st.sitesOf(WorkSiteTypes.PATROL_ID)) {
+            if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, r.pos())) posts.add(r);
+        }
         posts.sort(Comparator.comparingLong(r -> r.pos().asLong()));
         return posts;
     }
@@ -86,8 +89,13 @@ public class GuardJob extends SiteJob {
         if (loot != null) return loot;
         if (posts.isEmpty()) {
             s.setStatus("patrolling_hall");
-            Vec3 t = Vec3.atBottomCenterOf(st.center).add(s.getRandom().nextInt(21) - 10, 0, s.getRandom().nextInt(21) - 10);
-            return new Sequence(new MoveTo(t, 2, 0.55), new Wait(60));
+            for (int attempt = 0; attempt < 6; attempt++) {
+                Vec3 t = Vec3.atBottomCenterOf(st.center).add(s.getRandom().nextInt(21) - 10, 0, s.getRandom().nextInt(21) - 10);
+                if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, net.minecraft.util.Mth.floor(t.x), net.minecraft.util.Mth.floor(t.z))) {
+                    return new Sequence(new MoveTo(t, 2, 0.55), new Wait(60));
+                }
+            }
+            return new Wait(60);
         }
         BlockPos post = posts.get(postIndex++ % posts.size()).pos();
         int wait = 15 * 20;

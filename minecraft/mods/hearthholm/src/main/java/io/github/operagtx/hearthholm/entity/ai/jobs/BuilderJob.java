@@ -119,6 +119,17 @@ public final class BuilderJob extends SiteJob {
     }
 
     @Override
+    public boolean isBuildingPlayerProject() {
+        Settlement st = settler.settlement();
+        if (st != null && activeProjectId != null) {
+            BuildProject proj = st.projectById(activeProjectId);
+            if (proj != null) return !proj.council;
+        }
+        WorkSiteBlockEntity w = site();
+        return w != null && w.flag("build");
+    }
+
+    @Override
     public @Nullable Task next(SettlerEntity s) {
         ServerLevel level = (ServerLevel) s.level();
         Settlement st = s.settlement();

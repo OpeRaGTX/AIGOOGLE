@@ -9,6 +9,7 @@ import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Run;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Sequence;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
+import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
 import net.minecraft.core.BlockPos;
@@ -79,6 +80,7 @@ public final class HerderJob extends SiteJob {
     protected List<BlockPos> dropOffs() {
         List<BlockPos> out = new ArrayList<>();
         WorkSiteBlockEntity w = site();
+        Settlement st = settler.settlement();
         if (w != null) {
             out.addAll(chestsNear(w.getBlockPos(), 8));
             if (w.hasZone() && !w.zone().isEmpty()) {
@@ -87,7 +89,8 @@ public final class HerderJob extends SiteJob {
                     for (BlockPos p : BlockPos.betweenClosed(
                             BlockPos.containing(zb.minX, zb.minY, zb.minZ),
                             BlockPos.containing(zb.maxX, zb.maxY, zb.maxZ))) {
-                        if (settler.level().getBlockEntity(p) instanceof Container && !out.contains(p)) {
+                        if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, p)
+                                && settler.level().getBlockEntity(p) instanceof Container && !out.contains(p)) {
                             out.add(p.immutable());
                         }
                     }

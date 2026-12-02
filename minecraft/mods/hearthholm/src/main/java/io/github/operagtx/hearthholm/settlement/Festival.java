@@ -103,14 +103,14 @@ public final class Festival {
 
     /** The open, flat spot near the town hall where everybody gathers (cached until the next festival). */
     public static BlockPos square(ServerLevel level, Settlement s) {
-        if (s.square != null) return s.square;
+        if (s.square != null && !TerritoryMask.closed(s, s.square)) return s.square;
         BlockPos best = s.center;
         outer:
         for (int r = 6; r <= 18; r += 2) {
             for (int a = 0; a < 12; a++) {
                 double ang = a * Math.PI / 6;
                 int x = s.center.getX() + (int) Math.round(Math.cos(ang) * r), z = s.center.getZ() + (int) Math.round(Math.sin(ang) * r);
-                if (!level.isLoaded(new BlockPos(x, s.center.getY(), z))) continue;
+                if (TerritoryMask.closed(s, x, z) || !level.isLoaded(new BlockPos(x, s.center.getY(), z))) continue;
                 int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 if (Math.abs(y - s.center.getY()) > 1) continue;
                 BlockPos p = new BlockPos(x, y, z);

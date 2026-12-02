@@ -145,7 +145,8 @@ public final class ShardArmorAbilities {
         double r = Balance.SHARD_FULL_SET_WAVE_RADIUS;
         DamageSource waveDmg = entity instanceof Player p ? sl.damageSources().playerAttack(p) : sl.damageSources().mobAttack(entity);
         for (LivingEntity other : sl.getEntitiesOfClass(LivingEntity.class, entity.getBoundingBox().inflate(r),
-                e -> e != entity && e.isAlive() && (e instanceof Enemy || ShardGear.isAshborn(e)))) {
+                e -> e != entity && e.isAlive() && (e instanceof Enemy || ShardGear.isAshborn(e))
+                        && !(entity instanceof io.github.operagtx.hearthholm.entity.SettlerEntity && io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(e)))) {
             if (other.distanceToSqr(entity) > r * r) continue;
             Vec3 away = other.position().subtract(entity.position());
             Vec3 horiz = new Vec3(away.x, 0.0, away.z);

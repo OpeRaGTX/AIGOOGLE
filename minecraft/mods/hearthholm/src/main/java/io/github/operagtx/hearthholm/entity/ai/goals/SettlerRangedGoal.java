@@ -44,8 +44,10 @@ public final class SettlerRangedGoal extends Goal {
 
     @Override
     public boolean canUse() {
+        if (io.github.operagtx.hearthholm.combat.NamedMobs.clearIfPeaceful(settler)) return false;
         LivingEntity t = settler.getTarget();
-        return t != null && t.isAlive() && settler.isCombatant() && !settler.isSleeping() && !settler.isRetreating() && settler.isRanged();
+        return t != null && t.isAlive() && !io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(t)
+                && settler.isCombatant() && !settler.isSleeping() && !settler.isRetreating() && settler.isRanged();
     }
 
     @Override
@@ -152,7 +154,8 @@ public final class SettlerRangedGoal extends Goal {
         LivingEntity best = primaryTarget.isAlive() && settler.distanceToSqr(primaryTarget) <= triggerSq ? primaryTarget : null;
         double bestSq = best != null ? settler.distanceToSqr(best) : triggerSq;
         List<Mob> nearby = settler.level().getEntitiesOfClass(Mob.class, settler.getBoundingBox().inflate(trigger),
-                m -> m instanceof Enemy && m.isAlive() && !(m instanceof SettlerEntity));
+                m -> m instanceof Enemy && m.isAlive() && !(m instanceof SettlerEntity)
+                        && !io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(m));
         for (Mob m : nearby) {
             double d = settler.distanceToSqr(m);
             if (d <= bestSq) {

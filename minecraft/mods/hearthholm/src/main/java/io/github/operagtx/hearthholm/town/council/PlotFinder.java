@@ -133,8 +133,9 @@ public final class PlotFinder {
             // Reject proximity to cancelled plots
             if (nearRejected(st, cx, cz, minX, maxX, minZ, maxZ)) continue;
 
-            // Entire inflated box (2-block margin) must fit inside settlement claim
+            // Entire inflated box (2-block margin) must fit inside settlement claim and avoid T1 closed cells
             if (!cornersInside(level, st, cx, cz, minX - PAD, maxX + PAD - 1, minZ - PAD, maxZ + PAD - 1)) continue;
+            if (io.github.operagtx.hearthholm.settlement.TerritoryMask.intersectsClosed(st, minX - PAD, maxX + PAD - 1, minZ - PAD, maxZ + PAD - 1)) continue;
 
             // Must not overlap any building, queue project, construction stake, work site preview or POI
             if (intersectsXZ(forbidden, minX - PAD, minZ - PAD, maxX + PAD, maxZ + PAD)) continue;

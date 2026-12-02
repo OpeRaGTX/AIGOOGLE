@@ -604,6 +604,10 @@ public final class SettlementService {
                 int idx = io.github.operagtx.hearthholm.blueprint.BlueprintLibrary.ids().indexOf(io.github.operagtx.hearthholm.Hearthholm.id(name));
                 if (idx >= 0) values.put("_u" + idx, 1);
             }
+            if (!w.type().id().equals(WorkSiteTypes.CONSTRUCTION_ID) && TerritoryMask.closed(s, w.getBlockPos())) {
+                values.put("_closed", 1);
+                status = Component.translatable("gui.hearthholm.territory_closed_site");
+            }
         }
         return new Views.WorkSite(w.getBlockPos(), w.type().id(), values, status, worker, w.progress(), total);
     }

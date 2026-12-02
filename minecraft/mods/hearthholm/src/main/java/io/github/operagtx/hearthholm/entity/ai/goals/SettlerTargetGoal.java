@@ -20,6 +20,7 @@ public final class SettlerTargetGoal extends NearestAttackableTargetGoal<Mob> {
         super(settler, Mob.class, 10, false, false,
                 (target, level) -> target instanceof Enemy
                         && !(target instanceof Creeper)
+                        && !io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(target)
                         && settler.canDefend(target)
                         && canSenseTarget(settler, target));
         this.settler = settler;

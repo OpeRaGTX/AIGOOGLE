@@ -108,6 +108,7 @@ public final class TownHallViews {
         out.put("d.great_works", io.github.operagtx.hearthholm.town.GreatWorks.standingCount(level.getServer(), s));   // wave G4
         out.put("p1.trails", s.paveTrails ? 1 : 0);   // wave P1
         out.put("council.off", s.councilOff);         // wave S1
+        out.put("t1.closed_beds", TerritoryMask.countClosedBeds(s));
         int guards = 0;
         for (ResidentRecord rr : s.residents) if (Professions.get(rr.profession).isCombat()) guards++;
         out.put("d.defenders", guards);

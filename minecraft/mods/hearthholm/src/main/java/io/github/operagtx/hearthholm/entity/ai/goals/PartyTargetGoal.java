@@ -23,7 +23,8 @@ public final class PartyTargetGoal extends Goal {
 
     private static boolean valid(SettlerEntity s, LivingEntity t, ServerPlayer owner) {
         return t != null && t.isAlive() && t != owner && !(t instanceof Player) && !(t instanceof SettlerEntity) && !(t instanceof IronGolem)
-                && !(t instanceof TamableAnimal ta && ta.isTame()) && s.distanceToSqr(t) < 28 * 28 && s.canAttack(t);
+                && !(t instanceof TamableAnimal ta && ta.isTame()) && !io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(t)
+                && s.distanceToSqr(t) < 28 * 28 && s.canAttack(t);
     }
 
     @Override

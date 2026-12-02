@@ -602,6 +602,8 @@ public class SettlerEntity extends PathfinderMob {
 
     public boolean isKnight() { return professionId().equals(Professions.KNIGHT_ID); }
 
+    public boolean isBuildingPlayerProject() { return brain.job().isBuildingPlayerProject(); }
+
     /** Wave L1: an archer holding a bow, or a crossbowman holding a crossbow. */
     public boolean shootsWithHeld() {
         Identifier p = professionId();
@@ -807,6 +809,7 @@ public class SettlerEntity extends PathfinderMob {
 
     /** Combatants defend inside the settlement, their territory, or a perimeter just outside walls/gates. */
     public boolean canDefend(LivingEntity target) {
+        if (io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(target)) return false;
         if (io.github.operagtx.hearthholm.world.village.VillageAlliance.isAllyDefending(this, target)) return true;
         Settlement s = settlement();
         if (s != null && s.contains(level().dimension(), target.blockPosition())) return true;
@@ -1374,7 +1377,9 @@ public class SettlerEntity extends PathfinderMob {
         }
         if (hurt) {
             lastHurt = level.getGameTime();
-            if (source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Player)) {
+            io.github.operagtx.hearthholm.combat.NamedMobs.provokeFrom(source);
+            LivingEntity attacker = io.github.operagtx.hearthholm.combat.NamedMobs.livingAttacker(source);
+            if (attacker != null && !(attacker instanceof Player)) {
                 SettlementService.callGuards(this, attacker);
             }
         }
@@ -1392,17 +1397,21 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     public boolean canAttack(LivingEntity target) {
         if (isChild() || (target instanceof SettlerEntity se && se.isChild())) return false;
+        if (io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(target)) return false;
         return !isProtectedOwner(target) && super.canAttack(target);
     }
 
     @Override
     public void setTarget(@Nullable LivingEntity target) {
-        if (isProtectedOwner(target) || isChild() || (target instanceof SettlerEntity se && se.isChild())) target = null;
+        if (isProtectedOwner(target) || isChild() || (target instanceof SettlerEntity se && se.isChild())
+                || io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(target)) target = null;
         super.setTarget(target);
     }
 
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
+        if ((isCombatant() || isMiner()) && target instanceof LivingEntity le
+                && io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(le)) return false;
         boolean hit = super.doHurtTarget(level, target);
         if (hit && fightsInMelee() && target instanceof LivingEntity le) {
             gainXp(le.isDeadOrDying() ? 6 : 1);

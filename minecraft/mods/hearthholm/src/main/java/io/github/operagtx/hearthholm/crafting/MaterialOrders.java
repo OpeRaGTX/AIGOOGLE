@@ -35,7 +35,8 @@ public final class MaterialOrders {
         List<Blueprint.Material> mats = bp.materialList();
         List<Container> boxes = new ArrayList<>(Storage.resolve(level, s.storagePositions()));
         for (BlockPos p : BlockPos.betweenClosed(stake.offset(-1, -1, -1), stake.offset(1, 1, 1))) {
-            if (!p.equals(stake) && level.getBlockEntity(p) instanceof Container c && !boxes.contains(c)) boxes.add(c);
+            if (!p.equals(stake) && !io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(s, p)
+                    && level.getBlockEntity(p) instanceof Container c && !boxes.contains(c)) boxes.add(c);
         }
         int[] out = new int[mats.size()];
         for (int i = 0; i < out.length; i++) {

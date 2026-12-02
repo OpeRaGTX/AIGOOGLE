@@ -117,7 +117,8 @@ public final class AlarmActivity implements Activity {
             // the raid is on: go after the nearest raider inside the settlement
             var foes = s.level().getEntitiesOfClass(io.github.operagtx.hearthholm.entity.ashborn.AshbornEntity.class,
                     new net.minecraft.world.phys.AABB(st.center).inflate(st.radius() + 8, 24, st.radius() + 8),
-                    a -> a.isAlive() && st.contains(s.level().dimension(), a.blockPosition()));
+                    a -> a.isAlive() && !io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(a)
+                            && st.contains(s.level().dimension(), a.blockPosition()));
             var nearest = foes.stream().min(java.util.Comparator.comparingDouble(s::distanceToSqr)).orElse(null);
             if (nearest != null) {
                 s.setTarget(nearest);

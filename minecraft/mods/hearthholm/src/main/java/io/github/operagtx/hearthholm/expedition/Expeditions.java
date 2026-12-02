@@ -534,7 +534,7 @@ public final class Expeditions {
         if (overflow.isEmpty()) return;
         List<Container> nearby = new ArrayList<>();
         for (BlockPos p : BlockPos.betweenClosed(anchor.offset(-4, -1, -4), anchor.offset(4, 2, 4))) {
-            if (!level.isLoaded(p)) continue;
+            if (!level.isLoaded(p) || io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(s, p)) continue;
             BlockEntity be = level.getBlockEntity(p);
             if (be instanceof Container c) nearby.add(c);
         }

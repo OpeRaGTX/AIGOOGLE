@@ -65,7 +65,7 @@ public final class MinerDefence {
 
     /** Hostile things worth a look: monsters, angry neutral mobs, whoever targets a settler or hurt him lately; never pets, settlers or players. */
     private static boolean threat(SettlerEntity s, Mob m) {
-        if (m == s || !m.isAlive() || m instanceof SettlerEntity) return false;
+        if (m == s || !m.isAlive() || m instanceof SettlerEntity || NamedMobs.isPeaceful(m)) return false;
         if (m instanceof OwnableEntity o && o.getOwner() != null) return false;
         return SettlerFleeGoal.isThreatTo(s, m);
     }

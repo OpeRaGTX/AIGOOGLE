@@ -168,8 +168,10 @@ public final class ZoneMapService {
 
     /** The container next to the block (same rule as {@code BaseJob.chestsNear}), or null. */
     public static @Nullable BlockPos chestNear(ServerLevel level, BlockPos pos) {
+        Settlement st = SettlementService.manager(level).at(level.dimension(), pos);
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
-            if (!p.equals(pos) && level.getBlockEntity(p) instanceof Container) return p.immutable();
+            if (!p.equals(pos) && !io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, p)
+                    && level.getBlockEntity(p) instanceof Container) return p.immutable();
         }
         return null;
     }

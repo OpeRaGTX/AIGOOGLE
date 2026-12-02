@@ -112,11 +112,20 @@ public final class TownHallScreen extends HhScreen {
         int bottom = top + panelH - 24;
         switch (tab) {
             case OVERVIEW -> {
-                button(Component.translatable("gui.hearthholm.rescan"), left + 8, bottom, 160, 18,
-                        b -> send(Payloads.TownHallAction.RESCAN, 0, ""));
                 boolean contest = view.stats().getOrDefault("fest.contest", 0) == 1;   // wave F1: the Harvest fair contest shares the bottom row with the mint button
-                int mintW = contest ? (panelW - 180 - 4) / 2 : panelW - 180;
-                Button mint = button(Component.translatable("gui.hearthholm.mint"), left + 172, bottom, mintW, 18,
+                int rescanW = contest ? 120 : 140;
+                int mapW = contest ? 104 : 130;
+                int mintW = contest ? 92 : 126;
+                int bx = left + 8;
+                int btnGap = contest ? 3 : 4;
+                button(fitLabel(Component.translatable("gui.hearthholm.rescan"), rescanW - 4), bx, bottom, rescanW, 18,
+                        b -> send(Payloads.TownHallAction.RESCAN, 0, ""));
+                bx += rescanW + btnGap;
+                Button mapBtn = button(fitLabel(Component.translatable("gui.hearthholm.territory_map"), mapW - 4), bx, bottom, mapW, 18,
+                        b -> ClientPlayNetworking.send(new Payloads.TerritoryMapRequest(view.desk())));
+                mapBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.territory_map.tip")));
+                bx += mapW + btnGap;
+                Button mint = button(fitLabel(Component.translatable("gui.hearthholm.mint"), mintW - 4), bx, bottom, mintW, 18,
                         b -> send(Payloads.TownHallAction.MINT, 0, ""));
                 mint.setTooltip(net.minecraft.client.gui.components.Tooltip.create(view.mintInfo()));
                 mint.active = view.warehouse();
@@ -125,7 +134,9 @@ public final class TownHallScreen extends HhScreen {
                 fest.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.festival_tip")));
                 fest.active = view.festivalDays() >= 0 && view.food() >= view.festivalCost() && view.residents() > 0;
                 if (contest) {   // the Harvest fair contest is open: hand the crops in
-                    Button hand = button(Component.translatable("gui.hearthholm.fest_handin"), left + 172 + mintW + 4, bottom, mintW, 18,
+                    bx += mintW + btnGap;
+                    int handW = Math.max(60, left + panelW - 8 - bx);
+                    Button hand = button(fitLabel(Component.translatable("gui.hearthholm.fest_handin"), handW - 4), bx, bottom, handW, 18,
                             b -> send(Payloads.TownHallAction.FEST_HANDIN, 0, ""));
                     hand.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.fest_handin_tip")));
                 }
@@ -594,7 +605,14 @@ public final class TownHallScreen extends HhScreen {
     private void overview(GuiGraphicsExtractor g, int mx, int my) {
         int x = left + 10, y = top + 51;
         line(g, "residents", view.residents() + " / " + view.cap(), x, y, TEXT);
-        line(g, "beds", view.freeBeds() + " / " + view.beds(), x, y += 9, view.freeBeds() > 0 ? GOOD : WARN);
+        int closedBeds = view.stats().getOrDefault("t1.closed_beds", 0);
+        String bedsText = closedBeds > 0
+                ? view.freeBeds() + "/" + view.beds() + " (-" + closedBeds + ")"
+                : view.freeBeds() + " / " + view.beds();
+        line(g, "beds", bedsText, x, y += 9, view.freeBeds() > 0 ? GOOD : WARN);
+        if (closedBeds > 0 && inside(mx, my, x, y - 1, 160, 10)) {
+            g.setTooltipForNextFrame(font, Component.translatable("message.hearthholm.territory_saved", view.beds(), closedBeds), mx, my);
+        }
         line(g, "food", view.food(), x, y += 9, view.food() >= view.hireCost() ? GOOD : WARN);
         line(g, "marks", view.marks(), x, y += 9, WARN);
         line(g, "hall", view.hall() ? "✔" : "✖", x, y += 9, view.hall() ? GOOD : BAD);

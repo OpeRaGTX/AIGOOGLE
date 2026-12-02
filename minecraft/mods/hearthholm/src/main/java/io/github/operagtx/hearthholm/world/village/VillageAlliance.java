@@ -138,6 +138,7 @@ public final class VillageAlliance {
     }
 
     public static boolean isAllyDefending(SettlerEntity ally, LivingEntity target) {
+        if (io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(target)) return false;
         if (!VillageResidents.isAlly(ally) || !(target instanceof Enemy)) return false;
         UUID sid = VillageResidents.targetSettlementOf(ally);
         if (sid == null || !(ally.level() instanceof ServerLevel sl)) return false;

@@ -41,8 +41,10 @@ public abstract class BaseJob implements Job {
 
     protected List<BlockPos> chestsNear(BlockPos pos, int r) {
         List<BlockPos> out = new ArrayList<>();
+        Settlement st = settler.settlement();
         for (BlockPos p : BlockPos.betweenClosed(pos.offset(-r, -1, -r), pos.offset(r, 1, r))) {
-            if (settler.level().getBlockEntity(p) instanceof Container) out.add(p.immutable());
+            if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, p)
+                    && settler.level().getBlockEntity(p) instanceof Container) out.add(p.immutable());
         }
         return out;
     }

@@ -139,7 +139,7 @@ public final class ChildPlayActivity implements Activity {
             }
         }
         BlockPos target = pickPlayTarget(sl, st);
-        walk = MoveTo.block(target, 1.8).noHop();
+        if (target != null) walk = MoveTo.block(target, 1.8).noHop();
         return true;
     }
 
@@ -150,37 +150,46 @@ public final class ChildPlayActivity implements Activity {
         watchArrived = false;
     }
 
-    private BlockPos pickPlayTarget(ServerLevel sl, Settlement st) {
+    private @Nullable BlockPos pickPlayTarget(ServerLevel sl, Settlement st) {
         // Play tag with another loaded child when one is nearby
         List<SettlerEntity> playmates = sl.getEntitiesOfClass(SettlerEntity.class,
                 s.getBoundingBox().inflate(18.0),
-                x -> x != s && x.isAlive() && x.isChild() && st.id.equals(x.settlementId()));
+                x -> x != s && x.isAlive() && x.isChild() && st.id.equals(x.settlementId())
+                        && !io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, x.blockPosition()));
         if (!playmates.isEmpty() && s.getRandom().nextFloat() < 0.45f) {
             SettlerEntity buddy = playmates.get(s.getRandom().nextInt(playmates.size()));
-            return buddy.blockPosition().offset(s.getRandom().nextInt(5) - 2, 0, s.getRandom().nextInt(5) - 2);
+            BlockPos cand = buddy.blockPosition().offset(s.getRandom().nextInt(5) - 2, 0, s.getRandom().nextInt(5) - 2);
+            if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, cand)) return cand;
         }
 
         // Occasionally tag along behind a parent
         if (!s.family().parents().isEmpty() && s.getRandom().nextFloat() < 0.30f) {
             UUID pid = s.family().parents().get(s.getRandom().nextInt(s.family().parents().size()));
             if (sl.getEntity(pid) instanceof SettlerEntity parent && parent.isAlive()
-                    && parent.distanceToSqr(s) < 32 * 32) {
-                return parent.blockPosition().offset(s.getRandom().nextInt(3) - 1, 0, s.getRandom().nextInt(3) - 1);
+                    && parent.distanceToSqr(s) < 32 * 32
+                    && !io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, parent.blockPosition())) {
+                BlockPos cand = parent.blockPosition().offset(s.getRandom().nextInt(3) - 1, 0, s.getRandom().nextInt(3) - 1);
+                if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, cand)) return cand;
             }
         }
 
         // Hide-and-seek / run around home or village square
-        BlockPos anchor = st.square != null ? st.square : st.center;
+        BlockPos anchor = st.square != null && !io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, st.square)
+                ? st.square : st.center;
         if (s.bed() != null && s.getRandom().nextFloat() < 0.55f) {
             BuildingRecord home = st.buildingWithBed(s.bed());
-            if (home != null) anchor = home.anchor();
+            if (home != null && !io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, home.anchor())) anchor = home.anchor();
         }
-        int dx = s.getRandom().nextInt(11) - 5;
-        int dz = s.getRandom().nextInt(11) - 5;
-        int x = anchor.getX() + dx;
-        int z = anchor.getZ() + dz;
-        int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
-        return new BlockPos(x, Math.abs(y - anchor.getY()) <= 3 ? y : anchor.getY(), z);
+        for (int attempt = 0; attempt < 6; attempt++) {
+            int dx = s.getRandom().nextInt(11) - 5;
+            int dz = s.getRandom().nextInt(11) - 5;
+            int x = anchor.getX() + dx;
+            int z = anchor.getZ() + dz;
+            if (io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, x, z)) continue;
+            int y = sl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            return new BlockPos(x, Math.abs(y - anchor.getY()) <= 3 ? y : anchor.getY(), z);
+        }
+        return null;
     }
 
     @Override

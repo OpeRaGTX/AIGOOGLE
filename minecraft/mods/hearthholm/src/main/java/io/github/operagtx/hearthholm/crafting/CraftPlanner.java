@@ -5,6 +5,7 @@ import io.github.operagtx.hearthholm.settlement.BuildingRecord;
 import io.github.operagtx.hearthholm.settlement.ResidentRecord;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.Storage;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
@@ -102,7 +103,12 @@ public final class CraftPlanner {
     }
 
     public static @Nullable BuildingRecord workshop(Settlement st, Workshop kind) {
-        for (BuildingRecord b : st.buildings) if (b.is(kind.role()) && b.valid() && !b.stations().isEmpty()) return b;
+        for (BuildingRecord b : st.buildings) {
+            if (!b.is(kind.role()) || !b.valid() || b.stations().isEmpty()) continue;
+            for (BlockPos p : b.stations()) {
+                if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, p)) return b;
+            }
+        }
         return null;
     }
 

@@ -619,6 +619,7 @@ public final class Threats {
                     : ModEntities.RIFT_WISP.spawn(level, rift.core.above(2), EntitySpawnReason.EVENT);
             if (m == null) continue;
             if (m instanceof RiftWispEntity w) w.setHome(rift.core);
+            m.addTag(io.github.operagtx.hearthholm.combat.NamedMobs.RIFT_MOB_TAG);
             rift.mobs.add(m.getUUID());
             level.sendParticles(ParticleTypes.REVERSE_PORTAL, m.getX(), m.getY() + 1, m.getZ(), 20, 0.3, 0.6, 0.3, 0.1);
         }

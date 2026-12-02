@@ -8,6 +8,7 @@ import io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Run;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Sequence;
 import io.github.operagtx.hearthholm.entity.ai.tasks.Wait;
+import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
 import net.minecraft.core.BlockPos;
@@ -102,9 +103,13 @@ public final class BeekeeperJob extends SiteJob {
     private List<BlockPos> siteChests(WorkSiteBlockEntity w) {
         long now = settler.level().getGameTime();
         int key = scanKey(w);
+        Settlement st = settler.settlement();
         if (now < nextChestScan && key == chestKey) {
             List<BlockPos> live = new ArrayList<>(chestCache.size());
-            for (BlockPos p : chestCache) if (settler.level().getBlockEntity(p) instanceof Container) live.add(p);
+            for (BlockPos p : chestCache) {
+                if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, p)
+                        && settler.level().getBlockEntity(p) instanceof Container) live.add(p);
+            }
             return live;
         }
         nextChestScan = now + Balance.BEEKEEPER_SCAN_TICKS;
@@ -116,7 +121,8 @@ public final class BeekeeperJob extends SiteJob {
                 for (BlockPos p : BlockPos.betweenClosed(
                         BlockPos.containing(zb.minX, zb.minY, zb.minZ),
                         BlockPos.containing(zb.maxX, zb.maxY, zb.maxZ))) {
-                    if (settler.level().getBlockEntity(p) instanceof Container && !out.contains(p)) {
+                    if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, p)
+                            && settler.level().getBlockEntity(p) instanceof Container && !out.contains(p)) {
                         out.add(p.immutable());
                     }
                 }

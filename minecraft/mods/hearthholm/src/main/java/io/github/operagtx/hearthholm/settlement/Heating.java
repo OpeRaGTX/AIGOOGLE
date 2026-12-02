@@ -48,7 +48,11 @@ public final class Heating {
 
     /** Containers whose fuel heats the houses: the chests of a woodshed (wave N5) first, then the warehouse. */
     public static List<Container> fuelStorage(ServerLevel level, Settlement s) {
-        List<Container> out = Storage.resolve(level, io.github.operagtx.hearthholm.town.BuildingBonuses.found(s, io.github.operagtx.hearthholm.town.BuildingBonuses.WOODSHED));
+        List<net.minecraft.core.BlockPos> woodshed = new ArrayList<>();
+        for (net.minecraft.core.BlockPos p : io.github.operagtx.hearthholm.town.BuildingBonuses.found(s, io.github.operagtx.hearthholm.town.BuildingBonuses.WOODSHED)) {
+            if (!TerritoryMask.closed(s, p)) woodshed.add(p);
+        }
+        List<Container> out = Storage.resolve(level, woodshed);
         out.addAll(Storage.resolve(level, s.storagePositions()));
         return out;
     }

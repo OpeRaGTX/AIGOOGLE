@@ -21,6 +21,7 @@ public final class Distress {
 
     /** Alerts the combat settlers that hear {@code victim}; returns who answered (for the test and the log). */
     public static List<SettlerEntity> raise(SettlerEntity victim, LivingEntity attacker) {
+        if (NamedMobs.isPeaceful(attacker)) return List.of();
         List<SettlerEntity> out = victim.level().getEntitiesOfClass(SettlerEntity.class, victim.getBoundingBox().inflate(widest()),
                 g -> g != victim && g.isCombatant() && !g.isSleeping() && !g.isRetreating() && (g.getTarget() == null || !g.getTarget().isAlive())
                         && g.distanceToSqr(victim) <= sq(CombatRoles.of(g.professionId()).distressRadius()));

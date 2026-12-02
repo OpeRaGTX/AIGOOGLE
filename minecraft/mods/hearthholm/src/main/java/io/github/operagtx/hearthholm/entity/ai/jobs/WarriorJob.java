@@ -86,11 +86,26 @@ public class WarriorJob extends SiteJob {
             return new Sequence(MoveTo.block(w.getBlockPos(), 1.8), new Wait(100));
         }
         s.setStatus(w != null ? "guarding_territory" : "patrolling_hall");
-        Vec3 t = center.add(s.getRandom().nextInt(2 * r + 1) - r, 0, s.getRandom().nextInt(2 * r + 1) - r);
+        Vec3 t = null;
         if (w != null && w.hasZone()) {   // wave L2: the patrol goes to random cells of the drawn zone
-            var col = w.zone().randomColumn(io.github.operagtx.hearthholm.zone.WorkZone.SURFACE, s.getRandom(), w.getBlockPos().getY());
-            if (col != null) t = Vec3.atBottomCenterOf(col);
+            for (int attempt = 0; attempt < 6; attempt++) {
+                var col = w.zone().randomColumn(io.github.operagtx.hearthholm.zone.WorkZone.SURFACE, s.getRandom(), w.getBlockPos().getY());
+                if (col != null && !io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, col)) {
+                    t = Vec3.atBottomCenterOf(col);
+                    break;
+                }
+            }
         }
+        if (t == null) {
+            for (int attempt = 0; attempt < 6; attempt++) {
+                Vec3 cand = center.add(s.getRandom().nextInt(2 * r + 1) - r, 0, s.getRandom().nextInt(2 * r + 1) - r);
+                if (!io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, net.minecraft.util.Mth.floor(cand.x), net.minecraft.util.Mth.floor(cand.z))) {
+                    t = cand;
+                    break;
+                }
+            }
+        }
+        if (t == null) return new Wait(60);
         return new Sequence(new MoveTo(t, 2.5, 0.6).noHop(), new Wait(40 + s.getRandom().nextInt(80)));
     }
 

@@ -25,6 +25,7 @@ public final class ContainerTrip implements Task {
 
     @Override
     public Status tick(SettlerEntity s) {
+        if (io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(s.settlement(), pos)) return Status.FAILED;
         Status st = approach.tick(s);
         if (st != Status.DONE) return st;
         if (!(s.level().getBlockEntity(pos) instanceof Container c)) return Status.FAILED;

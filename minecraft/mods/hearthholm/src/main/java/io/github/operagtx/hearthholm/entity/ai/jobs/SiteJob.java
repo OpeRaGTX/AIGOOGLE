@@ -39,6 +39,13 @@ public abstract class SiteJob extends BaseJob {
 
     protected @Nullable WorkSiteBlockEntity site() {
         if (sitePos == null) return null;
+        if (!siteType.equals(WorkSiteTypes.CONSTRUCTION_ID)
+                && io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(settler.settlement(), sitePos)) {
+            if (settler.level().isLoaded(sitePos) && settler.level().getBlockEntity(sitePos) instanceof WorkSiteBlockEntity w
+                    && settler.getUUID().equals(w.workerId())) w.setWorkerId(null);
+            sitePos = null;
+            return null;
+        }
         if (!settler.level().isLoaded(sitePos)) return null;   // wave N3: the marker's chunk is not loaded for a moment: keep the claim, read nothing
         if (settler.level().getBlockEntity(sitePos) instanceof WorkSiteBlockEntity w && w.type().id().equals(siteType)) return w;
         sitePos = null;
@@ -77,6 +84,8 @@ public abstract class SiteJob extends BaseJob {
 
 
     protected boolean available(Settlement st, WorkSiteBlockEntity w) {
+        if (!siteType.equals(WorkSiteTypes.CONSTRUCTION_ID)
+                && io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, w.getBlockPos())) return false;
         if (!exclusive() || w.workerId() == null || w.workerId().equals(settler.getUUID())) return true;
         ResidentRecord other = st.resident(w.workerId());
         return other == null || !other.profession.equals(settler.professionId());

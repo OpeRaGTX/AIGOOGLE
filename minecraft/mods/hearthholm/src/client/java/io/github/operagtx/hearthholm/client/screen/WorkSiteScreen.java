@@ -122,7 +122,7 @@ public final class WorkSiteScreen extends HhScreen {
         g.textWithWordWrap(font, type.hint(), x, y, panelW - 16, DIM);
         y += hintHeight() + 3;
         fitText(g, Component.translatable("gui.hearthholm.worker").append(": ").append(view.worker()), x, y, panelW - 16, TEXT, mx, my);
-        fitText(g, view.status(), x, y + 10, panelW - 16, WARN, mx, my);
+        fitText(g, view.status(), x, y + 10, panelW - 16, view.values().getOrDefault("_closed", 0) == 1 ? BAD : WARN, mx, my);
         if (view.total() > 0 && view.progress() > 0) {
             bar(g, x, y + 21, panelW - 16, 5, view.progress() / (float) view.total(), 0xFF7FC24A);
             if (inside(mx, my, x, y + 20, panelW - 16, 7)) g.setTooltipForNextFrame(font, Component.literal(view.progress() + " / " + view.total()), mx, my);
@@ -140,6 +140,9 @@ public final class WorkSiteScreen extends HhScreen {
                 if (!shown.equals(v.getString()) && inside(mx, my, zx, oy + 2, zw, 12)) g.setTooltipForNextFrame(font, v, mx, my);
             }
             oy += 20;
+        }
+        if (view.values().getOrDefault("_closed", 0) == 1 && !type.id().equals(WorkSiteTypes.CONSTRUCTION_ID)) {
+            g.textWithWordWrap(font, Component.translatable("gui.hearthholm.territory_closed_site"), x, oy + 6, panelW - 16, BAD);
         }
         if (type.id().equals(WorkSiteTypes.CONSTRUCTION_ID)) {
             Blueprint bp = BlueprintLibrary.byIndex(view.values().getOrDefault("blueprint", 0));
