@@ -400,3 +400,11 @@ via SendMessage (or start a new agent pointing at `git log`).
   - Подмога при набеге (временные помощники, настоящие стражи вне карты), гости на праздниках, недельный конкурс, Камень союза, права гостей (`Settlement.Extra7`).
   - Тексты `tools/v1_texts.py` (167 ключей), задание `docs/gemini/GUIDE_V1.md` / `PROMPT_V1.md`. Тест `WaveV1Test` (`HH_FAST_V1`) подключает Gemini в `HearthholmClientTest`.
 - Волна V1 («Соседи» — мирный мультиплеер): реализованы `DiplomacyState`, `Diplomacy`, `Treaty`, `TradingPosts` + `TradingPostBlock`/`TradingPostScreen`, `Aid`, `NeighbourFeasts`, `Contest`, `UnionStone` + `UnionStoneBlock`/`union_monument`, `GuestRights`, `Settlement.Extra7`, `ConvoyRecord.marks`, `ChestRole.parcel`, `EmbassyScreen` (4 вкладки), пакеты `Payloads`/`Views` и `+8` ключей `# --- Gemini ---` в `tools/v1_texts.py`. Плейтесты `HH_FAST_V1` и 9 регрессий (`T3`, `T4`, `G3`, `G4`, `F1`, `N8`, `N75`, `S3`, `S4`) прошли с `fails=0 PASS`; документация в `docs/design/V1.md` и `docs/waves/V1.md`.
+- V1.5 review (Claude): волна V1 Gemini принята, исправлено:
+  - вторая Торговая контора в городе больше не перехватывает лоты и не теряет оплаченные покупки (`TradingPosts.isRegisteredPost`, возврат марок в `syncSnapshot`);
+  - контора не считается складским сундуком (`RoomScanner`);
+  - гость больше не открывает двери и прилавки вприсядку с пустыми руками (`GuestRights.onUseBlock`);
+  - тексты: покупателю по договору `treaty_bought`, отправителю посылки `parcel_delivered`; табличка помощника «Имя (Город)»;
+  - отметки праздников и набегов в `DiplomacyState` ограничены 256 последними.
+  - В `WaveV1Test` две новые проверки. Прогоны: V1 (дважды), T3, G3 — `fails=0 PASS`. Jar установлен (sha совпадает).
+  - Известное, не трогал: возврат резерва за дорогу приходит булыжником (любой камень → булыжник); договор работает, только когда загружены оба города.

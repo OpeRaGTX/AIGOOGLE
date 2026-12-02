@@ -592,6 +592,14 @@ final class WaveV1Test {
                 deliverAllConvoys(s, b);
                 check(countItem(sl, a, st -> st.is(Items.COOKED_BEEF)) == beefA0 + 8, "TradingPost live beef not delivered");
 
+                // V1 review: a second post in the same town is refused and does not take over the snapshot
+                BlockPos tpB2 = baseB.offset(-2, 0, 2);
+                sl.setBlock(tpB2, ModBlocks.TRADING_POST.defaultBlockState(), 3);
+                TradingPosts.onPlaced(sl, tpB2);
+                check(!TradingPosts.isRegisteredPost(sl, b, tpB2) && DiplomacyState.get(s).shop(b.id).pos().equals(tpB),
+                        "Second trading post took over the town's shop");
+                sl.setBlock(tpB2, Blocks.AIR.defaultBlockState(), 3);
+
                 // Prepare A <-> C ACQUAINTED for unloaded purchase check
                 DiplomacyState state = DiplomacyState.get(s);
                 Diplomacy.proposeRelation(null, sl, a, c, Diplomacy.ACQUAINTED);
@@ -975,6 +983,9 @@ final class WaveV1Test {
 
                 check(GuestRights.onUseBlock(friendGuest, sl, InteractionHand.MAIN_HAND, doorHit) == InteractionResult.PASS, "Friend denied door by default");
                 check(GuestRights.onUseBlock(otherGuest, sl, InteractionHand.MAIN_HAND, doorHit) == InteractionResult.FAIL, "Other allowed door by default");
+                otherGuest.setShiftKeyDown(true);   // V1 review: sneaking with empty hands still opens a door in vanilla
+                check(GuestRights.onUseBlock(otherGuest, sl, InteractionHand.MAIN_HAND, doorHit) == InteractionResult.FAIL, "Other opened the door by sneaking");
+                otherGuest.setShiftKeyDown(false);
                 check(GuestRights.onUseBlock(friendGuest, sl, InteractionHand.MAIN_HAND, chestHit) == InteractionResult.FAIL, "Friend allowed chest by default");
                 check(!GuestRights.onBreakBlock(sl, otherGuest, buildPos), "Other allowed break block by default");
                 check(GuestRights.onAttackEntity(otherGuest, sl, InteractionHand.MAIN_HAND, sheep, null) == InteractionResult.FAIL, "Other allowed attack animal by default");

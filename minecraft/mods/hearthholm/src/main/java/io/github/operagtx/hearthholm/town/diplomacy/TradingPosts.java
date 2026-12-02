@@ -47,10 +47,7 @@ public final class TradingPosts {
             }
             return;
         }
-        DiplomacyState state = DiplomacyState.get(server);
-        ShopSnapshot existing = state.shop(s.id);
-        if (existing != null && !existing.pos().equals(pos) && level.isLoaded(existing.pos())
-                && level.getBlockState(existing.pos()).getBlock() instanceof TradingPostBlock) {
+        if (!isRegisteredPost(level, s, pos)) {
             if (placer != null) {
                 placer.sendSystemMessage(Component.translatable("message.hearthholm.trading_post_other")
                         .withStyle(ChatFormatting.RED));
@@ -166,9 +163,25 @@ public final class TradingPosts {
         syncSnapshot(sl, s, tp);
     }
 
+    /** The town's one working post: no snapshot yet, this very post, or the registered one is gone (unloaded counts as still there). */
+    public static boolean isRegisteredPost(ServerLevel level, Settlement s, BlockPos pos) {
+        ShopSnapshot snap = DiplomacyState.get(level.getServer()).shop(s.id);
+        if (snap == null || snap.pos().equals(pos)) return true;
+        return level.isLoaded(snap.pos()) && !(level.getBlockState(snap.pos()).getBlock() instanceof TradingPostBlock);
+    }
+
     public static void syncSnapshot(ServerLevel level, Settlement s, TradingPostBlockEntity tp) {
         DiplomacyState state = DiplomacyState.get(level.getServer());
         ShopSnapshot prev = state.shop(s.id);
+        if (prev != null && !prev.pos().equals(tp.getBlockPos()) && !prev.pending().isEmpty()) {
+            // V1 review: the old post is gone; buyers of its unsent lots get their marks back instead of losing them
+            SettlementManager mgr = SettlementManager.get(level.getServer());
+            for (PendingPurchase pp : prev.pending()) {
+                Settlement buyer = mgr.byId(pp.buyerTown());
+                if (buyer != null && pp.price() > 0) Treaty.deliverOrQueue(level.getServer(), buyer, s, List.of(), pp.price(), "refund");
+            }
+            prev.pending().clear();
+        }
         List<PendingPurchase> pending = prev != null && prev.pos().equals(tp.getBlockPos())
                 ? new ArrayList<>(prev.pending())
                 : new ArrayList<>();
@@ -329,6 +342,10 @@ public final class TradingPosts {
             return;
         }
         if (!(sl.getBlockEntity(pos) instanceof TradingPostBlockEntity tp)) return;
+        if (!isRegisteredPost(sl, s, pos)) {   // V1 review: a second post must not take over the town's lots and paid purchases
+            player.sendSystemMessage(Component.translatable("message.hearthholm.trading_post_other").withStyle(ChatFormatting.RED));
+            return;
+        }
         flushLoaded(sl, s, tp);
         if (!SettlementService.canManage(player, s)) {
             player.sendSystemMessage(Component.translatable("gui.hearthholm.trading_post_tip").withStyle(ChatFormatting.YELLOW));
@@ -347,6 +364,7 @@ public final class TradingPosts {
         if (s == null || !SettlementService.canManage(player, s)) return;
         if (!(sl.getBlockEntity(p.pos()) instanceof TradingPostBlockEntity tp)) return;
         if (p.slot() < 0 || p.slot() >= TradingPostBlockEntity.SIZE) return;
+        if (!isRegisteredPost(sl, s, p.pos())) return;
 
         flushLoaded(sl, s, tp);
         switch (p.action()) {

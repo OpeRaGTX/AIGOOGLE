@@ -334,8 +334,20 @@ public final class DiplomacyState extends SavedData {
     public final List<AidRecord> aids = new ArrayList<>();
     public ContestState contest = new ContestState();
     public final List<UnionRecord> unions = new ArrayList<>();
-    public final Set<String> feastVisited = new HashSet<>();
-    public final Set<String> aidWarned = new HashSet<>();
+    public final Set<String> feastVisited = new RecentKeys();
+    public final Set<String> aidWarned = new RecentKeys();
+
+    /** V1 review: "already done" keys per festival / raid; only the latest ones matter, so the save does not grow forever. */
+    private static final class RecentKeys extends java.util.LinkedHashSet<String> {
+        private static final int MAX = 256;
+
+        @Override
+        public boolean add(String key) {
+            boolean added = super.add(key);
+            while (size() > MAX) remove(iterator().next());
+            return added;
+        }
+    }
 
     public DiplomacyState() {}
 

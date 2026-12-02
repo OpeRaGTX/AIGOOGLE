@@ -332,8 +332,8 @@ public final class Convoys {
                     Settlement from = mgr.byId(c.from());
                     if (from != null) {
                         SettlementService.notify(server.getLevel(from.dimension), from,
-                                Component.translatable("message.hearthholm.parcel_arrived",
-                                        Component.literal(c.fromName()), sum, sentMarks).withStyle(ChatFormatting.AQUA));
+                                Component.translatable("message.hearthholm.parcel_delivered",
+                                        b.displayName(), sum, sentMarks).withStyle(ChatFormatting.AQUA));   // V1 review: the sender read "a parcel from <own town>"
                     }
                     Memorials.recordEvent(bLevel, b, ChronicleEntry.KIND_TRADE,
                             Component.translatable("chronicle.hearthholm.parcel", Component.literal(c.fromName()), sum), null);

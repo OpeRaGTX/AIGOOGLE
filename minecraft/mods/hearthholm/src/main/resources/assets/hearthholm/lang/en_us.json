@@ -3010,6 +3010,8 @@
  "message.hearthholm.road_neighbour_refund": "Your half of the road cost is back in the warehouse.",
  "message.hearthholm.treaty_sent": "Convoy to %1$s under the treaty: %2$s for %3$s marks.",
  "message.hearthholm.treaty_paid": "%1$s pays %2$s marks under the treaty.",
+ "message.hearthholm.treaty_bought": "Convoy from %1$s under the treaty: %2$s for %3$s marks.",
+ "message.hearthholm.parcel_delivered": "Your parcel reached %1$s: %2$s and %3$s marks.",
  "message.hearthholm.treaty_no_marks": "No marks in the warehouse to pay %1$s under the treaty: the convoy stays home.",
  "message.hearthholm.parcel_sent": "Parcel to %1$s: %2$s and %3$s marks.",
  "message.hearthholm.parcel_arrived": "A parcel from %1$s: %2$s and %3$s marks.",

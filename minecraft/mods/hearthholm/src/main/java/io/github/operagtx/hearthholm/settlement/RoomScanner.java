@@ -83,7 +83,8 @@ public final class RoomScanner {
             if (b instanceof BedBlock && s.getValue(BedBlock.PART) == BedPart.HEAD) beds.add(p.immutable());
             if (b instanceof io.github.operagtx.hearthholm.block.CradleBlock) cradles.add(p.immutable());
             if (b instanceof DoorBlock && s.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER) doors++;
-            if (level.getBlockEntity(p) instanceof Container && !(b instanceof BedBlock)) containers.add(p.immutable());
+            if (level.getBlockEntity(p) instanceof Container && !(b instanceof BedBlock)
+                    && !(b instanceof io.github.operagtx.hearthholm.block.TradingPostBlock)) containers.add(p.immutable());   // V1 review: lots are not warehouse stock
             if (s.getLightEmission() > 0) light = true;
             if (isFurniture(b)) furniture.add(b);
             if (b instanceof AbstractFurnaceBlock) furnace = true;

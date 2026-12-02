@@ -163,8 +163,8 @@ public final class Treaty {
 
         SettlementService.notify(aLevel, a, Component.translatable("message.hearthholm.treaty_sent",
                 b.displayName(), sum, totalPaid).withStyle(ChatFormatting.AQUA));
-        SettlementService.notify(bLevel, b, Component.translatable("message.hearthholm.treaty_paid",
-                b.displayName(), totalPaid).withStyle(ChatFormatting.AQUA));
+        SettlementService.notify(bLevel, b, Component.translatable("message.hearthholm.treaty_bought",
+                a.displayName(), sum, totalPaid).withStyle(ChatFormatting.AQUA));   // V1 review: was "<own town> pays" to the buyer
         Convoys.refreshSnapshot(aLevel, a);
         Convoys.refreshSnapshot(bLevel, b);
         return true;

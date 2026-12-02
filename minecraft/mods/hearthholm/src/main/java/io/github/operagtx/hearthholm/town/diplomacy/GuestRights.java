@@ -112,7 +112,10 @@ public final class GuestRights {
 
         BlockState state = sl.getBlockState(pos);
         var block = state.getBlock();
-        if (!player.isSecondaryUseActive()) {
+        // V1 review: sneaking with empty hands still uses the block in vanilla, so it must not skip the checks
+        boolean usesBlock = !player.isSecondaryUseActive()
+                || (player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty());
+        if (usesBlock) {
             if (block instanceof DoorBlock || block instanceof TrapDoorBlock
                     || block instanceof FenceGateBlock || block instanceof PalisadeGateBlock) {
                 if (!allowed(sl, player, town, DOORS)) {

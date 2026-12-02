@@ -1061,9 +1061,6 @@ public final class Diplomacy {
 
     private static boolean validDifferentTowns(@Nullable ServerPlayer player, Settlement a, Settlement b, boolean requireNotRelocating) {
         if (a.id.equals(b.id) || a.owner.equals(b.owner) || !a.dimension.equals(b.dimension)) return false;
-        if (requireNotRelocating) {
-            long now = a.deskGraceUntil; // checked below with server time when level passed
-        }
         return canManageAtDesk(player, a);
     }
 

@@ -207,6 +207,8 @@ TEXTS = {
     "message.hearthholm.road_neighbour_refund": ("Your half of the road cost is back in the warehouse.", "Ваша половина цены дороги вернулась на склад."),
     "message.hearthholm.treaty_sent": ("Convoy to %1$s under the treaty: %2$s for %3$s marks.", "Обоз в %1$s по договору: %2$s за %3$s марок."),
     "message.hearthholm.treaty_paid": ("%1$s pays %2$s marks under the treaty.", "%1$s платит по договору: %2$s марок."),
+    "message.hearthholm.treaty_bought": ("Convoy from %1$s under the treaty: %2$s for %3$s marks.", "Обоз из %1$s по договору: %2$s за %3$s марок."),
+    "message.hearthholm.parcel_delivered": ("Your parcel reached %1$s: %2$s and %3$s marks.", "Посылка дошла до %1$s: %2$s и %3$s марок."),
     "message.hearthholm.treaty_no_marks": (
         "No marks in the warehouse to pay %1$s under the treaty: the convoy stays home.",
         "На складе нет марок, чтобы заплатить %1$s по договору: обоз не едет."),
@@ -268,7 +270,7 @@ TEXTS = {
     "gui.hearthholm.trading_post_no_price": ("no price — not for sale", "без цены — не продаётся"),
     "gui.hearthholm.chest_role.parcel": ("Parcels (sent to neighbours from the embassy)", "Посылки (отправляются соседям из посольства)"),
     "item.hearthholm.contest_banner_name": ("Contest trophy: %1$s, week %2$s", "Трофей конкурса: %1$s, неделя %2$s"),
-    "entity.hearthholm.aid_helper_name": ("%1$s from %2$s", "%1$s из %2$s"),
+    "entity.hearthholm.aid_helper_name": ("%1$s from %2$s", "%1$s (%2$s)"),   # review: «из Ольховка» read wrong; the town name is not declined
 
     # ---- thoughts ----------------------------------------------------------------------------------------------
     "thought.hearthholm.studied_abroad": ("Learned a lot from a foreign master", "Учёба у чужого мастера пошла впрок"),
