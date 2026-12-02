@@ -26,8 +26,8 @@ import java.util.UUID;
  * Contest (weekly competition & history), and Guest Rights (2x5 permissions matrix).
  */
 public final class EmbassyScreen extends HhScreen {
-    private static final int LX = 8, LY = 42, LW = 144, LH = 182, ROW_H = 29;
-    private static final int RX = 158, RY = 42, RW = 254, RH = 182;
+    private static final int LX = 8, LY = 42, LW = 148, LH = 182, ROW_H = 29;
+    private static final int RX = 160, RY = 42, RW = 252, RH = 182;
     private static final int INBOX_ROWS = 4, LOT_ROWS = 4;
 
     private EmbassyData data;
@@ -138,7 +138,7 @@ public final class EmbassyScreen extends HhScreen {
                 Component.translatable("gui.hearthholm.embassy_sub_cfg"),
                 Component.translatable("gui.hearthholm.embassy_sub_deal")
         };
-        int[] subW = {74, 74, 90};
+        int[] subW = {72, 74, 90};
         int sx = bx;
         for (int i = 0; i < 3; i++) {
             int si = i;
@@ -304,26 +304,26 @@ public final class EmbassyScreen extends HhScreen {
         if (inbox.isEmpty()) return;
         int maxScroll = Math.max(0, inbox.size() - INBOX_ROWS);
         inboxScroll = Math.max(0, Math.min(inboxScroll, maxScroll));
-        int y = top + 52;
+        int y = top + 48;
         for (int i = inboxScroll; i < inbox.size() && i < inboxScroll + INBOX_ROWS; i++, y += 40) {
             var pv = inbox.get(i);
             int bx = left + panelW - 154;
             if (pv.incoming()) {
                 if (Diplomacy.KIND_AID.equals(pv.kind())) {
                     button(Component.translatable("gui.hearthholm.proposal_aid_send"),
-                            left + panelW - 134, y + 18, 120, 15,
+                            left + panelW - 134, y + 16, 120, 15,
                             b -> sendAction(EmbassyAction.ACCEPT, pv.id(), 0, 0));
                 } else {
                     button(Component.translatable("gui.hearthholm.inbox_accept"),
-                            bx, y + 18, 66, 15,
+                            bx, y + 16, 66, 15,
                             b -> sendAction(EmbassyAction.ACCEPT, pv.id(), 0, 0));
                     button(Component.translatable("gui.hearthholm.inbox_decline"),
-                            bx + 70, y + 18, 72, 15,
+                            bx + 70, y + 16, 72, 15,
                             b -> sendAction(EmbassyAction.DECLINE, pv.id(), 0, 0));
                 }
             } else {
                 button(Component.translatable("gui.hearthholm.inbox_withdraw"),
-                        left + panelW - 96, y + 18, 82, 15,
+                        left + panelW - 96, y + 16, 82, 15,
                         b -> sendAction(EmbassyAction.WITHDRAW, pv.id(), 0, 0));
             }
         }
@@ -352,6 +352,12 @@ public final class EmbassyScreen extends HhScreen {
             inset(g, left + RX, top + RY, RW, RH);
         } else {
             inset(g, left + 8, top + 42, panelW - 16, 182);
+            if (tab == 1 && !data.inbox().isEmpty()) {
+                int y = top + 48;
+                for (int i = inboxScroll; i < data.inbox().size() && i < inboxScroll + INBOX_ROWS; i++, y += 40) {
+                    inset(g, left + 12, y, panelW - 24, 36);
+                }
+            }
         }
     }
 
@@ -483,7 +489,6 @@ public final class EmbassyScreen extends HhScreen {
         int y = top + 48;
         for (int i = inboxScroll; i < data.inbox().size() && i < inboxScroll + INBOX_ROWS; i++, y += 40) {
             var pv = data.inbox().get(i);
-            inset(g, left + 12, y, panelW - 24, 36);
             Component dir = Component.translatable(pv.incoming() ? "gui.hearthholm.inbox_incoming" : "gui.hearthholm.inbox_outgoing");
             text(g, dir, left + 18, y + 4, pv.incoming() ? 0xFFFFD35A : DIM);
             text(g, Component.translatable("gui.hearthholm.inbox_expires", pv.expiresDays()), left + 106, y + 4, DIM);

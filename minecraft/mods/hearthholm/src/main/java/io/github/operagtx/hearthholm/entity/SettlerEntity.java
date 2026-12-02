@@ -851,6 +851,7 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     public Component getName() {
+        if (isCustomNameVisible() && hasCustomName()) return getCustomName();
         if (level().isClientSide()) {
             int n = entityData.get(DATA_NAME);
             return Component.translatable("settler.hearthholm.name." + ((n >> 16 & 1) == 1 ? "f" : "m") + "." + (n & 0xFFFF));

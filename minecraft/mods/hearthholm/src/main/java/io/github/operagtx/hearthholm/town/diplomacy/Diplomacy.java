@@ -669,7 +669,7 @@ public final class Diplomacy {
         return true;
     }
 
-    private static void tickStudies(MinecraftServer server, long now, long day) {
+    public static void tickStudies(MinecraftServer server, long now, long day) {
         DiplomacyState state = DiplomacyState.get(server);
         if (state.studies.isEmpty()) return;
         SettlementManager mgr = SettlementManager.get(server);
@@ -887,6 +887,7 @@ public final class Diplomacy {
         }
         Contest.tickDaily(server, day);
         UnionStone.tryDailySupply(server, day, now);
+        tickStudies(server, now, day);
     }
 
     // ---- C2S Request / Action & Snapshot Builder ---------------------------------------------------------
