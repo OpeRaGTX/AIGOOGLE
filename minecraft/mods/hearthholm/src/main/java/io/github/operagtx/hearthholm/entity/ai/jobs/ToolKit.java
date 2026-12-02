@@ -211,7 +211,7 @@ public final class ToolKit {
             long sc = -1;
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack st = c.getItem(i);
-                if (!io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) && want.test(st)) sc = Math.max(sc, score(st));
+                if (!st.isEmpty() && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) && want.test(st)) sc = Math.max(sc, score(st));
             }
             if (sc < 0) continue;
             double d = p.distSqr(s.blockPosition());
@@ -230,7 +230,7 @@ public final class ToolKit {
         long bestScore = -1;
         for (int i = 0; i < c.getContainerSize(); i++) {
             ItemStack st = c.getItem(i);
-            if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) || !want.test(st)) continue;
+            if (st.isEmpty() || io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) || !want.test(st)) continue;
             long sc = score(st);
             if (sc > bestScore) { bestScore = sc; best = i; }
         }

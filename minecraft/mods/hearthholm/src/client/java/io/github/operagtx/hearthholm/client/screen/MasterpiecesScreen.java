@@ -176,6 +176,21 @@ public final class MasterpiecesScreen extends HhScreen {
     }
 
     @Override
+    public List<String> truncatedLabels() {
+        List<String> out = new java.util.ArrayList<>();
+        String giftText = Component.translatable("gui.hearthholm.masterpiece_gift").getString();
+        for (var c : children()) {
+            if (c instanceof Button b) {
+                String msg = b.getMessage().getString();
+                boolean realCut = msg.endsWith("…")
+                        && (!msg.equals(giftText) || font.width(msg) > b.getWidth() - 4);
+                if (realCut) out.add(msg);
+            }
+        }
+        return out;
+    }
+
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (event.button() == 0 && !giftMode && !data.items().isEmpty()) {
             double mx = event.x();
@@ -291,8 +306,7 @@ public final class MasterpiecesScreen extends HhScreen {
         inset(g, left + GX, top + 145, GW, 80);
         int ny = top + 152;
         if (sel.exhibited()) {
-            g.text(font, "★ " + Component.translatable("gui.hearthholm.masterpiece_exhibit").getString(),
-                    left + GX + 7, ny, 0xFFFFD35A, false);
+            g.text(font, "★ " + exLbl.getString(), left + GX + 7, ny, 0xFFFFD35A, false);
             ny += 14;
         }
         if (!data.canSell()) {
