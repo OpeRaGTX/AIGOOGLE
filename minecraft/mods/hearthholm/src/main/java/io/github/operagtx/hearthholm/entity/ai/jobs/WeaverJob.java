@@ -127,6 +127,8 @@ public final class WeaverJob extends BaseJob {
         Task spare = SpareTime.next(s, Workshop.WEAVING, station, shop);
         if (spare != null) {
             nextPlan = now + 20;
+            // a plain rest keeps "cloth woven" visible instead of "resting" (same as TailorJob, C1 fix)
+            if (spare instanceof io.github.operagtx.hearthholm.entity.ai.spare.SpareRest.Rest) s.setStatus("weaver_idle");
             return spare;
         }
         nextPlan = now + 40;
