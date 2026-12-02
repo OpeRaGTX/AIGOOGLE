@@ -37,7 +37,7 @@ public final class PartyActivity implements Activity {
     }
 
     private static boolean food(ItemStack st) {
-        return !st.isEmpty() && Storage.isFood(st);
+        return !st.isEmpty() && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) && Storage.isFood(st);
     }
 
     @Override

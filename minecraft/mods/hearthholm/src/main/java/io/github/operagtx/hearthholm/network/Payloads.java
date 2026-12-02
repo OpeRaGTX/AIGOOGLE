@@ -2,6 +2,7 @@ package io.github.operagtx.hearthholm.network;
 
 import io.github.operagtx.hearthholm.Hearthholm;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -9,9 +10,12 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /** All Hearthholm packets. Server → client open/refresh screens; client → server actions. */
 public final class Payloads {
@@ -820,6 +824,93 @@ public final class Payloads {
             List<Rect> rects = new java.util.ArrayList<>(n);
             for (int i = 0; i < n; i++) rects.add(new Rect(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
             return new TerritoryEdit(desk, op, rects);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    // ---- Wave T2: Masterpieces & Town Hall Treasury -------------------------------------------
+
+    public record MasterpiecesRequest(BlockPos desk) implements CustomPacketPayload {
+        public static final Type<MasterpiecesRequest> TYPE = new Type<>(Hearthholm.id("masterpieces_request"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, MasterpiecesRequest> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, MasterpiecesRequest::desk,
+                MasterpiecesRequest::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record MasterpiecesData(BlockPos desk, Component settlementName, boolean canSell, List<Entry> items)
+            implements CustomPacketPayload {
+        public record GiftTarget(UUID id, String name, Identifier profession, int level) {}
+        public record Entry(ItemStack stack, boolean exhibited, int sellPrice, List<GiftTarget> gifts) {}
+
+        public static final Type<MasterpiecesData> TYPE = new Type<>(Hearthholm.id("masterpieces_data"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, MasterpiecesData> CODEC =
+                StreamCodec.of(MasterpiecesData::write, MasterpiecesData::read);
+
+        static void write(RegistryFriendlyByteBuf b, MasterpiecesData d) {
+            b.writeBlockPos(d.desk);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, d.settlementName);
+            b.writeBoolean(d.canSell);
+            b.writeVarInt(d.items.size());
+            for (Entry e : d.items) {
+                ItemStack.OPTIONAL_STREAM_CODEC.encode(b, e.stack);
+                b.writeBoolean(e.exhibited);
+                b.writeVarInt(e.sellPrice);
+                b.writeVarInt(e.gifts.size());
+                for (GiftTarget g : e.gifts) {
+                    UUIDUtil.STREAM_CODEC.encode(b, g.id);
+                    b.writeUtf(g.name, 64);
+                    Identifier.STREAM_CODEC.encode(b, g.profession);
+                    b.writeVarInt(g.level);
+                }
+            }
+        }
+
+        static MasterpiecesData read(RegistryFriendlyByteBuf b) {
+            BlockPos desk = b.readBlockPos();
+            Component name = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
+            boolean sell = b.readBoolean();
+            int n = b.readVarInt();
+            List<Entry> list = new java.util.ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                ItemStack st = ItemStack.OPTIONAL_STREAM_CODEC.decode(b);
+                boolean ex = b.readBoolean();
+                int price = b.readVarInt();
+                int gc = b.readVarInt();
+                List<GiftTarget> gifts = new java.util.ArrayList<>(gc);
+                for (int j = 0; j < gc; j++) {
+                    gifts.add(new GiftTarget(UUIDUtil.STREAM_CODEC.decode(b), b.readUtf(64),
+                            Identifier.STREAM_CODEC.decode(b), b.readVarInt()));
+                }
+                list.add(new Entry(st, ex, price, gifts));
+            }
+            return new MasterpiecesData(desk, name, sell, list);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record MasterpiecesAction(BlockPos desk, int action, int index, @Nullable UUID residentId)
+            implements CustomPacketPayload {
+        public static final int EXHIBIT = 0, UNEXHIBIT = 1, GIFT = 2, TAKE = 3, SELL = 4;
+        public static final Type<MasterpiecesAction> TYPE = new Type<>(Hearthholm.id("masterpieces_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, MasterpiecesAction> CODEC =
+                StreamCodec.of(MasterpiecesAction::write, MasterpiecesAction::read);
+
+        static void write(RegistryFriendlyByteBuf b, MasterpiecesAction a) {
+            b.writeBlockPos(a.desk);
+            b.writeVarInt(a.action);
+            b.writeVarInt(a.index);
+            b.writeBoolean(a.residentId != null);
+            if (a.residentId != null) UUIDUtil.STREAM_CODEC.encode(b, a.residentId);
+        }
+
+        static MasterpiecesAction read(RegistryFriendlyByteBuf b) {
+            BlockPos desk = b.readBlockPos();
+            int act = b.readVarInt(), idx = b.readVarInt();
+            UUID rid = b.readBoolean() ? UUIDUtil.STREAM_CODEC.decode(b) : null;
+            return new MasterpiecesAction(desk, act, idx, rid);
         }
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }

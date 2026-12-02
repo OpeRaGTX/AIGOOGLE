@@ -37,7 +37,7 @@ public final class Storage {
         for (Container c : containers)
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack s = c.getItem(i);
-                if (!s.isEmpty() && filter.test(s)) n += s.getCount();
+                if (!s.isEmpty() && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(s) && filter.test(s)) n += s.getCount();
             }
         return n;
     }
@@ -47,7 +47,7 @@ public final class Storage {
         for (Container c : containers)
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack s = c.getItem(i);
-                n += nutrition(s) * s.getCount();
+                if (!io.github.operagtx.hearthholm.crafting.Masterpieces.is(s)) n += nutrition(s) * s.getCount();
             }
         return n;
     }
@@ -58,7 +58,7 @@ public final class Storage {
         for (Container c : containers) {
             for (int i = 0; i < c.getContainerSize() && (taken.isEmpty() || taken.getCount() < max); i++) {
                 ItemStack s = c.getItem(i);
-                if (s.isEmpty() || !filter.test(s)) continue;
+                if (s.isEmpty() || io.github.operagtx.hearthholm.crafting.Masterpieces.is(s) || !filter.test(s)) continue;
                 if (!taken.isEmpty() && !ItemStack.isSameItemSameComponents(taken, s)) continue;
                 int want = max - (taken.isEmpty() ? 0 : taken.getCount());
                 ItemStack part = s.split(Math.min(want, taken.isEmpty() ? Math.min(max, s.getMaxStackSize()) : want));
@@ -166,7 +166,7 @@ public final class Storage {
         List<Integer> slots = new ArrayList<>();
         for (int i = 0; i < c.getContainerSize(); i++) {
             ItemStack s = c.getItem(i);
-            if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, template)) {
+            if (!s.isEmpty() && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(s) && ItemStack.isSameItemSameComponents(s, template)) {
                 slots.add(i);
             }
         }
@@ -265,6 +265,7 @@ public final class Storage {
         for (Container c : containers)
             for (int i = 0; i < c.getContainerSize() && paid < points; i++) {
                 ItemStack s = c.getItem(i);
+                if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(s)) continue;
                 int n = nutrition(s);
                 while (n > 0 && !s.isEmpty() && paid < points) {
                     s.shrink(1);

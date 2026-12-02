@@ -155,7 +155,7 @@ public final class Caravan {
         int n = 0;
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack st = inv.getItem(i);
-            if (!st.isEmpty() && st.is(item)) n += st.getCount();
+            if (!st.isEmpty() && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) && st.is(item)) n += st.getCount();
         }
         return n;
     }
@@ -165,7 +165,7 @@ public final class Caravan {
         int left = amount;
         for (int i = 0; i < inv.getContainerSize() && left > 0; i++) {
             ItemStack st = inv.getItem(i);
-            if (st.isEmpty() || !st.is(item)) continue;
+            if (st.isEmpty() || io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) || !st.is(item)) continue;
             int take = Math.min(left, st.getCount());
             st.shrink(take);
             left -= take;

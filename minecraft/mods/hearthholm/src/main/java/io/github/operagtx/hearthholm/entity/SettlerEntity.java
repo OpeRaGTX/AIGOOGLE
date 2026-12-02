@@ -1012,6 +1012,9 @@ public class SettlerEntity extends PathfinderMob {
         float hardness = state.getDestroySpeed(level(), pos);
         ItemStack tool = getMainHandItem();
         float speed = tool.isEmpty() ? 1f : Math.max(1f, tool.getDestroySpeed(state));
+        if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(tool)) {
+            speed *= 1f + io.github.operagtx.hearthholm.core.Balance.MASTERPIECE_TOOL_SPEED_PCT / 100f;
+        }
         boolean harvest = !state.requiresCorrectToolForDrops() || tool.isCorrectToolForDrops(state);
         float vanilla = hardness * (harvest ? 30f : 100f) / speed;
         float skill = 1f + io.github.operagtx.hearthholm.core.Balance.BREAK_SKILL_PERCENT_PER_LEVEL / 100f * (level(professionId()) - 1);
@@ -1050,7 +1053,9 @@ public class SettlerEntity extends PathfinderMob {
 
     public int count(Predicate<ItemStack> filter) {
         int n = 0;
-        for (ItemStack s : inventory.getItems()) if (!s.isEmpty() && filter.test(s)) n += s.getCount();
+        for (ItemStack s : inventory.getItems()) {
+            if (!s.isEmpty() && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(s) && filter.test(s)) n += s.getCount();
+        }
         return n;
     }
 
@@ -1060,14 +1065,22 @@ public class SettlerEntity extends PathfinderMob {
 
     public boolean takeItem(Item item, int amount) {
         if (count(s -> s.is(item)) < amount) return false;
-        inventory.removeItemType(item, amount);
+        int left = amount;
+        for (int i = 0; i < inventory.getContainerSize() && left > 0; i++) {
+            ItemStack s = inventory.getItem(i);
+            if (s.isEmpty() || io.github.operagtx.hearthholm.crafting.Masterpieces.is(s) || !s.is(item)) continue;
+            int take = Math.min(left, s.getCount());
+            s.shrink(take);
+            left -= take;
+        }
+        inventory.setChanged();
         return true;
     }
 
     public ItemStack takeFirst(Predicate<ItemStack> filter, int max) {
         for (int i = 0; i < inventory.getContainerSize(); i++) {
             ItemStack s = inventory.getItem(i);
-            if (!s.isEmpty() && filter.test(s)) {
+            if (!s.isEmpty() && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(s) && filter.test(s)) {
                 ItemStack out = s.split(max);
                 inventory.setChanged();
                 return out;
@@ -1082,15 +1095,15 @@ public class SettlerEntity extends PathfinderMob {
         return n;
     }
 
-    /** Puts a fitting tool from a container into the main hand (old one goes into the container). */
+    /** Puts a fitting tool from a container into the main hand (old one goes into the container, skipping masterpieces). */
     public boolean equipToolFrom(net.minecraft.world.Container c) {
         Profession p = profession();
-        if (p.isTool(getMainHandItem())) return true;
+        if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(getMainHandItem()) || p.isTool(getMainHandItem())) return true;
         int best = -1;
         long bestScore = -1;
         for (int i = 0; i < c.getContainerSize(); i++) {
             ItemStack st = c.getItem(i);
-            if (!p.isTool(st)) continue;
+            if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) || !p.isTool(st)) continue;
             long score = (long) st.getMaxDamage() * 10000L + (st.getMaxDamage() - st.getDamageValue());   // best material first, then least worn
             if (score > bestScore) { bestScore = score; best = i; }
         }

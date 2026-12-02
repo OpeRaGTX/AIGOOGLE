@@ -273,27 +273,32 @@ public final class TownHallScreen extends HhScreen {
                 }
             }
             case CHRONICLE -> {
-                Button allBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_all"), 92),
-                        left + 8, top + 74, 96, 15, b -> {
+                Button allBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_all"), 84),
+                        left + 8, top + 74, 88, 15, b -> {
                             chronicleSub = 0;
                             scroll = 0;
                             rebuildWidgets();
                         });
                 allBtn.active = chronicleSub != 0;
-                Button heroesBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_heroes"), 126),
-                        left + 108, top + 74, 130, 15, b -> {
+                Button heroesBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_heroes"), 108),
+                        left + 100, top + 74, 112, 15, b -> {
                             chronicleSub = 1;
                             scroll = 0;
                             rebuildWidgets();
                         });
                 heroesBtn.active = chronicleSub != 1;
-                Button songBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_songbook"), 144),
-                        left + 242, top + 74, 150, 15, b -> {
+                Button songBtn = button(fitLabel(Component.translatable("gui.hearthholm.chronicle.filter_songbook"), 92),
+                        left + 216, top + 74, 96, 15, b -> {
                             chronicleSub = 2;
                             scroll = 0;
                             rebuildWidgets();
                         });
                 songBtn.active = chronicleSub != 2;
+                Button masterBtn = button(fitLabel(Component.translatable("gui.hearthholm.masterpieces"), 92),
+                        left + 316, top + 74, 96, 15, b ->
+                                ClientPlayNetworking.send(new Payloads.MasterpiecesRequest(view.desk())));
+                masterBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("gui.hearthholm.masterpieces.tip")));
                 if (chronicleSub == 2) {
                     var ballads = view.ballads();
                     for (int i = scroll, row = 0; i < ballads.size() && row < 4; i++, row++) {
@@ -1020,6 +1025,9 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> GOOD;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_EXPEDITION -> 0xFF6CD6FF;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_STORY -> 0xFFFFB347;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE_GIFT,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE_SOLD -> 0xFFFFD35A;
             default -> TITLE;
         };
     }
@@ -1029,8 +1037,11 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FALLEN_HERO,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_WON,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_RAID_LOST -> "⚔";
-            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MEMORIAL -> "✦";
-            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MENTORSHIP -> "★";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MEMORIAL,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE_GIFT -> "✦";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MENTORSHIP,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE -> "★";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE_SOLD -> "◆";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_WEDDING -> "♥";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_BIRTH -> "✿";

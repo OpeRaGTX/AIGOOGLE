@@ -461,4 +461,17 @@ public final class Balance {
 
     // ---- wave T1: territory map closed zones
     public static int TERRITORY_CELL = 4, TERRITORY_MASK_CELLS = 84, TERRITORY_EDIT_REACH = 16;
+
+    // ---- wave T2: master craftsmen's masterpieces and town hall treasury
+    public static int MASTERPIECE_CHANCE_PERMILLE = 20, MASTERPIECE_MIN_MOOD = 0;
+    public static int MASTERPIECE_MASTER_GAP_DAYS = 5, MASTERPIECE_TOWN_GAP_DAYS = 1;
+    public static int MASTERPIECE_TREASURY_MAX = 18, MASTERPIECE_EXHIBIT_MAX = 3;
+    public static int MASTERPIECE_WEAPON_DAMAGE = 2, MASTERPIECE_ARMOR = 1, MASTERPIECE_TOUGHNESS = 1;
+    public static int MASTERPIECE_DURABILITY_MULT = 2, MASTERPIECE_TOOL_DURABILITY_MULT = 3, MASTERPIECE_TOOL_SPEED_PCT = 25;
+    public static int MASTERPIECE_FOOD_REGEN_SECONDS = 20, MASTERPIECE_FOOD_ABSORB_SECONDS = 120;
+    public static int MASTERPIECE_RENOWN = 3, MASTERPIECE_EXHIBIT_RENOWN = 1, MASTERPIECE_EXHIBIT_MOOD = 2;
+    public static int MASTERPIECE_MADE_MOOD = 6, MASTERPIECE_MADE_DAYS = 3, MASTERPIECE_GIFT_MOOD = 8, MASTERPIECE_GIFT_DAYS = 4;
+    /** Base sell prices indexed by category: {WEAPON, ARMOR, TOOL, FOOD, DECOR}. */
+    public static int[] MASTERPIECE_PRICE = {60, 50, 40, 20, 30};
+    public static int MASTERPIECE_FAIR_PRICE_PCT = 150, MASTERPIECE_REACH = 16;
 }

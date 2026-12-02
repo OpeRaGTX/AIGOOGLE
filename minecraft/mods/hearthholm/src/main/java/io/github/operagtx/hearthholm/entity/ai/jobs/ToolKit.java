@@ -100,9 +100,10 @@ public final class ToolKit {
         return false;
     }
 
-    /** Best material first, then the least worn. */
+    /** Best material first (with gifted masterpieces ranked highest), then the least worn. */
     public static long score(ItemStack st) {
-        return (long) st.getMaxDamage() * 10000L + (st.getMaxDamage() - st.getDamageValue());
+        long base = (long) st.getMaxDamage() * 10000L + (st.getMaxDamage() - st.getDamageValue());
+        return io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) ? 1_000_000_000L + base : base;
     }
 
     /**
@@ -199,7 +200,7 @@ public final class ToolKit {
         return null;
     }
 
-    /** Finds the chest containing the highest-scoring matching item (nearest chest on a tie). */
+    /** Finds the chest containing the highest-scoring matching item (nearest chest on a tie, skipping masterpieces). */
     public static @Nullable BlockPos findBestChest(SettlerEntity s, List<BlockPos> chests, Predicate<ItemStack> want) {
         if (!(s.level() instanceof net.minecraft.server.level.ServerLevel sl)) return null;
         BlockPos best = null;
@@ -210,7 +211,7 @@ public final class ToolKit {
             long sc = -1;
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack st = c.getItem(i);
-                if (want.test(st)) sc = Math.max(sc, score(st));
+                if (!io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) && want.test(st)) sc = Math.max(sc, score(st));
             }
             if (sc < 0) continue;
             double d = p.distSqr(s.blockPosition());
@@ -223,13 +224,13 @@ public final class ToolKit {
         return best;
     }
 
-    /** Takes the best matching tool out of {@code c} into the settler's pockets; false when the container has none (or the pockets are full). */
+    /** Takes the best matching non-masterpiece tool out of {@code c} into the settler's pockets; false when none (or pockets full). */
     public static boolean takeBest(SettlerEntity s, Container c, Predicate<ItemStack> want) {
         int best = -1;
         long bestScore = -1;
         for (int i = 0; i < c.getContainerSize(); i++) {
             ItemStack st = c.getItem(i);
-            if (!want.test(st)) continue;
+            if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) || !want.test(st)) continue;
             long sc = score(st);
             if (sc > bestScore) { bestScore = sc; best = i; }
         }

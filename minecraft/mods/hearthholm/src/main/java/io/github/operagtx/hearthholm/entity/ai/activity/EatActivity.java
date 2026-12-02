@@ -60,8 +60,8 @@ public final class EatActivity implements Activity {
     public boolean tick() {
         if (s.food() >= 18) return false;
         ItemStack food = ItemStack.EMPTY;
-        for (ItemStack st : s.inventory().getItems()) if (Storage.isFood(st)) { food = st; break; }
-        for (ItemStack st : s.inventory().getItems()) if (MEAL.test(st)) { food = st; break; }
+        for (ItemStack st : s.inventory().getItems()) if (Storage.isFood(st) && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)) { food = st; break; }
+        for (ItemStack st : s.inventory().getItems()) if (MEAL.test(st) && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)) { food = st; break; }
         if (!food.isEmpty()) {
             s.setStatus("eating");
             s.getNavigation().stop();

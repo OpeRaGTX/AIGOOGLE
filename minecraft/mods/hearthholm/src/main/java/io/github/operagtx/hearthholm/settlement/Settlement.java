@@ -196,13 +196,16 @@ public final class Settlement {
         ).apply(i, Extra5::new));
     }
 
-    /** Wave B2/S1/S2/S3/S4/T1: sixth extension (city districts, theatre schedule, town council switches, decrees, rejected plots, apprentices, militia, closed territory). */
+    /** Wave B2/S1/S2/S3/S4/T1/T2: sixth extension (districts, theatre, council, decrees, plots, apprentices, militia, closed zone, treasury). */
     private record Extra6(int districts, long theatreLastDay, int theatrePlay, int councilOff,
                           List<io.github.operagtx.hearthholm.town.council.Decree> decrees,
                           List<io.github.operagtx.hearthholm.town.council.RejectedPlot> rejectedPlots,
                           Map<UUID, Identifier> apprentices,
                           List<io.github.operagtx.hearthholm.town.council.MilitiaRecord> militia,
-                          TerritoryMask closedZone) {
+                          TerritoryMask closedZone,
+                          List<MasterpieceRecord> masterpieces,
+                          long lastMasterpieceDay,
+                          Map<UUID, Long> masterLastDay) {
         static final MapCodec<Extra6> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.INT.optionalFieldOf("districts", 0).forGetter(Extra6::districts),
                 Codec.LONG.optionalFieldOf("theatre_last_day", -1L).forGetter(Extra6::theatreLastDay),
@@ -212,7 +215,10 @@ public final class Settlement {
                 io.github.operagtx.hearthholm.town.council.RejectedPlot.CODEC.listOf().optionalFieldOf("rejected_plots", List.of()).forGetter(Extra6::rejectedPlots),
                 Codec.unboundedMap(UUIDUtil.STRING_CODEC, Identifier.CODEC).optionalFieldOf("apprentices", Map.of()).forGetter(Extra6::apprentices),
                 io.github.operagtx.hearthholm.town.council.MilitiaRecord.CODEC.listOf().optionalFieldOf("militia", List.of()).forGetter(Extra6::militia),
-                TerritoryMask.CODEC.optionalFieldOf("closed_zone", new TerritoryMask()).forGetter(Extra6::closedZone)
+                TerritoryMask.CODEC.optionalFieldOf("closed_zone", new TerritoryMask()).forGetter(Extra6::closedZone),
+                MasterpieceRecord.CODEC.listOf().optionalFieldOf("masterpieces", List.of()).forGetter(Extra6::masterpieces),
+                Codec.LONG.optionalFieldOf("last_masterpiece_day", -1000L).forGetter(Extra6::lastMasterpieceDay),
+                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("master_last_day", Map.of()).forGetter(Extra6::masterLastDay)
         ).apply(i, Extra6::new));
     }
 
@@ -277,6 +283,9 @@ public final class Settlement {
         s.apprentices.putAll(top.getSecond().apprentices());
         s.militia.addAll(top.getSecond().militia());
         s.closedZone = top.getSecond().closedZone();
+        s.masterpieces.addAll(top.getSecond().masterpieces());
+        s.lastMasterpieceDay = top.getSecond().lastMasterpieceDay();
+        s.masterLastDay.putAll(top.getSecond().masterLastDay());
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -289,7 +298,8 @@ public final class Settlement {
             new Extra5(List.copyOf(s.damageLog), List.copyOf(s.ballads), List.copyOf(s.gazetteIssues),
                     List.copyOf(s.noticeBoards), s.lastGazetteDay, s.lastBalladDay)),
             new Extra6(s.districts, s.theatreLastDay, s.theatrePlay, s.councilOff, List.copyOf(s.decrees),
-                    List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia), s.closedZone))).codec();
+                    List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia), s.closedZone,
+                    List.copyOf(s.masterpieces), s.lastMasterpieceDay, Map.copyOf(s.masterLastDay)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -370,6 +380,10 @@ public final class Settlement {
     public final Map<net.minecraft.world.item.Item, Integer> councilStock = new HashMap<>();
     /** Wave T1: closed territory cells painted on the Town Hall map (persisted in Extra6). */
     public TerritoryMask closedZone = new TerritoryMask();
+    /** Wave T2: Town Hall treasury masterpieces and cooldowns (persisted in Extra6). */
+    public final List<MasterpieceRecord> masterpieces = new ArrayList<>();
+    public long lastMasterpieceDay = -1000L;
+    public final Map<UUID, Long> masterLastDay = new HashMap<>();
 
     public @Nullable FallenHero fallenById(UUID heroId) {
         for (FallenHero h : fallen) if (h.id().equals(heroId)) return h;

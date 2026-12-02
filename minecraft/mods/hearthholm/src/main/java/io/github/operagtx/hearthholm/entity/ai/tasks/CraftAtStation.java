@@ -94,7 +94,9 @@ public final class CraftAtStation implements Task {
             }
         });
         ItemStack out = option.output().copy();
+        ItemStack craftedSample = out.copyWithCount(1);
         s.store(out);
+        io.github.operagtx.hearthholm.crafting.Masterpieces.onCrafted(s, craftedSample);
         s.gainXp(2);
         Settlement set = s.settlement();
         if (set != null) {

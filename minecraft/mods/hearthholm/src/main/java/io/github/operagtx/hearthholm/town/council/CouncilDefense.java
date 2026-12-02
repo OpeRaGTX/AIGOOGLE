@@ -204,7 +204,7 @@ public final class CouncilDefense {
         for (Container c : storage) {
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack st = c.getItem(i);
-                if (st.isEmpty()) continue;
+                if (st.isEmpty() || io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)) continue;
                 int cat = st.is(ItemTags.SWORDS) ? 2 : st.is(ItemTags.AXES) ? 1 : 0;
                 if (cat == 0) continue;
                 long dmg = weaponDamageScore(st);

@@ -39,14 +39,14 @@ public final class CraftPlanner {
         for (Container c : containers)
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack s = c.getItem(i);
-                if (!s.isEmpty() && !s.isDamaged()) out.merge(s.getItem(), s.getCount(), Integer::sum);
+                if (!s.isEmpty() && !s.isDamaged() && !Masterpieces.is(s)) out.merge(s.getItem(), s.getCount(), Integer::sum);
             }
         return out;
     }
 
     public static Map<Item, Integer> stock(Iterable<ItemStack> stacks) {
         Map<Item, Integer> out = new HashMap<>();
-        for (ItemStack s : stacks) if (!s.isEmpty()) out.merge(s.getItem(), s.getCount(), Integer::sum);
+        for (ItemStack s : stacks) if (!s.isEmpty() && !Masterpieces.is(s)) out.merge(s.getItem(), s.getCount(), Integer::sum);
         return out;
     }
 

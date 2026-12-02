@@ -17,6 +17,7 @@ public final class HhNetwork {
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenBoard.TYPE, Payloads.OpenBoard.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenGazette.TYPE, Payloads.OpenGazette.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.TerritoryMapData.TYPE, Payloads.TerritoryMapData.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.MasterpiecesData.TYPE, Payloads.MasterpiecesData.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.TradeAction.TYPE, Payloads.TradeAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.BoardAction.TYPE, Payloads.BoardAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.OrderAction.TYPE, Payloads.OrderAction.CODEC);
@@ -57,6 +58,12 @@ public final class HhNetwork {
         PayloadTypeRegistry.serverboundPlay().register(Payloads.VillageMessengerAction.TYPE, Payloads.VillageMessengerAction.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.TerritoryMapRequest.TYPE, Payloads.TerritoryMapRequest.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(Payloads.TerritoryEdit.TYPE, Payloads.TerritoryEdit.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.MasterpiecesRequest.TYPE, Payloads.MasterpiecesRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(Payloads.MasterpiecesAction.TYPE, Payloads.MasterpiecesAction.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.MasterpiecesRequest.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.Treasury.handleRequest(ctx.player(), p)));
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.MasterpiecesAction.TYPE,
+                (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.Treasury.handleAction(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.TerritoryMapRequest.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.settlement.TerritoryMask.handleRequest(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.TerritoryEdit.TYPE,

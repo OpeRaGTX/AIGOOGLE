@@ -39,7 +39,8 @@ public final class CombatGear {
         NEXT.put(s, now + 2400);
 
         List<BlockPos> chests = job.dropOffs();
-        if (meleeRole(s) && !s.getMainHandItem().is(ItemTags.SPEARS)) {
+        if (meleeRole(s) && !s.getMainHandItem().is(ItemTags.SPEARS)
+                && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(s.getMainHandItem())) {
             int curMax = s.profession().isTool(s.getMainHandItem()) ? s.getMainHandItem().getMaxDamage() : -1;
             BlockPos weaponChest = ToolKit.findBestChest(s, chests,
                     st -> s.profession().isTool(st) && st.getMaxDamage() > curMax);
@@ -49,7 +50,9 @@ public final class CombatGear {
             }
         }
         for (EquipmentSlot slot : ARMOR) {
-            long curTier = armorTierScore(s.getItemBySlot(slot));
+            ItemStack equipped = s.getItemBySlot(slot);
+            if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(equipped)) continue;
+            long curTier = armorTierScore(equipped);
             BlockPos chest = bestArmorChest(s, chests, slot, curTier);
             if (chest != null) {
                 s.setStatus("fetching_armor");
@@ -58,7 +61,7 @@ public final class CombatGear {
         }
         // wave L1: guards, warriors and their promotions carry a shield in the off hand when the storage has one
         if (meleeRole(s) && s.getOffhandItem().isEmpty()) {
-            BlockPos chest = job.findWith(chests, st -> st.is(Items.SHIELD));
+            BlockPos chest = job.findWith(chests, st -> st.is(Items.SHIELD) && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st));
             if (chest != null) {
                 s.setStatus("fetching_armor");
                 return new ContainerTrip(chest, (who, c) -> {
@@ -78,9 +81,10 @@ public final class CombatGear {
                 || st.is(Items.PUFFERFISH);
     }
 
-    /** What a fighter keeps in the pockets when carrying loot home: weapons, armour, shield, arrows (for shooters), real food, salves, saddle (for cavalry). */
+    /** What a fighter keeps in the pockets when carrying loot home: weapons, armour, shield, arrows (for shooters), real food, salves, saddle (for cavalry), and masterpieces. */
     static boolean keep(SettlerEntity s, ItemStack st) {
-        return (io.github.operagtx.hearthholm.core.Professions.isShooter(s.professionId()) && st.is(Items.ARROW))
+        return io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)
+                || (io.github.operagtx.hearthholm.core.Professions.isShooter(s.professionId()) && st.is(Items.ARROW))
                 || s.profession().isTool(st)
                 || st.is(Items.SHIELD)
                 || (s.professionId().equals(io.github.operagtx.hearthholm.core.Professions.CAVALRYMAN_ID)
@@ -101,7 +105,7 @@ public final class CombatGear {
         return eq != null && eq.slot() == slot;
     }
 
-    /** Ranks armour material strictly (netherite > shard > diamond > iron > chainmail > gold > leather). */
+    /** Ranks armour material strictly (netherite > shard > diamond > iron > chainmail > gold > leather), keeping gifted masterpieces unbeatable. */
     public static long armorTierScore(ItemStack st) {
         if (st.isEmpty()) return -1;
         ItemAttributeModifiers mods = st.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
@@ -110,7 +114,8 @@ public final class CombatGear {
             if (entry.attribute().equals(Attributes.ARMOR)) armor += entry.modifier().amount();
             else if (entry.attribute().equals(Attributes.ARMOR_TOUGHNESS)) toughness += entry.modifier().amount();
         }
-        return Math.round(armor * 1000.0 + toughness * 200.0) + st.getMaxDamage();
+        long bonus = io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) ? 1_000_000L : 0L;
+        return bonus + Math.round(armor * 1000.0 + toughness * 200.0) + st.getMaxDamage();
     }
 
     private static long armorScore(ItemStack st) {
@@ -127,6 +132,7 @@ public final class CombatGear {
             long sc = -1;
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack st = c.getItem(i);
+                if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)) continue;
                 if (fits(st, slot) && armorTierScore(st) > minTier) {
                     sc = Math.max(sc, armorScore(st));
                 }
@@ -143,12 +149,13 @@ public final class CombatGear {
     }
 
     private static void upgradeWeapon(SettlerEntity s, Container c) {
+        if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(s.getMainHandItem())) return;
         int curMax = s.profession().isTool(s.getMainHandItem()) ? s.getMainHandItem().getMaxDamage() : -1;
         int best = -1;
         long bestScore = -1;
         for (int i = 0; i < c.getContainerSize(); i++) {
             ItemStack st = c.getItem(i);
-            if (!s.profession().isTool(st) || st.getMaxDamage() <= curMax) continue;
+            if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) || !s.profession().isTool(st) || st.getMaxDamage() <= curMax) continue;
             long sc = ToolKit.score(st);
             if (sc > bestScore) { bestScore = sc; best = i; }
         }
@@ -166,12 +173,13 @@ public final class CombatGear {
     private static void equipAll(SettlerEntity s, Container c) {
         for (EquipmentSlot slot : ARMOR) {
             ItemStack cur = s.getItemBySlot(slot);
+            if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(cur)) continue;
             long curTier = armorTierScore(cur);
             int best = -1;
             long bestScore = -1;
             for (int i = 0; i < c.getContainerSize(); i++) {
                 ItemStack st = c.getItem(i);
-                if (!fits(st, slot) || armorTierScore(st) <= curTier) continue;
+                if (io.github.operagtx.hearthholm.crafting.Masterpieces.is(st) || !fits(st, slot) || armorTierScore(st) <= curTier) continue;
                 long sc = armorScore(st);
                 if (sc > bestScore) { bestScore = sc; best = i; }
             }

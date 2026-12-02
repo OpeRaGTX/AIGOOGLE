@@ -179,9 +179,10 @@ public abstract class BaseJob implements Job {
         return new ContainerTrip(chosenTarget, (st, c) -> unloadInto(st, this, c, set, chosenTarget, primarySample));
     }
 
-    /** What a settler always keeps for the night: tools of the profession, weapons, armour, the shield, cavalry leads and (archers) arrows. */
+    /** What a settler always keeps for the night: tools of the profession, weapons, armour, the shield, cavalry leads, arrows and gifted masterpieces. */
     static boolean keptGear(SettlerEntity s, ItemStack st) {
-        return s.profession().isTool(st) || SettlerMenu.isToolOrWeapon(st) || SettlerMenu.armorSlot(st) != null || st.is(Items.SHIELD)
+        return io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)
+                || s.profession().isTool(st) || SettlerMenu.isToolOrWeapon(st) || SettlerMenu.armorSlot(st) != null || st.is(Items.SHIELD)
                 || (Professions.isShooter(s.professionId()) && st.is(ItemTags.ARROWS))
                 || (s.professionId().equals(Professions.CAVALRYMAN_ID) && st.is(Items.LEAD));
     }

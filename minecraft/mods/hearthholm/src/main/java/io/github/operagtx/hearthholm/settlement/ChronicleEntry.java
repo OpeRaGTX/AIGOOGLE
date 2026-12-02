@@ -37,6 +37,10 @@ public record ChronicleEntry(
     public static final String KIND_MENTORSHIP = "mentorship";
     public static final String KIND_DEVOTED = "devoted";
     public static final String KIND_MASTER = "master";
+    /** Wave T2: masterpieces crafted, gifted and sold. */
+    public static final String KIND_MASTERPIECE = "masterpiece";
+    public static final String KIND_MASTERPIECE_GIFT = "masterpiece_gift";
+    public static final String KIND_MASTERPIECE_SOLD = "masterpiece_sold";
     public static final String KIND_FAIR = "fair";
     /** Wave F1: seasonal festivals. */
     public static final String KIND_FESTIVAL = "festival";
