@@ -223,8 +223,11 @@ public final class Treasury {
         if (cat == Category.WEAPON || cat == Category.TOOL) {
             swapSlot(target, EquipmentSlot.MAINHAND, given, storage);
         } else if (cat == Category.ARMOR) {
-            EquipmentSlot slot = armorSlotOf(given);
-            swapSlot(target, slot, given, storage);
+            // C1 warm clothing is worn as durability on the settler, not in an armour slot (T2.3 review: a gifted
+            // coat must not push a guard's real chestplate out to the warehouse).
+            if (!given.is(ModItems.WARM_COAT) && !given.is(ModItems.WOOL_HAT)) {
+                swapSlot(target, armorSlotOf(given), given, storage);
+            }
             if (given.is(ModItems.WARM_COAT)) {
                 target.setWarmClothing(Balance.CLOTHING_MAX_DURABILITY * Math.max(1, Balance.MASTERPIECE_DURABILITY_MULT),
                         target.woolHatDur());

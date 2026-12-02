@@ -521,6 +521,19 @@ final class WaveT2Test {
                 check(postGiftWhStone > preGiftWhStone, "Guard's replaced stone sword should go to storage");
                 guard.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
 
+                // T2.3 review: a gifted warm coat is worn as C1 clothing and keeps the guard's real chestplate on
+                guard.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+                guard.setWarmClothing(0, guard.woolHatDur());
+                st.masterpieces.add(new io.github.operagtx.hearthholm.settlement.MasterpieceRecord(
+                        Masterpieces.create(sl, st, smith5, new ItemStack(ModItems.WARM_COAT)), false));
+                int coatIdx = st.masterpieces.size() - 1;
+                check(Treasury.handleAction(p, new MasterpiecesAction(DESK, MasterpiecesAction.GIFT, coatIdx, guard.getUUID())),
+                        "Gifting a masterpiece coat to guard failed");
+                check(guard.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE),
+                        "Gifted coat must not replace the guard's iron chestplate");
+                check(guard.warmCoatDur() > 0, "Gifted coat must be worn as warm clothing");
+                guard.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+
                 // Indices shifted after gift removed [0]; find DECOR & extraArmor dynamically
                 int decorIdx = -1;
                 for (int idx = 0; idx < st.masterpieces.size(); idx++) {
