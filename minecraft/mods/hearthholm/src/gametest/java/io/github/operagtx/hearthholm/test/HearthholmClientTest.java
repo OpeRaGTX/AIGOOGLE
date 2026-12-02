@@ -55,6 +55,12 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             sp.getServer().runCommand("time set 1000");
             sp.getServer().runCommand("gamerule doDaylightCycle false");
             sp.getServer().runOnServer(HearthholmClientTest::build);
+            if (System.getenv("HH_FAST_T1") != null) {   // T1: named mobs protection and territory closed-zone map
+                sp.getConnection().waitForChunksRender();
+                WaveT1Test.run(ctx, sp);
+                log("DONE");
+                return;
+            }
             if (System.getenv("HH_FAST_S4") != null) {   // S4: council defence, trade and events
                 sp.getConnection().waitForChunksRender();
                 WaveS4Test.run(ctx, sp);
