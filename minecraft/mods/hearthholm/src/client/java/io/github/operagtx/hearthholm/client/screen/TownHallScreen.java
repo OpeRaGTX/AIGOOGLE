@@ -611,7 +611,7 @@ public final class TownHallScreen extends HhScreen {
                 : view.freeBeds() + " / " + view.beds();
         line(g, "beds", bedsText, x, y += 9, view.freeBeds() > 0 ? GOOD : WARN);
         if (closedBeds > 0 && inside(mx, my, x, y - 1, 160, 10)) {
-            g.setTooltipForNextFrame(font, Component.translatable("message.hearthholm.territory_saved", view.beds(), closedBeds), mx, my);
+            g.setTooltipForNextFrame(font, Component.translatable("gui.hearthholm.territory_beds_tip", view.beds(), closedBeds), mx, my);
         }
         line(g, "food", view.food(), x, y += 9, view.food() >= view.hireCost() ? GOOD : WARN);
         line(g, "marks", view.marks(), x, y += 9, WARN);

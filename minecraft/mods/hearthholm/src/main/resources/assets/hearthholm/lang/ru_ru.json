@@ -2752,6 +2752,7 @@
  "council.hearthholm.grid_on": "✔ %1$s",
  "council.hearthholm.grid_off": "• %1$s",
  "status.hearthholm.idle": "Пока без дела",
+ "gui.hearthholm.territory_beds_tip": "Кроватей в счёт: %1$s, в закрытых местах: %2$s (см. карту территории)",
  "settler.hearthholm.name.m.0": "Ивар",
  "settler.hearthholm.name.f.0": "Мира",
  "settler.hearthholm.name.m.1": "Борис",

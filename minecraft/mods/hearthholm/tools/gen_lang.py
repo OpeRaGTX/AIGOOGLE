@@ -2081,6 +2081,7 @@ T.update(t1_texts.TEXTS)
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")
 T["status.hearthholm.idle"] = ("Free for now", "Пока без дела")   # S4.2 review: released militia and returning expedition members (was a raw key)
+T["gui.hearthholm.territory_beds_tip"] = ("Beds in use: %1$s, in closed places: %2$s (see the Territory map)", "Кроватей в счёт: %1$s, в закрытых местах: %2$s (см. карту территории)")   # T1.3 review: town hall beds tooltip (was the 'map saved' chat text)
 
 # Wave M1 guard: every blueprint in index.json needs a name (EN+RU come from the same tuple), otherwise the stake list shows the raw key.
 _bp = json.load(open(os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "data", "hearthholm", "blueprints", "index.json")))["blueprints"]
