@@ -65,7 +65,7 @@ public final class ModBlocks {
     /** Wave G3 (art by Claude): the banners of the three neighbour village kinds. */
     public static Block VILLAGE_BANNER_FOREST, VILLAGE_BANNER_FISHING, VILLAGE_BANNER_MINING;
     public static Block CATHEDRAL_ALTAR, LIGHTHOUSE_FIRE, GREAT_ANVIL, FOUNDER_PLINTH;
-    public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE;
+    public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE, HARBOR_POST;
 
     private ModBlocks() {}
 
@@ -245,5 +245,7 @@ public final class ModBlocks {
                 .strength(1.0f).sound(SoundType.WOOD).noOcclusion());
         EXPEDITION_TABLE = register("expedition_table", ExpeditionTableBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                 .strength(2.0f).sound(SoundType.WOOD).noOcclusion());
+        HARBOR_POST = register("harbor_post", io.github.operagtx.hearthholm.block.HarborPostBlock::new,   // wave T4
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
     }
 }

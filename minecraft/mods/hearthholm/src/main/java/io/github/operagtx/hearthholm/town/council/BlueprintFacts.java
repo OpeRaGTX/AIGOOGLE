@@ -27,7 +27,8 @@ public final class BlueprintFacts {
 
     private static final Set<String> FORBIDDEN = Set.of(
             "cathedral", "lighthouse", "great_forge", "founder_monument",
-            "wall_section", "palisade_segment", "watchtower", "barracks", "town_hall");
+            "wall_section", "palisade_segment", "watchtower", "barracks", "town_hall",
+            "harbor");   // wave T4: a pier needs the shore, only the player places it
 
     private static final Map<Identifier, Facts> CACHE = new HashMap<>();
 

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#minecraft:logs",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "L",
+    "I",
+    "L"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:harbor_post"
+  }
+}

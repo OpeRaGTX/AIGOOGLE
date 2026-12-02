@@ -1,0 +1,59 @@
+{
+ "palette": {
+  "L": "minecraft:oak_planks",
+  "X": "minecraft:spruce_log[axis=z]",
+  "E": "minecraft:spruce_log[axis=x]",
+  "d": "minecraft:oak_fence",
+  "D": "minecraft:barrel[facing=up]",
+  "G": "hearthholm:crate",
+  "H": "hearthholm:harbor_post[facing=north]",
+  "h": "minecraft:lantern[hanging=false]"
+ },
+ "layers": [
+  [
+   "~LLLLL~",
+   "XLLLLLX",
+   "XLLLLLX",
+   "XLLLLLX",
+   "XLLLLLX",
+   "XLLLLLX",
+   "XLLLLLX",
+   "XLLLLLX",
+   "XLLLLLX",
+   "XLLLLLX",
+   "XLLLLLX",
+   "XLLLLLX",
+   "EEEEEEE"
+  ],
+  [
+   "~.....~",
+   "d.....d",
+   "d.....d",
+   "D.....d",
+   "d.....d",
+   "d......",
+   "d..H...",
+   "d......",
+   "d.....d",
+   "......d",
+   "......d",
+   "dD...Gd",
+   "ddddddd"
+  ],
+  [
+   "~~~~~~~",
+   "h.....h",
+   "~~~~~~~",
+   "~~~~~~~",
+   "~~~~~~~",
+   "~~~~~~~",
+   "~~~~~~~",
+   "~~~~~~~",
+   "~~~~~~~",
+   "~~~~~~~",
+   "~~~~~~~",
+   "~~~~~~~",
+   "h.....h"
+  ]
+ ]
+}

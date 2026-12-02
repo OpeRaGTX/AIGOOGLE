@@ -33,6 +33,7 @@
 - [Волна T1: мобы с биркой и карта территории (`NamedMobs`, `TerritoryMask`, `TerritoryMapScreen`)](docs/design/T1.md)
 - [Волна T2: шедевры мастеров (`Masterpieces`, `MasterpieceData`, `Treasury`, `MasterpiecesScreen`)](docs/design/T2.md)
 - [Волна T3: дороги и союзы (`Roads`, `Convoys`, `Migration`, `RoadPath`, `VillageFeasts`, `RoadsScreen`)](docs/design/T3.md)
+- [Волна T4: порт и лодки (`Harbor`, `SeaTrip`, `HarborPostBlock`, `HarborState`, корабль в `Caravan`)](docs/design/T4.md)
 
 ## 20. Дальше (идеи)
 

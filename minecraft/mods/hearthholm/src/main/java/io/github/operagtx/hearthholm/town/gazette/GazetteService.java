@@ -58,6 +58,7 @@ public final class GazetteService {
             Map.entry(ChronicleEntry.KIND_MASTERPIECE_GIFT, 4),
             Map.entry(ChronicleEntry.KIND_MASTERPIECE_SOLD, 4),
             Map.entry(ChronicleEntry.KIND_ROAD, 4),
+            Map.entry(ChronicleEntry.KIND_HARBOR, 4),
             Map.entry(ChronicleEntry.KIND_CONVOY, 3),
             Map.entry(ChronicleEntry.KIND_MIGRANT, 3),
             Map.entry(ChronicleEntry.KIND_BIRTH, 3),

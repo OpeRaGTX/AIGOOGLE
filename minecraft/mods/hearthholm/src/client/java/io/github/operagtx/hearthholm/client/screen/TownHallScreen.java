@@ -1034,6 +1034,7 @@ public final class TownHallScreen extends HhScreen {
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE_SOLD -> 0xFFFFD35A;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_ROAD,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_CONVOY -> 0xFF6CD6FF;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_HARBOR -> 0xFF5CB8E6;
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MIGRANT -> GOOD;
             default -> TITLE;
         };
@@ -1059,6 +1060,7 @@ public final class TownHallScreen extends HhScreen {
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_EXPEDITION -> "⚑";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_ROAD,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_CONVOY -> "➜";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_HARBOR -> "⚓";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_STORY -> "✠";
             default -> "•";
         };

@@ -134,6 +134,7 @@ public final class StoryChain {
     /** The board of the settlement as shown to the player: the stored three, with the last slot swapped for the ash scar while chapter III runs. */
     public static List<String> boardDestinations(Settlement s) {
         List<String> out = new ArrayList<>(s.expeditionDestinations);
+        io.github.operagtx.hearthholm.town.port.Harbor.decorateBoard(s, out);   // wave T4: a sea destination while the harbour stands
         if (offersDestination(s, ASH_SCAR) && !out.contains(ASH_SCAR)) {
             if (out.size() >= 3) out.set(out.size() - 1, ASH_SCAR);
             else out.add(ASH_SCAR);

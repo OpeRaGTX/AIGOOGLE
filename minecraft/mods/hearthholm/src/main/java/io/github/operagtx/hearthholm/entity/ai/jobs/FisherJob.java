@@ -58,6 +58,13 @@ public final class FisherJob extends SiteJob {
             return new Wait(300);
         }
         ServerLevel level = (ServerLevel) s.level();
+        io.github.operagtx.hearthholm.settlement.Settlement home = s.settlement();   // wave T4: a boat from the harbour
+        if (home != null) {
+            if (!io.github.operagtx.hearthholm.town.port.Harbor.atSea(home, s.getUUID()) && (s.atSea() || s.isInvisible())) s.setAtSea(false);
+            if (io.github.operagtx.hearthholm.town.port.Harbor.canSail(level, home, s)) {
+                return new io.github.operagtx.hearthholm.town.port.SeaTrip(level, home.harbor.post);
+            }
+        }
         BlockPos water = w.hasZone() ? findZoneWater(level, w.getBlockPos(), w.zone(), s) : findWater(level, w.getBlockPos());
         if (water == null) {
             s.setStatus("no_water");

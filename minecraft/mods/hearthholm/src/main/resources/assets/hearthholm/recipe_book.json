@@ -726,6 +726,18 @@
     ]
   },
   {
+    "id": "harbor_post",
+    "count": 1,
+    "kind": "shaped",
+    "w": 1,
+    "h": 3,
+    "grid": [
+      "#minecraft:logs",
+      "minecraft:iron_ingot",
+      "#minecraft:logs"
+    ]
+  },
+  {
     "id": "healing_salve",
     "count": 1,
     "kind": "shapeless",

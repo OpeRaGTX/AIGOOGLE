@@ -834,6 +834,16 @@ public class SettlerEntity extends PathfinderMob {
         if (!status.equals(entityData.get(DATA_STATUS))) entityData.set(DATA_STATUS, status);
     }
 
+    /** Wave T4: out at sea in a harbour boat (hidden at the mooring post, takes no harm). Runtime only: never saved. */
+    private boolean atSea;
+
+    public boolean atSea() { return atSea; }
+
+    public void setAtSea(boolean v) {
+        atSea = v;
+        setInvisible(v);
+    }
+
     public void setStatus(String key, Object... args) {
         setStatus(Component.translatable("status.hearthholm." + key, args));
     }
@@ -1390,6 +1400,7 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (atSea && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;   // wave T4: out in a boat
         if (io.github.operagtx.hearthholm.world.village.VillageResidents.ignoresDamage(this, source)) return false;   // wave G3
         if (source.getEntity() instanceof SettlerEntity) return false;   // no friendly fire (arrows, stray blows): it would start a brawl
         amount = io.github.operagtx.hearthholm.combat.Shields.reduce(this, level, source, amount);   // wave L1: any fighter with a shield in the off hand

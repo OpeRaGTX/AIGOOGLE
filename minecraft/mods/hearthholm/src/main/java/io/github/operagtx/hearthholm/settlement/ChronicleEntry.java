@@ -65,6 +65,8 @@ public record ChronicleEntry(
     public static final String KIND_ROAD = "road";
     public static final String KIND_CONVOY = "convoy";
     public static final String KIND_MIGRANT = "migrant";
+    /** Wave T4: the pier stood, the first trading ship. */
+    public static final String KIND_HARBOR = "harbor";
 
     public static final Codec<ChronicleEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.optionalFieldOf("day", 1L).forGetter(ChronicleEntry::day),

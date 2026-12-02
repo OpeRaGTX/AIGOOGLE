@@ -149,7 +149,8 @@ public final class Expeditions {
         ensureBoard(level, s);
 
         Destinations.Destination dest = Destinations.byId(p.destination());
-        if (dest == null || !(s.expeditionDestinations.contains(dest.id()) || io.github.operagtx.hearthholm.quest.StoryChain.offersDestination(s, dest.id()))) {
+        if (dest == null || !(s.expeditionDestinations.contains(dest.id()) || io.github.operagtx.hearthholm.quest.StoryChain.offersDestination(s, dest.id())
+                || io.github.operagtx.hearthholm.town.port.Harbor.offersDestination(s, dest.id()))) {   // wave T4: the sea destination while the harbour stands
             SettlementService.say(player, "expedition_invalid");
             return;
         }

@@ -55,6 +55,16 @@ public class TraderEntity extends PathfinderMob {
         this.archetypeKey = archetypeKey == null ? "" : archetypeKey;
     }
 
+    /** Wave T4: the sea merchant of a trading ship, standing by the mooring post. */
+    public void setShip(UUID settlement, BlockPos post) {
+        this.settlementId = settlement;
+        this.market = post.immutable();
+        this.vendorIndex = io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR;
+        this.archetypeKey = io.github.operagtx.hearthholm.town.port.Harbor.SHIP_ARCHETYPE;
+    }
+
+    public boolean isShip() { return vendorIndex == io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR; }
+
     public void setArchetype(String archetypeKey) {
         this.archetypeKey = archetypeKey == null ? "" : archetypeKey;
     }
@@ -90,7 +100,9 @@ public class TraderEntity extends PathfinderMob {
         super.aiStep();
         if (level() instanceof ServerLevel sl && tickCount % 100 == 50) {
             Settlement st = settlementId == null ? null : SettlementService.manager(sl).byId(settlementId);
-            if (vendorIndex >= 0) {
+            if (isShip()) {
+                if (st == null || !st.harbor.shipHere(sl.getGameTime()) || !getUUID().equals(st.harbor.shipTrader)) discard();
+            } else if (vendorIndex >= 0) {
                 if (st == null || !st.fairActive(sl.getGameTime()) || !st.fair.vendors.contains(getUUID())) {
                     discard();
                 }

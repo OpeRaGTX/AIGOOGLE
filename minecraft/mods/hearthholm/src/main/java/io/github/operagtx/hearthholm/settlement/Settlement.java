@@ -208,7 +208,8 @@ public final class Settlement {
                           Map<UUID, Long> masterLastDay,
                           List<RoadLink> roads,
                           List<ConvoyRecord> convoys,
-                          List<ConvoyRecord.ConvoyLog> convoyLog) {
+                          List<ConvoyRecord.ConvoyLog> convoyLog,
+                          HarborState harbor) {
         static final MapCodec<Extra6> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.INT.optionalFieldOf("districts", 0).forGetter(Extra6::districts),
                 Codec.LONG.optionalFieldOf("theatre_last_day", -1L).forGetter(Extra6::theatreLastDay),
@@ -224,7 +225,8 @@ public final class Settlement {
                 Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("master_last_day", Map.of()).forGetter(Extra6::masterLastDay),
                 RoadLink.CODEC.listOf().optionalFieldOf("roads", List.of()).forGetter(Extra6::roads),
                 ConvoyRecord.CODEC.listOf().optionalFieldOf("convoys", List.of()).forGetter(Extra6::convoys),
-                ConvoyRecord.ConvoyLog.CODEC.listOf().optionalFieldOf("convoy_log", List.of()).forGetter(Extra6::convoyLog)
+                ConvoyRecord.ConvoyLog.CODEC.listOf().optionalFieldOf("convoy_log", List.of()).forGetter(Extra6::convoyLog),
+                HarborState.CODEC.optionalFieldOf("harbor", new HarborState()).forGetter(Extra6::harbor)   // wave T4
         ).apply(i, Extra6::new));
     }
 
@@ -295,6 +297,7 @@ public final class Settlement {
         s.roads.addAll(top.getSecond().roads());
         s.convoys.addAll(top.getSecond().convoys());
         s.convoyLog.addAll(top.getSecond().convoyLog());
+        s.harbor = top.getSecond().harbor();
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -309,7 +312,7 @@ public final class Settlement {
             new Extra6(s.districts, s.theatreLastDay, s.theatrePlay, s.councilOff, List.copyOf(s.decrees),
                     List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia), s.closedZone,
                     List.copyOf(s.masterpieces), s.lastMasterpieceDay, Map.copyOf(s.masterLastDay),
-                    List.copyOf(s.roads), List.copyOf(s.convoys), List.copyOf(s.convoyLog)))).codec();
+                    List.copyOf(s.roads), List.copyOf(s.convoys), List.copyOf(s.convoyLog), s.harbor))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -396,6 +399,8 @@ public final class Settlement {
     public final Map<UUID, Long> masterLastDay = new HashMap<>();
     /** Wave T3: inter-town roads, incoming convoys, and recent convoy log (persisted in Extra6). */
     public final List<RoadLink> roads = new ArrayList<>();
+    /** Wave T4: the harbour (mooring post, pier, trading ship, boats at sea). */
+    public HarborState harbor = new HarborState();
     public final List<ConvoyRecord> convoys = new ArrayList<>();
     public final List<ConvoyRecord.ConvoyLog> convoyLog = new ArrayList<>();
 

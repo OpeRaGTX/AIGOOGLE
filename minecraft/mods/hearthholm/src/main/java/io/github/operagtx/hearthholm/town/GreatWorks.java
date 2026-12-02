@@ -152,7 +152,7 @@ public final class GreatWorks {
         return n;
     }
 
-    private static boolean isBuilt(BlockState b) {
+    public static boolean isBuilt(BlockState b) {   // wave T4: also counts the pier around a mooring post
         if (b.isAir() || !b.getFluidState().isEmpty() || b.canBeReplaced()) return false;
         return !(b.is(BlockTags.DIRT) || b.is(BlockTags.BASE_STONE_OVERWORLD) || b.is(BlockTags.SAND) || b.is(BlockTags.LEAVES)
                 || b.is(Blocks.GRAVEL) || b.is(BlockTags.SNOW) || b.is(BlockTags.FLOWERS) || b.is(BlockTags.SAPLINGS)

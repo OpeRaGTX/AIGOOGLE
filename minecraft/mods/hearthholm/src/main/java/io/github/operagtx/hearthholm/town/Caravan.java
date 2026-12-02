@@ -64,6 +64,7 @@ public final class Caravan {
 
     /** Offers for either the main caravan ({@code vendorIndex == -1}) or a Fair street vendor. */
     public static List<CaravanCatalog.Offer> offersFor(@Nullable ServerLevel level, Settlement s, int vendorIndex) {
+        if (vendorIndex == io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR) return io.github.operagtx.hearthholm.town.port.Harbor.shipOffers(s);   // wave T4
         if (vendorIndex < 0) return offers(level, s);
         MerchantArchetype arch = Fair.vendorArchetype(s, vendorIndex);
         return CaravanCatalog.generateVendorOffers(level, s, arch, vendorIndex);
@@ -73,6 +74,7 @@ public final class Caravan {
     private static final String ANIMALS_KEY = "animals";
 
     private static String stockKey(int vendorIndex, int index) {
+        if (vendorIndex == io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR) return "s:" + index;   // wave T4: the trading ship keeps its own stock
         return vendorIndex < 0 ? Integer.toString(index) : "v" + vendorIndex + ":" + index;
     }
 
@@ -82,7 +84,7 @@ public final class Caravan {
 
     public static int boughtCount(Settlement s, int vendorIndex, int index) {
         int count = s.caravanBought.getOrDefault(stockKey(vendorIndex, index), 0);
-        if (vendorIndex < 0 && count == 0 && s.civic.soldOut.contains(index)) return 999;
+        if (vendorIndex == -1 && count == 0 && s.civic.soldOut.contains(index)) return 999;
         return count;
     }
 
@@ -190,10 +192,15 @@ public final class Caravan {
             int rem = remainingStock(s, vendorIndex, i, o);
             offers.add(new Views.TradeOffer(o.stack(), o.price(), CaravanCatalog.offerLabel(o), rem, o.maxStock()));
         }
-        MerchantArchetype arch = vendorIndex < 0 ? MerchantArchetype.current(s) : Fair.vendorArchetype(s, vendorIndex);
-        Component title = vendorIndex < 0
-                ? Component.translatable("trade.hearthholm.caravan_title", arch.label())
-                : Component.translatable("trade.hearthholm.vendor_title", arch.label());
+        Component title;
+        if (vendorIndex == io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR) {   // wave T4
+            title = Component.translatable("trade.hearthholm.ship_title");
+        } else {
+            MerchantArchetype arch = vendorIndex < 0 ? MerchantArchetype.current(s) : Fair.vendorArchetype(s, vendorIndex);
+            title = vendorIndex < 0
+                    ? Component.translatable("trade.hearthholm.caravan_title", arch.label())
+                    : Component.translatable("trade.hearthholm.vendor_title", arch.label());
+        }
         return new Views.Trade(pos, title, marks(level, s, player), offers, sells(level, s, player),
                 vendorIndex, s.fairActive(level.getGameTime()));
     }
@@ -260,7 +267,7 @@ public final class Caravan {
         c.caravanEnd = level.getGameTime() + STAY;
         c.caravanSeed = seed;
         c.soldOut.clear();
-        s.caravanBought.clear();
+        s.caravanBought.keySet().removeIf(k -> !k.startsWith("s:"));   // wave T4: the trading ship keeps its stock
         s.count("caravans", 1);
         Fx.caravan(level, spot);
 
@@ -345,7 +352,9 @@ public final class Caravan {
             }
         }
         if (s == null) return;
-        if (trader.isFairVendor()) {
+        if (trader.isShip()) {   // wave T4: the sea merchant at the harbour
+            if (trader.getUUID().equals(s.harbor.shipTrader)) open(player, level, s, trader.blockPosition(), io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR);
+        } else if (trader.isFairVendor()) {
             if (!Fair.isVendorValid(level, s, trader.vendorIndex())) return;
             open(player, level, s, trader.blockPosition(), trader.vendorIndex());
         } else if (trader.getUUID().equals(s.civic.trader)) {
@@ -355,7 +364,9 @@ public final class Caravan {
 
     private static void open(ServerPlayer player, ServerLevel level, Settlement s, BlockPos pos, int vendorIndex) {
         if (!SettlementService.canManage(player, s)) { SettlementService.say(player, "not_owner", s.ownerName); return; }
-        if (!s.civic.caravanHere(level.getGameTime())) {
+        if (vendorIndex == io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR) {
+            if (!s.harbor.shipHere(level.getGameTime())) return;
+        } else if (!s.civic.caravanHere(level.getGameTime())) {
             long days = Math.max(0, s.civic.lastCaravan + PERIOD - SettlementService.day(level));
             SettlementService.say(player, "caravan_none", days);
             return;
@@ -372,11 +383,18 @@ public final class Caravan {
         ServerLevel level = player.level();
         if (player.distanceToSqr(Vec3.atCenterOf(a.pos())) > TRADE_RANGE_SQR) return;
         Settlement s = SettlementService.manager(level).at(level.dimension(), a.pos());
-        if (s == null || !SettlementService.canManage(player, s) || !s.civic.caravanHere(level.getGameTime())) return;
+        if (s == null || !SettlementService.canManage(player, s)) return;
 
         int vendorIdx = a.vendorIndex();
-        if (vendorIdx < -1) return;
-        if (vendorIdx >= 0) {
+        boolean ship = vendorIdx == io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR;
+        if (vendorIdx < -1 && !ship) return;
+        if (!(ship ? s.harbor.shipHere(level.getGameTime()) : s.civic.caravanHere(level.getGameTime()))) return;
+        if (ship) {   // wave T4: near the mooring post or the sea merchant
+            Entity sea = s.harbor.shipTrader != null ? level.getEntity(s.harbor.shipTrader) : null;
+            boolean nearPost = s.harbor.post != null && a.pos().distSqr(s.harbor.post) <= TRADE_RANGE_SQR;
+            boolean nearMerchant = sea != null && a.pos().distSqr(sea.blockPosition()) <= TRADE_RANGE_SQR;
+            if (!nearPost && !nearMerchant) return;
+        } else if (vendorIdx >= 0) {
             if (!Fair.isVendorValid(level, s, vendorIdx)) return;
             BlockPos stall = s.fair.stalls.get(vendorIdx);
             Entity vendorEnt = level.getEntity(s.fair.vendors.get(vendorIdx));
@@ -507,7 +525,7 @@ public final class Caravan {
         String key = stockKey(vendorIndex, index);
         int nowBought = boughtCount(s, vendorIndex, index) + 1;
         s.caravanBought.put(key, nowBought);
-        if (vendorIndex < 0 && nowBought >= o.maxStock() && !s.civic.soldOut.contains(index)) {
+        if (vendorIndex == -1 && nowBought >= o.maxStock() && !s.civic.soldOut.contains(index)) {
             s.civic.soldOut.add(index);
         }
     }

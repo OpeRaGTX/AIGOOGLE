@@ -487,4 +487,11 @@ public final class Balance {
     public static int VILLAGE_FEAST_GAP_DAYS = 14, VILLAGE_FEAST_REACH = 48, VILLAGE_FEAST_FRIENDSHIP = 10;
     public static int VILLAGE_FEAST_GIFT_MARKS = 8, VILLAGE_FEAST_SCROLL_PCT = 25;
     public static int VILLAGE_WEDDING_CHANCE_PCT = 15, VILLAGE_WEDDING_MIN_FRIENDSHIP = 60;
+    // ---- wave T4: harbour, fishing boats, the trading ship, sea expeditions
+    public static int HARBOR_MIN_BLOCKS = 80, HARBOR_REACH = 6, HARBOR_RENOWN = 15;
+    public static int HARBOR_WATER_RADIUS = 10, HARBOR_MIN_WATER = 60, HARBOR_MIN_DEEP = 10;
+    public static int HARBOR_BOATS = 2, HARBOR_BOATS_TOWN = 3;
+    public static int HARBOR_TRIP_TICKS = 2400, HARBOR_TRIP_ROLLS = 5, HARBOR_TRIP_LUCK = 2, HARBOR_TRIP_XP = 6;
+    public static int HARBOR_SHIP_PERIOD = 9, HARBOR_SHIP_FIRST = 3, HARBOR_SHIP_STAY = 24000;
+    public static int HARBOR_SHIP_OFFERS = 6, HARBOR_SHIP_OFFERS_TOWN = 8;
 }

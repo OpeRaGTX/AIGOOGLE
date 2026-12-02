@@ -90,6 +90,28 @@ public final class Destinations {
             List.of("ambush", "guardian", "trap", "cache", "rest"),
             0xFFC24A32);
 
+    /** Wave T4: the sea destinations - one is on the board while the harbour stands ({@code Harbor.decorateBoard}), never in the random rotation. */
+    public static final Destination PEARL_SHOALS = new Destination(
+            "pearl_shoals", 2, 1, 40, 1,
+            Hearthholm.id("expedition/pearl_shoals"),
+            List.of(Professions.FISHER.id(), Professions.HEALER.id(), Professions.FARMER.id()),
+            List.of("cache", "rest", "trader", "trap", "ambush"),
+            0xFF7FE0E6);
+
+    public static final Destination SHIPWRECK = new Destination(
+            "shipwreck", 3, 2, 65, 1,
+            Hearthholm.id("expedition/shipwreck"),
+            List.of(Professions.FISHER.id(), Professions.CARPENTER.id(), Professions.MINER.id()),
+            List.of("cache", "collapse", "trap", "guardian", "rest"),
+            0xFF5C9EE6);
+
+    public static final Destination SMUGGLERS_ISLE = new Destination(
+            "smugglers_isle", 4, 2, 88, 2,
+            Hearthholm.id("expedition/smugglers_isle"),
+            List.of(Professions.FISHER.id(), Professions.WARRIOR.id(), Professions.ARCHER.id(), Professions.CROSSBOWMAN_ID),
+            List.of("ambush", "guardian", "cache", "trader", "trap"),
+            0xFFB07CE6);
+
     private static final List<Destination> ALL = List.of(
             ABANDONED_MINE, FOREST_SHRINE, ASH_CAMP, RUINED_FORT, SUNKEN_CATACOMBS);
 
@@ -98,6 +120,7 @@ public final class Destinations {
     static {
         for (Destination d : ALL) BY_ID.put(d.id(), d);
         BY_ID.put(ASH_SCAR.id(), ASH_SCAR);
+        for (Destination d : List.of(PEARL_SHOALS, SHIPWRECK, SMUGGLERS_ISLE)) BY_ID.put(d.id(), d);
     }
 
     public static List<Destination> all() {
