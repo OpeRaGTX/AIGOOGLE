@@ -39,8 +39,11 @@ public final class VillageData {
                 Codec.LONG.optionalFieldOf("req_deadline", -1L).forGetter(e -> e.reqDeadlineDay),
                 UUIDUtil.CODEC.listOf().optionalFieldOf("helped", List.of()).forGetter(e -> List.copyOf(e.helpedSettlements)),
                 BlockPos.CODEC.listOf().optionalFieldOf("fire_decor", List.of()).forGetter(e -> List.copyOf(e.fireDecor)),
-                Codec.LONG.optionalFieldOf("fire_until", -1L).forGetter(e -> e.fireDecorUntilDay)
-        ).apply(i, (attempts, stockWeek, bought, trades, exSeason, rItem, rCount, rMarks, rScroll, rDead, helped, fires, fireUntil) -> {
+                Codec.LONG.optionalFieldOf("fire_until", -1L).forGetter(e -> e.fireDecorUntilDay),
+                Codec.LONG.optionalFieldOf("feast_invited_day", -1L).forGetter(e -> e.feastInvitedDay),
+                Codec.LONG.optionalFieldOf("feast_visited_day", -1L).forGetter(e -> e.feastVisitedDay),
+                Codec.LONG.optionalFieldOf("last_wedding_day", -1000L).forGetter(e -> e.lastWeddingDay)
+        ).apply(i, (attempts, stockWeek, bought, trades, exSeason, rItem, rCount, rMarks, rScroll, rDead, helped, fires, fireUntil, fInv, fVis, lWed) -> {
             Extra e = new Extra();
             e.attempts = attempts;
             e.lastStockWeek = stockWeek;
@@ -55,6 +58,9 @@ public final class VillageData {
             e.helpedSettlements.addAll(helped);
             e.fireDecor.addAll(fires);
             e.fireDecorUntilDay = fireUntil;
+            e.feastInvitedDay = fInv;
+            e.feastVisitedDay = fVis;
+            e.lastWeddingDay = lWed;
             return e;
         }));
 
@@ -71,6 +77,9 @@ public final class VillageData {
         public final Set<UUID> helpedSettlements = new LinkedHashSet<>();
         public final List<BlockPos> fireDecor = new ArrayList<>();
         public long fireDecorUntilDay = -1;
+        public long feastInvitedDay = -1L;
+        public long feastVisitedDay = -1L;
+        public long lastWeddingDay = -1000L;
     }
 
     public static final class RaidExtra {

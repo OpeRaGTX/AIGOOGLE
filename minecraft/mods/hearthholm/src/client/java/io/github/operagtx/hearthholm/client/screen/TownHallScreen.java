@@ -129,8 +129,13 @@ public final class TownHallScreen extends HhScreen {
                         b -> send(Payloads.TownHallAction.MINT, 0, ""));
                 mint.setTooltip(net.minecraft.client.gui.components.Tooltip.create(view.mintInfo()));
                 mint.active = view.warehouse();
+                Button roadsBtn = button(Component.translatable("gui.hearthholm.roads_open"),
+                        left + 176, top + 105, 160, 12,
+                        b -> ClientPlayNetworking.send(new Payloads.RoadsRequest(view.desk())));
+                roadsBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
+                        Component.translatable("gui.hearthholm.roads_open.tip")));
                 Button fest = button(Component.translatable("gui.hearthholm.festival_start", view.festivalCost()),
-                        left + 178, top + 179, panelW - 188, 14, b -> send(Payloads.TownHallAction.FESTIVAL, 0, ""));
+                        left + 178, top + 181, panelW - 188, 14, b -> send(Payloads.TownHallAction.FESTIVAL, 0, ""));
                 fest.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.festival_tip")));
                 fest.active = view.festivalDays() >= 0 && view.food() >= view.festivalCost() && view.residents() > 0;
                 if (contest) {   // the Harvest fair contest is open: hand the crops in
@@ -664,7 +669,7 @@ public final class TownHallScreen extends HhScreen {
             line(g, "stat." + k, view.stats().getOrDefault(k, 0), x, y += statStep, TEXT);
         }
         int hx = left + 178, hy = top + 52, hw = panelW - 188;
-        inset(g, hx - 4, top + 50, hw + 8, 54);
+        inset(g, hx - 4, top + 50, hw + 8, 52);
         text(g, Component.translatable("gui.hearthholm.next_steps"), hx, hy, TITLE);
         hy += 11;
         if (view.hints().isEmpty()) text(g, Component.translatable("gui.hearthholm.all_good"), hx, hy, GOOD);
@@ -674,15 +679,14 @@ public final class TownHallScreen extends HhScreen {
             hy += g.textWithWordWrap(font, hint, hx + 8, hy, hw - 8, TEXT) + 2;
         }
 
-        inset(g, hx - 4, top + 106, hw + 8, 22);
-        text(g, Component.translatable("gui.hearthholm.neighbours_box"), hx, top + 108, TITLE);
+        inset(g, hx - 4, top + 104, hw + 8, 26);
         Component nb = view.neighboursSummary().getString().isEmpty()
                 ? Component.translatable("gui.hearthholm.neighbours_none")
                 : view.neighboursSummary();
-        fitText(g, nb, hx, top + 118, hw, view.neighboursSummary().getString().isEmpty() ? DIM : TEXT, mx, my);
+        fitText(g, nb, hx, top + 119, hw, view.neighboursSummary().getString().isEmpty() ? DIM : TEXT, mx, my);
 
-        inset(g, hx - 4, top + 130, hw + 8, 21);
-        text(g, Component.translatable("gui.hearthholm.caravan_box"), hx, top + 132, TITLE);
+        inset(g, hx - 4, top + 132, hw + 8, 21);
+        text(g, Component.translatable("gui.hearthholm.caravan_box"), hx, top + 134, TITLE);
         int cState = view.stats().getOrDefault("c.state", 0);
         int cArchOrd = view.stats().getOrDefault("c.arch", 0);
         MerchantArchetype[] archs = MerchantArchetype.values();
@@ -702,15 +706,15 @@ public final class TownHallScreen extends HhScreen {
             caravanLine = Component.translatable("gui.hearthholm.caravan_locked");
             cColor = DIM;
         }
-        fitText(g, caravanLine, hx, top + 141, hw, cColor, mx, my);
+        fitText(g, caravanLine, hx, top + 143, hw, cColor, mx, my);
 
-        inset(g, hx - 4, top + 153, hw + 8, 45);
-        text(g, Component.translatable("gui.hearthholm.festival"), hx, top + 156, TITLE);
+        inset(g, hx - 4, top + 155, hw + 8, 44);
+        text(g, Component.translatable("gui.hearthholm.festival"), hx, top + 157, TITLE);
         Component fs = view.festivalDays() < 0 ? Component.translatable("gui.hearthholm.festival_active")
                 : view.festivalDays() == 0 ? Component.translatable("gui.hearthholm.festival_due", view.festivalCost())
                 : view.festivalDays() == 1 ? Component.translatable("gui.hearthholm.festival_day1")
                 : Component.translatable("gui.hearthholm.festival_days", view.festivalDays());
-        g.text(font, fs, hx, top + 167, view.festivalDays() < 0 ? GOOD : TEXT, false);
+        g.text(font, fs, hx, top + 168, view.festivalDays() < 0 ? GOOD : TEXT, false);
     }
 
     private int stat(String k) {
@@ -1028,6 +1032,9 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE_GIFT,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MASTERPIECE_SOLD -> 0xFFFFD35A;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_ROAD,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_CONVOY -> 0xFF6CD6FF;
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MIGRANT -> GOOD;
             default -> TITLE;
         };
     }
@@ -1045,10 +1052,13 @@ public final class TownHallScreen extends HhScreen {
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_DEVOTED,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_WEDDING -> "♥";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_BIRTH -> "✿";
-            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN -> "✦";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_GROWN,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_MIGRANT -> "✦";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FAIR,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_FESTIVAL,
                     io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_EXPEDITION -> "⚑";
+            case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_ROAD,
+                    io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_CONVOY -> "➜";
             case io.github.operagtx.hearthholm.settlement.ChronicleEntry.KIND_STORY -> "✠";
             default -> "•";
         };

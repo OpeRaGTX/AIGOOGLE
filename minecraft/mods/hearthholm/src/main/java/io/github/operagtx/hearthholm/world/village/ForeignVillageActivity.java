@@ -79,6 +79,9 @@ public final class ForeignVillageActivity implements Activity {
         if (!(s.level() instanceof ServerLevel sl)) return true;
         s.setFood(SettlerEntity.MAX_FOOD);
 
+        if (VillageResidents.isGuest(s)) {
+            return VillageFeasts.tickGuest(sl, s, this);
+        }
         if (VillageResidents.isAlly(s)) {
             return VillageAlliance.tickAlly(sl, s, this);
         }

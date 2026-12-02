@@ -50,7 +50,9 @@ public final class SpareTime {
             case CARPENTRY -> RepairBuildings.next(s, true);
             case MASONRY -> {
                 Task rep = RepairBuildings.next(s, false);
-                yield rep != null ? rep : PaveTrails.next(s);
+                if (rep != null) yield rep;
+                Task road = io.github.operagtx.hearthholm.town.road.RoadPath.next(s);
+                yield road != null ? road : PaveTrails.next(s);
             }
             case SMITHY -> SharpenWeapons.next(s);
             case KITCHEN -> LunchRound.next(s);

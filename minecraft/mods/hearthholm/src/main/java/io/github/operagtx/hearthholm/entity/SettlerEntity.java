@@ -291,6 +291,16 @@ public class SettlerEntity extends PathfinderMob {
         this.unhappyTicks = 0;
         syncRecord();
     }
+
+    /** Wave T3: moves this restored resident to a new town without resetting needs or identity. */
+    public void transferSettlement(UUID settlementId) {
+        this.settlementId = settlementId;
+        this.arrived = true;
+        this.leaving = false;
+        this.partyOwner = null;
+        this.unhappyTicks = 0;
+        this.warnedUnhappy = false;
+    }
     public boolean sleptLastNight() { return sleptLastNight; }
     public boolean hadTastyMeal() { return hasThought("tasty_meal"); }
     public void setSleptLastNight(boolean v) { sleptLastNight = v; }

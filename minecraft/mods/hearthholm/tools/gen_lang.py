@@ -2089,6 +2089,11 @@ T["gui.hearthholm.territory_beds_tip"] = ("Beds in use: %1$s, in closed places: 
 T["gazette.hearthholm.headline.masterpiece"] = ("Masterwork crafted by %2$s", "Создан шедевр: %2$s")
 T["gazette.hearthholm.headline.masterpiece_gift"] = ("Town bestows a masterpiece on %2$s", "Город дарит шедевр: %2$s")
 T["gazette.hearthholm.headline.masterpiece_sold"] = ("A masterpiece sold at market in %1$s", "На торге продан шедевр в %1$s")
+T["gazette.hearthholm.headline.road"] = ("A new road links %1$s and %3$s", "Новая дорога связала %1$s и %3$s")
+T["gazette.hearthholm.headline.convoy"] = ("Rich convoys roll between %1$s and %3$s", "Богатые обозы идут между %1$s и %3$s")
+T["gazette.hearthholm.headline.migrant"] = ("Newcomers arrive along the road in %1$s: %2$s", "По дороге в %1$s прибыл житель: %2$s")
+T["gui.hearthholm.roads_back"] = ("← Back", "← Назад")
+T["gui.hearthholm.road_status_relocating"] = ("town hall is relocating", "ратуша переносится")
 
 # Wave M1 guard: every blueprint in index.json needs a name (EN+RU come from the same tuple), otherwise the stake list shows the raw key.
 _bp = json.load(open(os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "data", "hearthholm", "blueprints", "index.json")))["blueprints"]

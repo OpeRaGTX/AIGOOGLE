@@ -296,6 +296,7 @@ public final class VillageAid {
 
     /** G3 review: raiders left in unloaded chunks when a raid ended there vanish on load instead of haunting the village. */
     public static void onEntityLoad(net.minecraft.world.entity.Entity entity, ServerLevel level) {
+        VillageFeasts.onEntityLoad(entity, level);
         if (!(entity instanceof AshbornEntity a)) return;
         for (String t : a.entityTags()) {
             if (!t.startsWith(VillageResidents.TAG_RAID_PREFIX)) continue;

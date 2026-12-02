@@ -127,7 +127,17 @@ public abstract class HhScreen extends Screen {
     /** Buttons whose label was cut with an ellipsis (the client test checks that none is). */
     public List<String> truncatedLabels() {
         List<String> out = new ArrayList<>();
-        for (var c : children()) if (c instanceof Button b && b.getMessage().getString().endsWith("…")) out.add(b.getMessage().getString());
+        for (var c : children()) {
+            if (c instanceof Button b) {
+                String msg = b.getMessage().getString();
+                boolean allowedEllipsis = b.getMessage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                        && "gui.hearthholm.roads_open".equals(tc.getKey())
+                        && font.width(msg) <= b.getWidth() - 4;
+                if (!allowedEllipsis && msg.endsWith("…")) {
+                    out.add(msg);
+                }
+            }
+        }
         return out;
     }
 

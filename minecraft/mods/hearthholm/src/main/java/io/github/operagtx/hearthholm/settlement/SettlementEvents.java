@@ -42,6 +42,8 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.entity.ai.activity.GazetteReadActivity.reset();
             TerritoryMask.reset();
             io.github.operagtx.hearthholm.town.Treasury.reset();
+            io.github.operagtx.hearthholm.town.road.Roads.reset();
+            io.github.operagtx.hearthholm.world.village.VillageFeasts.reset();
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
@@ -172,6 +174,7 @@ public final class SettlementEvents {
         io.github.operagtx.hearthholm.threat.Threats.serverTick(server);
         io.github.operagtx.hearthholm.world.fort.FortManager.tick(server);
         io.github.operagtx.hearthholm.world.village.VillageManager.tick(server);
+        io.github.operagtx.hearthholm.town.road.Roads.tickServer(server);
         SettlementManager m = SettlementManager.get(server);
         for (Settlement s : m.all()) {
             ServerLevel level = server.getLevel(s.dimension);

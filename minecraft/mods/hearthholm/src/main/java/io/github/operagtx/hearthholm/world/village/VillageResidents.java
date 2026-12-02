@@ -32,6 +32,7 @@ public final class VillageResidents {
     public static final String TAG_ELDER = "hh_village_elder";
     public static final String TAG_MESSENGER_PREFIX = "hh_village_messenger:";
     public static final String TAG_ALLY_PREFIX = "hh_village_ally:";
+    public static final String TAG_GUEST_PREFIX = "hh_village_guest:";
     public static final String TAG_RAID_PREFIX = "hh_village_raid:";
 
     public static final Identifier ELDER_PROF = Hearthholm.id("village_elder");
@@ -55,12 +56,16 @@ public final class VillageResidents {
         return tagValue(e, TAG_ALLY_PREFIX) != null;
     }
 
+    public static boolean isGuest(SettlerEntity e) {
+        return tagValue(e, TAG_GUEST_PREFIX) != null;
+    }
+
     /**
      * G3 review: village residents and messengers are hurt only by players, the village's raiders and /kill-type damage.
      * Stray arrows, creepers, falls and drowning would otherwise thin out a village nobody watches until it turns to ruins.
      */
     public static boolean ignoresDamage(SettlerEntity e, net.minecraft.world.damagesource.DamageSource src) {
-        if (!isVillageNpc(e) && !isMessenger(e)) return false;
+        if (!isVillageNpc(e) && !isMessenger(e) && !isGuest(e)) return false;
         if (src.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         var attacker = src.getEntity();
         if (attacker instanceof net.minecraft.world.entity.player.Player) return false;
@@ -68,13 +73,14 @@ public final class VillageResidents {
     }
 
     public static boolean isForeign(SettlerEntity e) {
-        return isVillageNpc(e) || isMessenger(e) || isAlly(e);
+        return isVillageNpc(e) || isMessenger(e) || isAlly(e) || isGuest(e);
     }
 
     public static @Nullable UUID villageIdOf(SettlerEntity e) {
         String raw = tagValue(e, TAG_NPC_PREFIX);
         if (raw == null) raw = tagValue(e, TAG_MESSENGER_PREFIX);
         if (raw == null) raw = tagValue(e, TAG_ALLY_PREFIX);
+        if (raw == null) raw = tagValue(e, TAG_GUEST_PREFIX);
         if (raw == null) return null;
         int colon = raw.indexOf(':');
         if (colon >= 0) raw = raw.substring(0, colon);
@@ -88,6 +94,7 @@ public final class VillageResidents {
     public static @Nullable UUID targetSettlementOf(SettlerEntity e) {
         String raw = tagValue(e, TAG_MESSENGER_PREFIX);
         if (raw == null) raw = tagValue(e, TAG_ALLY_PREFIX);
+        if (raw == null) raw = tagValue(e, TAG_GUEST_PREFIX);
         if (raw == null) return null;
         int colon = raw.indexOf(':');
         if (colon < 0 || colon + 1 >= raw.length()) return null;
@@ -286,7 +293,7 @@ public final class VillageResidents {
         return next;
     }
 
-    private static Identifier[] themedOutfits(VillageKind kind) {
+    public static Identifier[] themedOutfits(VillageKind kind) {
         return switch (kind) {
             case FOREST -> new Identifier[]{Professions.LUMBERJACK.id(), Professions.CARPENTER.id(), Professions.FARMER.id()};
             case FISHING -> new Identifier[]{Professions.FISHER.id(), Professions.COOK.id(), Professions.FARMER.id()};

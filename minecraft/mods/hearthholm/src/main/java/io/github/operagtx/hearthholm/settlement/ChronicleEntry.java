@@ -61,6 +61,10 @@ public record ChronicleEntry(
     /** Wave B2: a play staged at the theatre / a new city district. */
     public static final String KIND_THEATRE = "theatre";
     public static final String KIND_DISTRICT = "district";
+    /** Wave T3: inter-town roads, convoys, and migrants. */
+    public static final String KIND_ROAD = "road";
+    public static final String KIND_CONVOY = "convoy";
+    public static final String KIND_MIGRANT = "migrant";
 
     public static final Codec<ChronicleEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.optionalFieldOf("day", 1L).forGetter(ChronicleEntry::day),

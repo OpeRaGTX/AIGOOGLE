@@ -104,6 +104,7 @@ public final class VillageManager {
             if (v.isRuins()) continue;
 
             VillageRequests.tickRequestExpiry(overworld, v, state);
+            VillageFeasts.tick(overworld, v, day, state);
             if (v.isRaidActive()) {
                 VillageAid.tickVillageRaid(overworld, v, state);
             } else {
@@ -144,6 +145,10 @@ public final class VillageManager {
         VillageData v = state.byId(vid);
         if (v == null) return;
 
+        if (VillageResidents.isGuest(e)) {
+            showSimpleBubble(e, "village_ambient", v.displayName().getString());
+            return;
+        }
         if (VillageResidents.isAlly(e)) {
             showSimpleBubble(e, "village_ally_arrive", v.displayName().getString());
             return;
@@ -255,7 +260,9 @@ public final class VillageManager {
     }
 
     public static void syncJoinWaypoint(ServerPlayer sp) {
-        VillageAid.syncJoinWaypoint(sp, NeighbourState.get(sp.level().getServer()));
+        NeighbourState state = NeighbourState.get(sp.level().getServer());
+        VillageAid.syncJoinWaypoint(sp, state);
+        VillageFeasts.syncJoinWaypoint(sp, state);
     }
 
     public static @Nullable Settlement managedSettlementNear(ServerLevel level, ServerPlayer player, BlockPos pos) {

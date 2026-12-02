@@ -196,7 +196,7 @@ public final class Settlement {
         ).apply(i, Extra5::new));
     }
 
-    /** Wave B2/S1/S2/S3/S4/T1/T2: sixth extension (districts, theatre, council, decrees, plots, apprentices, militia, closed zone, treasury). */
+    /** Wave B2/S1/S2/S3/S4/T1/T2/T3: sixth extension (districts, theatre, council, decrees, plots, apprentices, militia, closed zone, treasury, roads). */
     private record Extra6(int districts, long theatreLastDay, int theatrePlay, int councilOff,
                           List<io.github.operagtx.hearthholm.town.council.Decree> decrees,
                           List<io.github.operagtx.hearthholm.town.council.RejectedPlot> rejectedPlots,
@@ -205,7 +205,10 @@ public final class Settlement {
                           TerritoryMask closedZone,
                           List<MasterpieceRecord> masterpieces,
                           long lastMasterpieceDay,
-                          Map<UUID, Long> masterLastDay) {
+                          Map<UUID, Long> masterLastDay,
+                          List<RoadLink> roads,
+                          List<ConvoyRecord> convoys,
+                          List<ConvoyRecord.ConvoyLog> convoyLog) {
         static final MapCodec<Extra6> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Codec.INT.optionalFieldOf("districts", 0).forGetter(Extra6::districts),
                 Codec.LONG.optionalFieldOf("theatre_last_day", -1L).forGetter(Extra6::theatreLastDay),
@@ -218,7 +221,10 @@ public final class Settlement {
                 TerritoryMask.CODEC.optionalFieldOf("closed_zone", new TerritoryMask()).forGetter(Extra6::closedZone),
                 MasterpieceRecord.CODEC.listOf().optionalFieldOf("masterpieces", List.of()).forGetter(Extra6::masterpieces),
                 Codec.LONG.optionalFieldOf("last_masterpiece_day", -1000L).forGetter(Extra6::lastMasterpieceDay),
-                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("master_last_day", Map.of()).forGetter(Extra6::masterLastDay)
+                Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("master_last_day", Map.of()).forGetter(Extra6::masterLastDay),
+                RoadLink.CODEC.listOf().optionalFieldOf("roads", List.of()).forGetter(Extra6::roads),
+                ConvoyRecord.CODEC.listOf().optionalFieldOf("convoys", List.of()).forGetter(Extra6::convoys),
+                ConvoyRecord.ConvoyLog.CODEC.listOf().optionalFieldOf("convoy_log", List.of()).forGetter(Extra6::convoyLog)
         ).apply(i, Extra6::new));
     }
 
@@ -286,6 +292,9 @@ public final class Settlement {
         s.masterpieces.addAll(top.getSecond().masterpieces());
         s.lastMasterpieceDay = top.getSecond().lastMasterpieceDay();
         s.masterLastDay.putAll(top.getSecond().masterLastDay());
+        s.roads.addAll(top.getSecond().roads());
+        s.convoys.addAll(top.getSecond().convoys());
+        s.convoyLog.addAll(top.getSecond().convoyLog());
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -299,7 +308,8 @@ public final class Settlement {
                     List.copyOf(s.noticeBoards), s.lastGazetteDay, s.lastBalladDay)),
             new Extra6(s.districts, s.theatreLastDay, s.theatrePlay, s.councilOff, List.copyOf(s.decrees),
                     List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia), s.closedZone,
-                    List.copyOf(s.masterpieces), s.lastMasterpieceDay, Map.copyOf(s.masterLastDay)))).codec();
+                    List.copyOf(s.masterpieces), s.lastMasterpieceDay, Map.copyOf(s.masterLastDay),
+                    List.copyOf(s.roads), List.copyOf(s.convoys), List.copyOf(s.convoyLog)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -384,6 +394,32 @@ public final class Settlement {
     public final List<MasterpieceRecord> masterpieces = new ArrayList<>();
     public long lastMasterpieceDay = -1000L;
     public final Map<UUID, Long> masterLastDay = new HashMap<>();
+    /** Wave T3: inter-town roads, incoming convoys, and recent convoy log (persisted in Extra6). */
+    public final List<RoadLink> roads = new ArrayList<>();
+    public final List<ConvoyRecord> convoys = new ArrayList<>();
+    public final List<ConvoyRecord.ConvoyLog> convoyLog = new ArrayList<>();
+
+    public @Nullable RoadLink roadTo(UUID other) {
+        for (RoadLink r : roads) if (r.other().equals(other)) return r;
+        return null;
+    }
+
+    public boolean replaceRoad(RoadLink updated) {
+        for (int i = 0; i < roads.size(); i++) {
+            if (roads.get(i).other().equals(updated.other())) {
+                roads.set(i, updated);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void recordConvoyLog(ConvoyRecord.ConvoyLog entry) {
+        convoyLog.add(0, entry);
+        while (convoyLog.size() > ConvoyRecord.ConvoyLog.MAX_LOGS) {
+            convoyLog.removeLast();
+        }
+    }
 
     public @Nullable FallenHero fallenById(UUID heroId) {
         for (FallenHero h : fallen) if (h.id().equals(heroId)) return h;

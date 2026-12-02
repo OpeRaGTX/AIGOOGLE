@@ -166,6 +166,10 @@ public final class BuilderJob extends SiteJob {
                 Task dep = depositTrip(stack -> !stack.is(stake));
                 if (dep != null) return dep;
             }
+            if (st != null && !io.github.operagtx.hearthholm.town.road.RoadPath.hasMason(st)) {
+                Task road = io.github.operagtx.hearthholm.town.road.RoadPath.next(s);
+                if (road != null) return road;
+            }
             if (st != null && !st.buildQueue.isEmpty()) {
                 s.setStatus("waiting_start");
             }
@@ -173,6 +177,10 @@ public final class BuilderJob extends SiteJob {
         }
         Blueprint bp = BlueprintLibrary.byIndex(w.option("blueprint"));
         if (!w.flag("build") || bp == null) {
+            if (st != null && !io.github.operagtx.hearthholm.town.road.RoadPath.hasMason(st)) {
+                Task road = io.github.operagtx.hearthholm.town.road.RoadPath.next(s);
+                if (road != null) return road;
+            }
             s.setStatus("waiting_start");
             release(s);
             return new Wait(100);

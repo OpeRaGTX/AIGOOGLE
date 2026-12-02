@@ -474,4 +474,17 @@ public final class Balance {
     /** Base sell prices indexed by category: {WEAPON, ARMOR, TOOL, FOOD, DECOR}. */
     public static int[] MASTERPIECE_PRICE = {60, 50, 40, 20, 30};
     public static int MASTERPIECE_FAIR_PRICE_PCT = 150, MASTERPIECE_REACH = 16;
+
+    // ---- wave T3: roads between player's towns, convoys, migration, inter-town & village alliances
+    public static int ROAD_MAX_DISTANCE = 2000, ROAD_MAX_PER_TOWN = 4, ROAD_REACH = 16;
+    public static int ROAD_COST_STONE_PER_100 = 16, ROAD_COST_MARKS_PER_100 = 4;
+    public static int ROAD_PATH_WIDTH = 2, ROAD_PATH_BLOCKS_PER_TASK = 24;
+    public static int ROAD_CONVOY_GAP_DAYS = 2, ROAD_CONVOY_STACKS = 6, ROAD_CONVOY_BLOCKS_PER_DAY = 1500;
+    public static int ROAD_CONVOY_FOOD_RESERVE_PCT = 150, ROAD_CONVOY_CHRONICLE_EVERY = 10;
+    public static int ROAD_MIGRATE_GAP_DAYS = 3, ROAD_MOVE_MOOD = 4, ROAD_MOVE_DAYS = 2;
+    public static int ROAD_WEDDING_GAP_DAYS = 7, ROAD_WEDDING_CHANCE_PCT = 30;
+    public static int VILLAGE_GUESTS = 2, VILLAGE_GUEST_MOOD = 3, VILLAGE_GUEST_FRIENDSHIP = 5;
+    public static int VILLAGE_FEAST_GAP_DAYS = 14, VILLAGE_FEAST_REACH = 48, VILLAGE_FEAST_FRIENDSHIP = 10;
+    public static int VILLAGE_FEAST_GIFT_MARKS = 8, VILLAGE_FEAST_SCROLL_PCT = 25;
+    public static int VILLAGE_WEDDING_CHANCE_PCT = 15, VILLAGE_WEDDING_MIN_FRIENDSHIP = 60;
 }

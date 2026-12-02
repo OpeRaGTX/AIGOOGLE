@@ -915,4 +915,118 @@ public final class Payloads {
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    // ---- Wave T3: Inter-town Roads & Allied Villages ------------------------------------------
+
+    public record RoadsRequest(BlockPos desk) implements CustomPacketPayload {
+        public static final Type<RoadsRequest> TYPE = new Type<>(Hearthholm.id("roads_request"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RoadsRequest> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, RoadsRequest::desk,
+                RoadsRequest::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record RoadsData(BlockPos desk, Component townName, int roadCount, int maxRoads,
+                            List<TownEntry> towns, List<VillageEntry> villages, List<ConvoyLine> convoys)
+            implements CustomPacketPayload {
+        public record TownEntry(UUID id, Component name, int distance, boolean linked, boolean relocating,
+                                boolean atLimit, boolean otherAtLimit, int flags,
+                                int stoneHave, int stoneNeed, int marksHave, int marksNeed) {}
+        public record VillageEntry(UUID id, Component name, Component kindLabel, int distance,
+                                   int relation, boolean allied, int nextFeastDays, boolean feastToday) {}
+        public record ConvoyLine(UUID other, boolean outgoing, String fromName, String toName,
+                                 Component summary, boolean arrived, long day, int daysLeft) {}
+
+        public static final Type<RoadsData> TYPE = new Type<>(Hearthholm.id("roads_data"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RoadsData> CODEC =
+                StreamCodec.of(RoadsData::write, RoadsData::read);
+
+        static void write(RegistryFriendlyByteBuf b, RoadsData d) {
+            b.writeBlockPos(d.desk);
+            ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, d.townName);
+            b.writeVarInt(d.roadCount);
+            b.writeVarInt(d.maxRoads);
+            b.writeVarInt(d.towns.size());
+            for (TownEntry t : d.towns) {
+                UUIDUtil.STREAM_CODEC.encode(b, t.id);
+                ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, t.name);
+                b.writeVarInt(t.distance);
+                b.writeBoolean(t.linked);
+                b.writeBoolean(t.relocating);
+                b.writeBoolean(t.atLimit);
+                b.writeBoolean(t.otherAtLimit);
+                b.writeVarInt(t.flags);
+                b.writeVarInt(t.stoneHave);
+                b.writeVarInt(t.stoneNeed);
+                b.writeVarInt(t.marksHave);
+                b.writeVarInt(t.marksNeed);
+            }
+            b.writeVarInt(d.villages.size());
+            for (VillageEntry v : d.villages) {
+                UUIDUtil.STREAM_CODEC.encode(b, v.id);
+                ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, v.name);
+                ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, v.kindLabel);
+                b.writeVarInt(v.distance);
+                b.writeVarInt(v.relation);
+                b.writeBoolean(v.allied);
+                b.writeVarInt(v.nextFeastDays);
+                b.writeBoolean(v.feastToday);
+            }
+            b.writeVarInt(d.convoys.size());
+            for (ConvoyLine c : d.convoys) {
+                UUIDUtil.STREAM_CODEC.encode(b, c.other);
+                b.writeBoolean(c.outgoing);
+                b.writeUtf(c.fromName, 64);
+                b.writeUtf(c.toName, 64);
+                ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, c.summary);
+                b.writeBoolean(c.arrived);
+                b.writeVarLong(c.day);
+                b.writeVarInt(c.daysLeft);
+            }
+        }
+
+        static RoadsData read(RegistryFriendlyByteBuf b) {
+            BlockPos desk = b.readBlockPos();
+            Component tName = ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b);
+            int rCnt = b.readVarInt(), maxR = b.readVarInt();
+            int tn = b.readVarInt();
+            List<TownEntry> towns = new java.util.ArrayList<>(tn);
+            for (int i = 0; i < tn; i++) {
+                towns.add(new TownEntry(UUIDUtil.STREAM_CODEC.decode(b),
+                        ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b),
+                        b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readBoolean(), b.readBoolean(),
+                        b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
+            }
+            int vn = b.readVarInt();
+            List<VillageEntry> villages = new java.util.ArrayList<>(vn);
+            for (int i = 0; i < vn; i++) {
+                villages.add(new VillageEntry(UUIDUtil.STREAM_CODEC.decode(b),
+                        ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b),
+                        ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b),
+                        b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarInt(), b.readBoolean()));
+            }
+            int cn = b.readVarInt();
+            List<ConvoyLine> convoys = new java.util.ArrayList<>(cn);
+            for (int i = 0; i < cn; i++) {
+                convoys.add(new ConvoyLine(UUIDUtil.STREAM_CODEC.decode(b), b.readBoolean(),
+                        b.readUtf(64), b.readUtf(64), ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b),
+                        b.readBoolean(), b.readVarLong(), b.readVarInt()));
+            }
+            return new RoadsData(desk, tName, rCnt, maxR, towns, villages, convoys);
+        }
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    public record RoadsAction(BlockPos desk, UUID other, int action, int arg) implements CustomPacketPayload {
+        public static final int BUILD = 0, CLOSE = 1, TOGGLE_FLAG = 2;
+        public static final Type<RoadsAction> TYPE = new Type<>(Hearthholm.id("roads_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, RoadsAction> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, RoadsAction::desk,
+                UUIDUtil.STREAM_CODEC, RoadsAction::other,
+                ByteBufCodecs.VAR_INT, RoadsAction::action,
+                ByteBufCodecs.VAR_INT, RoadsAction::arg,
+                RoadsAction::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

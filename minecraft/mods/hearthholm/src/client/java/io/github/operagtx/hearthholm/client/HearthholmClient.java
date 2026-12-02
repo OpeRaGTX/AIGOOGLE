@@ -87,6 +87,8 @@ public final class HearthholmClient implements ClientModInitializer {
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.TerritoryMapScreen.show(p)));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.MasterpiecesData.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.MasterpiecesScreen.show(p)));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.RoadsData.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.RoadsScreen.show(p)));
         io.github.operagtx.hearthholm.item.ChronicleItem.OPENER = io.github.operagtx.hearthholm.client.screen.ChronicleScreen::open;
         io.github.operagtx.hearthholm.item.ConstructionHammerItem.CLIENT_RIGHT_CLICK = HammerPlacement::onRightClick;
         io.github.operagtx.hearthholm.client.particle.HearthParticles.register();   // wave L3

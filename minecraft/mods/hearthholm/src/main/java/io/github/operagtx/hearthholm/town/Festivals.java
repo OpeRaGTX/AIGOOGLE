@@ -215,6 +215,7 @@ public final class Festivals {
                 }
             }
         }
+        io.github.operagtx.hearthholm.world.village.VillageFeasts.onTownFestivalStart(level, s);
         SettlementService.manager(level).setDirty();
     }
 
