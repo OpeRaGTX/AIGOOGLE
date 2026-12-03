@@ -3200,6 +3200,7 @@
  "status.hearthholm.companion_loot": "Picking up loot",
  "status.hearthholm.companion_ore": "Digging %s",
  "status.hearthholm.hunting": "Hunting: %s",
+ "status.hearthholm.hunting_roam": "Tracking game around the town",
  "status.hearthholm.lighting_town": "Lighting dark corners of the town",
  "status.hearthholm.fetching_torches": "Fetching torches",
  "gui.hearthholm.road_list_line": "%1$s blocks · %2$s",

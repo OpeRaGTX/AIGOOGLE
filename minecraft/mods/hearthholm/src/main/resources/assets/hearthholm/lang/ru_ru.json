@@ -3200,6 +3200,7 @@
  "status.hearthholm.companion_loot": "Подбирает добычу",
  "status.hearthholm.companion_ore": "Копает: %s",
  "status.hearthholm.hunting": "Охотится: %s",
+ "status.hearthholm.hunting_roam": "Выслеживает дичь в округе",
  "status.hearthholm.lighting_town": "Освещает тёмные углы города",
  "status.hearthholm.fetching_torches": "Берёт факелы",
  "gui.hearthholm.road_list_line": "%1$s бл. · %2$s",

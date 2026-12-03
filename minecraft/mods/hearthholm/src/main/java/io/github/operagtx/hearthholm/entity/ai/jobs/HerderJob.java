@@ -104,7 +104,7 @@ public final class HerderJob extends SiteJob {
     @Override
     public @Nullable Task next(SettlerEntity s) {
         WorkSiteBlockEntity w = claim();
-        if (w == null) return new Wait(100);
+        if (w == null) return hunter(s);   // wave R2: no pen of its own yet - a full-time hunter
 
         if (pocketsFull()) {
             Task dep = depositTrip(st -> BaseJob.keptGear(s, st) || st.is(Items.SHEARS) || isAnyFeed(st));
@@ -225,7 +225,7 @@ public final class HerderJob extends SiteJob {
         }
 
         // 6. Wave R2: in the second half of the shift the herder goes hunting wild game around the town
-        Task hunt = hunt(s);
+        Task hunt = hunt(s, false);
         if (hunt != null) return hunt;
 
         // 7. Everything is in order
@@ -243,9 +243,9 @@ public final class HerderJob extends SiteJob {
      * an animal in love. No daily cap and no "last of the herd" rule (wild game respawns): it hunts one animal after another
      * until the shift ends or nothing is left.
      */
-    private @Nullable Task hunt(SettlerEntity s) {
+    private @Nullable Task hunt(SettlerEntity s, boolean allDay) {
         long t = s.dayTime();
-        if (Math.floorMod(t - Balance.WORKDAY_START_TICK, 24000L) < Balance.workdayTicks() / 2) return null;
+        if (!allDay && Math.floorMod(t - Balance.WORKDAY_START_TICK, 24000L) < Balance.workdayTicks() / 2) return null;
         long now = s.level().getGameTime();
         if (now < nextHunt) return null;
         Settlement st = s.settlement();
@@ -269,6 +269,44 @@ public final class HerderJob extends SiteJob {
                 if (set != null) set.count("hunted", 1);
             }
         }));
+    }
+
+    /**
+     * Wave R2: a herder hired before the town has a free herd stake hunts the whole workday: wild game one after another,
+     * the catch carried to the warehouse, and between kills it roams the outskirts tracking game.
+     */
+    private Task hunter(SettlerEntity s) {
+        Settlement st = s.settlement();
+        if (st == null) return new Wait(100);
+        if (pocketsFull() || s.freeSlots() < 2) {
+            Task dep = depositTrip(x -> BaseJob.keptGear(s, x) || x.is(ItemTags.SWORDS) || x.is(Items.SHEARS));
+            if (dep != null) return dep;
+        }
+        Task hunt = hunt(s, true);
+        if (hunt != null) return hunt;
+        if (hasUnloadable(s, this) && s.freeSlots() < 6) {
+            Task dep = depositTrip(x -> BaseJob.keptGear(s, x) || x.is(ItemTags.SWORDS) || x.is(Items.SHEARS));
+            if (dep != null) return dep;
+        }
+        // nothing in sight: roam the outskirts and look again soon
+        s.setStatus("hunting_roam");
+        int r = st.radius() + Balance.HUNT_EXTRA_RADIUS / 2;
+        for (int attempt = 0; attempt < 8; attempt++) {
+            // short steps (so it looks around often), turning back towards the town when it strays past the hunting ring
+            double ang = s.getRandom().nextDouble() * Math.PI * 2;
+            double step = 10 + s.getRandom().nextInt(9);
+            int x = s.getBlockX() + (int) Math.round(Math.cos(ang) * step), z = s.getBlockZ() + (int) Math.round(Math.sin(ang) * step);
+            double dc = Math.hypot(x - st.center.getX(), z - st.center.getZ());
+            if (dc > r) {
+                x = (int) Math.round(st.center.getX() + (x - st.center.getX()) * r * 0.8 / dc);
+                z = (int) Math.round(st.center.getZ() + (z - st.center.getZ()) * r * 0.8 / dc);
+            }
+            if (!s.level().hasChunkAt(new BlockPos(x, st.center.getY(), z))) continue;
+            int y = s.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            if (io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, x, z)) continue;
+            return new Sequence(new MoveTo(new Vec3(x + 0.5, y, z + 0.5), 3, 0.6), new Wait(40));
+        }
+        return new Wait(60);
     }
 
     /** The nearest wild game animal the herder may take, or null. */

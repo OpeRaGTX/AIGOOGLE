@@ -285,6 +285,35 @@ final class WaveR2Test {
         });
         check(hunted && snap[5] == 4, "the herder hunts one animal after another, hunted=" + snap[5]);
 
+        // ---- 3b. no herd stake: the herder hunts all day long, even in the morning -----------------------------------------
+        sp.getServer().runCommand("time set 1000");   // first half of the workday
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            l.setBlock(at[2], Blocks.AIR.defaultBlockState(), 3);   // the pen stake is gone
+            for (int i = 0; i < 2; i++) animal(l, EntityTypes.COW, O.offset(32 + 2 * i, 0, 22));
+            animal(l, EntityTypes.CHICKEN, O.offset(36, 0, 20));
+            snap[0] = town(s).stats.getOrDefault("hunted", 0);
+        });
+        boolean morning = false, roamed = false;
+        for (int i = 0; i < 120 && !morning; i++) {   // up to 2400 ticks
+            ctx.waitTicks(20);
+            final int tick = i;
+            final boolean[] seen = new boolean[1];
+            sp.getServer().runOnServer(s -> {
+                snap[1] = town(s).stats.getOrDefault("hunted", 0);
+                if (s.overworld().getEntity(ids[1]) instanceof SettlerEntity h) {
+                    String st = h.status().getString();
+                    seen[0] = st.equals(Component.translatable("status.hearthholm.hunting_roam").getString()) || st.startsWith("Hunting");
+                    if (tick % 5 == 0) log("R2 hunter t=" + tick + " hunted=" + snap[1] + " status=" + st + " at=" + h.blockPosition());
+                }
+            });
+            if (seen[0]) roamed = true;
+            morning = snap[1] >= snap[0] + 3;
+        }
+        log("R2 hunter: hunted " + snap[0] + " -> " + snap[1] + " roamedOrHunting=" + roamed);
+        check(morning, "without a herd stake the herder hunts in the morning too, hunted " + snap[0] + " -> " + snap[1]);
+        check(roamed, "the herder without a stake shows a hunting status");
+
         // ---- 4. the guard lights the town ---------------------------------------------------------------------------------
         sp.getServer().runOnServer(s -> {
             ServerLevel l = s.overworld();

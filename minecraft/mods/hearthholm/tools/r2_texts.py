@@ -32,6 +32,7 @@ TEXTS = {
 
     # ---- herder's hunt -------------------------------------------------------------------------------------------
     "status.hearthholm.hunting": ("Hunting: %s", "Охотится: %s"),
+    "status.hearthholm.hunting_roam": ("Tracking game around the town", "Выслеживает дичь в округе"),
 
     # ---- guard lights the town ----------------------------------------------------------------------------------
     "status.hearthholm.lighting_town": ("Lighting dark corners of the town", "Освещает тёмные углы города"),
