@@ -240,8 +240,8 @@ public final class HerderJob extends SiteJob {
     /**
      * Wave R2: after the first half of the workday the herder roams the town's surroundings and hunts wild cows, pigs, sheep,
      * chickens and rabbits. Never inside any herd zone of the town, never babies, named, leashed or tamed animals or pets, never
-     * an animal in love, and always leaves at least {@link Balance#HUNT_KEEP_NEARBY} adults of the kind nearby so the wild herd
-     * recovers. No daily cap: it hunts one animal after another until the shift ends or nothing is left.
+     * an animal in love. No daily cap and no "last of the herd" rule (wild game respawns): it hunts one animal after another
+     * until the shift ends or nothing is left.
      */
     private @Nullable Task hunt(SettlerEntity s) {
         long t = s.dayTime();
@@ -284,9 +284,6 @@ public final class HerderJob extends SiteJob {
         Animal best = null;
         double bestD = Double.MAX_VALUE;
         for (Animal a : wild) {
-            String kind = kind(a);
-            long kin = wild.stream().filter(o -> o != a && kind.equals(kind(o)) && o.distanceToSqr(a) < Balance.HUNT_KEEP_RADIUS * Balance.HUNT_KEEP_RADIUS).count();
-            if (kin < Balance.HUNT_KEEP_NEARBY) continue;
             double d = a.distanceToSqr(s);
             if (d < bestD) { bestD = d; best = a; }
         }

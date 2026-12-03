@@ -257,10 +257,10 @@ final class WaveR2Test {
             ids[1] = herder.getUUID();
             Animal prey = HerderJob.prey(l, herder, st);
             check(prey != null && !prey.getUUID().equals(game[0]) && !prey.getUUID().equals(game[4]) && !prey.getUUID().equals(game[5])
-                    && !prey.getUUID().equals(game[6]), "the herder picks a wild adult cow as prey: " + (prey == null ? "none" : prey.getUUID()));
+                    , "the herder picks a wild adult animal as prey: " + (prey == null ? "none" : prey.getUUID()));
         });
         boolean hunted = false;
-        for (int i = 0; i < 75 && !hunted; i++) {   // up to 1500 ticks
+        for (int i = 0; i < 150 && !hunted; i++) {   // up to 3000 ticks
             ctx.waitTicks(20);
             final int tick = i;
             sp.getServer().runOnServer(s -> {
@@ -268,9 +268,9 @@ final class WaveR2Test {
                 if (tick % 5 == 0 && s.overworld().getEntity(ids[1]) instanceof SettlerEntity h)
                     log("R2 herder t=" + tick + " hunted=" + snap[5] + " status=" + h.status().getString() + " at=" + h.blockPosition());
             });
-            hunted = snap[5] > 0;
+            hunted = snap[5] >= 4;   // all the wild game: three cows and the pig
         }
-        ctx.waitTicks(600);   // time for a second (forbidden) hunt
+        ctx.waitTicks(300);   // time for a forbidden hunt on the protected ones
         sp.getServer().runOnServer(s -> {
             ServerLevel l = s.overworld();
             int wild = 0;
@@ -281,10 +281,9 @@ final class WaveR2Test {
                     + " named=" + alive(l, game[5]) + " pig=" + alive(l, game[6]));
             check(alive(l, game[0]), "the pen cow is never hunted");
             check(alive(l, game[4]) && alive(l, game[5]), "babies and named animals are never hunted");
-            check(alive(l, game[6]), "a lone wild pig (fewer than two of its kind around) is spared");
-            check(wild == 2, "the herder leaves the last two wild cows, left " + wild);
+            check(!alive(l, game[6]) && wild == 0, "the herder hunts all the wild game around (no 'last two' rule), cows left " + wild);
         });
-        check(hunted && snap[5] == 1, "the herder hunts exactly one wild cow, hunted=" + snap[5]);
+        check(hunted && snap[5] == 4, "the herder hunts one animal after another, hunted=" + snap[5]);
 
         // ---- 4. the guard lights the town ---------------------------------------------------------------------------------
         sp.getServer().runOnServer(s -> {
