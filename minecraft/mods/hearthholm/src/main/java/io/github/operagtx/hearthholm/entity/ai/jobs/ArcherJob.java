@@ -36,6 +36,8 @@ public class ArcherJob extends GuardJob {
             }
             nextArrowTrip = now + 400;
         }
+        Task fletch = fletch(s, now);
+        if (fletch != null) return fletch;
         Task t = super.next(s);
         if (s.needsArrows()) {
             s.setStatus("needs_arrows");
@@ -46,5 +48,85 @@ public class ArcherJob extends GuardJob {
             }
         }
         return t;
+    }
+
+    private long nextFletchCheck;
+
+    private static boolean flint(net.minecraft.world.item.ItemStack st) { return st.is(Items.FLINT); }
+    private static boolean stick(net.minecraft.world.item.ItemStack st) { return st.is(Items.STICK); }
+    private static boolean feather(net.minecraft.world.item.ItemStack st) { return st.is(Items.FEATHER); }
+
+    /**
+     * Wave R1: between rounds the archer fletches arrows (flint + stick + feather = 4 arrows) while the town holds fewer than
+     * {@link Balance#FLETCH_TOWN_ARROWS} (warehouse plus its own quiver). Materials come from the warehouse, a few sets at a time.
+     */
+    private @Nullable Task fletch(SettlerEntity s, long now) {
+        int sets = Math.min(s.count(ArcherJob::flint), Math.min(s.count(ArcherJob::stick), s.count(ArcherJob::feather)));
+        if (sets > 0) {
+            s.setStatus("fletching", 0, sets);
+            return new Fletch(sets);
+        }
+        if (now < nextFletchCheck) return null;
+        nextFletchCheck = now + 600;
+        io.github.operagtx.hearthholm.settlement.Settlement st = s.settlement();
+        if (st == null || !(s.level() instanceof net.minecraft.server.level.ServerLevel level) || s.freeSlots() < 3) return null;
+        var storage = Storage.resolve(level, st.storagePositions());
+        int arrows = Storage.count(storage, x -> x.is(Items.ARROW)) + s.count(x -> x.is(Items.ARROW));
+        if (arrows >= Balance.FLETCH_TOWN_ARROWS) return null;
+        int want = Math.min(Balance.FLETCH_SETS, (Balance.FLETCH_TOWN_ARROWS - arrows + 3) / 4);
+        int can = Math.min(Storage.count(storage, ArcherJob::flint), Math.min(Storage.count(storage, ArcherJob::feather),
+                Math.max(0, Storage.count(storage, ArcherJob::stick) - Balance.KILN_KEEP_STICKS / 2)));
+        int n = Math.min(want, can);
+        if (n <= 0) return null;
+        BlockPos chest = findWith(storage(), ArcherJob::feather);
+        if (chest == null) return null;
+        s.setStatus("fetching_fletching");
+        return new ContainerTrip(chest, (who, c) -> {
+            var all = Storage.resolve(level, st.storagePositions());
+            for (java.util.function.Predicate<net.minecraft.world.item.ItemStack> p : List.<java.util.function.Predicate<net.minecraft.world.item.ItemStack>>of(ArcherJob::flint, ArcherJob::stick, ArcherJob::feather)) {
+                int left = n;
+                while (left > 0) {
+                    net.minecraft.world.item.ItemStack part = Storage.take(all, p, left);
+                    if (part.isEmpty()) break;
+                    left -= part.getCount();
+                    who.store(part);
+                }
+            }
+        });
+    }
+
+    /** Sits with the materials and fletches set after set: whittling sound, arm swings, a few crit sparks. */
+    private static final class Fletch implements Task {
+        private final int sets;
+        private int ticks, done;
+
+        Fletch(int sets) { this.sets = sets; }
+
+        @Override
+        public Status tick(SettlerEntity s) {
+            s.getNavigation().stop();
+            if (!(s.level() instanceof net.minecraft.server.level.ServerLevel level)) return Status.FAILED;
+            ticks++;
+            if (ticks % 10 == 1) s.swingArm(net.minecraft.world.InteractionHand.MAIN_HAND);
+            if (ticks % 20 == 1) level.playSound(null, s.blockPosition(), net.minecraft.sounds.SoundEvents.VILLAGER_WORK_FLETCHER,
+                    net.minecraft.sounds.SoundSource.NEUTRAL, 0.6f, 0.9f + level.getRandom().nextFloat() * 0.2f);
+            if (ticks < Balance.FLETCH_TICKS) return Status.RUNNING;
+            ticks = 0;
+            if (!s.takeItem(Items.FLINT, 1)) return done > 0 ? Status.DONE : Status.FAILED;
+            if (!s.takeItem(Items.STICK, 1)) { s.store(new net.minecraft.world.item.ItemStack(Items.FLINT)); return done > 0 ? Status.DONE : Status.FAILED; }
+            if (!s.takeItem(Items.FEATHER, 1)) {
+                s.store(new net.minecraft.world.item.ItemStack(Items.FLINT));
+                s.store(new net.minecraft.world.item.ItemStack(Items.STICK));
+                return done > 0 ? Status.DONE : Status.FAILED;
+            }
+            s.store(new net.minecraft.world.item.ItemStack(Items.ARROW, 4));
+            s.gainXp(1);
+            done++;
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CRIT, s.getX(), s.getY() + 1.1, s.getZ(), 4, 0.25, 0.15, 0.25, 0.05);
+            io.github.operagtx.hearthholm.settlement.Settlement st = s.settlement();
+            if (st != null) st.count("fletched", 4);
+            s.setStatus("fletching", done, sets);
+            return done >= sets ? Status.DONE : Status.RUNNING;
+        }
     }
 }

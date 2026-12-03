@@ -62,7 +62,8 @@ public final class WorkSiteTypes {
         REGISTRY.register(FOREST_ID, new WorkSiteType(FOREST_ID, Hearthholm.id("lumberjack"), List.of(
                 SiteOption.range("radius", 6, 24, 2, 12),
                 SiteOption.toggle("replant", true),
-                SiteOption.toggle("plant", true)), 0x5FA04E, be -> {
+                SiteOption.toggle("plant", true),
+                SiteOption.range("log_limit", 0, 64, 1, 0)), 0x5FA04E, be -> {   // wave R1: stacks of logs kept, the rest becomes charcoal (0 = off)
             // wave J2: with a drawn zone the outline is the zone's bounding box
             AABB zb = be.hasZone() ? be.zone().bounds(be.getBlockPos().getY() - 1, be.getBlockPos().getY() + 10) : null;
             return zb != null ? zb : around(be.getBlockPos(), be.option("radius"), 1, 10);

@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.entity.ai.jobs;
 
+import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.crafting.Workshop;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
@@ -17,6 +18,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.enchantment.Repairable;
 import org.jetbrains.annotations.Nullable;
 
@@ -54,8 +57,51 @@ public final class SmithJob extends CrafterJob {
         return null;
     }
 
+    /** Wave R1: what the smith smelts on its own - raw ore and ore blocks brought up by the miner. */
+    public static boolean ore(ItemStack s) {
+        return s.is(Items.RAW_IRON) || s.is(Items.RAW_COPPER) || s.is(Items.RAW_GOLD) || s.is(ItemTags.IRON_ORES)
+                || s.is(ItemTags.COPPER_ORES) || s.is(ItemTags.GOLD_ORES) || s.is(Items.ANCIENT_DEBRIS);
+    }
+
+    private static final KilnWork.Spec ORE_KILNS = new KilnWork.Spec(Balance.KILN_RADIUS, Balance.KILN_DY, true, SmithJob::ore, "smelted");
+
+    /** Coal first, then spare saplings and sticks; logs and planks stay for the builder and the carpenter. */
+    static List<KilnWork.FuelSource> smithFuel() {
+        return List.of(new KilnWork.FuelSource(s -> s.is(Items.CHARCOAL), 0), new KilnWork.FuelSource(s -> s.is(Items.COAL), 0),
+                new KilnWork.FuelSource(s -> s.is(ItemTags.SAPLINGS), Balance.KILN_KEEP_SAPLINGS),
+                new KilnWork.FuelSource(s -> s.is(Items.STICK), Balance.KILN_KEEP_STICKS));
+    }
+
+    private final KilnWork kilns = new KilnWork();
+
+    /** Wave R1: the ore furnaces around the anvil; {@code pit} smelts at the anvil itself when there is no furnace (slowly). */
+    private @Nullable Task smelt(Settlement st, boolean pit) {
+        BlockPos station = station(io.github.operagtx.hearthholm.crafting.CraftPlanner.workshop(st, kind));
+        if (station == null) return null;
+        ServerLevel level = (ServerLevel) settler.level();
+        int want = 0;
+        if (kilns.scanDue(level.getGameTime())) {
+            want = Storage.count(Storage.resolve(level, st.storagePositions()), SmithJob::ore);
+            if (want > 0 && orderSmelts(level, st)) want = 0;   // an order is smelting this ore right now at the anvil: it goes first
+        }
+        return kilns.next(this, settler, st, station, ORE_KILNS, want, smithFuel(), pit);
+    }
+
+    /** An open order the smith can fill now by smelting (ingots ordered on the board): the ore stays for it. */
+    private boolean orderSmelts(ServerLevel level, Settlement st) {
+        var shop = io.github.operagtx.hearthholm.crafting.CraftPlanner.workshop(st, kind);
+        var v = io.github.operagtx.hearthholm.crafting.CraftPlanner.choose(level, st, kind, shop);
+        return v != null && v.plan() != null && v.plan().option().cooking();
+    }
+
     @Override
     protected @Nullable Task duty(Settlement st) {
+        Task repair = repairDuty(st);
+        if (repair != null) return repair;
+        return smelt(st, true);
+    }
+
+    private @Nullable Task repairDuty(Settlement st) {
         ServerLevel level = (ServerLevel) settler.level();
         if (patient != null && patientSlot != null) {
             UUID id = patient;

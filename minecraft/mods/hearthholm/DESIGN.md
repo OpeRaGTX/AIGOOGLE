@@ -36,6 +36,7 @@
 - [Волна T4: порт и лодки (`Harbor`, `SeaTrip`, `HarborPostBlock`, `HarborState`, корабль в `Caravan`)](docs/design/T4.md)
 - [Волна V1: соседи (`DiplomacyState`, `Diplomacy`, `Treaty`, `TradingPosts`, `Aid`, `NeighbourFeasts`, `Contest`, `UnionStone`, `GuestRights`, `EmbassyScreen`)](docs/design/V1.md)
 - [Волна U1: уют (`ApiaryEcology.pollinatedHarvest`, `Errands`, `CosyActivity`, `Housewarming`, `EveningLights`, `LampPostBlock`, `LitLanternBlock`, `Pets`, `PetRecord`, `PenFarm`)](docs/design/U1.md)
+- [Волна R1: ремёсла (`Kilns`, `KilnWork`, `BurnAtSpot`, `Tannery`, `ArcherJob.fletch`)](docs/design/R1.md)
 
 ## 20. Дальше (идеи)
 

@@ -191,6 +191,13 @@ public final class CraftPlanner {
             if (meals >= targetMeals) return null;
             for (Item it : kind.catalog()) orders.add(new Settlement.Order(it, stock.getOrDefault(it, 0) + targetMeals - meals));
         }
+        if (kind == Workshop.CARPENTRY) {   // wave R1: standing leather work, after the player's and the council's orders
+            for (Settlement.Order t : Tannery.orders(level, st, stock)) {
+                boolean dup = false;
+                for (Settlement.Order o : orders) if (o.id().equals(t.id())) { dup = true; break; }
+                if (!dup) orders.add(t);
+            }
+        }
         Verdict firstProblem = null;
         for (Settlement.Order o : orders) {
             Verdict v = evaluate(level, st, kind, o, stock, shop, true);

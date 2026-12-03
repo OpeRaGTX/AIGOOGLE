@@ -307,6 +307,16 @@ public final class Balance {
     /** Wave U1 housewarming. */
     public static int HOUSEWARMING_TIME = 10800, HOUSEWARMING_WINDOW = 1000, HOUSEWARMING_GUESTS = 4, HOUSEWARMING_TICKS = 1200,
             HOUSEWARMING_HOST_MOOD = 6, HOUSEWARMING_GUEST_MOOD = 3, HOUSEWARMING_CHRONICLE = 5, HOUSEWARMING_EARLY_RENOWN = 2;
+    /** Wave R1 furnaces: search box around the smithy anvil / forest stake, how often they are checked, when the output is worth a walk,
+     *  how much is fetched per trip; the slow on-the-spot fallback (forge fire, charcoal pit) without any furnace. */
+    public static int KILN_RADIUS = 8, KILN_DY = 3, KILN_SCAN_TICKS = 100, KILN_COLLECT_PILE = 8, KILN_FETCH_MAX = 64,
+            KILN_PIT_TICKS = 160, KILN_PIT_BATCH = 8;
+    /** Wave R1: warehouse reserves the furnaces never burn as fuel (saplings for replanting, sticks for torches and arrows). */
+    public static int KILN_KEEP_SAPLINGS = 16, KILN_KEEP_STICKS = 32;
+    /** Wave R1 carpenter-tanner: leather armour kept for fighters without armour (pieces of each kind, at most), saddles for cavalry. */
+    public static int TANNER_ARMOR_MAX = 4;
+    /** Wave R1 archer fletching: the town arrow stock the archers keep up (warehouse + their own quivers), sets fetched per trip, ticks per set. */
+    public static int FLETCH_TOWN_ARROWS = 64, FLETCH_SETS = 8, FLETCH_TICKS = 60;
     /** Wave S1: the beekeeper rescans the hive / chest blocks of his zone (up to 30 x 30 x 15) at most this often (ticks); cached positions are re-checked on every call. */
     public static int BEEKEEPER_SCAN_TICKS = 200;
     /** Wave S1: 0 = the winter crop stop / seasonal growth multipliers apply only inside a settlement's territory, 1 = everywhere in the world (as in N7). */

@@ -22,7 +22,7 @@ import java.util.Set;
  */
 public enum Workshop {
     CARPENTRY("carpentry", 8, "carpenter", false, List.of(RecipeType.CRAFTING),
-            () -> List.of(Items.OAK_PLANKS, Items.SPRUCE_PLANKS, Items.BIRCH_PLANKS, Items.STICK, Items.CHEST, Items.BARREL,
+            () -> withTannery(List.of(Items.OAK_PLANKS, Items.SPRUCE_PLANKS, Items.BIRCH_PLANKS, Items.STICK, Items.CHEST, Items.BARREL,
                     Items.LADDER, Items.CRAFTING_TABLE, Items.OAK_DOOR, Items.OAK_TRAPDOOR, Items.OAK_FENCE, Items.BOWL,
                     Items.BED.red(), Items.BED.blue(), Items.BED.green(), Items.TORCH,
                     // wave H2: roof stairs/slabs, awning wool
@@ -33,7 +33,7 @@ public enum Workshop {
                     deco(ModBlocks.ROUND_TABLE), deco(ModBlocks.LONG_TABLE), deco(ModBlocks.CHAIR), deco(ModBlocks.STOOL), deco(ModBlocks.BARREL_RACK),
                     deco(ModBlocks.CRATE), deco(ModBlocks.FIREWOOD_PILE), deco(ModBlocks.WALL_SHELF), deco(ModBlocks.HANGING_HERBS), deco(ModBlocks.RUG_RED),
                     deco(ModBlocks.RUG_BLUE), deco(ModBlocks.MUG), deco(ModBlocks.PLATE_BREAD), deco(ModBlocks.PLATE_ROAST), deco(ModBlocks.PLATE_FISH),
-                    io.github.operagtx.hearthholm.registry.ModItems.CARPENTRY_GOODS)),
+                    io.github.operagtx.hearthholm.registry.ModItems.CARPENTRY_GOODS))),
     MASONRY("masonry", 16, "mason", false, List.of(RecipeType.CRAFTING, RecipeType.STONECUTTING, RecipeType.SMELTING),
             () -> List.of(Items.STONE_BRICKS, Items.STONE, Items.SMOOTH_STONE, Items.STONE_BRICK_STAIRS, Items.STONE_BRICK_SLAB,
                     Items.COBBLESTONE_STAIRS, Items.COBBLESTONE_SLAB, Items.COBBLESTONE_WALL, Items.STONE_STAIRS,
@@ -144,6 +144,13 @@ public enum Workshop {
     }
 
     private static Item deco(net.minecraft.world.level.block.Block b) { return b.asItem(); }
+
+    /** Wave R1: the carpenter also works leather (see {@link Tannery}). */
+    private static List<Item> withTannery(List<Item> base) {
+        List<Item> l = new ArrayList<>(base);
+        l.addAll(Tannery.catalog());
+        return l;
+    }
     public List<RecipeType<?>> recipeTypes() { return types; }
 
     /** Whether cooking-type recipes work here without a furnace in the room. */

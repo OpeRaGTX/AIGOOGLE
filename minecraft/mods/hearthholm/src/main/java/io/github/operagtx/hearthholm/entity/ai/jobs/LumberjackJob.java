@@ -125,6 +125,8 @@ public final class LumberjackJob extends SiteJob {
             Task dep = depositTrip(keep::contains);
             return dep == null ? new Wait(200) : dep;
         }
+        Task charcoal = charcoal(level, s, w);
+        if (charcoal != null) return charcoal;
         int r = w.option("radius");
         BlockPos c = w.getBlockPos();
         WorkZone mapZone = w.hasZone() ? w.zone() : null;   // wave J2: a drawn zone replaces the radius box
@@ -149,6 +151,33 @@ public final class LumberjackJob extends SiteJob {
         if (tool != null) return tool;
         s.setStatus("chopping");
         return new Fell(tree, w.flag("replant"));
+    }
+
+    private static final KilnWork.Spec CHARCOAL_KILNS = new KilnWork.Spec(io.github.operagtx.hearthholm.core.Balance.KILN_RADIUS,
+            io.github.operagtx.hearthholm.core.Balance.KILN_DY, false, st -> st.is(net.minecraft.tags.ItemTags.LOGS_THAT_BURN), "charcoal_burnt");
+    private final KilnWork kilns = new KilnWork();
+
+    /**
+     * Wave R1: with a log limit on the stake, logs in the warehouse above that many stacks are burnt into charcoal in the furnaces
+     * by the stake (or in a slow pit at the stake without one). Fuel: spare saplings first, then spare sticks, then surplus logs.
+     */
+    private @Nullable Task charcoal(ServerLevel level, SettlerEntity s, WorkSiteBlockEntity w) {
+        kilns.takeCollected();
+        if (!kilns.busy() && s.count(st -> st.is(net.minecraft.world.item.Items.CHARCOAL)) > 0) {   // from the furnace or the pit
+            Task dep = depositTrip(st -> !st.is(net.minecraft.world.item.Items.CHARCOAL));
+            if (dep != null) { s.setStatus("delivering_goods"); return dep; }
+        }
+        Settlement st = s.settlement();
+        int limit = w.option("log_limit");
+        if (st == null || (limit <= 0 && !kilns.busy())) return null;
+        var storage = Storage.resolve(level, st.storagePositions());
+        int keepLogs = limit * 64;
+        int want = limit <= 0 ? 0 : Math.max(0, Storage.count(storage, CHARCOAL_KILNS.input()) - keepLogs);
+        List<KilnWork.FuelSource> fuel = List.of(
+                new KilnWork.FuelSource(x -> x.is(net.minecraft.tags.ItemTags.SAPLINGS), io.github.operagtx.hearthholm.core.Balance.KILN_KEEP_SAPLINGS),
+                new KilnWork.FuelSource(x -> x.is(net.minecraft.world.item.Items.STICK), io.github.operagtx.hearthholm.core.Balance.KILN_KEEP_STICKS),
+                new KilnWork.FuelSource(CHARCOAL_KILNS.input(), keepLogs));
+        return kilns.next(this, s, st, w.getBlockPos(), CHARCOAL_KILNS, want, fuel, true);
     }
 
     /** Wave K2 (reverts the J1 filter): the sweep picks up every drop again, junk included; the shift-end unload empties the pockets. */
