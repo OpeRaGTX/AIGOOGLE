@@ -16,7 +16,7 @@
   "s": "minecraft:spruce_stairs[facing=south,half=bottom,shape=straight]",
   "n": "minecraft:spruce_stairs[facing=north,half=bottom,shape=straight]",
   "r": "minecraft:spruce_slab[type=bottom]",
-  "I": "hearthholm:hanging_lantern[hanging=true]"
+  "I": "minecraft:lantern[hanging=true,waterlogged=false]"
  },
  "layers": [
   [

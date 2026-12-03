@@ -19,7 +19,7 @@ pal = {
     "w": "minecraft:glass_pane", "M": "hearthholm:herd_marker[facing=south]", "S": "minecraft:chest[facing=south]",
     "s": "minecraft:spruce_stairs[facing=south,half=bottom,shape=straight]",
     "n": "minecraft:spruce_stairs[facing=north,half=bottom,shape=straight]",
-    "r": "minecraft:spruce_slab[type=bottom]", "I": "hearthholm:hanging_lantern[hanging=true]",
+    "r": "minecraft:spruce_slab[type=bottom]", "I": "minecraft:lantern[hanging=true,waterlogged=false]",
 }
 grid = [[["." for _ in range(W)] for _ in range(D)] for _ in range(H)]
 
