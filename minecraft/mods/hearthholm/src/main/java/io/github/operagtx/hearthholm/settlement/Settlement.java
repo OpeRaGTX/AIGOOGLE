@@ -230,11 +230,17 @@ public final class Settlement {
         ).apply(i, Extra6::new));
     }
 
-    private record Extra7(io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask guestRights) {
+    private record Extra7(io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask guestRights,
+                          List<io.github.operagtx.hearthholm.town.cosy.PetRecord> pets, List<BlockPos> housewarmed,
+                          boolean housewarmInit, Map<String, Long> petGrief) {
         static final MapCodec<Extra7> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask.CODEC
                         .optionalFieldOf("guest_rights", io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask.DEFAULT)
-                        .forGetter(Extra7::guestRights)
+                        .forGetter(Extra7::guestRights),
+                io.github.operagtx.hearthholm.town.cosy.PetRecord.CODEC.listOf().optionalFieldOf("pets", List.of()).forGetter(Extra7::pets),   // wave U1
+                BlockPos.CODEC.listOf().optionalFieldOf("housewarmed", List.of()).forGetter(Extra7::housewarmed),
+                Codec.BOOL.optionalFieldOf("housewarm_init", false).forGetter(Extra7::housewarmInit),
+                Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("pet_grief", Map.of()).forGetter(Extra7::petGrief)
         ).apply(i, Extra7::new));
     }
 
@@ -308,6 +314,10 @@ public final class Settlement {
         s.convoyLog.addAll(top.getSecond().convoyLog());
         s.harbor = top.getSecond().harbor();
         s.guestRights = outerTop.getSecond().guestRights();
+        s.pets.addAll(outerTop.getSecond().pets());   // wave U1
+        s.housewarmed.addAll(outerTop.getSecond().housewarmed());
+        s.housewarmInit = outerTop.getSecond().housewarmInit();
+        s.petGrief.putAll(outerTop.getSecond().petGrief());
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -323,7 +333,7 @@ public final class Settlement {
                     List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia), s.closedZone,
                     List.copyOf(s.masterpieces), s.lastMasterpieceDay, Map.copyOf(s.masterLastDay),
                     List.copyOf(s.roads), List.copyOf(s.convoys), List.copyOf(s.convoyLog), s.harbor)),
-            new Extra7(s.guestRights))).codec();
+            new Extra7(s.guestRights, List.copyOf(s.pets), List.copyOf(s.housewarmed), s.housewarmInit, Map.copyOf(s.petGrief)))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -414,6 +424,13 @@ public final class Settlement {
     public HarborState harbor = new HarborState();
     /** Wave V1: per-settlement guest permissions (persisted in Extra7). */
     public io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask guestRights = io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask.DEFAULT;
+    /** Wave U1: family pets (Extra7). */
+    public final List<io.github.operagtx.hearthholm.town.cosy.PetRecord> pets = new ArrayList<>();
+    /** Wave U1: house anchors that already had their housewarming (Extra7); housewarmInit marks old saves' houses once, silently. */
+    public final Set<BlockPos> housewarmed = new HashSet<>();
+    public boolean housewarmInit;
+    /** Wave U1: house anchor (asLong as text) -> day until which the family grieves and takes no new pet (Extra7). */
+    public final Map<String, Long> petGrief = new HashMap<>();
     public final List<ConvoyRecord> convoys = new ArrayList<>();
     public final List<ConvoyRecord.ConvoyLog> convoyLog = new ArrayList<>();
 

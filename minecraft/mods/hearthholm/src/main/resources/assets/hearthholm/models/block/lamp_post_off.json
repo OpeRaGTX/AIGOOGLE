@@ -1,0 +1,6 @@
+{
+  "parent": "hearthholm:block/lamp_post",
+  "textures": {
+    "glass": "hearthholm:block/lamp_post_glass_off"
+  }
+}

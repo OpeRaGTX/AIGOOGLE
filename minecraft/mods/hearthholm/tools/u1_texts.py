@@ -13,7 +13,6 @@ Placeholders:
 
 TEXTS = {
     # ---- bees ------------------------------------------------------------------------------------------------
-    "status.hearthholm.harvest_pollinated": ("Harvesting a bee-blessed bed", "Собирает урожай с опылённой грядки"),
 
     # ---- evening lights --------------------------------------------------------------------------------------
     "status.hearthholm.lamplighter_round": ("Lighting the street lamps", "Зажигает уличные фонари"),
@@ -40,6 +39,7 @@ TEXTS = {
     "thought.hearthholm.pet_new": ("A new pet at home!", "Дома завёлся питомец!"),
     "thought.hearthholm.pet_fed": ("The pet is purring at home", "Дома ласковый питомец"),
     "thought.hearthholm.pet_lost": ("Misses the lost pet", "Скучает по пропавшему питомцу"),
+    "status.hearthholm.pet_heal": ("Tending the wounded pet", "Лечит раненого питомца"),
     "chronicle.hearthholm.pet": ("The family of %1$s takes in a %3$s named %2$s", "Семья %1$s приютила питомца: %3$s по имени %2$s"),
 
     "pet.hearthholm.name.cat.0": ("Whiskers", "Мурка"),
@@ -82,15 +82,15 @@ TEXTS = {
     "gazette.hearthholm.headline.housewarming": ("Housewarming in %1$s: welcome, %2$s!", "Новоселье в %1$s: добро пожаловать, %2$s!"),
 
     # ---- pen farm --------------------------------------------------------------------------------------------
-    "blueprint.hearthholm.pen_farm": ("Pen Farm", "Скотный двор"),
+    "blueprint.hearthholm.pen_farm": ("Barn", "Хлев"),
     "blueprint.hearthholm.pen_farm.desc": (
-        "Eight fenced pens in two rows with an open walkway between them and a pasture marker in the middle. "
-        "Bring the animals in through the gates yourself: the herder tends them over the fence from the walkway "
-        "and never opens a gate.",
-        "Восемь загонов за забором в два ряда, между ними открытый проход, посередине метка пастбища. "
-        "Животных заведите сами через калитки: скотовод ухаживает за ними из прохода через забор "
-        "и калитки не открывает."),
+        "A timber barn on a stone footing: eight stalls under a gable roof on both sides of an open walkway, hay "
+        "mangers set into the walls, lanterns on the beam. Bring the animals in through the stall gates yourself: "
+        "the herder tends them over the stall fences from the walkway and never opens a gate.",
+        "Бревенчатый хлев на каменном основании: восемь стойл под двускатной крышей по обе стороны открытого "
+        "прохода, сено в кормушках в стенах, фонари на балке. Животных заведите сами через калитки стойл: "
+        "скотовод ухаживает за ними из прохода через забор и калитки не открывает."),
     "message.hearthholm.pen_farm_zone": (
-        "The pen farm is ready: the pasture zone covers all eight pens. Lead the animals in through the gates.",
-        "Скотный двор готов: зона пастбища охватывает все восемь загонов. Заведите животных через калитки."),
+        "The barn is ready: the pasture zone covers all eight stalls. Lead the animals in through the gates.",
+        "Хлев готов: зона пастбища охватывает все восемь стойл. Заведите животных через калитки."),
 }

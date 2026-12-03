@@ -181,8 +181,8 @@ public final class ModBlocks {
         TAILOR_TABLE = register("tailor_table", p -> new WorkshopBlock(p, Workshop.TAILORING, Block.box(0, 0, 0, 16, 14, 16)),
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
         BlockBehaviour.Properties wood = BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD).noOcclusion();
-        LAMP_POST = register("lamp_post", p -> new DecorBlock(p, Block.box(5, 0, 5, 11, 16, 11)), BlockBehaviour.Properties.of()
-                .mapColor(MapColor.METAL).strength(1.5f).sound(SoundType.LANTERN).lightLevel(st -> 15).noOcclusion());
+        LAMP_POST = register("lamp_post", p -> new io.github.operagtx.hearthholm.block.LampPostBlock(p, Block.box(5, 0, 5, 11, 16, 11)), BlockBehaviour.Properties.of()   // wave U1: lit/unlit
+                .mapColor(MapColor.METAL).strength(1.5f).sound(SoundType.LANTERN).lightLevel(st -> st.getValue(io.github.operagtx.hearthholm.block.LampPostBlock.LIT) ? 15 : 0).noOcclusion());
         SIGNPOST = register("signpost", p -> new DecorBlock(p, Block.box(5, 0, 5, 11, 16, 11)), wood);
         BENCH = register("bench", p -> new DecorBlock(p, Block.box(1, 0, 3, 15, 9, 13)), wood);
         WELL = register("well", WellBlock::new, BlockBehaviour.Properties.of()
@@ -241,8 +241,8 @@ public final class ModBlocks {
         FIREWOOD_PILE = register("firewood_pile", p -> new FacingShapeBlock(p, new double[]{0, 0, 0, 16, 12, 16}), wood.get());
         CHIMNEY_CAP = register("chimney_cap", io.github.operagtx.hearthholm.block.ChimneyCapBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                 .strength(1.5f, 6f).sound(SoundType.STONE).noOcclusion());
-        HANGING_LANTERN = register("hanging_lantern", LanternBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f)
-                .sound(SoundType.LANTERN).lightLevel(st -> 13).noOcclusion());
+        HANGING_LANTERN = register("hanging_lantern", io.github.operagtx.hearthholm.block.LitLanternBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(1.5f)   // wave U1: lit/unlit
+                .sound(SoundType.LANTERN).lightLevel(st -> st.getValue(io.github.operagtx.hearthholm.block.LitLanternBlock.LIT) ? 13 : 0).noOcclusion());
         CRADLE = register("cradle", CradleBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                 .strength(1.0f).sound(SoundType.WOOD).noOcclusion());
         EXPEDITION_TABLE = register("expedition_table", ExpeditionTableBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)

@@ -40,6 +40,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.council.Council.reset();   // wave S1
             io.github.operagtx.hearthholm.town.bard.Songbook.reset();
             io.github.operagtx.hearthholm.entity.ai.activity.GazetteReadActivity.reset();
+            io.github.operagtx.hearthholm.town.cosy.Cosy.reset();   // wave U1
             TerritoryMask.reset();
             io.github.operagtx.hearthholm.town.Treasury.reset();
             io.github.operagtx.hearthholm.town.road.Roads.reset();
@@ -91,6 +92,10 @@ public final class SettlementEvents {
                 io.github.operagtx.hearthholm.town.diplomacy.GuestRights::onAttackEntity);
         net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(
                 io.github.operagtx.hearthholm.town.diplomacy.GuestRights::onUseEntity);
+        // Wave U1: family pets - info on right-click, residents never hurt them, the family grieves a lost pet
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(io.github.operagtx.hearthholm.town.cosy.Pets::onUseEntity);
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(io.github.operagtx.hearthholm.town.cosy.Pets::allowDamage);
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register(io.github.operagtx.hearthholm.town.cosy.Pets::onDeath);
         // Shift+Right-click with empty hand on container to configure chest role
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
             if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || level.isClientSide()) return net.minecraft.world.InteractionResult.PASS;
@@ -159,6 +164,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.world.village.VillageAid.onEntityLoad(entity, level);   // wave G3: stale village raiders vanish
             io.github.operagtx.hearthholm.town.diplomacy.Aid.onEntityLoad(entity, level);
             io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.onEntityLoad(entity, level);
+            io.github.operagtx.hearthholm.town.cosy.Pets.onEntityLoad(entity, level);   // wave U1
             if (entity instanceof Zombie || entity instanceof AbstractSkeleton || entity instanceof Spider || entity instanceof AbstractIllager) {
                 Mob mob = (Mob) entity;
                 ((MobAccessor) mob).hearthholm$targetSelector().addGoal(3, new NearestAttackableTargetGoal<>(
@@ -231,6 +237,7 @@ public final class SettlementEvents {
             if (server.getTickCount() % Math.max(100, io.github.operagtx.hearthholm.core.Balance.APIARY_POLLINATION_INTERVAL_TICKS) == 0) {   // wave S1: 600 ticks
                 ApiaryEcology.tick(level, s);
             }
+            io.github.operagtx.hearthholm.town.cosy.Cosy.tick(level, s);   // wave U1: housewarming, evening lights, pets
             if (server.getTickCount() % 40 == 0) {
                 io.github.operagtx.hearthholm.entity.ai.spare.TrailTracker.tick(level, s);   // wave P1: trodden trail heat map
             }

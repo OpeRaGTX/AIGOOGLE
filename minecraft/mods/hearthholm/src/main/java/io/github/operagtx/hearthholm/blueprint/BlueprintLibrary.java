@@ -103,7 +103,8 @@ public final class BlueprintLibrary {
             Map.entry("founder_monument", 2), Map.entry("cathedral", 3), Map.entry("lighthouse", 3), Map.entry("great_forge", 3),
             Map.entry("theatre", 3),   // wave B2
             Map.entry("harbor", 1),    // wave T4: the pier with its mooring post
-            Map.entry("union_monument", 2));   // wave V1: shared Union Stone monument
+            Map.entry("union_monument", 2),   // wave V1: shared Union Stone monument
+            Map.entry("pen_farm", 0));   // wave U1: eight pens, the herder works over the fence
 
     /** Wave S1: the rare plans that NO settlement tier opens: only a scroll (expedition reward), the chapter II reward or the story finale puts them into {@code civic.unlocked}. */
     private static final java.util.Set<String> SCROLL_ONLY = java.util.Set.of("bathhouse", "library", "manor");

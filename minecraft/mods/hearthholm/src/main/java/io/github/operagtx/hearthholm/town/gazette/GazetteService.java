@@ -68,6 +68,7 @@ public final class GazetteService {
             Map.entry(ChronicleEntry.KIND_MIGRANT, 3),
             Map.entry(ChronicleEntry.KIND_BIRTH, 3),
             Map.entry(ChronicleEntry.KIND_GROWN, 2),
+            Map.entry(ChronicleEntry.KIND_HOUSEWARMING, 2),   // wave U1
             Map.entry(ChronicleEntry.KIND_REPAIR, 1),
             Map.entry(ChronicleEntry.KIND_FOUNDED, 0)
     );

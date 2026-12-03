@@ -629,8 +629,10 @@ public final class FarmerJob extends SiteJob {
                     ToolKit.stowToolToHand(s);
                     BlockState crop = level.getBlockState(above);
                     if (!(crop.getBlock() instanceof CropBlock cb) || !cb.isMaxAge(crop)) return Status.DONE;
-                    List<ItemStack> drops = Block.getDrops(crop, level, above, null, s, s.getMainHandItem());
+                    List<ItemStack> drops = new java.util.ArrayList<>(Block.getDrops(crop, level, above, null, s, s.getMainHandItem()));
                     Item replantItem = crop.getBlock().asItem();
+                    if (io.github.operagtx.hearthholm.settlement.ApiaryEcology.pollinatedHarvest(s.settlement(), above, drops, replantItem)   // wave U1
+                            && s.getRandom().nextInt(6) == 0) io.github.operagtx.hearthholm.social.Social.say(s, "harvest_pollinated", 3);
                     boolean replanted = false;
                     WorkSiteBlockEntity site = site();
                     for (ItemStack d : drops) {

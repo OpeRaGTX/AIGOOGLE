@@ -55,6 +55,12 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             sp.getServer().runCommand("time set 1000");
             sp.getServer().runCommand("gamerule doDaylightCycle false");
             sp.getServer().runOnServer(HearthholmClientTest::build);
+            if (System.getenv("HH_FAST_U1") != null) {   // U1: cosy - pollinating bees, pen farm, housewarming, evening lights, pets
+                sp.getConnection().waitForChunksRender();
+                WaveU1Test.run(ctx, sp);
+                log("DONE");
+                return;
+            }
             if (System.getenv("HH_FAST_V1") != null) {   // V1: peaceful multiplayer — neighbours, diplomacy, trade, aid, contest, union stone, guest rights
                 sp.getConnection().waitForChunksRender();
                 WaveV1Test.run(ctx, sp);

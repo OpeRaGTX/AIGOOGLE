@@ -115,8 +115,8 @@ final class WaveStabTest {
         sp.getServer().runOnServer(server -> {
             check(Balance.FARMER_SEED_RESERVE == 64 && Balance.SEED_STORAGE_CAP == 128, "seed reserve/cap defaults must be 64/128");
             check(Balance.ROOT_CROP_STORAGE_CAP == 1280 && Balance.WHEAT_STORAGE_CAP == 1920, "root/wheat caps must be 1280 (20 stacks) / 1920 (30 stacks)");
-            check(Balance.APIARY_MAX_HIVES == 3 && Balance.APIARY_CROPS_PER_HIVE == 1 && Balance.APIARY_POLLINATION_INTERVAL_TICKS == 600,
-                    "pollination defaults must be 3 hives / 1 crop / 600 ticks");
+            check(Balance.APIARY_MAX_HIVES == 6 && Balance.APIARY_CROPS_PER_HIVE == 3 && Balance.APIARY_POLLINATION_INTERVAL_TICKS == 200,   // wave U1 numbers
+                    "pollination defaults must be 6 hives / 3 crops / 200 ticks (wave U1)");
             check(Balance.SEASONS_WORLDWIDE_CROPS == 0, "SEASONS_WORLDWIDE_CROPS must default to 0");
             check(SeedPolicy.cap(Items.WHEAT_SEEDS) == 128 && SeedPolicy.cap(Items.POTATO) == 1280 && SeedPolicy.cap(Items.CARROT) == 1280
                     && SeedPolicy.cap(Items.WHEAT) == 1920 && SeedPolicy.cap(Items.STONE) == Integer.MAX_VALUE, "SeedPolicy caps");
@@ -153,13 +153,14 @@ final class WaveStabTest {
         sp.getServer().runOnServer(server -> {
             ServerLevel sl = server.overworld();
             int before = wheatAge(sl, plot);
-            int pulsesPerDay = 24000 / Balance.APIARY_POLLINATION_INTERVAL_TICKS;
+            // wave U1 raised the numbers on purpose (bees help the farmer again; pollinated harvests keep only one seed): 10 pulses, one step per crop
+            int pulses = 10;
             int grown = 0;
-            for (int i = 0; i < pulsesPerDay; i++) grown += ApiaryEcology.pollinateAround(sl, hive, Balance.APIARY_POLLINATION_RADIUS, Balance.APIARY_CROPS_PER_HIVE);
+            for (int i = 0; i < pulses; i++) grown += ApiaryEcology.pollinateAround(sl, hive, Balance.APIARY_POLLINATION_RADIUS, Balance.APIARY_CROPS_PER_HIVE);
             int steps = wheatAge(sl, plot) - before;
-            log("S1 (b) one hive, one day (" + pulsesPerDay + " pulses): growth steps=" + steps + " crops touched=" + grown + " (before S1: ~2500 steps)");
-            check(steps == pulsesPerDay && grown == pulsesPerDay, "a hive must give exactly one growth step per pulse (" + pulsesPerDay + "), got " + steps + "/" + grown);
-            check(steps <= 7 * 6, "one hive must not ripen more than ~6 crops a day, got " + steps / 7.0);
+            int want = pulses * Balance.APIARY_CROPS_PER_HIVE;
+            log("S1 (b) one hive, " + pulses + " pulses: growth steps=" + steps + " crops touched=" + grown + " (before S1: a bone-meal jump of 2-5 steps per crop)");
+            check(steps == want && grown == want, "a hive must give exactly one growth step per crop and pulse (" + want + "), got " + steps + "/" + grown);
         });
         sp.getServer().runCommand("time set 532000");   // winter: outdoor crops do not grow, pollination neither
         sp.getServer().runOnServer(server -> {

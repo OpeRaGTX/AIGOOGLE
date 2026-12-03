@@ -271,6 +271,7 @@ public final class ConstructionService {
         io.github.operagtx.hearthholm.town.Fx.sparks(level, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 30, 2);   // wave L3
         if (s != null) {
             io.github.operagtx.hearthholm.entity.ai.spare.RepairBuildings.recordFinished(s, bp.id(), pos, w.facing());
+            io.github.operagtx.hearthholm.town.cosy.PenFarm.onFinished(level, s, bp, pos, w.facing());   // wave U1
             s.addRenown(20);
             SettlementService.notify(level, s, Component.translatable("message.hearthholm.construction_done", builder.getName(), bp.label()).withStyle(ChatFormatting.GREEN));
             for (Component c : s.rescan(level)) SettlementService.notify(level, s, c);

@@ -1,0 +1,7 @@
+{
+  "parent": "hearthholm:block/hanging_lantern",
+  "textures": {
+    "particle": "hearthholm:block/hanging_lantern_off",
+    "hanging_lantern": "hearthholm:block/hanging_lantern_off"
+  }
+}

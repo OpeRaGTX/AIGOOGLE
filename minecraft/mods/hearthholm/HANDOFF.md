@@ -419,3 +419,17 @@ via SendMessage (or start a new agent pointing at `git log`).
   - тексты `tools/u1_texts.py` (53 ключа) и реплики в `bubbles.py` (раздел `Wave U1`), подключены в `gen_lang.py`;
   - текстуры `lamp_post_glass_off.png` и `hanging_lantern_off.png`;
   - задание для Gemini — `docs/gemini/GUIDE_U1.md` и `PROMPT_U1.md`.
+- **U1 «Уют» (Claude, код; Gemini исчерпал лимиты):** `GUIDE_U1`/`PROMPT_U1` больше не нужны, оставлены для истории.
+  - Пчёлы снова сильнее (пульс 200 тиков, 6 ульев × 3 грядки). Опылённый сбор фермера — урожай +1 и ровно 1 семя
+    (`ApiaryEcology.pollinatedHarvest`).
+  - Чертёж `pen_farm` — «Хлев» (`tools/gen_barn.py`): 8 стойл под крышей, сено в стенах, зона метки по хлеву (`PenFarm`).
+  - Новоселье у порога с подарками (`Housewarming`).
+  - Вечерние огни: `lit` у `lamp_post`/`hanging_lantern`, свечи и фонари домов, фонарщик, запасной вариант зажигает
+    и гасит всё по фазам (`EveningLights`).
+  - Питомцы: ванильные кошки и собаки, хозяин — житель, `PetGoal` вместо `FollowOwnerGoal`, корм со склада, охрана
+    дома, помощь в набеге с отступлением при 35 % здоровья (возврат при 70 %), лечение семьёй, жители не ранят
+    питомцев (`Pets`).
+  - Поручения жителей — `Errands` + `CosyActivity`.
+  - `WaveStabTest` обновлён под новые числа пчёл.
+  - Прогоны: U1 — 3 (два последних `fails=0 PASS`); S1, N8, F1, P1, T1, V1, G3, S4 — `PASS`; STAB — после правки
+    проверки чисел.

@@ -57,6 +57,7 @@
  "lamplighter": 4,
  "lights_home": 3,
  "pet_owner": 5,
+ "pet_heal": 3,
  "harvest_pollinated": 3,
  "work_miner": 4,
  "work_lumberjack": 4,

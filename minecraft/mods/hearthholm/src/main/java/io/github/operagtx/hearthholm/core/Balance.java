@@ -294,7 +294,19 @@ public final class Balance {
     // Above a cap the farmer composts the surplus seeds (composter by the farm) or leaves it lying where it fell; bone meal is used on young crops at most once per interval (ticks).
     public static int FARMER_SEED_RESERVE = 64, SEED_STORAGE_CAP = 128, ROOT_CROP_STORAGE_CAP = 1280, WHEAT_STORAGE_CAP = 1920, FARMER_BONEMEAL_INTERVAL_TICKS = 400;
     /** Wave S1: pollination of the apiary. Every interval (ticks) each active hive (at most MAX_HIVES per apiary) grows CROPS_PER_HIVE young crops within RADIUS blocks by ONE growth step (before: every 100 ticks, 8 hives, 3 crops, a bone-meal jump of 2-5 steps). */
-    public static int APIARY_POLLINATION_INTERVAL_TICKS = 600, APIARY_CROPS_PER_HIVE = 1, APIARY_MAX_HIVES = 3, APIARY_POLLINATION_RADIUS = 10;
+    public static int APIARY_POLLINATION_INTERVAL_TICKS = 200, APIARY_CROPS_PER_HIVE = 3, APIARY_MAX_HIVES = 6, APIARY_POLLINATION_RADIUS = 10;   // wave U1 (was 600 / 1 / 3)
+    /** Wave U1: a pollinated farmer harvest gives this much more produce and keeps only the one seed to replant; renown every N such harvests. */
+    public static int POLLINATED_BONUS = 1, POLLINATED_RENOWN_EVERY = 24;
+    /** Wave U1 evening lights: residents light home candles/lamps from ON, the lamplighter round starts at ROUND; all go out after OFF..OFF_END. */
+    public static int LIGHTS_ON_TIME = 11500, LIGHTS_OFF_TIME = 0, LIGHTS_OFF_END = 1500, LIGHTS_FALLBACK_TIME = 13500,
+            LIGHTS_HOME_REACH = 4, LIGHTS_PER_TRIP = 6, LIGHTS_ROUND_MAX = 24, LIGHTS_SCAN_TICKS = 1200;
+    /** Wave U1 pets. */
+    public static int PET_MIN_DAYS = 2, PET_MAX_TOWN = 8, PET_CHANCE_PCT = 25, PET_CAT_PCT = 60, PET_HOME_RADIUS = 8,
+            PET_GUARD_RADIUS = 6, PET_GRIEF_DAYS = 5, PET_MOOD = 3, PET_RAID_RADIUS = 16, PET_RETREAT_HP_PCT = 35,
+            PET_RETURN_HP_PCT = 70, PET_HEAL_AMOUNT = 4, PET_HEAL_TICKS = 100, PET_NAMES = 12;
+    /** Wave U1 housewarming. */
+    public static int HOUSEWARMING_TIME = 10800, HOUSEWARMING_WINDOW = 1000, HOUSEWARMING_GUESTS = 4, HOUSEWARMING_TICKS = 1200,
+            HOUSEWARMING_HOST_MOOD = 6, HOUSEWARMING_GUEST_MOOD = 3, HOUSEWARMING_CHRONICLE = 5, HOUSEWARMING_EARLY_RENOWN = 2;
     /** Wave S1: the beekeeper rescans the hive / chest blocks of his zone (up to 30 x 30 x 15) at most this often (ticks); cached positions are re-checked on every call. */
     public static int BEEKEEPER_SCAN_TICKS = 200;
     /** Wave S1: 0 = the winter crop stop / seasonal growth multipliers apply only inside a settlement's territory, 1 = everywhere in the world (as in N7). */

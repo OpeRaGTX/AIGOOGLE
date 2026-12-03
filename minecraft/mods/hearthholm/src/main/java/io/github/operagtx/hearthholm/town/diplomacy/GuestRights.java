@@ -117,7 +117,8 @@ public final class GuestRights {
                 || (player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty());
         if (usesBlock) {
             if (block instanceof DoorBlock || block instanceof TrapDoorBlock
-                    || block instanceof FenceGateBlock || block instanceof PalisadeGateBlock) {
+                    || block instanceof FenceGateBlock || block instanceof PalisadeGateBlock
+                    || block instanceof io.github.operagtx.hearthholm.block.LampPostBlock || block instanceof io.github.operagtx.hearthholm.block.LitLanternBlock) {   // wave U1: lamps
                 if (!allowed(sl, player, town, DOORS)) {
                     denyBit(player, DOORS);
                     return InteractionResult.FAIL;

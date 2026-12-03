@@ -385,6 +385,7 @@ B["housewarming_host"] = [("Come in, come in!", "Заходите, заходи�
 B["lamplighter"] = [("One lamp, then the next.", "Один фонарь, за ним следующий."), ("Let the streets be bright tonight.", "Пусть сегодня на улицах будет светло."), ("Evening is coming, light the lamps!", "Вечереет, пора зажигать фонари!"), ("No one gets lost on my street.", "На моей улице никто не заблудится.")]
 B["lights_home"] = [("A candle in the window.", "Свеча на окне."), ("Now it feels like home.", "Вот теперь по-домашнему."), ("Cosy light for a long evening.", "Уютный свет на долгий вечер.")]
 B["pet_owner"] = [("Who is a good friend? You are!", "Кто тут хороший? Ты!"), ("Did you miss me?", "Скучаешь по мне?"), ("Stay close, little one.", "Держись рядом, малыш."), ("Here, a treat for you.", "Держи, это тебе вкусненькое."), ("Off the table, please!", "Только не на стол!")]
+B["pet_heal"] = [("Hold still, this will help.", "Потерпи, сейчас станет легче."), ("Brave little one.", "Храбрый малыш."), ("There, all better soon.", "Вот так, скоро заживёт.")]
 B["harvest_pollinated"] = [("The bees outdid themselves!", "Пчёлы постарались на славу!"), ("A fat harvest from this bed.", "С этой грядки урожай на славу."), ("Thank you, little bees.", "Спасибо, пчёлки.")]
 
 def all_pools():
