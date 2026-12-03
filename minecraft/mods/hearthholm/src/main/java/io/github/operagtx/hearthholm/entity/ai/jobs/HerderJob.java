@@ -234,8 +234,6 @@ public final class HerderJob extends SiteJob {
     }
 
     private long nextHunt;
-    private long huntDay = -1;
-    private int huntedToday;
 
     private static final List<String> GAME = List.of("cow", "pig", "sheep", "chicken", "rabbit");
 
@@ -243,27 +241,25 @@ public final class HerderJob extends SiteJob {
      * Wave R2: after the first half of the workday the herder roams the town's surroundings and hunts wild cows, pigs, sheep,
      * chickens and rabbits. Never inside any herd zone of the town, never babies, named, leashed or tamed animals or pets, never
      * an animal in love, and always leaves at least {@link Balance#HUNT_KEEP_NEARBY} adults of the kind nearby so the wild herd
-     * recovers. A few kills a day at most.
+     * recovers. No daily cap: it hunts one animal after another until the shift ends or nothing is left.
      */
     private @Nullable Task hunt(SettlerEntity s) {
         long t = s.dayTime();
         if (Math.floorMod(t - Balance.WORKDAY_START_TICK, 24000L) < Balance.workdayTicks() / 2) return null;
         long now = s.level().getGameTime();
         if (now < nextHunt) return null;
-        long day = Math.floorDiv(s.level().getOverworldClockTime(), 24000L);
-        if (day != huntDay) { huntDay = day; huntedToday = 0; }
-        if (huntedToday >= Balance.HUNT_PER_DAY) return null;
         Settlement st = s.settlement();
         if (st == null || s.freeSlots() < 2) return null;
-        nextHunt = now + Balance.HUNT_COOLDOWN_TICKS;
         Animal prey = prey((ServerLevel) s.level(), s, st);
-        if (prey == null) return null;
+        if (prey == null) {   // nothing left to hunt around: look again a bit later
+            nextHunt = now + Balance.HUNT_COOLDOWN_TICKS;
+            return null;
+        }
         boolean hasSword = s.getMainHandItem().is(ItemTags.SWORDS) || s.count(x -> x.is(ItemTags.SWORDS)) > 0;
         if (!hasSword) {
             Task getSword = fetch(x -> x.is(ItemTags.SWORDS), 1, "fetching_tool");
-            if (getSword != null) { nextHunt = now; return getSword; }
+            if (getSword != null) return getSword;
         }
-        huntedToday++;
         s.setStatus("hunting", prey.getName());
         s.equipFromPockets(x -> x.is(ItemTags.SWORDS));
         if (s.getRandom().nextInt(3) == 0) s.say("hunting");

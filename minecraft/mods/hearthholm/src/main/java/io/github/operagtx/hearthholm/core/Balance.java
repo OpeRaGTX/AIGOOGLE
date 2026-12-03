@@ -332,7 +332,7 @@ public final class Balance {
     public static int WINTER_UNDRESSED_WORK_PERCENT = 60, WINTER_UNDRESSED_EARLY_HOME_TICKS = 2400;
     public static int HERDER_SHEAR_COOLDOWN_TICKS = 40;
     // ---- wave R2: herder hunts wild game in the second half of the shift; guard lights the town
-    public static int HUNT_PER_DAY = 4, HUNT_COOLDOWN_TICKS = 600, HUNT_EXTRA_RADIUS = 32, HUNT_KEEP_NEARBY = 2, HUNT_KEEP_RADIUS = 16;
+    public static int HUNT_COOLDOWN_TICKS = 200, HUNT_EXTRA_RADIUS = 48, HUNT_KEEP_NEARBY = 2, HUNT_KEEP_RADIUS = 16;
     public static int GUARD_TORCHES_PER_ROUND = 3, GUARD_TORCH_COOLDOWN_TICKS = 400, GUARD_TORCH_SCAN = 12;
     public static int CARAVAN_COAT_PRICE = 24;
 
