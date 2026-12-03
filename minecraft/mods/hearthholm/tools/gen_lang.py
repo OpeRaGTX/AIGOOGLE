@@ -2090,6 +2090,8 @@ import u1_texts   # wave U1 (Claude): cosy - pollinating bees, evening lights, p
 T.update(u1_texts.TEXTS)
 import r1_texts   # wave R1 (Claude): crafts - ore furnaces, charcoal, tanner, fletching
 T.update(r1_texts.TEXTS)
+import r2_texts   # wave R2 (Claude): outings - With me! button, miner companion, herder hunt, guard torches
+T.update(r2_texts.TEXTS)
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

@@ -388,6 +388,12 @@ B["pet_owner"] = [("Who is a good friend? You are!", "Кто тут хороши
 B["pet_heal"] = [("Hold still, this will help.", "Потерпи, сейчас станет легче."), ("Brave little one.", "Храбрый малыш."), ("There, all better soon.", "Вот так, скоро заживёт.")]
 B["harvest_pollinated"] = [("The bees outdid themselves!", "Пчёлы постарались на славу!"), ("A fat harvest from this bed.", "С этой грядки урожай на славу."), ("Thank you, little bees.", "Спасибо, пчёлки.")]
 
+# ---- Wave R2 (Claude): outings - miner companion, herder hunt ----
+B["companion_full"] = [("My backpack is full, off home I go.", "Рюкзак полон, иду домой."), ("No more room, time to unload.", "Места больше нет, пора разгружаться."), ("Heavy haul today!", "Тяжёлая сегодня добыча!")]
+B["companion_no_torches"] = [("I am out of torches!", "Факелы кончились!"), ("It is dark here and no torches left.", "Темно, а факелов больше нет."), ("Toss me some torches!", "Подкиньте факелов!")]
+B["companion_ore"] = [("Ore! Let me get it.", "Руда! Сейчас достану."), ("Look at that vein!", "Вот это жила!"), ("That one is mine.", "Эту беру на себя.")]
+B["hunting"] = [("Something for the pot tonight.", "Будет что в котёл."), ("Quiet now, there is game nearby.", "Тихо, рядом дичь."), ("The wild herd can spare one.", "От дикого стада не убудет."), ("Off to hunt, back by evening.", "Схожу на охоту, к вечеру вернусь.")]
+
 def all_pools():
     out = dict(B)
     for k, v in W.items(): out["work_" + k] = v

@@ -77,6 +77,13 @@ public final class SettlerScreen extends HhScreen {
                     left + panelW - 84, top + 6, 76, 14, b -> send(Payloads.SettlerAction.OPEN_REQUEST, ""));
             reqBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.request.open_tip")));
         }
+        if (view.companion() > 0) {   // wave R2: "With me!" / "Release"
+            boolean with = view.companion() == 2;
+            Button cb = button(fitLabel(Component.translatable(with ? "gui.hearthholm.companion_release" : "gui.hearthholm.companion"), 70),
+                    left + panelW - 84, top + 22, 76, 14, b -> send(Payloads.SettlerAction.COMPANION, ""));
+            cb.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
+                    with ? "gui.hearthholm.companion_release_tip" : view.fighter() ? "gui.hearthholm.companion_tip_fighter" : "gui.hearthholm.companion_tip_miner")));
+        }
         if (view.fighter()) {
             Component shift = Component.translatable("gui.hearthholm.shift", Component.translatable("option.hearthholm.shift." + SHIFTS[Math.floorMod(view.shift(), 4)]));
             Button sb = button(fitLabel(shift, 104), left + 178, top + 82, 112, 13, b -> send(Payloads.SettlerAction.SET_SHIFT, Integer.toString((view.shift() + 1) % 4)));

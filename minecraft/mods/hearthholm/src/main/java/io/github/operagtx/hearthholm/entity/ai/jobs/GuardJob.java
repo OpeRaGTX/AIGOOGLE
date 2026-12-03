@@ -87,6 +87,8 @@ public class GuardJob extends SiteJob {
         List<Settlement.SiteRecord> posts = posts(st);
         Task loot = lootTask(s, st, posts);
         if (loot != null) return loot;
+        Task light = lightTown(s, st);
+        if (light != null) return light;
         if (posts.isEmpty()) {
             s.setStatus("patrolling_hall");
             for (int attempt = 0; attempt < 6; attempt++) {
@@ -109,5 +111,104 @@ public class GuardJob extends SiteJob {
         return new Sequence(MoveTo.block(post, 2.2), new Wait(wait, look));
     }
 
+    private long nextTorch;
 
+    private static boolean coal(net.minecraft.world.item.ItemStack x) {
+        return x.is(net.minecraft.world.item.Items.COAL) || x.is(net.minecraft.world.item.Items.CHARCOAL);
+    }
+
+    /**
+     * Wave R2: on the round the guard lights dark open-air spots of the town where monsters could spawn - a few torches per
+     * round, from the post chest or the warehouse, or made on the spot from coal/charcoal and a stick.
+     */
+    private @Nullable Task lightTown(SettlerEntity s, Settlement st) {
+        long now = s.level().getGameTime();
+        if (now < nextTorch) return null;
+        nextTorch = now + Balance.GUARD_TORCH_COOLDOWN_TICKS;
+        var level = (net.minecraft.server.level.ServerLevel) s.level();
+        List<BlockPos> dark = darkSpots(level, s, st, Balance.GUARD_TORCHES_PER_ROUND);
+        if (dark.isEmpty()) return null;
+        var torch = net.minecraft.world.item.Items.TORCH;
+        if (s.count(x -> x.is(torch)) == 0) makeTorches(s);
+        if (s.count(x -> x.is(torch)) == 0) {
+            Task f = fetch(x -> x.is(torch), 16, "fetching_torches");
+            if (f == null && s.count(GuardJob::coal) == 0) f = fetch(GuardJob::coal, 4, "fetching_torches");
+            else if (f == null && s.count(x -> x.is(net.minecraft.world.item.Items.STICK)) == 0)
+                f = fetch(x -> x.is(net.minecraft.world.item.Items.STICK), 4, "fetching_torches");
+            if (f != null) { nextTorch = now; return f; }
+            nextTorch = now + Balance.GUARD_TORCH_COOLDOWN_TICKS * 3L;   // nothing to light the town with
+            return null;
+        }
+        s.setStatus("lighting_town");
+        List<Task> steps = new ArrayList<>();
+        for (BlockPos p : dark) {
+            steps.add(MoveTo.block(p, 2.5));
+            steps.add(new io.github.operagtx.hearthholm.entity.ai.tasks.Run(who -> placeTorch(who, p)));
+        }
+        return new Sequence(steps.toArray(new Task[0]));
+    }
+
+    /** Coal or charcoal plus a stick make four torches, the way a player would at a crafting table. */
+    private static void makeTorches(SettlerEntity s) {
+        while (s.count(GuardJob::coal) > 0 && s.count(x -> x.is(net.minecraft.world.item.Items.STICK)) > 0 && s.freeSlots() >= 0) {
+            if (!s.takeItem(net.minecraft.world.item.Items.CHARCOAL, 1) && !s.takeItem(net.minecraft.world.item.Items.COAL, 1)) return;
+            s.takeItem(net.minecraft.world.item.Items.STICK, 1);
+            s.store(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH, 4));
+        }
+    }
+
+    private static void placeTorch(SettlerEntity s, BlockPos p) {
+        var level = (net.minecraft.server.level.ServerLevel) s.level();
+        if (!darkSpot(level, p) || !s.takeItem(net.minecraft.world.item.Items.TORCH, 1)) return;
+        level.setBlock(p, net.minecraft.world.level.block.Blocks.TORCH.defaultBlockState(), 3);
+        level.playSound(null, p, net.minecraft.sounds.SoundEvents.WOOD_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 1.0f);
+        s.swingArm(net.minecraft.world.InteractionHand.MAIN_HAND);
+        s.getLookControl().setLookAt(Vec3.atCenterOf(p));
+        s.gainXp(1);
+        Settlement st = s.settlement();
+        if (st != null) st.count("guard_torch", 1);
+    }
+
+    /** Open-air spot on a solid floor where no light reaches: a mob could spawn there tonight. */
+    public static boolean darkSpot(net.minecraft.world.level.Level level, BlockPos p) {
+        if (!level.getBlockState(p).isAir() || !level.getBlockState(p.above()).isAir()) return false;
+        BlockPos b = p.below();
+        var floor = level.getBlockState(b);
+        if (!floor.isFaceSturdy(level, b, net.minecraft.core.Direction.UP) || floor.is(net.minecraft.tags.BlockTags.LEAVES)
+                || floor.getBlock() instanceof net.minecraft.world.level.block.FarmlandBlock || level.getBlockEntity(b) != null) return false;
+        if (!level.canSeeSky(p)) return false;
+        return level.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, p) == 0;
+    }
+
+    /** Up to {@code max} dark spots around the guard inside the town, nearest first, spread out so one torch covers its patch. */
+    public static List<BlockPos> darkSpots(net.minecraft.server.level.ServerLevel level, SettlerEntity s, Settlement st, int max) {
+        List<net.minecraft.world.phys.AABB> zones = new ArrayList<>();
+        for (Settlement.SiteRecord r : st.sites) {
+            if (level.isLoaded(r.pos()) && level.getBlockEntity(r.pos()) instanceof WorkSiteBlockEntity w && w.hasZone()) {
+                var b = w.zone().bounds(r.pos().getY() - 16, r.pos().getY() + 16);
+                if (b != null) zones.add(b);
+            }
+        }
+        int r = Balance.GUARD_TORCH_SCAN;
+        BlockPos c = s.blockPosition();
+        List<BlockPos> found = new ArrayList<>();
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -3, -r), c.offset(r, 3, r))) {
+            if (!st.contains(level.dimension(), p) || io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, p)) continue;
+            if (!darkSpot(level, p)) continue;
+            Vec3 v = Vec3.atCenterOf(p);
+            boolean inZone = false;
+            for (var z : zones) if (z.contains(v)) { inZone = true; break; }
+            if (!inZone) found.add(p.immutable());
+        }
+        found.sort(Comparator.comparingDouble(p -> p.distSqr(c)));
+        List<BlockPos> out = new ArrayList<>();
+        for (BlockPos p : found) {
+            boolean near = false;
+            for (BlockPos o : out) if (o.distSqr(p) < 64) { near = true; break; }
+            if (near) continue;
+            out.add(p);
+            if (out.size() >= max) break;
+        }
+        return out;
+    }
 }

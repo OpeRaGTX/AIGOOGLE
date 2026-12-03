@@ -18,6 +18,8 @@ public final class PartyActivity implements Activity {
     private final SettlerEntity s;
     private io.github.operagtx.hearthholm.entity.ai.Task mountTask;
     private int repath, chew, bubble, mountCooldown;
+    /** Wave R2: a miner who came along with the "With me!" button has its own little jobs on the way. */
+    private final io.github.operagtx.hearthholm.party.MinerCompanion miner = new io.github.operagtx.hearthholm.party.MinerCompanion();
 
     public PartyActivity(SettlerEntity s) { this.s = s; }
 
@@ -59,6 +61,7 @@ public final class PartyActivity implements Activity {
             return true;
         }
         if (s.food() < 8 && eat(owner, d)) return true;
+        if (io.github.operagtx.hearthholm.party.MinerCompanion.isMiner(s) && miner.tick(s, owner, level, d)) return true;
         // Cavalryman mounts a nearby saddled horse if available before escorting the party leader
         if (mountCooldown > 0) mountCooldown--;
         if (mountTask != null) {
@@ -115,6 +118,7 @@ public final class PartyActivity implements Activity {
 
     @Override
     public void stop() {
+        miner.stop(s);
         if (mountTask != null) mountTask.stop(s);
         mountTask = null;
         s.getNavigation().stop();

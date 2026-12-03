@@ -224,9 +224,90 @@ public final class HerderJob extends SiteJob {
             if (dep != null) return dep;
         }
 
-        // 6. Everything is in order
+        // 6. Wave R2: in the second half of the shift the herder goes hunting wild game around the town
+        Task hunt = hunt(s);
+        if (hunt != null) return hunt;
+
+        // 7. Everything is in order
         s.setStatus("herding");
         return new Wait(60, Vec3.atCenterOf(w.getBlockPos()));
+    }
+
+    private long nextHunt;
+    private long huntDay = -1;
+    private int huntedToday;
+
+    private static final List<String> GAME = List.of("cow", "pig", "sheep", "chicken", "rabbit");
+
+    /**
+     * Wave R2: after the first half of the workday the herder roams the town's surroundings and hunts wild cows, pigs, sheep,
+     * chickens and rabbits. Never inside any herd zone of the town, never babies, named, leashed or tamed animals or pets, never
+     * an animal in love, and always leaves at least {@link Balance#HUNT_KEEP_NEARBY} adults of the kind nearby so the wild herd
+     * recovers. A few kills a day at most.
+     */
+    private @Nullable Task hunt(SettlerEntity s) {
+        long t = s.dayTime();
+        if (Math.floorMod(t - Balance.WORKDAY_START_TICK, 24000L) < Balance.workdayTicks() / 2) return null;
+        long now = s.level().getGameTime();
+        if (now < nextHunt) return null;
+        long day = Math.floorDiv(s.level().getOverworldClockTime(), 24000L);
+        if (day != huntDay) { huntDay = day; huntedToday = 0; }
+        if (huntedToday >= Balance.HUNT_PER_DAY) return null;
+        Settlement st = s.settlement();
+        if (st == null || s.freeSlots() < 2) return null;
+        nextHunt = now + Balance.HUNT_COOLDOWN_TICKS;
+        Animal prey = prey((ServerLevel) s.level(), s, st);
+        if (prey == null) return null;
+        boolean hasSword = s.getMainHandItem().is(ItemTags.SWORDS) || s.count(x -> x.is(ItemTags.SWORDS)) > 0;
+        if (!hasSword) {
+            Task getSword = fetch(x -> x.is(ItemTags.SWORDS), 1, "fetching_tool");
+            if (getSword != null) { nextHunt = now; return getSword; }
+        }
+        huntedToday++;
+        s.setStatus("hunting", prey.getName());
+        s.equipFromPockets(x -> x.is(ItemTags.SWORDS));
+        if (s.getRandom().nextInt(3) == 0) s.say("hunting");
+        return new Sequence(new CullTask(prey), new Run(who -> {
+            if (!prey.isAlive()) {
+                Settlement set = who.settlement();
+                if (set != null) set.count("hunted", 1);
+            }
+        }));
+    }
+
+    /** The nearest wild game animal the herder may take, or null. */
+    public static @Nullable Animal prey(ServerLevel level, SettlerEntity s, Settlement st) {
+        int r = st.radius() + Balance.HUNT_EXTRA_RADIUS;
+        List<AABB> pens = new ArrayList<>();
+        for (Settlement.SiteRecord rec : st.sitesOf(WorkSiteTypes.HERD_ID)) {
+            if (!(level.getBlockEntity(rec.pos()) instanceof WorkSiteBlockEntity w)) continue;
+            AABB b = w.hasZone() && !w.zone().isEmpty() ? w.zone().bounds(w.getBlockPos().getY() - 12, w.getBlockPos().getY() + 12) : null;
+            pens.add(b != null ? b.inflate(2, 0, 2) : new AABB(w.getBlockPos()).inflate(18, 12, 18));
+        }
+        List<Animal> wild = level.getEntitiesOfClass(Animal.class, new AABB(st.center).inflate(r, 24, r), a -> game(a, pens));
+        Animal best = null;
+        double bestD = Double.MAX_VALUE;
+        for (Animal a : wild) {
+            String kind = kind(a);
+            long kin = wild.stream().filter(o -> o != a && kind.equals(kind(o)) && o.distanceToSqr(a) < Balance.HUNT_KEEP_RADIUS * Balance.HUNT_KEEP_RADIUS).count();
+            if (kin < Balance.HUNT_KEEP_NEARBY) continue;
+            double d = a.distanceToSqr(s);
+            if (d < bestD) { bestD = d; best = a; }
+        }
+        return best;
+    }
+
+    private static boolean game(Animal a, List<AABB> pens) {
+        if (!a.isAlive() || a.isBaby() || a.isInLove() || a.hasCustomName() || a.isLeashed() || a.isVehicle() || a.isPassenger()) return false;
+        if (a instanceof net.minecraft.world.entity.TamableAnimal || a.entityTags().contains(io.github.operagtx.hearthholm.town.cosy.Pets.TAG)) return false;
+        if (kind(a) == null) return false;
+        for (AABB pen : pens) if (pen.contains(a.position())) return false;
+        return true;
+    }
+
+    private static @Nullable String kind(Animal a) {
+        for (String k : GAME) if (matchesType(a, k)) return k;
+        return null;
     }
 
     public static void pickUpAround(SettlerEntity s) {

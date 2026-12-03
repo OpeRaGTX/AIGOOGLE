@@ -317,7 +317,19 @@ public final class Views {
                           Component friend, int friendValue, Component rival, int rivalValue, boolean promotable,
                           int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest,
                           int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family,
-                          Component apprentice) {
+                          Component apprentice, int companion) {
+        /** Wave R2: {@code companion} 0 = no "With me!" button, 1 = may join the player, 2 = is with this player now. */
+        public Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
+                       List<MoodEntry> moods, Component status, int level, int xp, int nextXp,
+                       List<ItemStack> inventory, List<ItemStack> equipment, boolean bed, Component settlement,
+                       Component friend, int friendValue, Component rival, int rivalValue, boolean promotable,
+                       int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest,
+                       int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family, Component apprentice) {
+            this(entityId, profile, profession, food, mood, moods, status, level, xp, nextXp, inventory, equipment, bed,
+                    settlement, friend, friendValue, rival, rivalValue, promotable, hp, maxHp, shift, onDuty, fighter,
+                    hasRequest, mentorState, mentorPartner, fallenMorale, family, apprentice, 0);
+        }
+
         public Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
                        List<MoodEntry> moods, Component status, int level, int xp, int nextXp,
                        List<ItemStack> inventory, List<ItemStack> equipment, boolean bed, Component settlement,
@@ -326,7 +338,7 @@ public final class Views {
                        int mentorState, Component mentorPartner, boolean fallenMorale) {
             this(entityId, profile, profession, food, mood, moods, status, level, xp, nextXp, inventory, equipment, bed,
                     settlement, friend, friendValue, rival, rivalValue, promotable, hp, maxHp, shift, onDuty, fighter,
-                    hasRequest, mentorState, mentorPartner, fallenMorale, FamilyInfo.EMPTY, Component.empty());
+                    hasRequest, mentorState, mentorPartner, fallenMorale, FamilyInfo.EMPTY, Component.empty(), 0);
         }
 
         public Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
@@ -337,7 +349,7 @@ public final class Views {
                        int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family) {
             this(entityId, profile, profession, food, mood, moods, status, level, xp, nextXp, inventory, equipment, bed,
                     settlement, friend, friendValue, rival, rivalValue, promotable, hp, maxHp, shift, onDuty, fighter,
-                    hasRequest, mentorState, mentorPartner, fallenMorale, family, Component.empty());
+                    hasRequest, mentorState, mentorPartner, fallenMorale, family, Component.empty(), 0);
         }
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Settler> CODEC = StreamCodec.of(Settler::write, Settler::read);
@@ -374,6 +386,7 @@ public final class Views {
             b.writeBoolean(v.fallenMorale);
             FamilyInfo.CODEC.encode(b, v.family);
             COMP.encode(b, v.apprentice);
+            b.writeVarInt(v.companion);
         }
 
         static Settler read(RegistryFriendlyByteBuf b) {
@@ -392,7 +405,8 @@ public final class Views {
                     b.readVarInt(), b.readBoolean(), b.readBoolean(), b.readBoolean(),
                     b.readVarInt(), COMP.decode(b), b.readBoolean(),
                     b.isReadable() ? FamilyInfo.CODEC.decode(b) : FamilyInfo.EMPTY,
-                    b.isReadable() ? COMP.decode(b) : Component.empty());
+                    b.isReadable() ? COMP.decode(b) : Component.empty(),
+                    b.isReadable() ? b.readVarInt() : 0);
         }
     }
 

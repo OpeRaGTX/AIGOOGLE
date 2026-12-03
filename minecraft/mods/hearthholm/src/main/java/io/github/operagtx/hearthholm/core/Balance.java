@@ -317,6 +317,9 @@ public final class Balance {
     public static int TANNER_ARMOR_MAX = 4;
     /** Wave R1 archer fletching: the town arrow stock the archers keep up (warehouse + their own quivers), sets fetched per trip, ticks per set. */
     public static int FLETCH_TOWN_ARROWS = 64, FLETCH_SETS = 8, FLETCH_TICKS = 60;
+    /** Wave R2 "With me!" miner: torch below this block light (underground only), how far it looks for ore/loot, how far from the
+     *  player it may work, and the health share at which it walks home. */
+    public static int COMPANION_TORCH_LIGHT = 3, COMPANION_REACH = 6, COMPANION_LEASH = 10, COMPANION_HOME_HP_PCT = 35;
     /** Wave S1: the beekeeper rescans the hive / chest blocks of his zone (up to 30 x 30 x 15) at most this often (ticks); cached positions are re-checked on every call. */
     public static int BEEKEEPER_SCAN_TICKS = 200;
     /** Wave S1: 0 = the winter crop stop / seasonal growth multipliers apply only inside a settlement's territory, 1 = everywhere in the world (as in N7). */
@@ -328,6 +331,9 @@ public final class Balance {
     public static int CLOTHING_MAX_DURABILITY = 14, CLOTHING_WEAR_PER_DAY = 1;
     public static int WINTER_UNDRESSED_WORK_PERCENT = 60, WINTER_UNDRESSED_EARLY_HOME_TICKS = 2400;
     public static int HERDER_SHEAR_COOLDOWN_TICKS = 40;
+    // ---- wave R2: herder hunts wild game in the second half of the shift; guard lights the town
+    public static int HUNT_PER_DAY = 4, HUNT_COOLDOWN_TICKS = 600, HUNT_EXTRA_RADIUS = 32, HUNT_KEEP_NEARBY = 2, HUNT_KEEP_RADIUS = 16;
+    public static int GUARD_TORCHES_PER_ROUND = 3, GUARD_TORCH_COOLDOWN_TICKS = 400, GUARD_TORCH_SCAN = 12;
     public static int CARAVAN_COAT_PRICE = 24;
 
     // ---- wave G1: shard gear

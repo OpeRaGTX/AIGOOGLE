@@ -37,6 +37,7 @@
 - [Волна V1: соседи (`DiplomacyState`, `Diplomacy`, `Treaty`, `TradingPosts`, `Aid`, `NeighbourFeasts`, `Contest`, `UnionStone`, `GuestRights`, `EmbassyScreen`)](docs/design/V1.md)
 - [Волна U1: уют (`ApiaryEcology.pollinatedHarvest`, `Errands`, `CosyActivity`, `Housewarming`, `EveningLights`, `LampPostBlock`, `LitLanternBlock`, `Pets`, `PetRecord`, `PenFarm`)](docs/design/U1.md)
 - [Волна R1: ремёсла (`Kilns`, `KilnWork`, `BurnAtSpot`, `Tannery`, `ArcherJob.fletch`)](docs/design/R1.md)
+- [Волна R2: вылазки (`Party.companion`, `MinerCompanion`, `HerderJob.hunt`, `GuardJob.lightTown`)](docs/design/R2.md)
 
 ## 20. Дальше (идеи)
 

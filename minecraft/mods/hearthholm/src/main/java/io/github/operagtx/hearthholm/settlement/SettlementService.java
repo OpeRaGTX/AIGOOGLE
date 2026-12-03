@@ -787,7 +787,8 @@ public final class SettlementService {
                 Math.round(e.getHealth()), Math.round(e.getMaxHealth()), e.shift(), e.isOnDuty(), e.isCombatant(), e.hasPersonalRequest(),
                 e.mentorState(), e.mentorPartnerName(), e.hasFallenComradesMorale(),
                 familyInfo(player.level(), s, e),
-                io.github.operagtx.hearthholm.town.council.People.apprenticeLabel(s, e));
+                io.github.operagtx.hearthholm.town.council.People.apprenticeLabel(s, e),
+                player.getUUID().equals(e.partyOwner()) ? 2 : io.github.operagtx.hearthholm.party.Party.canCompanion(e) && !e.inParty() ? 1 : 0);
         ServerPlayNetworking.send(player, new Payloads.OpenSettler(v));
     }
 
@@ -829,6 +830,14 @@ public final class SettlementService {
             case Payloads.SettlerAction.SET_SHIFT -> {
                 if (e.isCombatant()) {
                     try { e.setShift(Math.floorMod(Integer.parseInt(a.arg()), 4)); } catch (NumberFormatException ignored) { /* keep */ }
+                }
+            }
+            case Payloads.SettlerAction.COMPANION -> {   // wave R2: "With me!"
+                String key = io.github.operagtx.hearthholm.party.Party.companion(player, e);
+                say(player, key, e.getName(), io.github.operagtx.hearthholm.party.Party.MAX);
+                if (!key.equals("companion_cannot") && !key.equals("companion_full") && !key.equals("companion_taken")) {
+                    player.closeContainer();
+                    return;
                 }
             }
             case Payloads.SettlerAction.RETIRE -> {

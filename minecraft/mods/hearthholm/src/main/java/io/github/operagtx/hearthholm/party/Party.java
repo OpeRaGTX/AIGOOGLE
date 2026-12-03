@@ -112,6 +112,34 @@ public final class Party {
         return true;
     }
 
+    /**
+     * Wave R2: the "With me!" button in the settler screen. Fighters join the horn party; a miner joins as an expedition
+     * helper (lights the way, carries loot, digs visible ore, see {@code PartyActivity}). Pressing it again releases the settler.
+     * Returns the message key told to the player.
+     */
+    public static String companion(ServerPlayer player, SettlerEntity e) {
+        if (player.getUUID().equals(e.partyOwner())) {
+            e.leaveParty();
+            e.say("party_leave");
+            sendHome(player.level().getServer(), e);
+            PartyRoster.get(player.level().getServer()).remove(e.getUUID());
+            return "companion_released";
+        }
+        if (!canCompanion(e)) return "companion_cannot";
+        if (e.inParty()) return "companion_taken";
+        if (members(player.level().getServer(), player.getUUID()).size() >= MAX) return "companion_full";
+        e.joinParty(player.getUUID());
+        ((ServerLevel) e.level()).sendParticles(ParticleTypes.NOTE, e.getX(), e.getY() + 2.2, e.getZ(), 2, 0.2, 0.1, 0.2, 1.0);
+        e.say("party_join");
+        return e.isCombatant() ? "companion_fighter" : "companion_miner";
+    }
+
+    /** Who may follow the player from the settler screen: adult fighters and miners who live in the town now. */
+    public static boolean canCompanion(SettlerEntity e) {
+        return e.isAlive() && !e.isChild() && !e.isRetired() && !e.isLeaving() && e.hasArrived()
+                && (e.isCombatant() || e.professionId().equals(io.github.operagtx.hearthholm.core.Professions.MINER.id()));
+    }
+
     public static void dismiss(MinecraftServer server, ServerPlayer player, List<SettlerEntity> members) {
         int n = requestUnloaded(server, player, Action.DISMISS, true);
         for (SettlerEntity e : members) {
@@ -126,7 +154,7 @@ public final class Party {
     }
 
     /** Teleports a released member home when it is far from (or in another dimension than) its settlement. */
-    private static void sendHome(MinecraftServer server, SettlerEntity e) {
+    static void sendHome(MinecraftServer server, SettlerEntity e) {
         Settlement st = e.settlement();
         if (st == null) return;
         ServerLevel home = server.getLevel(st.dimension);
