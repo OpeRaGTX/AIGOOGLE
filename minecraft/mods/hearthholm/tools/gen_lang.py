@@ -2086,6 +2086,8 @@ import t4_texts   # wave T4 (Claude): harbour, fishing boats, the trading ship, 
 T.update(t4_texts.TEXTS)
 import v1_texts   # wave V1 (Claude): neighbours - relations, embassy, trade, guests, aid, contest, union stone, guest rights
 T.update(v1_texts.TEXTS)
+import u1_texts   # wave U1 (Claude): cosy - pollinating bees, evening lights, pets, housewarming, pen farm
+T.update(u1_texts.TEXTS)
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

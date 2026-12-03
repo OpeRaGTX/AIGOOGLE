@@ -379,6 +379,14 @@ T = {
  "night_owl": [("The night is my friend.", "Ночь — мой друг."), ("Mornings are overrated.", "Утро переоценено."), ("Who needs sleep?", "Кому нужен сон?"), ("I think best by moonlight.", "Лучше всего думается при луне.")],
 }
 
+# ---- Wave U1 (Claude): cosy - housewarming, lamplighter, pets, pollinated harvest ----
+B["housewarming_guest"] = [("Congratulations on the new home!", "С новосельем!"), ("I brought a little something.", "Это вам, к столу."), ("May this roof never leak.", "Пусть крыша никогда не течёт."), ("Warm walls, warm hearts!", "Тёплые стены, тёплые сердца!"), ("Where do we put the gifts?", "Куда ставить подарки?")]
+B["housewarming_host"] = [("Come in, come in!", "Заходите, заходите!"), ("Mind the step, it is brand new.", "Осторожно, порог совсем новый."), ("Our very own home at last!", "Наконец-то свой дом!"), ("Thank you, neighbours!", "Спасибо, соседи!"), ("There is room for everyone.", "Места хватит всем.")]
+B["lamplighter"] = [("One lamp, then the next.", "Один фонарь, за ним следующий."), ("Let the streets be bright tonight.", "Пусть сегодня на улицах будет светло."), ("Evening is coming, light the lamps!", "Вечереет, пора зажигать фонари!"), ("No one gets lost on my street.", "На моей улице никто не заблудится.")]
+B["lights_home"] = [("A candle in the window.", "Свеча на окне."), ("Now it feels like home.", "Вот теперь по-домашнему."), ("Cosy light for a long evening.", "Уютный свет на долгий вечер.")]
+B["pet_owner"] = [("Who is a good friend? You are!", "Кто тут хороший? Ты!"), ("Did you miss me?", "Скучаешь по мне?"), ("Stay close, little one.", "Держись рядом, малыш."), ("Here, a treat for you.", "Держи, это тебе вкусненькое."), ("Off the table, please!", "Только не на стол!")]
+B["harvest_pollinated"] = [("The bees outdid themselves!", "Пчёлы постарались на славу!"), ("A fat harvest from this bed.", "С этой грядки урожай на славу."), ("Thank you, little bees.", "Спасибо, пчёлки.")]
+
 def all_pools():
     out = dict(B)
     for k, v in W.items(): out["work_" + k] = v
