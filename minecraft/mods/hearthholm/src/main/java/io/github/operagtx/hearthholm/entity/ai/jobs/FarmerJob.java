@@ -271,6 +271,7 @@ public final class FarmerJob extends SiteJob {
         for (BlockPos ground : candidates) {
             if (ground.getX() == center.getX() && ground.getZ() == center.getZ()) continue;
             Action a = actionFor(level, ground, seed != null, w.flag("till") && hoe);
+            if (a == null && io.github.operagtx.hearthholm.skills.FieldSkills.ripe(s,level.getBlockState(ground.above()))) a = Action.HARVEST;
             if (a == null) continue;
             double d = ground.distSqr(s.blockPosition()) + (a == Action.HARVEST ? 0 : 6);
             if (d < bestDist) { bestDist = d; bestPos = ground.immutable(); best = a; }
@@ -644,11 +645,13 @@ public final class FarmerJob extends SiteJob {
                 case HARVEST -> {
                     ToolKit.stowToolToHand(s);
                     BlockState crop = level.getBlockState(above);
+                    if (io.github.operagtx.hearthholm.skills.FieldSkills.harvestFruit(s,level,above,crop)) return Status.DONE;
                     if (!(crop.getBlock() instanceof CropBlock cb) || !cb.isMaxAge(crop)) return Status.DONE;
                     List<ItemStack> drops = new java.util.ArrayList<>(Block.getDrops(crop, level, above, null, s, s.getMainHandItem()));
                     Item replantItem = crop.getBlock().asItem();
                     if (io.github.operagtx.hearthholm.settlement.ApiaryEcology.pollinatedHarvest(s.settlement(), above, drops, replantItem)   // wave U1
                             && s.getRandom().nextInt(6) == 0) io.github.operagtx.hearthholm.social.Social.say(s, "harvest_pollinated", 3);
+                    io.github.operagtx.hearthholm.skills.FieldSkills.bounty(s,crop.getBlock());
                     boolean replanted = false;
                     WorkSiteBlockEntity site = site();
                     for (ItemStack d : drops) {

@@ -22,9 +22,10 @@ public final class SettlerScreen extends HhScreen {
     private Views.Settler view;
     private static final String[] SHIFTS = {"post", "day", "night", "always"};
     private boolean confirmDismiss;
+    private boolean showPerks = true;
 
     public SettlerScreen(Views.Settler view) {
-        super(Component.translatable("gui.hearthholm.settler"), 384, 262);
+        super(Component.translatable("gui.hearthholm.settler"), 384, 230);
         this.view = view;
     }
 
@@ -40,11 +41,10 @@ public final class SettlerScreen extends HhScreen {
 
     private void perkRows() {
         var rows = io.github.operagtx.hearthholm.skills.PerkCard.rows(view);
-        int width = (panelW - 16) / rows.size();
         for (int i = 0; i < rows.size(); i++) {
             var row = rows.get(i);
-            Button b = button(fitLabel(row.label(), width - 8), left + 8 + i * width, top + 62,
-                    width - 2, 16, press -> send(Payloads.SettlerAction.BUY_PERK, row.id()));
+            Button b = button(fitLabel(row.label(), panelW - 26), left + 8, top + 68 + 19 * i,
+                    panelW - 16, 17, press -> send(Payloads.SettlerAction.BUY_PERK, row.id()));
             b.active = row.available();
             b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(row.tip()));
         }
@@ -57,7 +57,11 @@ public final class SettlerScreen extends HhScreen {
     @Override
     protected void init() {
         super.init();
-        perkRows();
+        button(Component.translatable("gui.hearthholm.stats"), left + 8, top + 49, 76, 13,
+                b -> { showPerks = false; rebuildWidgets(); }).active = showPerks;
+        button(Component.translatable("gui.hearthholm.perks"), left + 88, top + 49, 76, 13,
+                b -> { showPerks = true; rebuildWidgets(); }).active = !showPerks;
+        if (showPerks) perkRows();
         boolean isChild = view.family().stage() == 0;
         if (!isChild && !view.family().retired()) {
             List<Profession> list = new ArrayList<>(Professions.REGISTRY.values());
@@ -97,9 +101,9 @@ public final class SettlerScreen extends HhScreen {
             cb.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
                     with ? "gui.hearthholm.companion_release_tip" : view.fighter() ? "gui.hearthholm.companion_tip_fighter" : "gui.hearthholm.companion_tip_miner")));
         }
-        if (view.fighter()) {
+        if (view.fighter() && !showPerks) {
             Component shift = Component.translatable("gui.hearthholm.shift", Component.translatable("option.hearthholm.shift." + SHIFTS[Math.floorMod(view.shift(), 4)]));
-            Button sb = button(fitLabel(shift, 104), left + 178, top + 146, 112, 13, b -> send(Payloads.SettlerAction.SET_SHIFT, Integer.toString((view.shift() + 1) % 4)));
+            Button sb = button(fitLabel(shift, 104), left + 178, top + 114, 112, 13, b -> send(Payloads.SettlerAction.SET_SHIFT, Integer.toString((view.shift() + 1) % 4)));
             sb.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.shift_tip")));
         }
         // wave J2/N8: dynamic bottom button widths
@@ -227,11 +231,11 @@ public final class SettlerScreen extends HhScreen {
             fitText(g, Component.translatable("gui.hearthholm.no_relations"), rx, ry, room, DIM, mx, my);
         }
 
-        text(g, Component.translatable("gui.hearthholm.perks"), x, top + 51, TITLE);
+        if (!showPerks) {
         // stats (left column)
         int colW = 156;
-        int sy = top + 83;
-        text(g, Component.translatable("gui.hearthholm.stats"), x, sy, TITLE);
+        int sy = top + 51;
+        sy += 2;
         for (Stat st : Stat.values()) {
             sy += 9;
             text(g, fit(st.label(), 78), x, sy, DIM);
@@ -274,7 +278,7 @@ public final class SettlerScreen extends HhScreen {
         }
 
         // needs + mood breakdown (right column)
-        int nx = x + colW + 14, ny = top + 83;
+        int nx = x + colW + 14, ny = top + 51;
         int lw = 66, bx = nx + lw + 4, bw = 76, vx = bx + bw + 4;
         text(g, fit(Component.translatable("gui.hearthholm.food"), lw), nx, ny, DIM);
         bar(g, bx, ny + 1, bw, 6, view.food() / 20f, 0xFFD08A3A);
@@ -292,8 +296,7 @@ public final class SettlerScreen extends HhScreen {
             fitText(g, Component.translatable(view.onDuty() ? "gui.hearthholm.on_duty" : "gui.hearthholm.off_duty"), left + 296, ny + 1, rightEdge - left - 296, view.onDuty() ? GOOD : DIM, mx, my);
             ny += 13;
         }
-        boolean isChild = fam.stage() == 0;
-        int listBottom = isChild ? top + 161 : top + 146;
+        int listBottom = fam.stage() == 0 ? top + 129 : top + 114;
         int valX = rightEdge - 22;
         if (!view.bed()) { fitText(g, Component.translatable("gui.hearthholm.no_bed"), nx, ny, rightEdge - nx, BAD, mx, my); ny += 10; }
         for (MoodEntry m : view.moods().stream().sorted(java.util.Comparator.comparingInt((MoodEntry e) -> -Math.abs(e.value()))).toList()) {
@@ -304,13 +307,15 @@ public final class SettlerScreen extends HhScreen {
             ny += 9;
         }
 
+        }
+        boolean isChild = fam.stage() == 0;
         // Wave N8: Family bar (for working adults/elders between stats/moods and inventory)
         if (!isChild && !fam.retired()) {
-            drawFamilyBar(g, fam, x, top + 147, panelW - 16, mx, my);
+            drawFamilyBar(g, fam, x, top + 115, panelW - 16, mx, my);
         }
 
         // equipment + inventory
-        int ix = left + 8, iy = top + 164;
+        int ix = left + 8, iy = top + 132;
         int i = 0;
         for (ItemStack st : view.equipment()) drawItem(g, st, ix + (i++) * 18, iy, mx, my);
         i = 0;
@@ -323,7 +328,7 @@ public final class SettlerScreen extends HhScreen {
 
         // Wave N8: Expanded Family card for children and retired elders (occupies unused profession area cleanly)
         if (isChild || fam.retired()) {
-            drawExpandedFamilyCard(g, fam, x, top + 183, panelW - 16, mx, my);
+            drawExpandedFamilyCard(g, fam, x, top + 151, panelW - 16, mx, my);
         }
     }
 

@@ -43,7 +43,7 @@ public final class Perks {
     public static boolean owned(SettlerEntity e, String id) { return e.perks.contains(id); }
 
     public static boolean active(SettlerEntity e, String id) {
-        if (!owned(e, id) || e.isRetired() || !e.isAdult()) return false;
+        if (!owned(e, id) || e.isRetired()) return false;
         var trade = e.professionId();
         if (forProfession(trade).contains(id)) return true;
         return forProfession(source(trade)).contains(id) && !(id.equals("warrior_dash") && e.isPassenger());

@@ -264,7 +264,7 @@ public final class HerderJob extends SiteJob {
         s.setStatus("hunting", prey.getName());
         s.equipFromPockets(x -> x.is(ItemTags.SWORDS));
         if (s.getRandom().nextInt(3) == 0) s.say("hunting");
-        return new Sequence(new CullTask(prey), new Run(who -> {
+        return new Sequence(new CullTask(prey,true), new Run(who -> {
             if (!prey.isAlive()) {
                 Settlement set = who.settlement();
                 if (set != null) set.count("hunted", 1);
@@ -314,12 +314,8 @@ public final class HerderJob extends SiteJob {
     /** The nearest wild game animal the herder may take, or null. */
     public static @Nullable Animal prey(ServerLevel level, SettlerEntity s, Settlement st) {
         int r = st.radius() + Balance.HUNT_EXTRA_RADIUS;
-        List<AABB> pens = new ArrayList<>();
-        for (Settlement.SiteRecord rec : st.sitesOf(WorkSiteTypes.HERD_ID)) {
-            if (!(level.getBlockEntity(rec.pos()) instanceof WorkSiteBlockEntity w)) continue;
-            AABB b = w.hasZone() && !w.zone().isEmpty() ? w.zone().bounds(w.getBlockPos().getY() - 12, w.getBlockPos().getY() + 12) : null;
-            pens.add(b != null ? b.inflate(2, 0, 2) : new AABB(w.getBlockPos()).inflate(18, 12, 18));
-        }
+        if (io.github.operagtx.hearthholm.skills.Perks.active(s,"herder_hunter")) r = r * Balance.HUNT_RANGE_PERCENT / 100;
+        List<AABB> pens = pens(level,st);
         List<Animal> wild = level.getEntitiesOfClass(Animal.class, new AABB(st.center).inflate(r, 24, r), a -> game(a, pens));
         Animal best = null;
         double bestD = Double.MAX_VALUE;
@@ -328,6 +324,20 @@ public final class HerderJob extends SiteJob {
             if (d < bestD) { bestD = d; best = a; }
         }
         return best;
+    }
+
+    public static boolean huntable(ServerLevel level, Settlement town, Animal animal) {
+        return game(animal, pens(level,town));
+    }
+
+    public static List<AABB> pens(ServerLevel level, Settlement st) {
+        List<AABB> pens = new ArrayList<>();
+        for (Settlement.SiteRecord rec : st.sitesOf(WorkSiteTypes.HERD_ID)) {
+            if (!(level.getBlockEntity(rec.pos()) instanceof WorkSiteBlockEntity w)) continue;
+            AABB b = w.hasZone() && !w.zone().isEmpty() ? w.zone().bounds(w.getBlockPos().getY() - 12, w.getBlockPos().getY() + 12) : null;
+            pens.add(b != null ? b.inflate(2, 0, 2) : new AABB(w.getBlockPos()).inflate(18, 12, 18));
+        }
+        return pens;
     }
 
     private static boolean game(Animal a, List<AABB> pens) {
@@ -499,6 +509,7 @@ public final class HerderJob extends SiteJob {
                 sl.playSound(null, target.blockPosition(), SoundEvents.SHEEP_SHEAR, SoundSource.PLAYERS, 1.0f, 1.0f);
             }
         }
+        if (io.github.operagtx.hearthholm.skills.Perks.active(s,"herder_butcher")) s.store(new ItemStack(net.minecraft.world.level.block.Blocks.WOOL.pick(target.getColor())));
         ItemStack tool = s.getMainHandItem();
         if (tool.is(Items.SHEARS)) {
             tool.hurtAndBreak(1, s, EquipmentSlot.MAINHAND);
@@ -512,17 +523,21 @@ public final class HerderJob extends SiteJob {
         private int ticks;
         private int attackCooldown;
 
-        public CullTask(Animal target) {
+        private final boolean hunt;
+        public CullTask(Animal target) { this(target,false); }
+        public CullTask(Animal target, boolean hunt) {
+            this.hunt = hunt;
             this.target = target;
         }
 
         @Override
         public Status tick(SettlerEntity s) {
             if (!target.isAlive()) {
-                pickUpAround(s);
+                if (!io.github.operagtx.hearthholm.skills.Hunting.finish(s,target,hunt)) pickUpAround(s);
                 s.gainXp(3);
                 return Status.DONE;
             }
+            if (hunt) io.github.operagtx.hearthholm.skills.Hunting.track(s,target);
             s.equipFromPockets(st -> st.is(ItemTags.SWORDS));
             double distSq = s.distanceToSqr(target);
             if (distSq > INTERACT_REACH_SQR) {
@@ -537,7 +552,7 @@ public final class HerderJob extends SiteJob {
                 s.doHurtTarget((ServerLevel) s.level(), target);
             }
             if (!target.isAlive()) {
-                pickUpAround(s);
+                if (!io.github.operagtx.hearthholm.skills.Hunting.finish(s,target,hunt)) pickUpAround(s);
                 s.gainXp(3);
                 return Status.DONE;
             }

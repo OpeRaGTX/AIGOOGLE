@@ -38,6 +38,7 @@ public final class PerkShop {
         // take combines only identical components; named marks can occupy separate stacks.
         for (int unpaid = price; unpaid > 0;) unpaid -= Storage.take(stock, MARK, unpaid).getCount();
         e.perks.add(id);
+        if (id.equals("herder_hunter")) Hunting.adopt(e,level);
         e.syncRecord();
         e.refreshCombatStats();
         e.addThought("proud", Balance.MOOD_PROUD, 24000);

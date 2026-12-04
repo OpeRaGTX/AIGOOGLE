@@ -592,7 +592,7 @@ public final class Diplomacy {
         ServerLevel bLvl = server.getLevel(b.dimension);
         for (ResidentRecord r : b.residents) {
             if (bLvl != null && bLvl.isLoaded(b.center) && r.isAway()) continue;
-            if (r.level >= Balance.V1_STUDY_MASTER_LEVEL && Mentorship.sameDiscipline(r.profession, studentProf)) {
+            if (Math.max(r.level,r.effectiveLevel) >= Balance.V1_STUDY_MASTER_LEVEL && Mentorship.sameDiscipline(r.profession, studentProf)) {
                 return r;
             }
         }

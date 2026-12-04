@@ -49,8 +49,9 @@ public final class ResidentRecord {
             Codec.INT.optionalFieldOf("maxhp", 20).forGetter(r -> r.maxHp),
             Codec.BOOL.optionalFieldOf("has_request", false).forGetter(r -> r.hasRequest),
             FamilyData.CODEC.optionalFieldOf("family", FamilyData.EMPTY).forGetter(r -> r.family),
-            Perks.CODEC.optionalFieldOf("perks", java.util.Set.of()).forGetter(r -> r.perks)
-    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest, family, perks) -> {
+            Perks.CODEC.optionalFieldOf("perks", java.util.Set.of()).forGetter(r -> r.perks),
+            Codec.INT.optionalFieldOf("effective_level",1).forGetter(r -> r.effectiveLevel)
+    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest, family, perks, effectiveLevel) -> {
         ResidentRecord r = new ResidentRecord(uuid, profile);
         r.profession = prof;
         r.mood = mood;
@@ -64,9 +65,11 @@ public final class ResidentRecord {
         r.hasRequest = hasRequest;
         r.family = family;
         r.perks = perks;
+        r.effectiveLevel = Math.max(level,effectiveLevel);
         return r;
     }));
 
+    public int effectiveLevel = 1;
     public java.util.Set<String> perks = java.util.Set.of();
 
     public static final Codec<ResidentRecord> CODEC = Codec.mapPair(BASE_CODEC, AwayInfo.CODEC).xmap(

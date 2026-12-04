@@ -80,6 +80,7 @@ public abstract class WalkNodeEvaluatorMixin extends NodeEvaluator {
             return;
         }
         BlockState state = context.getBlockState(this.hearthholm$gateCheckPos.set(x, y, z));
+        if (mob instanceof io.github.operagtx.hearthholm.skills.ShepherdDogEntity dog && (state.getBlock() instanceof net.minecraft.world.level.block.FenceGateBlock || dog.inPen(x,y,z) && !dog.inPen(dog.getBlockX(),dog.getBlockY(),dog.getBlockZ()))) { cir.setReturnValue(PathType.BLOCKED); return; }   // R7: the dog never enters a pen, but may walk out of one
         if (state.getBlock() instanceof PalisadeBlock) {
             // Solid 1.5-block-tall wall: prevents every mob/settler from pathing through or climbing onto palisades
             cir.setReturnValue(PathType.FENCE);
@@ -89,7 +90,7 @@ public abstract class WalkNodeEvaluatorMixin extends NodeEvaluator {
                 && state.hasProperty(DoorBlock.OPEN)
                 && !state.getValue(DoorBlock.OPEN)) {
             // Settlers walk cleanly through palisade gates; zombies, raiders and animals stay strictly blocked
-            cir.setReturnValue(this.mob instanceof SettlerEntity
+            cir.setReturnValue(this.mob instanceof SettlerEntity || mob instanceof io.github.operagtx.hearthholm.skills.ShepherdDogEntity
                     ? PathType.DOOR_WOOD_CLOSED
                     : PathType.DOOR_IRON_CLOSED);
         }

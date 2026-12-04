@@ -58,6 +58,10 @@ public final class FisherJob extends SiteJob {
             return new Wait(300);
         }
         ServerLevel level = (ServerLevel) s.level();
+        BlockPos water = w.hasZone() ? findZoneWater(level, w.getBlockPos(), w.zone(), s) : findWater(level, w.getBlockPos());
+        BlockPos stand = water == null ? null : findStand(level, water, w.getBlockPos());
+        Task net = water == null ? null : io.github.operagtx.hearthholm.skills.FishingNet.work(s,level,water,stand);
+        if (net != null) return net;
         io.github.operagtx.hearthholm.settlement.Settlement home = s.settlement();   // wave T4: a boat from the harbour
         if (home != null) {
             if (!io.github.operagtx.hearthholm.town.port.Harbor.atSea(home, s.getUUID()) && (s.atSea() || s.isInvisible())) s.setAtSea(false);
@@ -65,12 +69,10 @@ public final class FisherJob extends SiteJob {
                 return new io.github.operagtx.hearthholm.town.port.SeaTrip(level, home.harbor.post);
             }
         }
-        BlockPos water = w.hasZone() ? findZoneWater(level, w.getBlockPos(), w.zone(), s) : findWater(level, w.getBlockPos());
         if (water == null) {
             s.setStatus("no_water");
             return new Wait(300);
         }
-        BlockPos stand = findStand(level, water, w.getBlockPos());
         s.setStatus("fishing");
         return new Fish(stand, water, w.flag("keep_junk"));
     }
@@ -165,7 +167,7 @@ public final class FisherJob extends SiteJob {
                     .withParameter(LootContextParams.TOOL, rod)
                     .withLuck(s.luck())
                     .create(LootContextParamSets.FISHING);
-            LootTable table = level.getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING);
+            LootTable table = level.getServer().reloadableRegistries().getLootTable(io.github.operagtx.hearthholm.skills.FishingNet.rod(s));
             for (ItemStack loot : table.getRandomItems(params)) {
                 if (!keepJunk && JUNK.contains(loot.getItem())) continue;
                 s.store(loot);

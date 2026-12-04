@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.registry;
 
+import io.github.operagtx.hearthholm.skills.ShepherdDogEntity;
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ashborn.*;
@@ -21,6 +22,7 @@ public final class ModEntities {
     public static EntityType<AshChieftainEntity> ASH_CHIEFTAIN;
     public static EntityType<RiftWispEntity> RIFT_WISP;
     /** R6: the miner's stone golem. */
+    public static EntityType<ShepherdDogEntity> SHEPHERD_DOG;
     public static EntityType<io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity> STONE_GOLEM;
     public static EntityType<io.github.operagtx.hearthholm.entity.trader.TraderEntity> TRADER;
     /** Rare Traveling Master guest visiting the settlement tavern. */
@@ -67,6 +69,8 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(ASH_BRUTE, AshBruteEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ASH_CHIEFTAIN, AshChieftainEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(RIFT_WISP, RiftWispEntity.createAttributes());
+        SHEPHERD_DOG = reg("shepherd_dog", EntityType.Builder.<ShepherdDogEntity>of(ShepherdDogEntity::new, MobCategory.CREATURE).sized(.8f,1.05f).clientTrackingRange(10));
+        FabricDefaultAttributeRegistry.register(SHEPHERD_DOG, ShepherdDogEntity.attributes());
         STONE_GOLEM = reg("stone_golem", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity>of(io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity::new, MobCategory.MISC)
                 .sized(0.9f, 1.3f).eyeHeight(1.05f).fireImmune().clientTrackingRange(10));
         FabricDefaultAttributeRegistry.register(STONE_GOLEM, io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity.createAttributes());

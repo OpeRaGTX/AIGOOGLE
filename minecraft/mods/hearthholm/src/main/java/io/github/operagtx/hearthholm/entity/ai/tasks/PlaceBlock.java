@@ -71,10 +71,9 @@ public final class PlaceBlock implements Task {
             if (!s.hopNear(pos.above())) return Status.FAILED;
         }
         if (io.github.operagtx.hearthholm.blueprint.Blueprint.needsSupport(state) && !hasSupport(level, pos, state)) return Status.FAILED;   // K1: never into the air
-        if (cost != null && !s.takeItem(cost, 1)) return Status.FAILED;
+        if (cost != null && !io.github.operagtx.hearthholm.skills.CitySkills.payBlock(s,cost)) return Status.FAILED;
         BlockState toPlace = joinChest(level, pos, state);
         level.setBlock(pos, toPlace, 3);
-        if (cost != null && io.github.operagtx.hearthholm.skills.Perks.active(s,"builder_thrift") && s.getRandom().nextInt(100) < io.github.operagtx.hearthholm.core.Balance.BUILDER_THRIFT_PERCENT) s.store(new net.minecraft.world.item.ItemStack(cost));
         io.github.operagtx.hearthholm.world.damage.DamageLog.clearAt(level, pos);
         registerPlacedSettlementBlock(level, pos, toPlace);
         if (toPlace.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) {   // the other half becomes the opposite half

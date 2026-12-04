@@ -27,6 +27,8 @@ public final class HearthholmClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.RIFT_WISP, io.github.operagtx.hearthholm.client.render.RiftWispRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(   // R6
                 io.github.operagtx.hearthholm.client.render.StoneGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.StoneGolemModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.ShepherdDogModel.LAYER, io.github.operagtx.hearthholm.client.render.ShepherdDogModel::createLayer);
+        EntityRendererRegistry.register(ModEntities.SHEPHERD_DOG, io.github.operagtx.hearthholm.client.render.ShepherdDogRenderer::new);
         EntityRendererRegistry.register(ModEntities.STONE_GOLEM, io.github.operagtx.hearthholm.client.render.StoneGolemRenderer::new);
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {   // R6 hints
             int mark = stack.getOrDefault(io.github.operagtx.hearthholm.registry.ModComponents.COOK_MARK, 0);

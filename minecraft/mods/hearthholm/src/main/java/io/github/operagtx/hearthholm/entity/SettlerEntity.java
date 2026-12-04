@@ -909,6 +909,7 @@ public class SettlerEntity extends PathfinderMob {
         r.food = Math.round(food);
         r.status = status();
         r.lastPos = blockPosition();
+        r.effectiveLevel = effectiveLevel(professionId());
         r.perks = java.util.Set.copyOf(perks);
         r.level = level(professionId());
         r.hp = Math.round(getHealth());
@@ -1455,6 +1456,7 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     public boolean canAttack(LivingEntity target) {
+        if (target instanceof io.github.operagtx.hearthholm.skills.ShepherdDogEntity) return false;
         if (isChild() || (target instanceof SettlerEntity se && se.isChild())) return false;
         if (io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(target)) return false;
         return !isProtectedOwner(target) && super.canAttack(target);

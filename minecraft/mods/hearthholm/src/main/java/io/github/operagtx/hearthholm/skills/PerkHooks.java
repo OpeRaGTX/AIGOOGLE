@@ -5,6 +5,8 @@ import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.registry.ModEffects;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,16 +24,25 @@ import java.util.Comparator;
 public final class PerkHooks {
     private long oathDay = Long.MIN_VALUE, rescueDay = Long.MIN_VALUE;
     private long dashReady, dashUntil, lastCombat;
+    net.minecraft.core.BlockPos net;
+    long replaceNet;
+    java.util.UUID dog;
     private int bolts;
 
     public void save(ValueOutput out) {
+        if (net != null) out.store("Net", BlockPos.CODEC,net);
+        out.putLong("ReplaceNet",replaceNet);
         out.putLong("OathDay", oathDay);
         out.putLong("RescueDay", rescueDay);
+        if (dog != null) out.store("Shepherd",UUIDUtil.CODEC,dog);
         out.putInt("BlastCount", bolts);
     }
     public void load(ValueInput in) {
+        net = in.read("Net",BlockPos.CODEC).orElse(null);
+        replaceNet = in.getLongOr("ReplaceNet",0L);
         oathDay = in.getLongOr("OathDay", Long.MIN_VALUE);
         rescueDay = in.getLongOr("RescueDay", Long.MIN_VALUE);
+        dog = in.read("Shepherd",UUIDUtil.CODEC).orElse(null);
         bolts = in.getIntOr("BlastCount", 0);
     }
 
@@ -44,6 +55,7 @@ public final class PerkHooks {
     }
 
     public static boolean allowDeath(LivingEntity victim, DamageSource cause, float damage) {
+        if (victim instanceof ShepherdDogEntity dog && dog.level() instanceof ServerLevel sl) return dog.recover(sl);
         if (!(victim instanceof SettlerEntity e) || !(e.level() instanceof ServerLevel level)) return true;
         long day = SettlementService.day(level);
         if (Perks.active(e, "knight_oath") && e.skillState.oathDay != day) {
@@ -86,6 +98,7 @@ public final class PerkHooks {
 
     public void tick(SettlerEntity e, ServerLevel level) {
         if (e.perks.isEmpty()) return;
+        if (e.tickCount % 100 == 0) { FieldSkills.pulse(e,level); Hunting.adopt(e,level); }
         long now = level.getGameTime();
         var target = e.getTarget();
         if (target != null) lastCombat = now;

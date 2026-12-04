@@ -24,7 +24,7 @@ public record PerkCard(String id, Component label, Component tip, boolean availa
             var label = (carried ? text("perk_carried") : text("perk_tier", tier)).copy()
                     .append(" · ").append(Perks.label(id)).append(" · ").append(status);
             result.add(new PerkCard(id, label, label.copy().append("\n").append(Component.translatable("perk.hearthholm." + id + ".desc")),
-                    buy && view.family().stage() != 0 && !view.family().retired()));
+                    buy && view.family().stage() == 1 && !view.family().retired()));
         }
         if (result.isEmpty()) result.add(new PerkCard("", text("perk_none"), text("perk_none"), false));
         return result;

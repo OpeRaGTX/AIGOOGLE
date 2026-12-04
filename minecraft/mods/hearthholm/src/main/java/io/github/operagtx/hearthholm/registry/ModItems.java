@@ -203,6 +203,7 @@ public final class ModItems {
         egg("ash_brute", ModEntities.ASH_BRUTE);
         egg("ash_chieftain", ModEntities.ASH_CHIEFTAIN);
         egg("rift_wisp", ModEntities.RIFT_WISP);
+        egg("shepherd_dog", ModEntities.SHEPHERD_DOG);
         egg("stone_golem", ModEntities.STONE_GOLEM);
     }
 }
