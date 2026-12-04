@@ -330,7 +330,7 @@ final class WaveU1Test {
             renownBefore[0] = st.renown;
         });
         ctx.waitTicks(40);   // the house is seen lived in during the day
-        sp.getServer().runCommand("time set 10900");
+        sp.getServer().runCommand("time set 11300");   // the housewarming window, after the R4 workday (ends at 11160)
         boolean done = false;
         i0 = 0;
         for (int i = 0; i < 100 && !done; i++) {   // up to 2000 ticks
@@ -414,7 +414,7 @@ final class WaveU1Test {
         });
 
         // ---- 5. pets ----------------------------------------------------------------------------------------------
-        sp.getServer().runCommand("time set 9500");
+        sp.getServer().runCommand("time set 11300");   // after work (R4: the workday ends at 11160), before bed: the family has spare time for the pet
         final UUID[] cat = new UUID[1], dog = new UUID[1], zombie = new UUID[1];
         final int[] savedChance = {Balance.PET_CHANCE_PCT, Balance.PET_MIN_DAYS};
         sp.getServer().runOnServer(s -> {

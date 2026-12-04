@@ -132,7 +132,8 @@ public final class Housewarming {
         }
         if (candidates.isEmpty()) {
             boolean anyoneElse = s.residents.size() > hostRecs.size();
-            if (!anyoneElse) s.housewarmed.add(house.anchor());   // the founders' own first house: nobody to invite, nothing to wait for
+            if (anyoneElse) return;   // the neighbours are still busy (work, a late shift): try again in a second, the evening is not spent
+            s.housewarmed.add(house.anchor());   // the founders' own first house: nobody to invite, nothing to wait for
             s.stats.put("housewarming_day", day);
             SettlementService.manager(level).setDirty();
             return;
