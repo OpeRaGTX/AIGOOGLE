@@ -1,0 +1,237 @@
+{
+ "fps": 30,
+ "voice": "voice.mp3",
+ "voice_end": 96.1,
+ "segments": [
+  {
+   "start": 0.0,
+   "file": "00.mp4",
+   "src_in": 0,
+   "cue": "против",
+   "dur": 2.2,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 2.2,
+   "file": "01.mp4",
+   "src_in": 0,
+   "cue": "одна живёт",
+   "dur": 4.68,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 6.88,
+   "file": "01.mp4",
+   "src_in": 3.0,
+   "cue": "выстрел решит",
+   "dur": 2.98,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 9.86,
+   "file": "02.mp4",
+   "src_in": 0,
+   "cue": "самира потеряла",
+   "dur": 2.88,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 12.74,
+   "file": "03.mp4",
+   "src_in": 0,
+   "cue": "новую жизнь",
+   "dur": 6.96,
+   "type": "video",
+   "speed": 0.86,
+   "hold": 0
+  },
+  {
+   "start": 19.7,
+   "file": "04.mp4",
+   "src_in": 0,
+   "cue": "клинок в",
+   "dur": 5.86,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 25.56,
+   "file": "05.mp4",
+   "src_in": 0,
+   "cue": "сара фартуна",
+   "dur": 4.7,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 30.26,
+   "file": "06.mp4",
+   "src_in": 0,
+   "cue": "сара выжила",
+   "dur": 3.28,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 33.54,
+   "file": "07.mp4",
+   "src_in": 0,
+   "cue": "однажды",
+   "dur": 4.22,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 37.76,
+   "file": "08.mp4",
+   "src_in": 0,
+   "cue": "и у билдж",
+   "dur": 7.12,
+   "type": "video",
+   "speed": 0.84,
+   "hold": 0
+  },
+  {
+   "start": 44.88,
+   "file": "09.mp4",
+   "src_in": 0,
+   "cue": "ноксусу нужен",
+   "dur": 5.22,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 50.1,
+   "file": "03.mp4",
+   "src_in": 3.0,
+   "cue": "для самиры",
+   "dur": 3.06,
+   "type": "video",
+   "speed": 0.98,
+   "hold": 0
+  },
+  {
+   "start": 53.16,
+   "file": "10.mp4",
+   "src_in": 0,
+   "cue": "мисс фартуна стреляет",
+   "dur": 3.14,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 56.3,
+   "file": "11.mp4",
+   "src_in": 0,
+   "cue": "самира крутит",
+   "dur": 3.82,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 60.12,
+   "file": "12.mp4",
+   "src_in": 0,
+   "cue": "дождь",
+   "dur": 4.38,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 64.5,
+   "file": "13.mp4",
+   "src_in": 0,
+   "cue": "удар ещё",
+   "dur": 2.68,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 67.18,
+   "file": "14.mp4",
+   "src_in": 0,
+   "cue": "клинок у самого",
+   "dur": 5.5,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 72.68,
+   "file": "15.mp4",
+   "src_in": 0,
+   "cue": "палуба",
+   "dur": 5.64,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 78.32,
+   "file": "16.mp4",
+   "src_in": 1.5,
+   "cue": "одна пуля",
+   "dur": 1.56,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 79.88,
+   "file": "17.mp4",
+   "src_in": 0,
+   "cue": "побеждает",
+   "dur": 4.28,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 84.16,
+   "file": "14.mp4",
+   "src_in": 2.5,
+   "cue": "но самира пришла",
+   "dur": 4.76,
+   "type": "video",
+   "speed": 0.75,
+   "hold": 0.09
+  },
+  {
+   "start": 88.92,
+   "file": "15.mp4",
+   "src_in": 2.0,
+   "cue": "она просто ждёт",
+   "dur": 3.5,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 92.42,
+   "file": "00.mp4",
+   "src_in": 0,
+   "cue": "согласен",
+   "dur": 3.68,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  }
+ ]
+}
