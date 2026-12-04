@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "full=false": {
+      "model": "hearthholm:block/fishing_net"
+    },
+    "full=true": {
+      "model": "hearthholm:block/fishing_net_full"
+    }
+  }
+}

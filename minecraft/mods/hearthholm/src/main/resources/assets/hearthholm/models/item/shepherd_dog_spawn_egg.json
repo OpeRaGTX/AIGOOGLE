@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "hearthholm:item/shepherd_dog_spawn_egg"
+  }
+}
