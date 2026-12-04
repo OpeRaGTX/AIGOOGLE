@@ -56,6 +56,7 @@ public final class WorkSiteTypes {
                 SiteOption.toggle("branches", true),
                 SiteOption.toggle("torches", true),
                 SiteOption.toggle("waste", false),   // wave R4: carry waste rock out too (off: it stays in the mine)
+                SiteOption.toggle("ore_sense", true),   // R5: from level 3 the miner tunnels to ore he feels nearby
                 SiteOption.choice("plan", 0, "auto", "drawn"),      // wave J3: automatic layout or the plan drawn on the map
                 SiteOption.toggle("after", false),
                 SiteOption.choice("direction", 0, "forward", "right", "left", "back", "all")), 0x9AA3AD, MinePlanner::previewBox));   // wave M2: which way the tunnel leaves the shared stair   // after: go back to the automatic layout when the drawn plan is done

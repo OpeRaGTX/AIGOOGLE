@@ -55,6 +55,14 @@ public final class MinerJob extends SiteJob {
     private final java.util.ArrayDeque<BlockPos> vein = new java.util.ArrayDeque<>();
     private final java.util.Map<BlockPos, Integer> veinTries = new java.util.HashMap<>();
     private final java.util.Map<BlockPos, Integer> foremanTries = new java.util.HashMap<>();
+    // R5: ore sense - a stair tunnel to an ore felt nearby
+    private record Cut(BlockPos pos, int kind, Direction dir) {}   // kind: 0 dig, 1 floor, 2 torch
+    private final java.util.ArrayDeque<Cut> senseRoute = new java.util.ArrayDeque<>();
+    private @Nullable BlockPos senseTarget;
+    private long nextSense, senseGuardAt = -1000;
+    private io.github.operagtx.hearthholm.zone.MineGuard senseGuard = io.github.operagtx.hearthholm.zone.MineGuard.none();
+    private final Set<BlockPos> senseIgnored = new java.util.HashSet<>();
+    private final java.util.Map<BlockPos, Integer> senseTries = new java.util.HashMap<>();
 
     private boolean hasPickaxe(SettlerEntity s) {
         if (s.getMainHandItem().is(net.minecraft.tags.ItemTags.PICKAXES)) return true;
@@ -319,6 +327,8 @@ public final class MinerJob extends SiteJob {
             s.setStatus("mining_vein", vein.size());
             return wrap(plan, new BreakBlock(veinCell, drops -> { vein.remove(veinCell); onMined(drops); }), veinCell, w);
         }
+        Task sensed = followSense(level, s, plan, w);
+        if (sensed != null) return sensed;
         int i = w.progress();
         int skipMax = drawn ? 2500 : 96;
         for (int skip = 0; skip < skipMax && i < plan.steps().size(); skip++) {
@@ -336,10 +346,12 @@ public final class MinerJob extends SiteJob {
                 }
                 if (w.progress() < plan.steps().size()) return new Wait(1);
             }
+            if (s.getY() < w.getBlockPos().getY() - 3 && startSense(level, s, w)) return new Wait(1);   // R5: a finished mine, but ore is felt nearby
             s.setStatus("mine_done");
             return new Wait(200);
         }
         Step step = plan.steps().get(i);
+        if (s.blockPosition().distSqr(step.pos()) < 64 && startSense(level, s, w)) return new Wait(1);   // R5: at the face, ore is felt nearby
         s.setStatus("mining", i * 100 / plan.steps().size());
         return switch (step.kind()) {
             case DIG -> {
@@ -486,6 +498,175 @@ public final class MinerJob extends SiteJob {
                     && Storage.freeCapacityFor(c, sample) > 0) return p;
         }
         return null;
+    }
+
+    // ---- R5: ore sense ---------------------------------------------------------------------
+
+    /** 0 not felt, 1 common ore (from {@code ORE_SENSE_LEVEL}), 2 rare ore (from {@code ORE_SENSE_RARE_LEVEL}). */
+    private static net.minecraft.tags.TagKey<Block> tag(String n) {
+        return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.Identifier.parse(n));
+    }
+    private static final List<net.minecraft.tags.TagKey<Block>> COMMON_ORES = java.util.stream.Stream.of("minecraft:coal_ores", "minecraft:iron_ores",
+            "minecraft:copper_ores", "minecraft:redstone_ores", "minecraft:lapis_ores").map(MinerJob::tag).toList();
+    private static final List<net.minecraft.tags.TagKey<Block>> RARE_ORES = java.util.stream.Stream.of("minecraft:diamond_ores", "minecraft:emerald_ores",
+            "minecraft:gold_ores").map(MinerJob::tag).toList();
+
+    private static int senseTier(BlockState st) {
+        for (var t : RARE_ORES) if (st.is(t)) return 2;
+        for (var t : COMMON_ORES) if (st.is(t)) return 1;
+        return 0;
+    }
+
+    private boolean canHarvest(SettlerEntity s, BlockState st) {
+        if (s.getMainHandItem().isCorrectToolForDrops(st)) return true;
+        for (ItemStack it : s.inventory().getItems()) if (it.isCorrectToolForDrops(st)) return true;
+        return false;
+    }
+
+    private static boolean open(ServerLevel level, BlockPos p) {
+        BlockState st = level.getBlockState(p);
+        return st.getCollisionShape(level, p).isEmpty() && st.getFluidState().isEmpty();
+    }
+
+    /** Looks around for ore the miner can feel and plans a stair tunnel to the best one. True when a tunnel was planned. */
+    private boolean startSense(ServerLevel level, SettlerEntity s, WorkSiteBlockEntity w) {
+        if (senseTarget != null || ladderPhase || !w.flag("ore_sense") || level.getGameTime() < nextSense) return false;
+        nextSense = level.getGameTime() + Balance.ORE_SENSE_INTERVAL;
+        if (senseIgnored.size() > 512) senseIgnored.clear();
+        int lvl = s.level(io.github.operagtx.hearthholm.core.Professions.MINER.id());
+        int maxTier = lvl >= Balance.ORE_SENSE_RARE_LEVEL ? 2 : lvl >= Balance.ORE_SENSE_LEVEL ? 1 : 0;
+        if (maxTier == 0) return false;
+        BlockPos from = s.blockPosition();
+        if (!open(level, from) || !open(level, from.above())) return false;
+        if (level.getGameTime() - senseGuardAt > 600) {
+            senseGuardAt = level.getGameTime();
+            senseGuard = io.github.operagtx.hearthholm.zone.MineGuard.of(level, w, s.settlement());
+        }
+        int r = Balance.ORE_SENSE_RADIUS;
+        List<BlockPos> found = new java.util.ArrayList<>();
+        java.util.Map<BlockPos, Integer> score = new java.util.HashMap<>();
+        for (BlockPos p : BlockPos.betweenClosed(from.offset(-r, -r, -r), from.offset(r, r, r))) {
+            int dx = p.getX() - from.getX(), dy = p.getY() - from.getY(), dz = p.getZ() - from.getZ();
+            if (dx * dx + dy * dy + dz * dz > r * r) continue;
+            BlockState st = level.getBlockState(p);
+            int tier = senseTier(st);
+            if (tier == 0 || tier > maxTier || senseIgnored.contains(p) || guard.blocked(p) || senseGuard.blocked(p) || !canHarvest(s, st)) continue;
+            BlockPos im = p.immutable();
+            found.add(im);
+            score.put(im, Math.abs(dx) + Math.abs(dy) + Math.abs(dz) - (tier == 2 ? 100 : 0));   // rare ore first
+        }
+        found.sort(java.util.Comparator.comparingInt(score::get));
+        for (int k = 0; k < Math.min(8, found.size()); k++) {
+            BlockPos t = found.get(k);
+            List<Cut> route = route(level, from, t, w.flag("torches"));
+            if (route == null) { senseIgnored.add(t); continue; }
+            senseTarget = t;
+            senseRoute.clear();
+            senseRoute.addAll(route);
+            senseTries.clear();
+            Settlement st = s.settlement();
+            if (st != null) st.count("ore_sensed", 1);
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * A 1x2 stair tunnel from {@code from} (feet) until the ore is dug: each step goes one block along the longer axis and one block up or down
+     * while the ore is not at feet or head height, so the miner can walk back. Null when the tunnel would open the sky, hit fluid, a block entity,
+     * an unbreakable or a guarded block, or need more vertical steps than horizontal ones.
+     */
+    private @Nullable List<Cut> route(ServerLevel level, BlockPos from, BlockPos t, boolean torches) {
+        int h = Math.abs(t.getX() - from.getX()) + Math.abs(t.getZ() - from.getZ());
+        int off = from.getY() < t.getY() - 1 ? t.getY() - 1 - from.getY() : Math.max(0, from.getY() - t.getY());
+        if (h == 0 || off > h || h > Balance.ORE_SENSE_MAX_STEPS) return null;
+        List<Cut> out = new java.util.ArrayList<>();
+        BlockPos c = from;
+        for (int i = 0; i < h; i++) {
+            int dx = t.getX() - c.getX(), dz = t.getZ() - c.getZ();
+            Direction d = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? Direction.EAST : Direction.WEST) : (dz > 0 ? Direction.SOUTH : Direction.NORTH);
+            int vy = c.getY() < t.getY() - 1 ? 1 : c.getY() > t.getY() ? -1 : 0;
+            BlockPos n = c.relative(d).above(vy);
+            List<BlockPos> digs = new java.util.ArrayList<>();
+            if (vy == 1) digs.add(c.above(2));
+            digs.add(n.above());
+            digs.add(n);
+            if (vy == -1) digs.add(n.above(2));
+            boolean hit = false;
+            for (BlockPos p : digs) {
+                if (p.equals(t)) { out.add(new Cut(p, 0, Direction.UP)); hit = true; continue; }
+                if (open(level, p)) continue;
+                BlockState st = level.getBlockState(p);
+                if (!st.getFluidState().isEmpty() || st.hasBlockEntity() || st.getDestroySpeed(level, p) < 0 || level.canSeeSky(p)
+                        || guard.blocked(p) || senseGuard.blocked(p) || p.getY() <= level.getMinY() + 1) return null;
+                for (Direction nd : Direction.values()) if (level.getBlockState(p.relative(nd)).getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) return null;
+                out.add(new Cut(p, 0, Direction.UP));
+            }
+            if (hit) return out;
+            BlockPos floor = n.below();
+            if (level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()) {
+                if (!level.getBlockState(floor).getFluidState().isEmpty() || senseGuard.blocked(floor)) return null;
+                out.add(new Cut(floor, 1, Direction.UP));
+            }
+            if (torches && i % 7 == 6) out.add(new Cut(n.above(), 2, d.getClockWise()));
+            c = n;
+        }
+        return null;   // the ore is not at feet or head height when its column is reached
+    }
+
+    private boolean cutDone(ServerLevel level, Cut c) {
+        BlockState st = level.getBlockState(c.pos());
+        return switch (c.kind()) {
+            case 0 -> open(level, c.pos());
+            case 1 -> st.isFaceSturdy(level, c.pos(), Direction.UP);
+            default -> !st.isAir() || !settler.has(Items.TORCH);
+        };
+    }
+
+    private void endSense(ServerLevel level) {
+        senseTarget = null;
+        senseRoute.clear();
+        senseTries.clear();
+        nextSense = level.getGameTime() + Balance.ORE_SENSE_INTERVAL;
+    }
+
+    /** The next cut of the tunnel to the felt ore; when the ore is reached, the vein logic takes it from there. */
+    private @Nullable Task followSense(ServerLevel level, SettlerEntity s, Plan plan, WorkSiteBlockEntity w) {
+        if (senseTarget == null) return null;
+        if (!isOre(level.getBlockState(senseTarget)) || ladderPhase) { endSense(level); return null; }
+        while (!senseRoute.isEmpty() && cutDone(level, senseRoute.peek())) senseRoute.poll();
+        if (senseRoute.isEmpty()) {
+            vein.addFirst(senseTarget);   // the tunnel is there, the ore is not dug yet: hand it to the vein
+            endSense(level);
+            return null;
+        }
+        Cut c = senseRoute.peek();
+        if (senseTries.merge(c.pos(), 1, Integer::sum) > 4) {   // unreachable or keeps failing: give this ore up
+            senseIgnored.add(senseTarget);
+            endSense(level);
+            return null;
+        }
+        s.setStatus("sensing_ore", level.getBlockState(senseTarget).getBlock().getName(), senseRoute.size());
+        switch (c.kind()) {
+            case 1 -> {
+                ItemStack filler = firstFiller();
+                if (filler.isEmpty()) return needFiller(plan, w);
+                return new PlaceBlock(c.pos(), Block.byItem(filler.getItem()).defaultBlockState(), filler.getItem(), null);
+            }
+            case 2 -> {
+                BlockState torch = Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, c.dir());
+                if (!torch.canSurvive(level, c.pos())) torch = Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, c.dir().getOpposite());
+                if (!torch.canSurvive(level, c.pos())) { senseRoute.poll(); return new Wait(1); }
+                return new PlaceBlock(c.pos(), torch, Items.TORCH, null);
+            }
+            default -> {
+                if (!seal(level, plan, c.pos())) return needFiller(plan, w);
+                Task toolTrip = ToolKit.ensureToolForBlock(s, level.getBlockState(c.pos()), this, nextToolTryByKind);
+                if (toolTrip != null) return surface(plan, toolTrip, w);
+                BlockPos at = c.pos();
+                return new BreakBlock(at, drops -> { onMined(drops); findVein(level, at); });
+            }
+        }
     }
 
     private void onMined(List<ItemStack> drops) {

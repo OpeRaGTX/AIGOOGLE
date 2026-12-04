@@ -207,6 +207,9 @@ public final class Balance {
     public static int SHIFT_END_KEEP_FOOD_MINER = 8, SHIFT_END_KEEP_FILLER_MINER = 64;
     /** The miner needs this percent of the usual time per block at level 1 and reaches the usual pace at {@code MINER_FULL_PACE_LEVEL}. */
     public static int MINER_SLOW_PERCENT_AT_LEVEL1 = 200, MINER_FULL_PACE_LEVEL = 5;
+    /** R5 (owner): the miner's ore sense - from ORE_SENSE_LEVEL he feels coal, iron, copper, redstone and lapis within ORE_SENSE_RADIUS blocks,
+     *  from ORE_SENSE_RARE_LEVEL also diamond, emerald and gold, and digs a stair tunnel to the vein; a new look around every ORE_SENSE_INTERVAL ticks. */
+    public static int ORE_SENSE_LEVEL = 3, ORE_SENSE_RARE_LEVEL = 5, ORE_SENSE_RADIUS = 15, ORE_SENSE_INTERVAL = 100, ORE_SENSE_MAX_STEPS = 40;
 
     // ---- wave M1: how fast settlers get hungry, percent of the old rate (100 = the pre-M1 1/1800 food per tick; 250 = the settlement eats 2.5x more)
     public static int HUNGER_RATE_PERCENT = 100;   // R3 (owner): back to the original rate
