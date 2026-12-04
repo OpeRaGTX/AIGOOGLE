@@ -294,7 +294,7 @@ public final class HaulerJob extends BaseJob {
             int keep = 0;
             if (it == Items.TORCH || it == Items.LADDER) keep = Integer.MAX_VALUE;
             else if (siteType.equals(WorkSiteTypes.FARM_ID) && SeedPolicy.isCapped(it)) keep = FarmerJob.reserveFor(site, it);   // wave S1: the farmer's planting reserve stays in his chest
-            else if (siteType.equals(WorkSiteTypes.HERD_ID) && HerderJob.isAnyFeed(it.getDefaultInstance())) keep = 32;
+            else if (siteType.equals(WorkSiteTypes.HERD_ID) && HerderJob.isAnyFeed(it.getDefaultInstance()) && !HerderJob.meat(it.getDefaultInstance())) keep = 32;   // R3: hunting meat goes to the warehouse
             else if (siteType.equals(WorkSiteTypes.FOREST_ID) && it.getDefaultInstance().is(ItemTags.SAPLINGS)) keep = 16;
             int n = e.getValue() - keep;
             if (siteType.equals(WorkSiteTypes.FARM_ID) && SeedPolicy.isCapped(it)) n = Math.min(n, SeedPolicy.room(level, st, it));   // wave S1: nothing above the warehouse cap is hauled

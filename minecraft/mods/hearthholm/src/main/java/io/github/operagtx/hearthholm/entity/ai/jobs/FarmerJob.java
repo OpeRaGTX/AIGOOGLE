@@ -142,7 +142,7 @@ public final class FarmerJob extends SiteJob {
         if (!SeedPolicy.isCapped(item)) return count;
         int held = settler.count(st -> st.is(item)) + chestHeld(level, w, item);
         int allow = limit(level, w, item) - held;
-        if (SeedPolicy.isSeed(item) && findComposter(level, w) != null) allow += COMPOST_PICKUP_BUFFER;
+        if (SeedPolicy.isSeed(item)) return count;   // wave R3: every seed is picked up - the surplus becomes bone meal
         return Math.max(0, Math.min(count, allow));
     }
 
@@ -161,9 +161,24 @@ public final class FarmerJob extends SiteJob {
                 ItemStack out = settler.takeFirst(st -> st.is(item), drop);
                 if (out.isEmpty()) break;
                 drop -= out.getCount();
-                Block.popResource(level, settler.blockPosition(), out);
+                compostByHand(level, out);   // wave R3: nothing is thrown away - the surplus rots into bone meal
             }
         }
+    }
+
+    /** Wave R3: compost layers gathered by hand (no composter): vanilla odds per item, seven layers make one bone meal. */
+    private float handCompost;
+
+    private void compostByHand(ServerLevel level, ItemStack st) {
+        float odds = SeedPolicy.isSeed(st.getItem()) || SeedPolicy.isSapling(st.getItem()) ? 0.3f : 0.65f;
+        handCompost += odds * st.getCount();
+        int meal = (int) (handCompost / 7f);
+        if (meal <= 0) return;
+        handCompost -= meal * 7f;
+        settler.store(new ItemStack(Items.BONE_MEAL, meal));
+        level.playSound(null, settler.blockPosition(), SoundEvents.COMPOSTER_READY, SoundSource.BLOCKS, 0.6f, 1.0f);
+        Settlement st2 = settler.settlement();
+        if (st2 != null) st2.count("compost_by_hand", meal);
     }
 
     @Override
@@ -215,7 +230,8 @@ public final class FarmerJob extends SiteJob {
         if (boneMealInPockets > 0 && level.getGameTime() >= nextFertilize) {
             BlockPos immature = findImmatureCrop(level, w);
             if (immature != null) {
-                nextFertilize = level.getGameTime() + Balance.FARMER_BONEMEAL_INTERVAL_TICKS;   // wave S1: bone meal sparingly
+                // wave S1: bone meal sparingly; R3: much faster while plenty of it piles up from the seed surplus
+                nextFertilize = level.getGameTime() + (boneMealInPockets >= COMPOST_BONE_MEAL_CAP ? Balance.FARMER_BONEMEAL_INTERVAL_TICKS / 8 : Balance.FARMER_BONEMEAL_INTERVAL_TICKS);
                 s.setStatus("fertilizing");
                 return new FertilizeTask(immature);
             }

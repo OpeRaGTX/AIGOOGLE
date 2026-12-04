@@ -114,6 +114,12 @@ final class WaveR2Test {
         return l.getEntity(id) instanceof Animal a && a.isAlive();
     }
 
+    private static int loot(net.minecraft.server.MinecraftServer s, @org.jetbrains.annotations.Nullable SettlerEntity h) {
+        java.util.function.Predicate<ItemStack> p = x -> x.is(Items.BEEF) || x.is(Items.PORKCHOP) || x.is(Items.LEATHER);
+        int n = io.github.operagtx.hearthholm.settlement.Storage.count(io.github.operagtx.hearthholm.settlement.Storage.resolve(s.overworld(), town(s).storagePositions()), p);
+        return n + (h == null ? 0 : h.count(p));
+    }
+
     static void run(ClientGameTestContext ctx, TestSingleplayerContext sp) {
         FAILS.clear();
         log("R2 TEST START");
@@ -259,6 +265,8 @@ final class WaveR2Test {
             check(prey != null && !prey.getUUID().equals(game[0]) && !prey.getUUID().equals(game[4]) && !prey.getUUID().equals(game[5])
                     , "the herder picks a wild adult animal as prey: " + (prey == null ? "none" : prey.getUUID()));
         });
+        final int[] loot0 = new int[1];
+        sp.getServer().runOnServer(s -> loot0[0] = loot(s, null));
         boolean hunted = false;
         for (int i = 0; i < 150 && !hunted; i++) {   // up to 3000 ticks
             ctx.waitTicks(20);
@@ -277,6 +285,13 @@ final class WaveR2Test {
             for (int i = 1; i <= 3; i++) if (alive(l, game[i])) wild++;
             snap[5] = town(s).stats.getOrDefault("hunted", 0);
             snap[6] = wild;
+            SettlerEntity h = l.getEntity(ids[1]) instanceof SettlerEntity e ? e : null;
+            int got = loot(s, h) - loot0[0], stored = loot(s, null) - loot0[0];
+            List<String> ground = l.getEntitiesOfClass(ItemEntity.class, net.minecraft.world.phys.AABB.encapsulatingFullBlocks(O.offset(20, -2, 8), O.offset(48, 4, 40)),
+                    x -> x.getItem().is(Items.BEEF) || x.getItem().is(Items.PORKCHOP) || x.getItem().is(Items.LEATHER)).stream().map(x -> x.getItem().toString()).toList();
+            log("R2 hunt loot: warehouse +" + stored + ", warehouse+pockets +" + got + " (beef/pork/leather), herder pockets=" + (h == null ? "-" : h.inventory().getItems().stream().filter(x -> !x.isEmpty()).map(ItemStack::toString).toList())
+                    + " left on the ground=" + ground);
+            check(stored >= 4, "the hunt's meat and hides reach the warehouse (meat is not kept as wolf feed), stored " + stored + ", on the ground " + ground);
             log("R2 hunt: hunted=" + snap[5] + " wildLeft=" + wild + " pen=" + alive(l, game[0]) + " baby=" + alive(l, game[4])
                     + " named=" + alive(l, game[5]) + " pig=" + alive(l, game[6]));
             check(alive(l, game[0]), "the pen cow is never hunted");

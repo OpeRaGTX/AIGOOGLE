@@ -3180,7 +3180,7 @@
  "status.hearthholm.kiln_pit": "Обжигает без печи: %s",
  "status.hearthholm.kiln_pit_progress": "Обжиг: %s (%s/%s)",
  "status.hearthholm.kiln_no_fuel": "Нет топлива для печи",
- "option.hearthholm.log_limit": "Держать брёвен (стаков)",
+ "option.hearthholm.log_limit": "Брёвен, стаков",
  "option.hearthholm.log_limit.tip": "Сколько стаков брёвен остаётся на складе. Остальное лесоруб пережигает в древесный уголь в печи у колышка (без печи - медленно в яме у колышка). Топит сначала лишними саженцами, потом лишними палками, потом брёвнами. 0 - не жечь.",
  "status.hearthholm.fletching": "Мастерит стрелы (%s/%s)",
  "status.hearthholm.fetching_fletching": "Берёт кремень, палки и перья",

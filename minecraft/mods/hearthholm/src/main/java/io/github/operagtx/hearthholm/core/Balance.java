@@ -198,7 +198,7 @@ public final class Balance {
     public static int MINER_SLOW_PERCENT_AT_LEVEL1 = 200, MINER_FULL_PACE_LEVEL = 5;
 
     // ---- wave M1: how fast settlers get hungry, percent of the old rate (100 = the pre-M1 1/1800 food per tick; 250 = the settlement eats 2.5x more)
-    public static int HUNGER_RATE_PERCENT = 250;
+    public static int HUNGER_RATE_PERCENT = 100;   // R3 (owner): back to the original rate
     /** Wave M1: the builder looks for a pickaxe/shovel in chests at most this often (ticks) per tool kind when he holds none. */
     public static int BUILDER_TOOL_RETRY_TICKS = 600;
 
@@ -210,7 +210,7 @@ public final class Balance {
      * Version of the default numbers. A {@code config/hearthholm.json} written by an older version pins every old default and would hide
      * the new ones, so an older file is kept as {@code hearthholm.json.v<N>.bak} and the new defaults are written (wave L0: levels 1.5x slower).
      */
-    private static final int CONFIG_VERSION = 2;
+    private static final int CONFIG_VERSION = 3;   // wave R3: hunger back to 1x, seed cap 3 stacks (old files are kept as .bak)
 
     /** Length of the civilian workday in ticks. */
     public static int workdayTicks() { return 12000 * WORKDAY_DAYLIGHT_PERCENT / 100; }
@@ -292,7 +292,7 @@ public final class Balance {
     // ---- wave S1: farmer seed flood. Per seed type: what the farmer keeps for sowing (pocket + farm chest) and how many the warehouse may hold.
     // Food crops have far higher caps (owner decision): carrots and potatoes 20 stacks (1280) each, wheat (the crop item, not the seeds) 30 stacks (1920).
     // Above a cap the farmer composts the surplus seeds (composter by the farm) or leaves it lying where it fell; bone meal is used on young crops at most once per interval (ticks).
-    public static int FARMER_SEED_RESERVE = 64, SEED_STORAGE_CAP = 128, ROOT_CROP_STORAGE_CAP = 1280, WHEAT_STORAGE_CAP = 1920, FARMER_BONEMEAL_INTERVAL_TICKS = 400;
+    public static int FARMER_SEED_RESERVE = 64, SEED_STORAGE_CAP = 192, ROOT_CROP_STORAGE_CAP = 1280, WHEAT_STORAGE_CAP = 1920, FARMER_BONEMEAL_INTERVAL_TICKS = 400;
     /** Wave S1: pollination of the apiary. Every interval (ticks) each active hive (at most MAX_HIVES per apiary) grows CROPS_PER_HIVE young crops within RADIUS blocks by ONE growth step (before: every 100 ticks, 8 hives, 3 crops, a bone-meal jump of 2-5 steps). */
     public static int APIARY_POLLINATION_INTERVAL_TICKS = 200, APIARY_CROPS_PER_HIVE = 3, APIARY_MAX_HIVES = 6, APIARY_POLLINATION_RADIUS = 10;   // wave U1 (was 600 / 1 / 3)
     /** Wave U1: a pollinated farmer harvest gives this much more produce and keeps only the one seed to replant; renown every N such harvests. */

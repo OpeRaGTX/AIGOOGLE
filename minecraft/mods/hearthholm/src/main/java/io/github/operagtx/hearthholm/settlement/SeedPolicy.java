@@ -50,6 +50,15 @@ public final class SeedPolicy {
         return Integer.MAX_VALUE;
     }
 
+    /** Wave R3: some forest stake of the town burns surplus logs into charcoal (its log limit is set), so saplings are fuel. */
+    public static boolean charcoal(ServerLevel level, Settlement st) {
+        for (Settlement.SiteRecord r : st.sitesOf(io.github.operagtx.hearthholm.worksite.WorkSiteTypes.FOREST_ID)) {
+            if (level.isLoaded(r.pos()) && level.getBlockEntity(r.pos()) instanceof io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity w
+                    && w.option("log_limit") > 0) return true;
+        }
+        return false;
+    }
+
     /** How many of {@code item} the settlement's warehouse chests hold right now. */
     public static int stored(ServerLevel level, Settlement st, Item item) {
         int n = 0;
@@ -61,6 +70,7 @@ public final class SeedPolicy {
 
     /** How many more of {@code item} may still be deposited into the warehouse (0 once the cap is reached). */
     public static int room(ServerLevel level, Settlement st, Item item) {
+        if (isSapling(item) && charcoal(level, st)) return Integer.MAX_VALUE;   // wave R3: every sapling is charcoal fuel
         int cap = cap(item);
         return cap == Integer.MAX_VALUE ? Integer.MAX_VALUE : Math.max(0, cap - stored(level, st, item));
     }

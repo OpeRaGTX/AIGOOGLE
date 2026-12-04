@@ -460,9 +460,12 @@ public final class ZoneMapScreen extends HhScreen {
         for (SiteOption o : type.options()) {
             if (o.kind() == SiteOption.Kind.RANGE) {
                 int value = view.values().getOrDefault(o.key(), o.def());
-                Component lab = language("gui.hearthholm.zone." + o.key()) ? Component.translatable("gui.hearthholm.zone." + o.key(), value)
-                        : Component.empty().append(o.label()).append(": " + value);
-                String s = fit(lab, RW - 40);
+                String s;
+                if (language("gui.hearthholm.zone." + o.key())) s = fit(Component.translatable("gui.hearthholm.zone." + o.key(), value), RW - 40);
+                else {   // the value always stays visible: only the label is shortened
+                    String val = ": " + value;
+                    s = fit(o.label(), RW - 40 - font.width(val)) + val;
+                }
                 g.text(font, s, x0 + (RW - font.width(s)) / 2, oy + 3, TITLE, false);
             }
             oy += 17;

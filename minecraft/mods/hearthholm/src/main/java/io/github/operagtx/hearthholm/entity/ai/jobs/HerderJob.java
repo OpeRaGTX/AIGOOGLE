@@ -71,7 +71,7 @@ public final class HerderJob extends SiteJob {
 
     @Override
     public int shiftEndKeep(SettlerEntity s, ItemStack st, int alreadyKept) {
-        if (isAnyFeed(st)) return Math.max(0, 16 - alreadyKept);
+        if (keepsFeed(st)) return Math.max(0, 16 - alreadyKept);
         return 0;
     }
 
@@ -107,7 +107,7 @@ public final class HerderJob extends SiteJob {
         if (w == null) return hunter(s);   // wave R2: no pen of its own yet - a full-time hunter
 
         if (pocketsFull()) {
-            Task dep = depositTrip(st -> BaseJob.keptGear(s, st) || st.is(Items.SHEARS) || isAnyFeed(st));
+            Task dep = depositTrip(st -> BaseJob.keptGear(s, st) || st.is(Items.SHEARS) || keepsFeed(st));
             return dep == null ? new Wait(100) : dep;
         }
 
@@ -140,6 +140,7 @@ public final class HerderJob extends SiteJob {
 
         List<Animal> animals = s.level().getEntitiesOfClass(Animal.class, zb,
                 a -> a.isAlive() && inPen.test(a.blockPosition()));
+        carnivores = animals.stream().anyMatch(a -> matchesType(a, "wolf") || matchesType(a, "cat") || matchesType(a, "fox"));
 
         // 2. Shearing sheep (highest priority in tending, gated by cooldown)
         long shearNow = s.level().getGameTime();
@@ -220,7 +221,7 @@ public final class HerderJob extends SiteJob {
 
         // 5. If carrying eggs or livestock products and no pending animal tasks, drop them into the site chest or warehouse
         if (s.count(st -> st.is(Items.EGG)) > 0 || hasUnloadable(s, this)) {
-            Task dep = depositTrip(st -> BaseJob.keptGear(s, st) || st.is(Items.SHEARS) || isAnyFeed(st));
+            Task dep = depositTrip(st -> BaseJob.keptGear(s, st) || st.is(Items.SHEARS) || keepsFeed(st));
             if (dep != null) return dep;
         }
 
@@ -276,6 +277,7 @@ public final class HerderJob extends SiteJob {
      * the catch carried to the warehouse, and between kills it roams the outskirts tracking game.
      */
     private Task hunter(SettlerEntity s) {
+        carnivores = false;   // no pen: all the meat goes to the warehouse
         Settlement st = s.settlement();
         if (st == null) return new Wait(100);
         if (pocketsFull() || s.freeSlots() < 2) {
@@ -284,7 +286,7 @@ public final class HerderJob extends SiteJob {
         }
         Task hunt = hunt(s, true);
         if (hunt != null) return hunt;
-        if (hasUnloadable(s, this) && s.freeSlots() < 6) {
+        if (hasUnloadable(s, this)) {   // nothing in sight: carry the catch home before roaming on
             Task dep = depositTrip(x -> BaseJob.keptGear(s, x) || x.is(ItemTags.SWORDS) || x.is(Items.SHEARS));
             if (dep != null) return dep;
         }
@@ -404,6 +406,19 @@ public final class HerderJob extends SiteJob {
             case "axolotl" -> st -> st.is(Items.TROPICAL_FISH_BUCKET);
             default -> st -> false;
         };
+    }
+
+    /** Wave R3: are there wolves, cats or foxes in the pen (then meat and fish are feed worth keeping)? */
+    private boolean carnivores;
+
+    /** Wave R3: raw or cooked meat and fish - hunting loot, never kept as feed unless carnivores live in the pen. */
+    public static boolean meat(ItemStack st) {
+        return st.is(ItemTags.MEAT) || st.is(ItemTags.FISHES);
+    }
+
+    /** Wave R3: feed the herder keeps in his pockets instead of handing it in (meat only for a pen with carnivores). */
+    private boolean keepsFeed(ItemStack st) {
+        return isAnyFeed(st) && (carnivores || !meat(st));
     }
 
     public static boolean isAnyFeed(ItemStack st) {

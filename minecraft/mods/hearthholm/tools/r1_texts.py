@@ -13,7 +13,7 @@ TEXTS = {
     "status.hearthholm.kiln_pit": ("Firing %s without a furnace", "Обжигает без печи: %s"),
     "status.hearthholm.kiln_pit_progress": ("Firing: %s (%s/%s)", "Обжиг: %s (%s/%s)"),
     "status.hearthholm.kiln_no_fuel": ("No fuel for the furnace", "Нет топлива для печи"),
-    "option.hearthholm.log_limit": ("Logs kept (stacks)", "Держать брёвен (стаков)"),
+    "option.hearthholm.log_limit": ("Logs kept, stacks", "Брёвен, стаков"),
     "option.hearthholm.log_limit.tip": (
         "How many stacks of logs stay in the warehouse. The lumberjack burns the rest into charcoal in a furnace near the "
         "stake (or slowly in a pit by the stake), using spare saplings first, then spare sticks, then logs as fuel. 0 - off.",
