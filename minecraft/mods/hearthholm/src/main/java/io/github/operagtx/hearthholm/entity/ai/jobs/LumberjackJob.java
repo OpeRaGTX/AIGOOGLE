@@ -42,6 +42,10 @@ public final class LumberjackJob extends SiteJob {
     private List<BlockPos> zoneTrees = List.of();
     private static final int SAPLING_POCKET_RESERVE = 8;
     private long nextZoneScan;
+    private List<BlockPos> boxTrees = List.of();   // polish: radius-mode tree cache
+    private long nextBoxScan;
+    private @Nullable BlockPos boxCenter;
+    private int boxRadius = -1;
     private final Map<net.minecraft.world.item.Item, Integer> saplingRoomCache = new HashMap<>();
     private long saplingCacheUntil;
     private final long[] nextToolTryByKind = new long[ToolKit.Kind.values().length];
@@ -213,16 +217,25 @@ public final class LumberjackJob extends SiteJob {
                 || state.is(Blocks.MUD) || state.is(Blocks.MUDDY_MANGROVE_ROOTS) || state.is(Blocks.FARMLAND);
     }
 
+    /** Base logs in the radius box; the box is rescanned at most every 100 ticks (or when the stake or radius changes), like the drawn zone. */
     private @Nullable BlockPos findTree(ServerLevel level, BlockPos c, int r) {
+        long now = level.getGameTime();
+        if (now >= nextBoxScan || !c.equals(boxCenter) || r != boxRadius) {
+            nextBoxScan = now + 100;
+            boxCenter = c;
+            boxRadius = r;
+            List<BlockPos> found = new ArrayList<>();
+            for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -12, -r), c.offset(r, 24, r))) {
+                if (level.getBlockState(p).is(BlockTags.LOGS) && isTreeGround(level.getBlockState(p.below()))) found.add(p.immutable());
+            }
+            boxTrees = found;
+        }
         BlockPos best = null;
         double bestDist = Double.MAX_VALUE;
-        long now = level.getGameTime();
-        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -12, -r), c.offset(r, 24, r))) {
-            BlockState st = level.getBlockState(p);
-            if (!st.is(BlockTags.LOGS) || ignored.contains(p) || resting(p, now)) continue;
-            if (!isTreeGround(level.getBlockState(p.below()))) continue;
+        for (BlockPos p : boxTrees) {
+            if (ignored.contains(p) || resting(p, now) || !level.getBlockState(p).is(BlockTags.LOGS)) continue;
             double d = p.distSqr(settler.blockPosition());
-            if (d < bestDist) { bestDist = d; best = p.immutable(); }
+            if (d < bestDist) { bestDist = d; best = p; }
         }
         return best;
     }

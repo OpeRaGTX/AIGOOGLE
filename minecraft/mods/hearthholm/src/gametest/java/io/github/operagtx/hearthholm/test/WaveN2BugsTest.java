@@ -305,6 +305,8 @@ final class WaveN2BugsTest {
             raw0[0] = stock(server, Items.RAW_IRON);
             coal0[0] = stock(server, Items.COAL);
             nug0[0] = stock(server, Items.IRON_NUGGET);
+            // wave P1: idle smiths turn iron above GOODS_MIN_IRON into trade goods; the stock here is above it, so keep the ingots for this check
+            Balance.GOODS_MIN_IRON = 10_000;
             SettlementService.setOrder(st, Items.IRON_INGOT, ing0[0] + 5);
             SettlementService.setOrder(st, Items.COPPER_INGOT, 4);   // no copper ore anywhere: the planner must say what is missing
             log("N2 smith stock: ingots=" + ing0[0] + " raw=" + raw0[0] + " coal=" + coal0[0] + " nuggets=" + nug0[0]);
@@ -333,7 +335,12 @@ final class WaveN2BugsTest {
             long used = st.stats.getOrDefault(Fuel.USED, 0);
             log("N2 smith result: ingots " + ing0[0] + "->" + ing + " raw " + raw0[0] + "->" + raw + " coal " + coal0[0] + "->" + coal + " nuggets " + nug0[0] + "->" + nug
                     + " fuelUsed=" + used + " smithAct=" + smith[0].brain().currentActivity() + " status=" + statusKey(smith[0]));
+            log("N2 smith pockets: " + smith[0].inventory().getItems().stream().filter(x -> !x.isEmpty()).map(ItemStack::toString).toList()
+                    + " hand=" + smith[0].getMainHandItem() + " crafted=" + st.stats.getOrDefault("crafted", 0) + " smelted=" + st.stats.getOrDefault("smelted", 0)
+                    + " furnace=" + (server.overworld().getBlockEntity(O.offset(21, 0, -10)) instanceof net.minecraft.world.Container f
+                        ? java.util.List.of(f.getItem(0), f.getItem(1), f.getItem(2)) : "none"));
             check(madeFinal, "the smith did not smelt the ore into ingots");
+            Balance.GOODS_MIN_IRON = 32;
             check(raw < raw0[0] || stock(server, Items.IRON_ORE) < 4, "ore must be consumed by smelting");
             check(coal < coal0[0] && used >= 1, "coal must be burnt as fuel");
             check(nug == nug0[0], "the nuggets must stay untouched (no nugget to ingot crafting)");

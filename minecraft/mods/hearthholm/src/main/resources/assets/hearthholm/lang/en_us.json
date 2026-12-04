@@ -3209,6 +3209,7 @@
  "option.hearthholm.ore_sense": "Ore sense",
  "option.hearthholm.ore_sense.tip": "From level 3 the miner feels coal, iron, copper, redstone and lapis up to 15 blocks away, from level 5 also diamonds, emeralds and gold. He digs a stair tunnel to the vein, mines it out and goes back to the plan. Off: only the plan is dug.",
  "status.hearthholm.sensing_ore": "Senses %s, digging towards it (%s left)",
+ "tag.item.hearthholm.shard_repair": "Rift Shard Gear Repair",
  "gui.hearthholm.road_list_line": "%1$s blocks · %2$s",
  "council.hearthholm.grid_on": "✔ %1$s",
  "council.hearthholm.grid_off": "• %1$s",

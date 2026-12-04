@@ -469,5 +469,6 @@ via SendMessage (or start a new agent pointing at `git log`).
   - `MinerJob.startSense/route/followSense`: с `ORE_SENSE_LEVEL` (3) шахтёр каждые `ORE_SENSE_INTERVAL` тиков чует уголь/железо/медь/редстоун/лазурит в радиусе `ORE_SENSE_RADIUS` (15), с `ORE_SENSE_RARE_LEVEL` (5) ещё алмазы/изумруды/золото (редкие в приоритете). Только руда, которую добудет инструмент из карманов.
   - Туннель 1x2 лестницей (шаг по длинной оси ±1 по Y, пол из филлера, факел каждые 7 шагов); отказ, если туннель открывает небо, задевает жидкость/лаву рядом, block entity, неломаемое или `MineGuard`. Руду доводит обычная логика жилы (`findVein`). Не в лестничных шахтах. Переключатель колышка `ore_sense` (вкл.).
   - Статистика `ore_sensed`; тексты `tools/r5_texts.py`; `WaveR5Test` (`HH_FAST_R5`).
+- **Шлифовка после R5 (Claude):** русские тексты без «(а)/(ла)» (настоящее время или безличные формы, ~47 строк в `gen_lang.py`); перевод тега `tag.item.hearthholm.shard_repair` (`tools/polish_texts.py`); `LumberjackJob.findTree` кэширует базовые брёвна радиуса на 100 тиков (как зона); `WaveN2BugsTest` держит `GOODS_MIN_IRON` на время проверки плавки (с P1 кузнец пускал излишек слитков в товар — тест падал ложно).
   - Стражник ставит факелы в тёмных местах под открытым небом (`GuardJob.lightTown`), делает их из угля и палок.
   - Тест `WaveR2Test` (`HH_FAST_R2`).
