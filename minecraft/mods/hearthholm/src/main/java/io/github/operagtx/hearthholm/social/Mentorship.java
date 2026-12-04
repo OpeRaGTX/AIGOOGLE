@@ -53,7 +53,7 @@ public final class Mentorship {
         if (!isWorkingState(settler) || settler.settlementId() == null) return;
 
         Identifier myProf = settler.professionId();
-        int myLevel = settler.level(myProf);
+        int myLevel = settler.effectiveLevel(myProf);
         if (myLevel > Balance.MENTOR_APPRENTICE_MAX_LEVEL) return;
 
         SettlerEntity bestMentor = null;
@@ -64,7 +64,7 @@ public final class Mentorship {
                 x -> x != settler && settler.settlementId().equals(x.settlementId()) && isWorkingState(x))) {
             int reqLevel = cand.isElder() ? Math.min(4, Balance.MENTOR_MIN_LEVEL) : Balance.MENTOR_MIN_LEVEL;
             double candRange = cand.isElder() ? Balance.MENTOR_RADIUS * 1.5 : Balance.MENTOR_RADIUS;
-            if (cand.level(cand.professionId()) < reqLevel) continue;
+            if (cand.effectiveLevel(cand.professionId()) < reqLevel) continue;
             if (!sameDiscipline(cand.professionId(), myProf)) continue;
             double dSq = settler.distanceToSqr(cand);
             if (dSq <= candRange * candRange && dSq <= bestDistSq) {

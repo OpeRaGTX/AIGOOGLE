@@ -24,7 +24,7 @@ public final class SettlerScreen extends HhScreen {
     private boolean confirmDismiss;
 
     public SettlerScreen(Views.Settler view) {
-        super(Component.translatable("gui.hearthholm.settler"), 384, 230);
+        super(Component.translatable("gui.hearthholm.settler"), 384, 262);
         this.view = view;
     }
 
@@ -38,6 +38,18 @@ public final class SettlerScreen extends HhScreen {
         }
     }
 
+    private void perkRows() {
+        var rows = io.github.operagtx.hearthholm.skills.PerkCard.rows(view);
+        int width = (panelW - 16) / rows.size();
+        for (int i = 0; i < rows.size(); i++) {
+            var row = rows.get(i);
+            Button b = button(fitLabel(row.label(), width - 8), left + 8 + i * width, top + 62,
+                    width - 2, 16, press -> send(Payloads.SettlerAction.BUY_PERK, row.id()));
+            b.active = row.available();
+            b.setTooltip(net.minecraft.client.gui.components.Tooltip.create(row.tip()));
+        }
+    }
+
     private void send(int action, String arg) {
         ClientPlayNetworking.send(new Payloads.SettlerAction(view.entityId(), action, arg));
     }
@@ -45,6 +57,7 @@ public final class SettlerScreen extends HhScreen {
     @Override
     protected void init() {
         super.init();
+        perkRows();
         boolean isChild = view.family().stage() == 0;
         if (!isChild && !view.family().retired()) {
             List<Profession> list = new ArrayList<>(Professions.REGISTRY.values());
@@ -86,7 +99,7 @@ public final class SettlerScreen extends HhScreen {
         }
         if (view.fighter()) {
             Component shift = Component.translatable("gui.hearthholm.shift", Component.translatable("option.hearthholm.shift." + SHIFTS[Math.floorMod(view.shift(), 4)]));
-            Button sb = button(fitLabel(shift, 104), left + 178, top + 82, 112, 13, b -> send(Payloads.SettlerAction.SET_SHIFT, Integer.toString((view.shift() + 1) % 4)));
+            Button sb = button(fitLabel(shift, 104), left + 178, top + 146, 112, 13, b -> send(Payloads.SettlerAction.SET_SHIFT, Integer.toString((view.shift() + 1) % 4)));
             sb.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.shift_tip")));
         }
         // wave J2/N8: dynamic bottom button widths
@@ -161,7 +174,7 @@ public final class SettlerScreen extends HhScreen {
         }
         int badgeX = x + 144;
         boolean stealthed = Professions.isShooter(view.profession())
-                && view.level() >= io.github.operagtx.hearthholm.core.Balance.ARCHER_STEALTH_LEVEL;
+                && view.effectiveLevel() >= io.github.operagtx.hearthholm.core.Balance.ARCHER_STEALTH_LEVEL;
         if (stealthed && rightEdge - badgeX > 24) {
             Component sLbl = Component.translatable("gui.hearthholm.stealth.badge");
             int sw = Math.min(rightEdge - badgeX, font.width(sLbl) + 4);
@@ -214,9 +227,10 @@ public final class SettlerScreen extends HhScreen {
             fitText(g, Component.translatable("gui.hearthholm.no_relations"), rx, ry, room, DIM, mx, my);
         }
 
+        text(g, Component.translatable("gui.hearthholm.perks"), x, top + 51, TITLE);
         // stats (left column)
         int colW = 156;
-        int sy = top + 51;
+        int sy = top + 83;
         text(g, Component.translatable("gui.hearthholm.stats"), x, sy, TITLE);
         for (Stat st : Stat.values()) {
             sy += 9;
@@ -260,7 +274,7 @@ public final class SettlerScreen extends HhScreen {
         }
 
         // needs + mood breakdown (right column)
-        int nx = x + colW + 14, ny = top + 51;
+        int nx = x + colW + 14, ny = top + 83;
         int lw = 66, bx = nx + lw + 4, bw = 76, vx = bx + bw + 4;
         text(g, fit(Component.translatable("gui.hearthholm.food"), lw), nx, ny, DIM);
         bar(g, bx, ny + 1, bw, 6, view.food() / 20f, 0xFFD08A3A);
@@ -279,7 +293,7 @@ public final class SettlerScreen extends HhScreen {
             ny += 13;
         }
         boolean isChild = fam.stage() == 0;
-        int listBottom = isChild ? top + 129 : top + 114;
+        int listBottom = isChild ? top + 161 : top + 146;
         int valX = rightEdge - 22;
         if (!view.bed()) { fitText(g, Component.translatable("gui.hearthholm.no_bed"), nx, ny, rightEdge - nx, BAD, mx, my); ny += 10; }
         for (MoodEntry m : view.moods().stream().sorted(java.util.Comparator.comparingInt((MoodEntry e) -> -Math.abs(e.value()))).toList()) {
@@ -292,11 +306,11 @@ public final class SettlerScreen extends HhScreen {
 
         // Wave N8: Family bar (for working adults/elders between stats/moods and inventory)
         if (!isChild && !fam.retired()) {
-            drawFamilyBar(g, fam, x, top + 115, panelW - 16, mx, my);
+            drawFamilyBar(g, fam, x, top + 147, panelW - 16, mx, my);
         }
 
         // equipment + inventory
-        int ix = left + 8, iy = top + 132;
+        int ix = left + 8, iy = top + 164;
         int i = 0;
         for (ItemStack st : view.equipment()) drawItem(g, st, ix + (i++) * 18, iy, mx, my);
         i = 0;
@@ -309,7 +323,7 @@ public final class SettlerScreen extends HhScreen {
 
         // Wave N8: Expanded Family card for children and retired elders (occupies unused profession area cleanly)
         if (isChild || fam.retired()) {
-            drawExpandedFamilyCard(g, fam, x, top + 151, panelW - 16, mx, my);
+            drawExpandedFamilyCard(g, fam, x, top + 183, panelW - 16, mx, my);
         }
     }
 

@@ -109,7 +109,7 @@ public final class Expeditions {
             if (r.isAway()) continue;
             if (!(level.getEntity(r.uuid) instanceof SettlerEntity e) || !isEligibleForExpedition(e)) continue;
             candidates.add(new Views.ExpeditionCandidate(
-                    e.getUUID(), e.profile(), e.professionId(), e.level(e.professionId()),
+                    e.getUUID(), e.profile(), e.professionId(), e.effectiveLevel(e.professionId()),
                     ExpeditionResolver.equipAndStatBonus(e),
                     Math.round(e.getHealth()), Math.round(e.getMaxHealth())));
         }
@@ -218,7 +218,7 @@ public final class Expeditions {
             int power = ExpeditionResolver.memberPower(e, dest);
             members.add(new Expedition.StoredMember(
                     e.getUUID(), new CompoundTag(), e.profile().name().getString(),
-                    e.professionId(), e.level(e.professionId()), power, false));
+                    e.professionId(), e.effectiveLevel(e.professionId()), power, false));
             e.getNavigation().moveTo(tablePos.getX() + 0.5, tablePos.getY(), tablePos.getZ() + 0.5, 1.0);
         }
 

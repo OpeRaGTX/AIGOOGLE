@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.entity;
 
+import io.github.operagtx.hearthholm.skills.Perks;
 import com.mojang.serialization.Codec;
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.core.Profession;
@@ -100,6 +101,8 @@ public class SettlerEntity extends PathfinderMob {
     private @Nullable UUID chatPartner;
     private boolean chatInitiator;
     private long chatDeadline;
+    public final java.util.Set<String> perks = new java.util.HashSet<>();
+
     private final Map<String, Integer> xp = new HashMap<>();
     private List<MoodEntry> moodEntries = List.of();
     private final SettlerBrain brain;
@@ -443,7 +446,7 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     public boolean isArcherStealthed() {
-        return Professions.isShooter(professionId()) && level(professionId()) >= io.github.operagtx.hearthholm.core.Balance.ARCHER_STEALTH_LEVEL;
+        return Professions.isShooter(professionId()) && effectiveLevel(professionId()) >= io.github.operagtx.hearthholm.core.Balance.ARCHER_STEALTH_LEVEL;
     }
 
     public boolean isStealthed() {
@@ -727,7 +730,7 @@ public class SettlerEntity extends PathfinderMob {
      * than a civilian and gains with every level), knights get a large bonus on top. Gear adds its own attributes.
      */
     public void refreshCombatStats() {
-        int lvl = level(professionId());
+        int lvl = effectiveLevel(professionId());
         var role = io.github.operagtx.hearthholm.combat.CombatRoles.of(professionId());
         float hp = 20 + profile.stat(io.github.operagtx.hearthholm.core.Stat.ENDURANCE) / 2f;
         for (Trait t : profile.traitList()) hp += t.maxHealthBonus();
@@ -903,6 +906,7 @@ public class SettlerEntity extends PathfinderMob {
         r.food = Math.round(food);
         r.status = status();
         r.lastPos = blockPosition();
+        r.perks = java.util.Set.copyOf(perks);
         r.level = level(professionId());
         r.hp = Math.round(getHealth());
         r.maxHp = Math.round(getMaxHealth());
@@ -944,6 +948,10 @@ public class SettlerEntity extends PathfinderMob {
 
     public int xp(Identifier profession) {
         return xp.getOrDefault(profession.toString(), 0);
+    }
+
+    public int effectiveLevel(Identifier profession) {
+        return Math.max(level(profession), level(Perks.source(profession)));
     }
 
     public int level(Identifier profession) {
@@ -994,6 +1002,7 @@ public class SettlerEntity extends PathfinderMob {
         if (after > before && level() instanceof ServerLevel sl) {
             io.github.operagtx.hearthholm.town.Fx.levelUp(sl, blockPosition(), false);
             addThought("proud", io.github.operagtx.hearthholm.core.Balance.MOOD_PROUD, 24000);
+            io.github.operagtx.hearthholm.skills.PerkShop.ready(this, before, after);
             Social.say(this, "levelup", 4);
             SettlementService.notifyOwner(this, Component.translatable("message.hearthholm.level_up", getName(), profession().label(), after));
             if (before == 1 && wasMentored) {
@@ -1006,7 +1015,7 @@ public class SettlerEntity extends PathfinderMob {
     public float workSpeed() {
         Profession p = profession();
         float apt = 0.6f + p.aptitude(profile) * 0.08f;
-        float lvl = 1f + 0.1f * (level(p.id()) - 1);
+        float lvl = 1f + 0.1f * (effectiveLevel(p.id()) - 1);
         float moodF = 1f + Mth.clamp(mood, -100, 100) / 200f;
         float trait = 1f;
         for (Trait t : profile.traitList()) trait *= t.workSpeed();
@@ -1023,7 +1032,7 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     public int luck() {
-        int l = level(professionId()) / 2;
+        int l = effectiveLevel(professionId()) / 2;
         for (Trait t : profile.traitList()) l += t.luck();
         return l;
     }
@@ -1045,7 +1054,7 @@ public class SettlerEntity extends PathfinderMob {
         }
         boolean harvest = !state.requiresCorrectToolForDrops() || tool.isCorrectToolForDrops(state);
         float vanilla = hardness * (harvest ? 30f : 100f) / speed;
-        float skill = 1f + io.github.operagtx.hearthholm.core.Balance.BREAK_SKILL_PERCENT_PER_LEVEL / 100f * (level(professionId()) - 1);
+        float skill = 1f + io.github.operagtx.hearthholm.core.Balance.BREAK_SKILL_PERCENT_PER_LEVEL / 100f * (effectiveLevel(professionId()) - 1);
         for (Trait t : profile.traitList()) skill *= t.workSpeed();
         if (isElder()) skill *= io.github.operagtx.hearthholm.core.Balance.FAMILY_ELDER_WORK_PERCENT / 100f;
         if (food <= 0) skill *= 0.6f;
@@ -1063,7 +1072,7 @@ public class SettlerEntity extends PathfinderMob {
         if (!professionId().equals(Professions.MINER.id())) return 1f;
         int full = Math.max(2, io.github.operagtx.hearthholm.core.Balance.MINER_FULL_PACE_LEVEL);
         float slow = io.github.operagtx.hearthholm.core.Balance.MINER_SLOW_PERCENT_AT_LEVEL1 / 100f;
-        int lvl = Mth.clamp(level(professionId()), 1, full);
+        int lvl = Mth.clamp(effectiveLevel(professionId()), 1, full);
         return slow - (slow - 1f) * (lvl - 1) / (full - 1);
     }
 
@@ -1544,6 +1553,7 @@ public class SettlerEntity extends PathfinderMob {
         out.store("Affinity", AFFINITY_CODEC, Map.copyOf(affinity));
         out.storeNullable("PartyOwner", UUIDUtil.CODEC, partyOwner);
         out.putLong("LastChatDay", lastChatDay);
+        out.store("Perks", Perks.CODEC, perks);
         out.store("Xp", XP_CODEC, Map.copyOf(xp));
         out.putInt("Shift", schedule.shift);
         out.storeNullable("PersonalRequest", io.github.operagtx.hearthholm.social.PersonalRequest.CODEC, personalRequest);
@@ -1580,6 +1590,8 @@ public class SettlerEntity extends PathfinderMob {
         partyOwner = in.read("PartyOwner", UUIDUtil.CODEC).orElse(null);
         if (partyOwner != null) io.github.operagtx.hearthholm.party.Party.markOwner(partyOwner);
         lastChatDay = in.getLongOr("LastChatDay", -1L);
+        perks.clear();
+        perks.addAll(in.read("Perks", Perks.CODEC).orElse(java.util.Set.of()));
         xp.clear();
         in.read("Xp", XP_CODEC).ifPresent(xp::putAll);
         schedule.shift = in.getIntOr("Shift", SHIFT_POST);

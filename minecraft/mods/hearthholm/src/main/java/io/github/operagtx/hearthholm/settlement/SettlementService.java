@@ -792,7 +792,8 @@ public final class SettlementService {
                 e.mentorState(), e.mentorPartnerName(), e.hasFallenComradesMorale(),
                 familyInfo(player.level(), s, e),
                 io.github.operagtx.hearthholm.town.council.People.apprenticeLabel(s, e),
-                player.getUUID().equals(e.partyOwner()) ? 2 : io.github.operagtx.hearthholm.party.Party.canCompanion(e) && !e.inParty() ? 1 : 0);
+                player.getUUID().equals(e.partyOwner()) ? 2 : io.github.operagtx.hearthholm.party.Party.canCompanion(e) && !e.inParty() ? 1 : 0,
+                List.copyOf(e.perks), e.effectiveLevel(prof));
         ServerPlayNetworking.send(player, new Payloads.OpenSettler(v));
     }
 
@@ -820,6 +821,7 @@ public final class SettlementService {
                     say(player, "profession_set", e.getName(), p.label());
                 }
             }
+            case Payloads.SettlerAction.BUY_PERK -> io.github.operagtx.hearthholm.skills.PerkShop.buy(player, e, a.arg());
             case Payloads.SettlerAction.PROMOTE -> {
                 if (!e.isChild() && !e.isRetired()) promote(player, e, s);
             }
@@ -897,8 +899,6 @@ public final class SettlementService {
             }
             if (e.getOffhandItem().isEmpty()) e.setItemSlot(EquipmentSlot.OFFHAND, new ItemStack(Items.SHIELD));
         }
-        Identifier old = e.professionId();
-        e.setXp(pr.to(), Math.max(e.xp(pr.to()), e.xp(old)));
         e.setProfession(Professions.get(pr.to()));
         e.setHealth(e.getMaxHealth());
         e.addThought("knighted", io.github.operagtx.hearthholm.core.Balance.MOOD_KNIGHTED, 48000);
@@ -908,7 +908,7 @@ public final class SettlementService {
         level.playSound(null, e.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.8f, 0.8f);
         s.stats.merge("promotions", 1, Integer::sum);
         s.addRenown(10);
-        player.sendSystemMessage(Component.translatable("message.hearthholm.promoted." + pr.key(), e.getName()).withStyle(ChatFormatting.GREEN));
+        player.sendSystemMessage(Component.translatable("message.hearthholm.promoted_level", e.getName(), e.profession().label()).withStyle(ChatFormatting.GREEN));
         manager(level).setDirty();
         return true;
     }

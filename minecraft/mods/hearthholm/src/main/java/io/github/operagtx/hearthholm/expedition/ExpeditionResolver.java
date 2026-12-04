@@ -62,7 +62,7 @@ public final class ExpeditionResolver {
     }
 
     public static int memberPower(SettlerEntity e, Destinations.Destination dest) {
-        return powerFor(e.professionId(), e.level(e.professionId()), equipAndStatBonus(e), dest);
+        return powerFor(e.professionId(), e.effectiveLevel(e.professionId()), equipAndStatBonus(e), dest);
     }
 
     public static int successChance(int totalPower, Destinations.Destination dest) {

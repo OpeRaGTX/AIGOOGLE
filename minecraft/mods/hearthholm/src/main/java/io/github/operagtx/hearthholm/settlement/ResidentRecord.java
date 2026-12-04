@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.settlement;
 
+import io.github.operagtx.hearthholm.skills.Perks;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -47,8 +48,9 @@ public final class ResidentRecord {
             Codec.INT.optionalFieldOf("hp", 20).forGetter(r -> r.hp),
             Codec.INT.optionalFieldOf("maxhp", 20).forGetter(r -> r.maxHp),
             Codec.BOOL.optionalFieldOf("has_request", false).forGetter(r -> r.hasRequest),
-            FamilyData.CODEC.optionalFieldOf("family", FamilyData.EMPTY).forGetter(r -> r.family)
-    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest, family) -> {
+            FamilyData.CODEC.optionalFieldOf("family", FamilyData.EMPTY).forGetter(r -> r.family),
+            Perks.CODEC.optionalFieldOf("perks", java.util.Set.of()).forGetter(r -> r.perks)
+    ).apply(i, (uuid, profile, prof, mood, food, status, bed, pos, level, hp, maxHp, hasRequest, family, perks) -> {
         ResidentRecord r = new ResidentRecord(uuid, profile);
         r.profession = prof;
         r.mood = mood;
@@ -61,8 +63,11 @@ public final class ResidentRecord {
         r.maxHp = maxHp;
         r.hasRequest = hasRequest;
         r.family = family;
+        r.perks = perks;
         return r;
     }));
+
+    public java.util.Set<String> perks = java.util.Set.of();
 
     public static final Codec<ResidentRecord> CODEC = Codec.mapPair(BASE_CODEC, AwayInfo.CODEC).xmap(
             p -> {

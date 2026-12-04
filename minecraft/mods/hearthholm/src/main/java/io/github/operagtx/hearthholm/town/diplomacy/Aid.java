@@ -155,7 +155,7 @@ public final class Aid {
         }
 
         candidates.sort(Comparator.comparingInt((SettlerEntity se) -> se.isKnight() ? 0 : 1)
-                .thenComparingInt(se -> -se.level(se.professionId())));
+                .thenComparingInt(se -> -se.effectiveLevel(se.professionId())));
         int take = Math.min(Balance.V1_AID_FIGHTERS, candidates.size());
         long now = aLevel.getGameTime();
         long placeholderUntil = now + (Balance.V1_AID_RETURN_DAYS + 2) * 24000L;

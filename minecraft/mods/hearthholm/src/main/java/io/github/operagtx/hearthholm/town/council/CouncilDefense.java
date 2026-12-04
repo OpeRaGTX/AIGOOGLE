@@ -115,7 +115,7 @@ public final class CouncilDefense {
         if (candidates.isEmpty()) return;
 
         candidates.sort(Comparator.comparingInt((SettlerEntity e) -> -Professions.GUARD.aptitude(e.profile()))
-                .thenComparingInt(e -> -e.level(e.professionId()))
+                .thenComparingInt(e -> -e.effectiveLevel(e.professionId()))
                 .thenComparing(SettlerEntity::getUUID));
 
         List<Container> storage = Storage.resolve(level, st.storagePositions());

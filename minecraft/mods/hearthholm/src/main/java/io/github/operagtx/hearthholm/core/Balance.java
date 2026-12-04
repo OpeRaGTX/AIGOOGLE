@@ -5,6 +5,21 @@ package io.github.operagtx.hearthholm.core;
  * Plain constants on purpose: change them here and rebuild. Raid timing lives in {@code ThreatConfig} (config file).
  */
 public final class Balance {
+    // R7
+    public static int PERK_LEVEL_1 = 3, PERK_LEVEL_2 = 5, PERK_COST_1 = 25, PERK_COST_2 = 100;
+    public static int NET_RANGE = 8, NET_CATCH_TICKS = 1200, NET_SLOTS = 9, TREASURE_PERCENT = 15;
+    public static int FARM_GROWTH_PERCENT = 20, FARM_BOUNTY_PERCENT = 10;
+    public static int HUNT_RANGE_PERCENT = 150, HUNT_EXTRA_MEAT = 1, BUTCHER_EXTRA = 1;
+    public static int DOG_HEALTH = 30, DOG_DAMAGE = 4, DOG_FETCH_RADIUS = 8, DOG_REST_TICKS = 2400;
+    public static int THRIFT_PERCENT = 15, DOUBLE_PERCENT = 20, FEAST_REGEN_TICKS = 100;
+    public static int BODYGUARD_PERCENT = 25, BODYGUARD_RADIUS = 8, OATH_HEALTH = 4;
+    public static int DASH_MIN = 4, DASH_MAX = 10, DASH_DAMAGE = 2, DASH_COOLDOWN_TICKS = 160;
+    public static int BANNER_RADIUS = 10, BANNER_PERCENT = 20;
+    public static int ARROW_SAVE_PERCENT = 25, ARROW_PICKUP_RADIUS = 16;
+    public static int BLAST_EVERY = 3, BLAST_RADIUS_X10 = 25, BLAST_DAMAGE = 5;
+    public static int BUILDER_FAST_PERCENT = 25, BUILDER_THRIFT_PERCENT = 10;
+    public static int HAULER_SPEED_PERCENT = 20, HAULER_BAG_SLOTS = 9;
+    public static int MEDIC_THRESHOLD = 90, MEDIC_PERCENT = 50, LAST_CHANCE_RADIUS = 16, LAST_CHANCE_HEALTH = 6;
     private Balance() {}
 
     /** Optional override file {@code config/hearthholm.json}: every field below by name; missing keys keep the defaults. */

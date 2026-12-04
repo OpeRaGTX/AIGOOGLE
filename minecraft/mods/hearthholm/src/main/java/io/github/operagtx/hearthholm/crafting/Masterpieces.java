@@ -142,7 +142,7 @@ public final class Masterpieces {
         if (s == null) return false;
         Workshop ws = Workshop.forProfession(master.professionId());
         if (ws == null || !CRAFTING_WORKSHOPS.contains(ws)) return false;
-        if (master.level(master.professionId()) < 5) return false;
+        if (master.effectiveLevel(master.professionId()) < 5) return false;
         if (master.isChild() || master.isRetired()) return false;
         if (master.mood() < Balance.MASTERPIECE_MIN_MOOD) return false;
         if (s.raid.phase == RaidState.ACTIVE) return false;

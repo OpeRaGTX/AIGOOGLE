@@ -585,7 +585,7 @@ public final class Diplomacy {
         if (se.isChild() || se.isRetired() || se.isLeaving() || !se.hasArrived()) return null;
         Identifier profId = se.professionId();
         if (Professions.UNEMPLOYED_ID.equals(profId)) return null;
-        return se.level(profId) < Balance.V1_STUDY_MASTER_LEVEL ? se : null;
+        return se.effectiveLevel(profId) < Balance.V1_STUDY_MASTER_LEVEL ? se : null;
     }
 
     private static @Nullable ResidentRecord findMasterForStudent(MinecraftServer server, Settlement b, Identifier studentProf) {

@@ -320,14 +320,14 @@ public final class People {
             int excessCount = workers.size() - slots;
             if (excessCount <= 0) continue;
 
-            workers.sort(Comparator.comparingInt((SettlerEntity s) -> s.level(pid))
+            workers.sort(Comparator.comparingInt((SettlerEntity s) -> s.effectiveLevel(pid))
                     .thenComparingInt(s -> s.xp(pid))
                     .thenComparing(SettlerEntity::getUUID));
 
             int picked = 0;
             for (SettlerEntity w : workers) {
                 if (picked >= excessCount) break;
-                if (w.level(pid) >= Balance.COUNCIL_RETRAIN_KEEP_LEVEL) continue;
+                if (w.effectiveLevel(pid) >= Balance.COUNCIL_RETRAIN_KEEP_LEVEL) continue;
                 if (isManual(st, w.getUUID(), today)) continue;
                 picked++;
                 UUID wid = w.getUUID();
@@ -384,7 +384,7 @@ public final class People {
         Identifier trade = st.apprentices.get(e.getUUID());
         if (trade == null) return Component.translatable("gui.hearthholm.apprentice_none");
         Profession p = Professions.get(trade);
-        int lvl = e.level(trade);
+        int lvl = e.effectiveLevel(trade);
         return lvl >= 2
                 ? Component.translatable("gui.hearthholm.apprentice_progress", p.label(), lvl)
                 : Component.translatable("gui.hearthholm.apprentice", p.label());

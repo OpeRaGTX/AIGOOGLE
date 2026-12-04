@@ -317,7 +317,7 @@ public final class Views {
                           Component friend, int friendValue, Component rival, int rivalValue, boolean promotable,
                           int hp, int maxHp, int shift, boolean onDuty, boolean fighter, boolean hasRequest,
                           int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family,
-                          Component apprentice, int companion) {
+                          Component apprentice, int companion, List<String> perks, int effectiveLevel) {
         /** Wave R2: {@code companion} 0 = no "With me!" button, 1 = may join the player, 2 = is with this player now. */
         public Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
                        List<MoodEntry> moods, Component status, int level, int xp, int nextXp,
@@ -327,7 +327,7 @@ public final class Views {
                        int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family, Component apprentice) {
             this(entityId, profile, profession, food, mood, moods, status, level, xp, nextXp, inventory, equipment, bed,
                     settlement, friend, friendValue, rival, rivalValue, promotable, hp, maxHp, shift, onDuty, fighter,
-                    hasRequest, mentorState, mentorPartner, fallenMorale, family, apprentice, 0);
+                    hasRequest, mentorState, mentorPartner, fallenMorale, family, apprentice, 0, List.of(), level);
         }
 
         public Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
@@ -338,7 +338,7 @@ public final class Views {
                        int mentorState, Component mentorPartner, boolean fallenMorale) {
             this(entityId, profile, profession, food, mood, moods, status, level, xp, nextXp, inventory, equipment, bed,
                     settlement, friend, friendValue, rival, rivalValue, promotable, hp, maxHp, shift, onDuty, fighter,
-                    hasRequest, mentorState, mentorPartner, fallenMorale, FamilyInfo.EMPTY, Component.empty(), 0);
+                    hasRequest, mentorState, mentorPartner, fallenMorale, FamilyInfo.EMPTY, Component.empty(), 0, List.of(), level);
         }
 
         public Settler(int entityId, SettlerProfile profile, Identifier profession, int food, int mood,
@@ -349,7 +349,7 @@ public final class Views {
                        int mentorState, Component mentorPartner, boolean fallenMorale, FamilyInfo family) {
             this(entityId, profile, profession, food, mood, moods, status, level, xp, nextXp, inventory, equipment, bed,
                     settlement, friend, friendValue, rival, rivalValue, promotable, hp, maxHp, shift, onDuty, fighter,
-                    hasRequest, mentorState, mentorPartner, fallenMorale, family, Component.empty(), 0);
+                    hasRequest, mentorState, mentorPartner, fallenMorale, family, Component.empty(), 0, List.of(), level);
         }
 
         public static final StreamCodec<RegistryFriendlyByteBuf, Settler> CODEC = StreamCodec.of(Settler::write, Settler::read);
@@ -387,6 +387,15 @@ public final class Views {
             FamilyInfo.CODEC.encode(b, v.family);
             COMP.encode(b, v.apprentice);
             b.writeVarInt(v.companion);
+            b.writeVarInt(v.perks.size());
+            for (String id : v.perks) b.writeUtf(id);
+            b.writeVarInt(v.effectiveLevel);
+        }
+
+        private static List<String> readPerks(RegistryFriendlyByteBuf b) {
+            List<String> perks = new ArrayList<>();
+            for (int n = b.readVarInt(); n > 0; n--) perks.add(b.readUtf());
+            return perks;
         }
 
         static Settler read(RegistryFriendlyByteBuf b) {
@@ -406,7 +415,9 @@ public final class Views {
                     b.readVarInt(), COMP.decode(b), b.readBoolean(),
                     b.isReadable() ? FamilyInfo.CODEC.decode(b) : FamilyInfo.EMPTY,
                     b.isReadable() ? COMP.decode(b) : Component.empty(),
-                    b.isReadable() ? b.readVarInt() : 0);
+                    b.isReadable() ? b.readVarInt() : 0,
+                    b.isReadable() ? readPerks(b) : List.of(),
+                    b.isReadable() ? b.readVarInt() : level);
         }
     }
 

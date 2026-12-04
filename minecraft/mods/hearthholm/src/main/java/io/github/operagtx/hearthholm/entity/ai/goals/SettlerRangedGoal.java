@@ -204,7 +204,7 @@ public final class SettlerRangedGoal extends Goal {
         float power = crossbow ? 1f : BowItem.getPowerForTime(drawn);   // vanilla: 0..1 from the draw time, full at one second; a loaded crossbow always shoots at full power
         AbstractArrow arrow = ProjectileUtil.getMobArrow(settler, ammo, power, bow);
         // vanilla bow: damage = ceil(speed x base damage) = 3 x 2 = 6 at full charge; a small bonus per level
-        double baseDmg = 2.0 + Balance.ARCHER_DMG_PER_LEVEL_PCT / 100.0 * (settler.level(settler.professionId()) - 1) + (crossbow ? Balance.CROSSBOW_EXTRA_DAMAGE_X10 / 10.0 : 0);
+        double baseDmg = 2.0 + Balance.ARCHER_DMG_PER_LEVEL_PCT / 100.0 * (settler.effectiveLevel(settler.professionId()) - 1) + (crossbow ? Balance.CROSSBOW_EXTRA_DAMAGE_X10 / 10.0 : 0);
         if (settler.hasFallenComradesMorale()) {
             baseDmg *= (1.0 + Balance.FALLEN_COMRADES_DMG_PERCENT / 100.0);
         }

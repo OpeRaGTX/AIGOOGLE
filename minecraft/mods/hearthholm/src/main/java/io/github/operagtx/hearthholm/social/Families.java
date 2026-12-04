@@ -376,7 +376,7 @@ public final class Families {
             long born = r.family.bornDay();
             if (born < 0 || day - born < Balance.FAMILY_ELDER_DAYS) continue;
             if (level.getEntity(r.uuid) instanceof SettlerEntity e && e.isAlive() && !e.isLeaving()
-                    && e.level(e.professionId()) >= 4
+                    && e.effectiveLevel(e.professionId()) >= 4
                     && level.getRandom().nextInt(100) < Balance.FAMILY_ELDER_CHANCE_PERCENT) {
                 becomeElder(level, s, e, day, false);
             }
