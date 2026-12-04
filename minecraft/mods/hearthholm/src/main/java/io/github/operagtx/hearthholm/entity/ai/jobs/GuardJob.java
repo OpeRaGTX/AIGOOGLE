@@ -75,6 +75,7 @@ public class GuardJob extends SiteJob {
     @Override
     public int shiftEndKeep(SettlerEntity settler, net.minecraft.world.item.ItemStack stack, int keptSoFar) {
         if (stack.is(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE)) return Math.max(0, 4 - keptSoFar);
+        if (stack.is(io.github.operagtx.hearthholm.combat.Traps.item())) return Balance.GUARD_TRAPS_CARRY;   // R6: traps stay in the pockets
         return 0;
     }
 
@@ -89,6 +90,8 @@ public class GuardJob extends SiteJob {
         if (loot != null) return loot;
         Task light = lightTown(s, st);
         if (light != null) return light;
+        Task trap = trapTask(s, st);
+        if (trap != null) return trap;
         if (posts.isEmpty()) {
             s.setStatus("patrolling_hall");
             for (int attempt = 0; attempt < 6; attempt++) {
@@ -111,7 +114,67 @@ public class GuardJob extends SiteJob {
         return new Sequence(MoveTo.block(post, 2.2), new Wait(wait, look));
     }
 
-    private long nextTorch;
+    private long nextTorch, nextTrap;
+
+    /**
+     * R6: iron traps. On each round the guard notes where hostile mobs walk inside the town; then sets sprung traps
+     * again, moves a trap that has caught nothing for days to a busier spot, and lays new traps (up to GUARD_TRAPS_MAX)
+     * on the busiest ground, taking them from the warehouse a few at a time.
+     */
+    private @Nullable Task trapTask(SettlerEntity s, Settlement st) {
+        long now = s.level().getGameTime();
+        if (now < nextTrap) return null;
+        nextTrap = now + Balance.GUARD_TRAP_COOLDOWN_TICKS;
+        var level = (net.minecraft.server.level.ServerLevel) s.level();
+        io.github.operagtx.hearthholm.combat.Traps.sample(level, st, s.blockPosition(), 48);
+        List<BlockPos> traps = io.github.operagtx.hearthholm.combat.Traps.of(level, st);
+        traps.sort(Comparator.comparingDouble(p -> p.distSqr(s.blockPosition())));
+        for (BlockPos p : traps) {
+            if (level.getBlockState(p).getValue(io.github.operagtx.hearthholm.block.IronTrapBlock.SET)) continue;
+            if (level.getBlockEntity(p) instanceof io.github.operagtx.hearthholm.block.IronTrapBlockEntity be && be.holding()) continue;   // its prey is the fight's business
+            s.setStatus("resetting_trap");
+            return new Sequence(MoveTo.block(p, 1.8), new io.github.operagtx.hearthholm.entity.ai.tasks.Run(who -> {
+                if (level.getBlockEntity(p) instanceof io.github.operagtx.hearthholm.block.IronTrapBlockEntity be && !be.holding()) {
+                    be.rearm(level);
+                    who.swingArm(net.minecraft.world.InteractionHand.MAIN_HAND);
+                    who.gainXp(1);
+                    st.count("trap_reset", 1);
+                }
+            }));
+        }
+        BlockPos stale = io.github.operagtx.hearthholm.combat.Traps.stale(level, st, traps);
+        if (stale != null) {
+            s.setStatus("moving_trap");
+            return new Sequence(MoveTo.block(stale, 1.8), new io.github.operagtx.hearthholm.entity.ai.tasks.Run(who -> {
+                if (!(level.getBlockState(stale).getBlock() instanceof io.github.operagtx.hearthholm.block.IronTrapBlock)) return;
+                level.removeBlock(stale, false);
+                who.store(new net.minecraft.world.item.ItemStack(io.github.operagtx.hearthholm.combat.Traps.item()));
+                who.swingArm(net.minecraft.world.InteractionHand.MAIN_HAND);
+                level.playSound(null, stale, net.minecraft.sounds.SoundEvents.CHAIN_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 1f);
+                nextTrap = 0;   // lay it down on the new spot right away
+            }));
+        }
+        if (traps.size() >= Balance.GUARD_TRAPS_MAX) return null;
+        BlockPos spot = io.github.operagtx.hearthholm.combat.Traps.bestSpot(level, st, traps);
+        if (spot == null) return null;
+        var item = io.github.operagtx.hearthholm.combat.Traps.item();
+        if (!s.has(item)) {
+            Task f = fetch(x -> x.is(item), Balance.GUARD_TRAPS_CARRY, "fetching_traps");
+            if (f != null) nextTrap = now;
+            return f;
+        }
+        s.setStatus("setting_trap");
+        return new Sequence(MoveTo.block(spot, 1.8), new io.github.operagtx.hearthholm.entity.ai.tasks.Run(who -> {
+            if (!io.github.operagtx.hearthholm.combat.Traps.canSet(level, st, spot) || !who.takeItem(item, 1)) return;
+            level.setBlock(spot, io.github.operagtx.hearthholm.registry.ModBlocks.IRON_TRAP.defaultBlockState(), 3);
+            level.playSound(null, spot, net.minecraft.sounds.SoundEvents.CHAIN_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.9f, 1f);
+            level.playSound(null, spot, net.minecraft.sounds.SoundEvents.IRON_TRAPDOOR_OPEN, net.minecraft.sounds.SoundSource.BLOCKS, 0.7f, 1.3f);
+            who.swingArm(net.minecraft.world.InteractionHand.MAIN_HAND);
+            who.getLookControl().setLookAt(Vec3.atCenterOf(spot));
+            who.gainXp(1);
+            st.count("trap_set", 1);
+        }));
+    }
 
     private static boolean coal(net.minecraft.world.item.ItemStack x) {
         return x.is(net.minecraft.world.item.Items.COAL) || x.is(net.minecraft.world.item.Items.CHARCOAL);

@@ -268,6 +268,8 @@ public final class MinerJob extends SiteJob {
         Task gear = pocketsFull() ? null : MinerGear.trip(this, s);   // full pockets: unloading comes first (a fetched sword would not even fit)
         if (gear != null) return surface(plan, gear, w);
 
+        Task golemTrip = golemHandover(s, plan, w);   // R6: the stone golem takes the load
+        if (golemTrip != null) return golemTrip;
         if (pocketsFull()) {
             int[] keptFiller = {0};
             Predicate<ItemStack> keep = st -> Storage.isFood(st) || st.is(Items.TORCH) || st.is(Items.LADDER)
@@ -498,6 +500,70 @@ public final class MinerJob extends SiteJob {
                     && Storage.freeCapacityFor(c, sample) > 0) return p;
         }
         return null;
+    }
+
+    // ---- R6: the stone golem ---------------------------------------------------------------
+
+    private @Nullable java.util.UUID golemId;
+    private long golemLookup, waitGolemSince = -1;
+
+    private @Nullable io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity golem(ServerLevel level) {
+        if (golemId != null && level.getEntity(golemId) instanceof io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity g && g.isAlive()
+                && settler.getUUID().equals(g.owner())) return g;
+        golemId = null;
+        if (level.getGameTime() < golemLookup) return null;
+        golemLookup = level.getGameTime() + 200;
+        var g = io.github.operagtx.hearthholm.entity.golem.StoneGolems.of(settler);
+        if (g != null) golemId = g.getUUID();
+        return g;
+    }
+
+    /** What the miner keeps when unloading: food, torches, ladders, one filler stack and every tool, weapon or armour piece. */
+    private Predicate<ItemStack> unloadKeep() {
+        int[] keptFiller = {0};
+        return st -> Storage.isFood(st) || st.is(Items.TORCH) || st.is(Items.LADDER) || st.isDamageableItem()
+                || (isFiller(st) && keptFiller[0]++ == 0);
+    }
+
+    /**
+     * Pockets nearly full and the golem close by: hand the load over and keep digging. Pockets full while the golem is on
+     * its way to the warehouse: wait for it a while instead of walking up himself.
+     */
+    private @Nullable Task golemHandover(SettlerEntity s, Plan plan, WorkSiteBlockEntity w) {
+        if (!(s.level() instanceof ServerLevel level)) return null;
+        if (settler.freeSlots() > 3 && !pocketsFull()) { waitGolemSince = -1; return null; }
+        var g = golem(level);
+        if (g == null || g.isDormant()) return null;
+        if (!g.canTakeLoad()) {
+            if (!pocketsFull() || !g.isHauling()) return null;
+            if (waitGolemSince < 0) waitGolemSince = level.getGameTime();
+            if (level.getGameTime() - waitGolemSince > 1200) return null;   // too long: carry it up himself
+            s.setStatus("waiting_golem");
+            return new Wait(40, g.position());
+        }
+        waitGolemSince = -1;
+        if (s.distanceToSqr(g) > 16 * 16) return null;
+        s.setStatus("loading_golem");
+        Task hand = new Run(who -> {
+            if (!g.isAlive() || who.distanceToSqr(g) > 4 * 4) return;
+            Predicate<ItemStack> keep = unloadKeep();
+            boolean moved = false;
+            for (int i = 0; i < who.inventory().getContainerSize(); i++) {
+                ItemStack it = who.inventory().getItem(i);
+                if (it.isEmpty() || keep.test(it)) continue;
+                ItemStack left = g.accept(it);
+                if (left.getCount() != it.getCount()) moved = true;
+                who.inventory().setItem(i, left);
+            }
+            who.inventory().setChanged();
+            if (moved) {
+                who.swingArm(net.minecraft.world.InteractionHand.MAIN_HAND);
+                who.level().playSound(null, g.blockPosition(), net.minecraft.sounds.SoundEvents.ITEM_PICKUP, SoundSource.NEUTRAL, 0.5f, 0.7f);
+                Settlement st = who.settlement();
+                if (st != null) st.count("golem_loads", 1);
+            }
+        });
+        return s.distanceToSqr(g) > 3 * 3 ? new Sequence(new MoveTo(g.position(), 2.2, 0.6), hand) : hand;
     }
 
     // ---- R5: ore sense ---------------------------------------------------------------------

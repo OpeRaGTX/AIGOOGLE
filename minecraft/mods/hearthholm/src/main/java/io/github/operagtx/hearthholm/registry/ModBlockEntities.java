@@ -16,6 +16,7 @@ public final class ModBlockEntities {
     public static BlockEntityType<WorkSiteBlockEntity> WORK_SITE;
     public static BlockEntityType<MemorialStoneBlockEntity> MEMORIAL_STONE;
     public static BlockEntityType<TradingPostBlockEntity> TRADING_POST;
+    public static BlockEntityType<io.github.operagtx.hearthholm.block.IronTrapBlockEntity> IRON_TRAP;
 
     private ModBlockEntities() {}
 
@@ -28,5 +29,7 @@ public final class ModBlockEntities {
                 FabricBlockEntityTypeBuilder.create(MemorialStoneBlockEntity::new, ModBlocks.MEMORIAL_STONE).build());
         TRADING_POST = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Hearthholm.id("trading_post"),
                 FabricBlockEntityTypeBuilder.create(TradingPostBlockEntity::new, ModBlocks.TRADING_POST).build());
+        IRON_TRAP = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Hearthholm.id("iron_trap"),
+                FabricBlockEntityTypeBuilder.create(io.github.operagtx.hearthholm.block.IronTrapBlockEntity::new, ModBlocks.IRON_TRAP).build());
     }
 }

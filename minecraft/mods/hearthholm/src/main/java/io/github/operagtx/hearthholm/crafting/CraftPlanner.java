@@ -204,6 +204,13 @@ public final class CraftPlanner {
             if (v.plan() != null) return v;
             if (firstProblem == null && v.stock() < v.target()) firstProblem = v;
         }
+        if (kind == Workshop.SMITHY) {   // R6: traps for the guards, only when they can be made now (never a "lacks" reason)
+            Settlement.Order t = io.github.operagtx.hearthholm.combat.Traps.standingOrder(level, st, stock);
+            if (t != null) {
+                Verdict v = evaluate(level, st, kind, t, stock, shop, true);
+                if (v.plan() != null) return v;
+            }
+        }
         return firstProblem;
     }
 }

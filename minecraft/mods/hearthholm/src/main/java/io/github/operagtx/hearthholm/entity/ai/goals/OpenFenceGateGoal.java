@@ -50,11 +50,13 @@ public class OpenFenceGateGoal extends Goal {
         }
     }
 
-    private final SettlerEntity mob;
+    private final net.minecraft.world.entity.PathfinderMob mob;   // R6: settlers and the stone golem
     private final boolean shouldClose;
     private final Map<BlockPos, TrackedDoor> tracked = new LinkedHashMap<>();
 
-    public OpenFenceGateGoal(SettlerEntity mob, boolean shouldClose) {
+    private boolean mounted() { return mob instanceof SettlerEntity se && se.isCavalryMounted(); }
+
+    public OpenFenceGateGoal(net.minecraft.world.entity.PathfinderMob mob, boolean shouldClose) {
         this.mob = mob;
         this.shouldClose = shouldClose;
         setFlags(EnumSet.noneOf(Flag.class));
@@ -63,7 +65,7 @@ public class OpenFenceGateGoal extends Goal {
     @Override
     public boolean canUse() {
         if (!mob.isAlive()) return false;
-        if (io.github.operagtx.hearthholm.world.fort.FortPrisoners.isPrisoner(mob)) return false;
+        if (mob instanceof SettlerEntity se && io.github.operagtx.hearthholm.world.fort.FortPrisoners.isPrisoner(se)) return false;
         if (!tracked.isEmpty()) return true;
         if (mob.isSleeping()) return false;
         return findClosedBarrier() != null || findPassingOpenBarrier() != null;
@@ -75,7 +77,7 @@ public class OpenFenceGateGoal extends Goal {
     }
 
     private Entity mover() {
-        return mob.isCavalryMounted() && mob.getVehicle() != null ? mob.getVehicle() : mob;
+        return mounted() && mob.getVehicle() != null ? mob.getVehicle() : mob;
     }
 
     private boolean isActivelyMoving() {
@@ -97,7 +99,7 @@ public class OpenFenceGateGoal extends Goal {
         var m = mover();
         BlockPos mobPos = m.blockPosition();
         Direction facing = m.getDirection();
-        double reach = mob.isCavalryMounted() ? 3.24 : 1.82;
+        double reach = mounted() ? 3.24 : 1.82;
         BlockPos[] checks = {mobPos, mobPos.above(), mobPos.relative(facing), mobPos.relative(facing).above()};
         for (BlockPos p : checks) {
             BlockState st = level.getBlockState(p);
@@ -114,7 +116,7 @@ public class OpenFenceGateGoal extends Goal {
     private @Nullable BlockPos findBarrierMatching(boolean wantOpen) {
         Level level = mob.level();
         Path path = mob.getNavigation().getPath();
-        double pathReach = mob.isCavalryMounted() ? 9.0 : 6.25;
+        double pathReach = mounted() ? 9.0 : 6.25;
         if (path != null && !path.isDone()) {
             int nextIdx = path.getNextNodeIndex();
             int end = Math.min(path.getNodeCount(), nextIdx + 3);
@@ -142,7 +144,7 @@ public class OpenFenceGateGoal extends Goal {
                 mobPos.relative(facing).relative(left),
                 mobPos.relative(facing).relative(right)
         };
-        double probeReach = mob.isCavalryMounted() ? 6.25 : 4.5;
+        double probeReach = mounted() ? 6.25 : 4.5;
         for (BlockPos p : checks) {
             BlockPos found = checkBarrierAt(level, p, probeReach, wantOpen);
             if (found != null) return found;
@@ -247,7 +249,7 @@ public class OpenFenceGateGoal extends Goal {
             return;
         }
         Level level = mob.level();
-        boolean mounted = mob.isCavalryMounted();
+        boolean mounted = mounted();
         double enterDistSq = mounted ? 3.24 : 2.25;
         double exitDistSq = mounted ? 4.84 : 2.56;
         Vec3 pos = mover().position();

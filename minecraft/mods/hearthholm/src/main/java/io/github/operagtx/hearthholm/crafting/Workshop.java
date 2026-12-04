@@ -78,6 +78,7 @@ public enum Workshop {
                     Items.MINECART, Items.CHEST_MINECART, Items.HOPPER_MINECART, Items.FURNACE_MINECART,
                     // Mod metal decor
                     deco(ModBlocks.LAMP_POST), deco(ModBlocks.SIGNS.get(2)), deco(ModBlocks.CANDLESTICK), deco(ModBlocks.HANGING_LANTERN),
+                    deco(ModBlocks.IRON_TRAP),   // R6: the guard's traps
                     io.github.operagtx.hearthholm.registry.ModItems.SMITHY_GOODS)),
     KITCHEN("kitchen", 64, "cook", true, List.of(RecipeType.CRAFTING, RecipeType.SMOKING, RecipeType.SMELTING, RecipeType.CAMPFIRE_COOKING),
             () -> {

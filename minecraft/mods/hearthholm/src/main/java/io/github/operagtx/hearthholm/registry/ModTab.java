@@ -48,6 +48,7 @@ public final class ModTab {
                     output.accept(ModItems.TAILORING_GOODS);
                     output.accept(ModItems.LUNCH_BASKET);
                     output.accept(ModItems.LUTE);
+                    output.accept(ModItems.GOLEM_HEART);
                     output.accept(ModItems.ASH_SIGIL);
                     output.accept(ModItems.ASH_SHARD_COMPASS);
                     output.accept(ModItems.LAIR_MAP);

@@ -35,6 +35,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.world.fort.FortManager.reset();
             io.github.operagtx.hearthholm.world.village.VillageManager.reset();
             io.github.operagtx.hearthholm.entity.ai.spare.SpareTime.reset();
+            io.github.operagtx.hearthholm.combat.Traps.reset();   // R6
             io.github.operagtx.hearthholm.town.bard.BardPerformance.reset();
             io.github.operagtx.hearthholm.town.theatre.TheatreShow.reset();   // wave B2
             io.github.operagtx.hearthholm.town.council.Council.reset();   // wave S1

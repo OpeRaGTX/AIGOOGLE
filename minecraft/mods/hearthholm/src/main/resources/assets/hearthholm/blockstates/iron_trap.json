@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "set=true": {
+      "model": "hearthholm:block/iron_trap_set"
+    },
+    "set=false": {
+      "model": "hearthholm:block/iron_trap_shut"
+    }
+  }
+}

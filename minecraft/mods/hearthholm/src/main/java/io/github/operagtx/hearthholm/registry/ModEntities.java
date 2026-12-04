@@ -20,6 +20,8 @@ public final class ModEntities {
     public static EntityType<AshBruteEntity> ASH_BRUTE;
     public static EntityType<AshChieftainEntity> ASH_CHIEFTAIN;
     public static EntityType<RiftWispEntity> RIFT_WISP;
+    /** R6: the miner's stone golem. */
+    public static EntityType<io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity> STONE_GOLEM;
     public static EntityType<io.github.operagtx.hearthholm.entity.trader.TraderEntity> TRADER;
     /** Rare Traveling Master guest visiting the settlement tavern. */
     public static EntityType<io.github.operagtx.hearthholm.entity.master.TavernMasterEntity> TAVERN_MASTER;
@@ -65,5 +67,8 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(ASH_BRUTE, AshBruteEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ASH_CHIEFTAIN, AshChieftainEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(RIFT_WISP, RiftWispEntity.createAttributes());
+        STONE_GOLEM = reg("stone_golem", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity>of(io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity::new, MobCategory.MISC)
+                .sized(0.9f, 1.3f).eyeHeight(1.05f).fireImmune().clientTrackingRange(10));
+        FabricDefaultAttributeRegistry.register(STONE_GOLEM, io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity.createAttributes());
     }
 }

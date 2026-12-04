@@ -65,6 +65,8 @@ public final class ModBlocks {
     /** Wave G3 (art by Claude): the banners of the three neighbour village kinds. */
     public static Block VILLAGE_BANNER_FOREST, VILLAGE_BANNER_FISHING, VILLAGE_BANNER_MINING;
     public static Block CATHEDRAL_ALTAR, LIGHTHOUSE_FIRE, GREAT_ANVIL, FOUNDER_PLINTH;
+    /** R6: the guard's iron trap. */
+    public static Block IRON_TRAP;
     public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE, HARBOR_POST;
     /** Wave V1: peaceful multiplayer trading post and shared union stone monument heart. */
     public static Block TRADING_POST, UNION_STONE;
@@ -206,6 +208,8 @@ public final class ModBlocks {
         MEMORIAL_STONE = register("memorial_stone", MemorialStoneBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.STONE).strength(2.5f, 6f).sound(SoundType.STONE).noOcclusion()
                 .lightLevel(st -> st.getValue(MemorialStoneBlock.DEDICATED) ? 9 : 0));
+        IRON_TRAP = register("iron_trap", io.github.operagtx.hearthholm.block.IronTrapBlock::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.CHAIN).noOcclusion().noCollision());
         initCozy();
     }
 

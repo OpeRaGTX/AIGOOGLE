@@ -210,6 +210,15 @@ public final class Balance {
     /** R5 (owner): the miner's ore sense - from ORE_SENSE_LEVEL he feels coal, iron, copper, redstone and lapis within ORE_SENSE_RADIUS blocks,
      *  from ORE_SENSE_RARE_LEVEL also diamond, emerald and gold, and digs a stair tunnel to the vein; a new look around every ORE_SENSE_INTERVAL ticks. */
     public static int ORE_SENSE_LEVEL = 3, ORE_SENSE_RARE_LEVEL = 5, ORE_SENSE_RADIUS = 15, ORE_SENSE_INTERVAL = 100, ORE_SENSE_MAX_STEPS = 40;
+    /** R6 (owner): the miner's stone golem - health, blow, cargo slots; it hauls when this few slots are free; teleports to its miner beyond GOLEM_TELEPORT blocks. */
+    public static int GOLEM_HEALTH = 60, GOLEM_DAMAGE = 7, GOLEM_CARGO_SLOTS = 18, GOLEM_HAUL_FREE_SLOTS = 6, GOLEM_TELEPORT = 20, GOLEM_DEFEND_RADIUS = 10;
+    /** R6: a crumbled golem comes back with iron (GOLEM_REPAIR_HP_IRON health per ingot) and stone (GOLEM_REPAIR_HP_STONE); the smith brings GOLEM_REPAIR_IRON + GOLEM_REPAIR_STONE. */
+    public static int GOLEM_REPAIR_HP_IRON = 15, GOLEM_REPAIR_HP_STONE = 4, GOLEM_REPAIR_IRON = 2, GOLEM_REPAIR_STONE = 8;
+    /** R6 (owner): iron traps - snap damage, bleeding every TRAP_BLEED_TICKS while held; mobs with more max health than TRAP_MAX_HOLD_HEALTH only take the snap. */
+    public static int TRAP_SNAP_DAMAGE = 6, TRAP_BLEED_DAMAGE = 1, TRAP_BLEED_TICKS = 40, TRAP_MAX_HOLD_HEALTH = 100;
+    /** R6: guards keep up to GUARD_TRAPS_MAX traps set, carry GUARD_TRAPS_CARRY, look again every GUARD_TRAP_COOLDOWN_TICKS; a spot needs GUARD_TRAP_MIN_HEAT sightings;
+     *  a trap that caught nothing for GUARD_TRAP_MOVE_DAYS days moves to a busier spot; the smith keeps TRAP_SPARE traps in stock while a guard lives in town. */
+    public static int GUARD_TRAPS_MAX = 6, GUARD_TRAPS_CARRY = 3, GUARD_TRAP_COOLDOWN_TICKS = 200, GUARD_TRAP_MIN_HEAT = 3, GUARD_TRAP_MOVE_DAYS = 2, TRAP_SPARE = 2;
 
     // ---- wave M1: how fast settlers get hungry, percent of the old rate (100 = the pre-M1 1/1800 food per tick; 250 = the settlement eats 2.5x more)
     public static int HUNGER_RATE_PERCENT = 100;   // R3 (owner): back to the original rate

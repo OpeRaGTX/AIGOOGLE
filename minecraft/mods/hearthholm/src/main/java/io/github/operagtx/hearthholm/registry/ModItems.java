@@ -78,6 +78,8 @@ public final class ModItems {
     public static Item LUNCH_BASKET;
     /** Wave B1 (art by Claude): the bard's lute. */
     public static Item LUTE;
+    /** R6: used on a miner, it raises his stone golem. */
+    public static Item GOLEM_HEART;
     public static final net.minecraft.world.item.ToolMaterial OBSIDIAN_TOOL_MATERIAL = new net.minecraft.world.item.ToolMaterial(
             net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
             3122,
@@ -194,11 +196,13 @@ public final class ModItems {
         TAILORING_GOODS = reg("tailoring_goods", Item::new, new Item.Properties().stacksTo(64));
         LUNCH_BASKET = reg("lunch_basket", Item::new, new Item.Properties().stacksTo(1));
         LUTE = reg("lute", Item::new, new Item.Properties().stacksTo(1));
+        GOLEM_HEART = reg("golem_heart", Item::new, new Item.Properties().stacksTo(16));
         egg("ash_raider", ModEntities.ASH_RAIDER);
         egg("ash_arsonist", ModEntities.ASH_ARSONIST);
         egg("ash_archer", ModEntities.ASH_ARCHER);
         egg("ash_brute", ModEntities.ASH_BRUTE);
         egg("ash_chieftain", ModEntities.ASH_CHIEFTAIN);
         egg("rift_wisp", ModEntities.RIFT_WISP);
+        egg("stone_golem", ModEntities.STONE_GOLEM);
     }
 }

@@ -25,6 +25,14 @@ public final class HearthholmClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
                 io.github.operagtx.hearthholm.client.render.RiftWispModel.LAYER, io.github.operagtx.hearthholm.client.render.RiftWispModel::createLayer);
         EntityRendererRegistry.register(ModEntities.RIFT_WISP, io.github.operagtx.hearthholm.client.render.RiftWispRenderer::new);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(   // R6
+                io.github.operagtx.hearthholm.client.render.StoneGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.StoneGolemModel::createLayer);
+        EntityRendererRegistry.register(ModEntities.STONE_GOLEM, io.github.operagtx.hearthholm.client.render.StoneGolemRenderer::new);
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {   // R6 hints
+            if (stack.is(io.github.operagtx.hearthholm.registry.ModItems.GOLEM_HEART) || stack.is(io.github.operagtx.hearthholm.registry.ModBlocks.IRON_TRAP.asItem())) {
+                lines.add(net.minecraft.network.chat.Component.translatable(stack.getItem().getDescriptionId() + ".tip").withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        });
         EntityRendererRegistry.register(ModEntities.SEAT, io.github.operagtx.hearthholm.client.render.SeatRenderer::new);
         EntityRendererRegistry.register(ModEntities.TRADER, io.github.operagtx.hearthholm.client.render.TraderRenderer::new);
         EntityRendererRegistry.register(ModEntities.TAVERN_MASTER, io.github.operagtx.hearthholm.client.render.TavernMasterRenderer::new);

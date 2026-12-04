@@ -682,6 +682,24 @@
     ]
   },
   {
+    "id": "golem_heart",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:stone_bricks",
+      "minecraft:iron_ingot",
+      "#minecraft:stone_bricks",
+      "minecraft:iron_ingot",
+      "minecraft:redstone_block",
+      "minecraft:iron_ingot",
+      "#minecraft:stone_bricks",
+      "minecraft:iron_ingot",
+      "#minecraft:stone_bricks"
+    ]
+  },
+  {
     "id": "great_anvil",
     "count": 1,
     "kind": "shaped",
@@ -843,6 +861,21 @@
       null,
       null,
       null
+    ]
+  },
+  {
+    "id": "iron_trap",
+    "count": 2,
+    "kind": "shaped",
+    "w": 3,
+    "h": 2,
+    "grid": [
+      "minecraft:iron_nugget",
+      null,
+      "minecraft:iron_nugget",
+      "minecraft:iron_ingot",
+      "#minecraft:wooden_pressure_plates",
+      "minecraft:iron_ingot"
     ]
   },
   {

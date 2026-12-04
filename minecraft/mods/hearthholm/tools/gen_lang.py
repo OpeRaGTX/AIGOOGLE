@@ -2095,9 +2095,11 @@ T.update(r2_texts.TEXTS)
 import r4_texts   # wave R4 (Claude): miner unloads at the mine, waste rock stays below
 import r5_texts   # R5 (Claude): the miner's ore sense
 import polish_texts   # polish pass (Claude)
+import r6_texts   # R6 (Claude): stone golem, iron traps
 T.update(r4_texts.TEXTS)
 T.update(r5_texts.TEXTS)
 T.update(polish_texts.TEXTS)
+T.update(r6_texts.TEXTS)
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

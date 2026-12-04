@@ -702,6 +702,10 @@ public final class SettlementService {
             return;
         }
         if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return; }
+        if (player.getItemInHand(hand).is(io.github.operagtx.hearthholm.registry.ModItems.GOLEM_HEART)) {   // R6: raise the miner's stone golem
+            io.github.operagtx.hearthholm.entity.golem.StoneGolems.useHeart(player, e, hand);
+            return;
+        }
         if (player.isShiftKeyDown()) {   // wave J1: Shift+RMB = the inventory of the settler (items are put in there by hand or Shift-click)
             openInventory(player, e);
             return;

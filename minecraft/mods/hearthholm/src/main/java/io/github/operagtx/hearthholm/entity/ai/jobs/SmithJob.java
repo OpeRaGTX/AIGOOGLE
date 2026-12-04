@@ -96,9 +96,61 @@ public final class SmithJob extends CrafterJob {
 
     @Override
     protected @Nullable Task duty(Settlement st) {
+        Task golem = golemDuty(st);
+        if (golem != null) return golem;
         Task repair = repairDuty(st);
         if (repair != null) return repair;
         return smelt(st, true);
+    }
+
+    private long nextGolemScan;
+
+    /**
+     * R6: a crumbled (or badly hurt) stone golem of the town: the smith brings iron and stone and mends it on the spot,
+     * the golem gets up again and goes back to its miner.
+     */
+    private @Nullable Task golemDuty(Settlement st) {
+        ServerLevel level = (ServerLevel) settler.level();
+        long now = level.getGameTime();
+        if (now < nextGolemScan) return null;
+        nextGolemScan = now + 200;
+        io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity golem = null;
+        for (var g : level.getEntitiesOfClass(io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity.class, settler.getBoundingBox().inflate(96),
+                g -> g.needsRepair() && st.contains(level.dimension(), g.blockPosition()))) {
+            if (golem == null || g.isDormant() && !golem.isDormant()) golem = g;
+        }
+        if (golem == null) return null;
+        Predicate<ItemStack> stone = s -> s.is(net.minecraft.tags.ItemTags.STONE_CRAFTING_MATERIALS);
+        if (settler.count(s -> s.is(Items.IRON_INGOT)) < Balance.GOLEM_REPAIR_IRON) {
+            Task f = fetch(s -> s.is(Items.IRON_INGOT), Balance.GOLEM_REPAIR_IRON, "fetching_golem_repair");
+            if (f != null) { nextGolemScan = now; return f; }
+            if (settler.count(s -> s.is(Items.IRON_INGOT)) == 0) return null;   // no iron in town: nothing to mend with
+        }
+        if (settler.count(stone) < Balance.GOLEM_REPAIR_STONE) {
+            Task f = fetch(stone, Balance.GOLEM_REPAIR_STONE, "fetching_golem_repair");
+            if (f != null) { nextGolemScan = now; return f; }
+        }
+        final var g = golem;
+        settler.setStatus("repairing_golem");
+        return new io.github.operagtx.hearthholm.entity.ai.tasks.Sequence(MoveTo.block(g.blockPosition(), 2.0),
+                new io.github.operagtx.hearthholm.entity.ai.tasks.Wait(40, g.position().add(0, 0.8, 0)),
+                new io.github.operagtx.hearthholm.entity.ai.tasks.Run(who -> {
+                    if (!g.isAlive() || who.distanceToSqr(g) > 9) return;
+                    int hp = 0;
+                    for (int i = 0; i < Balance.GOLEM_REPAIR_IRON && who.takeItem(Items.IRON_INGOT, 1); i++) hp += Balance.GOLEM_REPAIR_HP_IRON;
+                    for (int i = 0; i < Balance.GOLEM_REPAIR_STONE; i++) {
+                        ItemStack unit = who.takeFirst(stone, 1);
+                        if (unit.isEmpty()) break;
+                        hp += Balance.GOLEM_REPAIR_HP_STONE;
+                    }
+                    if (hp <= 0) return;
+                    who.swingArm(InteractionHand.MAIN_HAND);
+                    who.level().playSound(null, g.blockPosition(), ModSounds.HAMMER, SoundSource.NEUTRAL, 0.8f, 0.9f);
+                    g.repair(hp);
+                    who.gainXp(3);
+                    Settlement s2 = who.settlement();
+                    if (s2 != null) s2.count("golem_repaired", 1);
+                }));
     }
 
     private @Nullable Task repairDuty(Settlement st) {
