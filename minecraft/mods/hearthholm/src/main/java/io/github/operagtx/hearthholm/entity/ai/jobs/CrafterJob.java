@@ -93,7 +93,7 @@ public class CrafterJob extends BaseJob {
         long now = level.getGameTime();
         if (now < nextPlan) return new Wait(20);
         nextPlan = now + 20;
-        Verdict v = CraftPlanner.choose(level, st, kind, shop);
+        Verdict v = CraftPlanner.choose(level, st, kind, shop, io.github.operagtx.hearthholm.skills.Perks.active(s,"mason_stonecutter"));
         if (v == null) {
             return idleTask(s, station);
         }

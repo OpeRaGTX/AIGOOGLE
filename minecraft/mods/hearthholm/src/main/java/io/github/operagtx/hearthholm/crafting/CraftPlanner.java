@@ -134,6 +134,12 @@ public final class CraftPlanner {
 
     public static Verdict evaluate(ServerLevel level, Settlement st, Workshop kind, Settlement.Order order,
                                    Map<Item, Integer> stock, @Nullable BuildingRecord shop, boolean crafterPresent) {
+        boolean stonecutter = kind == Workshop.MASONRY && st.residents.stream().anyMatch(r -> r.profession.equals(kind.profession()) && r.perks.contains("mason_stonecutter"));
+        return evaluate(level,st,kind,order,stock,shop,crafterPresent,stonecutter);
+    }
+
+    private static Verdict evaluate(ServerLevel level, Settlement st, Workshop kind, Settlement.Order order,
+                                    Map<Item,Integer> stock, @Nullable BuildingRecord shop, boolean crafterPresent, boolean stonecutter) {
         Item item = order.item();
         int have = stock.getOrDefault(item, 0);
         if (have >= order.amount()) return new Verdict(item, order.amount(), have, null, Component.translatable("order.hearthholm.stocked"), OK);
@@ -142,7 +148,7 @@ public final class CraftPlanner {
         if (!crafterPresent) return new Verdict(item, order.amount(), have, null,
                 Component.translatable("order.hearthholm.no_crafter", Component.translatable("profession.hearthholm." + kind.profession().getPath())), BAD);
         boolean heat = heat(kind, shop);
-        List<Option> opts = Recipes.usable(level, item, kind, heat);
+        List<Option> opts = Recipes.usable(level, item, kind, heat, stonecutter);
         if (opts.isEmpty()) {
             boolean needsFurnace = !Recipes.usable(level, item, kind, true).isEmpty();
             return new Verdict(item, order.amount(), have, null,
@@ -181,6 +187,10 @@ public final class CraftPlanner {
      * that best explains why nothing can be made (null when there is simply nothing to do).
      */
     public static @Nullable Verdict choose(ServerLevel level, Settlement st, Workshop kind, @Nullable BuildingRecord shop) {
+        return choose(level,st,kind,shop,false);
+    }
+
+    public static @Nullable Verdict choose(ServerLevel level, Settlement st, Workshop kind, @Nullable BuildingRecord shop, boolean stonecutter) {
         List<Container> storage = Storage.resolve(level, st.storagePositions());
         Map<Item, Integer> stock = stock(storage);
         List<Settlement.Order> orders = ordersFor(st, kind);
@@ -200,14 +210,14 @@ public final class CraftPlanner {
         }
         Verdict firstProblem = null;
         for (Settlement.Order o : orders) {
-            Verdict v = evaluate(level, st, kind, o, stock, shop, true);
+            Verdict v = evaluate(level, st, kind, o, stock, shop, true, stonecutter);
             if (v.plan() != null) return v;
             if (firstProblem == null && v.stock() < v.target()) firstProblem = v;
         }
         if (kind == Workshop.SMITHY) {   // R6: traps for the guards, only when they can be made now (never a "lacks" reason)
             Settlement.Order t = io.github.operagtx.hearthholm.combat.Traps.standingOrder(level, st, stock);
             if (t != null) {
-                Verdict v = evaluate(level, st, kind, t, stock, shop, true);
+                Verdict v = evaluate(level, st, kind, t, stock, shop, true, stonecutter);
                 if (v.plan() != null) return v;
             }
         }

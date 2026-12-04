@@ -94,6 +94,7 @@ public final class CraftAtStation implements Task {
             }
         });
         ItemStack out = option.output().copy();
+        io.github.operagtx.hearthholm.skills.ArtisanSkills.batch(s, used, out);
         ItemStack craftedSample = out.copyWithCount(1);
         s.store(out);
         io.github.operagtx.hearthholm.crafting.Masterpieces.onCrafted(s, craftedSample);

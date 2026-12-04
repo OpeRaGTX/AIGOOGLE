@@ -35,7 +35,7 @@ public enum Workshop {
                     deco(ModBlocks.RUG_BLUE), deco(ModBlocks.MUG), deco(ModBlocks.PLATE_BREAD), deco(ModBlocks.PLATE_ROAST), deco(ModBlocks.PLATE_FISH),
                     io.github.operagtx.hearthholm.registry.ModItems.CARPENTRY_GOODS))),
     MASONRY("masonry", 16, "mason", false, List.of(RecipeType.CRAFTING, RecipeType.STONECUTTING, RecipeType.SMELTING),
-            () -> List.of(Items.STONE_BRICKS, Items.STONE, Items.SMOOTH_STONE, Items.STONE_BRICK_STAIRS, Items.STONE_BRICK_SLAB,
+            () -> List.of(Items.STONE_BRICKS, Items.STONE, Items.SMOOTH_STONE, Items.SMOOTH_SANDSTONE, Items.SMOOTH_RED_SANDSTONE, Items.DEEPSLATE, Items.STONE_BRICK_STAIRS, Items.STONE_BRICK_SLAB,
                     Items.COBBLESTONE_STAIRS, Items.COBBLESTONE_SLAB, Items.COBBLESTONE_WALL, Items.STONE_STAIRS,
                     Items.STONE_SLAB, Items.FURNACE, Items.TERRACOTTA, Items.DYED_TERRACOTTA.white(), Items.GLASS_PANE, deco(ModBlocks.WELL), deco(ModBlocks.SIGNS.get(1)),
                     deco(ModBlocks.BOTTLES), deco(ModBlocks.CANDLES), deco(ModBlocks.CHIMNEY_CAP), deco(ModBlocks.MEMORIAL_STONE),

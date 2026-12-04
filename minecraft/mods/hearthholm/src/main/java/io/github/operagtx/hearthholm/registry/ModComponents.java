@@ -13,9 +13,13 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public final class ModComponents {
     public static DataComponentType<MasterpieceData> MASTERPIECE;
 
+    public static DataComponentType<Integer> COOK_MARK;
+
     private ModComponents() {}
 
     public static void init() {
+        COOK_MARK = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Hearthholm.id("cook_mark"), DataComponentType.<Integer>builder()
+                .persistent(com.mojang.serialization.Codec.INT).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT).build());
         MASTERPIECE = Registry.register(
                 BuiltInRegistries.DATA_COMPONENT_TYPE,
                 Hearthholm.id("masterpiece"),

@@ -1217,6 +1217,7 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     public void eat(ItemStack stack) {
+        io.github.operagtx.hearthholm.skills.ArtisanSkills.eat(this,stack);
         int n = Storage.nutrition(stack);
         if (n <= 0) return;
         food = Math.min(MAX_FOOD, food + n);

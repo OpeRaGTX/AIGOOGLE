@@ -29,6 +29,8 @@ public final class HearthholmClient implements ClientModInitializer {
                 io.github.operagtx.hearthholm.client.render.StoneGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.StoneGolemModel::createLayer);
         EntityRendererRegistry.register(ModEntities.STONE_GOLEM, io.github.operagtx.hearthholm.client.render.StoneGolemRenderer::new);
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {   // R6 hints
+            int mark = stack.getOrDefault(io.github.operagtx.hearthholm.registry.ModComponents.COOK_MARK, 0);
+            if (mark != 0) lines.add(net.minecraft.network.chat.Component.translatable((mark & 2) != 0 ? "item.hearthholm.tip.festive" : "item.hearthholm.tip.hearty"));
             if (stack.is(io.github.operagtx.hearthholm.registry.ModItems.GOLEM_HEART) || stack.is(io.github.operagtx.hearthholm.registry.ModBlocks.IRON_TRAP.asItem())) {
                 lines.add(net.minecraft.network.chat.Component.translatable(stack.getItem().getDescriptionId() + ".tip").withStyle(net.minecraft.ChatFormatting.GRAY));
             }

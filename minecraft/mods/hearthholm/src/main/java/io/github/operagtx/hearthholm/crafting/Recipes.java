@@ -37,7 +37,12 @@ public final class Recipes {
 
     /** Options a workshop may use; cooking ones only with heat (stove or a furnace in the room). */
     public static List<Option> usable(ServerLevel level, Item item, Workshop shop, boolean heat) {
+        return usable(level, item, shop, heat, false);
+    }
+
+    public static List<Option> usable(ServerLevel level, Item item, Workshop shop, boolean heat, boolean stonecutter) {
         List<Option> out = new ArrayList<>();
+        if (stonecutter && shop == Workshop.MASONRY) io.github.operagtx.hearthholm.skills.ArtisanSkills.stone(out,item);
         for (Option o : options(level, item)) {
             if (!shop.recipeTypes().contains(o.type())) continue;
             if (o.cooking() && !heat) continue;
