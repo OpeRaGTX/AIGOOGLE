@@ -1,0 +1,136 @@
+{
+ "project": "video/projects/lore-caitlyn-vs-jinx",
+ "title": "Кейтлин против Джинкс — бриф",
+ "header": "# Битва по лору #9 — Кейтлин против Джинкс (одна часть, ~99 с)\n\nСюжет — пользователя (04.12). Канон после «Аркейна»; охота, бой на крышах и выстрел в ракету — авторские.\n\n## Решения\n- **18 кадров**, сумма Veo ≈ {TOTAL} с. Озвучка 207 слов (≈ 99 с), humanizer-ru: 0 ошибок.\n- Твист сильный и честный: Кейтлин стреляет в ракету на выходе из ствола. Убраны «не в Джинкс, а в ракету» и «смотрит не\n  на шоу, а на детали» (конструкция «не X, а Y») → «Кейтлин стреляет первой. В ракету…», «смотрит только на детали».\n- Лор: «бомба убила семью» → «убила самых близких» (Майло, Клаггор, Вандер). «В этом взрыве погибла мать Кейтлин» →\n  «А позже от её рук погибла мать Кейтлин»: Кассандра погибла не от ракеты в совет, а позже во втором сезоне.\n- Коса Джинкс в «Аркейне» синяя, в промптах «blue braids».\n- **Viral Score: 85** (хук 23 · удержание 17 · тема 20 · комменты 15 · пересмотр 5 · упаковка 5) → реалистично 75–82.\n  «Аркейн» — самая широкая аудитория LoL, Джинкс — самый узнаваемый чемпион, шипперы КейВай будут в комментах.\n\nГолос: тот же, что в прошлых битвах. Скорость 1.05–1.1.",
+ "narration": "Кейтлин против Джинкс. Одна стреляет один раз. Другая стреляет во всё сразу. Шериф Пилтовера против самой разыскиваемой преступницы Зауна.\nКогда-то её звали Паудер. Ребёнком она хотела помочь своим, но её бомба убила самых близких. Так родилась Джинкс: гений взрывчатки, ракетница Рыбокост, пулемёт, гранаты-челюсти. Её ракета разнесла совет Пилтовера. А позже от её рук погибла мать Кейтлин.\nКейтлин Кирамман, лучший стрелок Пилтовера. Она пережила войну за город и потеряла в ней глаз. Но ей хватает и одного. Она детектив. Видит детали, которых никто не замечает, и стреляет туда, где цель окажется через секунду.\nВсе уверены, что Джинкс погибла в последней битве. Только Кейтлин нашла в архивах матери чертежи вентиляции башни. Путь, по которому можно было сбежать. Джинкс жива.\nНочь. Крыши Зауна. Джинкс ждёт её сама: ей всегда нужно, чтобы на неё смотрели. Пулемёт рвёт крышу на куски, челюсти щёлкают под ногами. Кейтлин не бежит. Она считает.\nДжинкс смеётся и поднимает Рыбокост. Ракета для финала. Кейтлин стреляет первой. В ракету, в ту долю секунды, когда она выходит из ствола.\nВзрыв прямо в лицо хозяйке. Джинкс в дыму, без оружия. Щелчок наручников.\nПобеждает Кейтлин. Джинкс это хаос и шоу. Но хаосу нужен зритель, а Кейтлин смотрит только на детали. Одного глаза достаточно, если стреляешь один раз. Согласен? Кого столкнуть следующим?\n",
+ "after_narration": "Подсказки: «Она считает.» — после паузы; «Щелчок наручников.» — тише, с паузой перед ним; «Рыбокост» — ударение на «ко».\n\n## Внешность и цвета\nВ начале чата ChatGPT приложи 1–2 арта [CAITLYN] и [JINX] (из «Аркейна») и напиши «держи их внешность одинаковой во всех\nкадрах». Кейтлин — Пилтовер: золото, фиолетовый, чистый тёплый свет. Джинкс — Заун: неон розовый и бирюзовый, зелёный смог.\nФлешбэки Паудер (02–03) — тёплые приглушённые.",
+ "shots": [
+  [
+   "00",
+   "«Кейтлин против Джинкс»",
+   4,
+   "split face-off poster divided by a jagged diagonal line of light, left half [CAITLYN] with her long hextech sniper rifle and eyepatch, purple and gold Piltover colors, right half [JINX] with her shark-shaped rocket launcher and long blue braids, pink and cyan neon of Zaun, both facing each other, epic versus composition.",
+   "fast push-in toward the dividing line, the line flares, golden light on the left, pink and cyan neon sparks on the right, both raise their weapons, strong final flash."
+  ],
+  [
+   "01",
+   "«Одна стреляет один раз. Другая во всё сразу» (хук)",
+   6,
+   "first-person view through a sniper scope at night: round scope frame with crosshair, inside it a figure with long blue braids sitting on a neon-lit Zaun rooftop in the rain, the rest of the frame dark, tension.",
+   "the crosshair drifts slightly and settles on the target, rain falls, the neon flickers, the figure turns her head toward the scope and grins."
+  ],
+  [
+   "02",
+   "«Когда-то её звали Паудер… хотела помочь своим»",
+   6,
+   "flashback in warm muted tones: little Powder, a small girl with short blue hair, in a cluttered dark workshop holding a homemade monkey-shaped bomb with blinking light, hopeful smile.",
+   "the bomb's light blinks, she turns it in her hands, dust floats in a lamp beam, she smiles and hugs it."
+  ],
+  [
+   "03",
+   "«…но её бомба убила самых близких»",
+   6,
+   "flashback: little Powder alone in smoke and rubble after an explosion, kneeling and crying, a broken monkey toy beside her, dim orange light, no bodies, no gore.",
+   "smoke drifts, small embers fall, she holds her head and sobs, slow pull-back leaving her small in the frame."
+  ],
+  [
+   "04",
+   "«Так родилась Джинкс: Рыбокост, пулемёт, челюсти»",
+   6,
+   "adult [JINX] posing wildly with her shark-shaped rocket launcher on her shoulder, a minigun at her feet and chomper grenades with teeth around her, pink and cyan graffiti behind, manic grin.",
+   "she spins the minigun barrel, the chompers snap their teeth, she laughs and swings the launcher, neon flickers."
+  ],
+  [
+   "05",
+   "«Её ракета разнесла совет Пилтовера»",
+   6,
+   "a rocket with a smiling shark face flying through the air toward a tall golden council tower of Piltover at dusk, a bright explosion starting at the tower windows.",
+   "the rocket streaks forward with a smoke trail and hits the tower, a huge pink-orange explosion bursts out of the windows, glass flies."
+  ],
+  [
+   "06",
+   "«А позже от её рук погибла мать Кейтлин»",
+   6,
+   "[CAITLYN] in a dark Kiramman mansion standing before a large portrait of her mother with a black mourning ribbon, candles below it, rain on the tall window, grief.",
+   "candle flames tremble, rain runs down the window, [CAITLYN] lowers her head and clenches her fist."
+  ],
+  [
+   "07",
+   "«Лучший стрелок… потеряла глаз. Но ей хватает и одного»",
+   6,
+   "[CAITLYN] with an eyepatch over one eye standing on a Piltover rooftop at dawn, her long hextech sniper rifle on her shoulder, golden city towers behind her, wind in her hair, calm and confident.",
+   "the wind moves her hair and coat, dawn light grows, she lowers the rifle from her shoulder and checks the scope."
+  ],
+  [
+   "08",
+   "«Детектив. Видит детали… где цель окажется через секунду»",
+   6,
+   "[CAITLYN] in detective mode: her one visible eye glowing faintly, thin golden predictive lines and markers floating in the air showing where a running figure will be next, clues highlighted around her, night street.",
+   "the golden lines draw themselves forward, the markers lock into place, her eye narrows, the city lights blur."
+  ],
+  [
+   "09",
+   "«Нашла в архивах матери чертежи вентиляции башни»",
+   6,
+   "[CAITLYN] in a dusty archive at night with a lamp, unrolling old blueprints of a tall tower with secret ventilation shafts highlighted, her finger tracing an escape path, realization.",
+   "she unrolls the blueprint, her finger traces the vent shaft line, the lamp flickers, her eye widens."
+  ],
+  [
+   "10",
+   "«Ночь. Крыши Зауна. Джинкс ждёт её сама»",
+   6,
+   "[JINX] sitting on a huge neon sign on a Zaun rooftop at night in green-pink smog and rain, swinging her legs, waving playfully toward the camera, her launcher beside her.",
+   "she swings her legs and waves, the neon sign buzzes and flickers, rain falls, smog drifts."
+  ],
+  [
+   "11",
+   "«Пулемёт рвёт крышу, челюсти щёлкают под ногами»",
+   4,
+   "[JINX]'s minigun firing a stream of bullets tearing a rooftop apart, chomper grenades snapping around [CAITLYN]'s boots, debris and sparks flying, impact frame.",
+   "the minigun spins and fires, roof tiles explode, chompers snap at her feet, strong camera shake."
+  ],
+  [
+   "12",
+   "«Кейтлин не бежит. Она считает»",
+   6,
+   "[CAITLYN] standing perfectly still in the middle of chaos on the rooftop, debris frozen in the air around her, her eye closed for a moment, faint golden counting markers around her, calm.",
+   "debris slows down and hangs in the air, she opens her eye, the golden markers count down one by one, everything else stays frozen."
+  ],
+  [
+   "13",
+   "«Джинкс смеётся и поднимает Рыбокост»",
+   6,
+   "[JINX] laughing wildly as she raises her shark-shaped rocket launcher onto her shoulder, the shark mouth opening, pink light glowing inside, neon rain.",
+   "she throws her head back laughing, swings the launcher up, the shark mouth opens, pink light builds inside."
+  ],
+  [
+   "14",
+   "«Кейтлин стреляет первой. В ракету»",
+   4,
+   "[CAITLYN] firing her hextech rifle, a thin golden bullet streak crossing the whole frame, muzzle flash, rain drops cut by the bullet, impact frame.",
+   "the rifle fires, a golden streak shoots across the frame, rain drops split, strong camera shake."
+  ],
+  [
+   "15",
+   "«…когда она выходит из ствола. Взрыв прямо в лицо хозяйке» (твист)",
+   4,
+   "the golden bullet hitting the rocket right at the mouth of the shark launcher, a huge pink and orange explosion bursting in front of [JINX], cartoonish blast, impact frame.",
+   "the bullet hits the rocket at the barrel, a pink-orange explosion bursts, [JINX] is thrown back, white flash, camera shake."
+  ],
+  [
+   "16",
+   "«Джинкс в дыму, без оружия. Щелчок наручников»",
+   6,
+   "[JINX] sitting on the rooftop in thinning smoke, covered in soot, hair messy, the broken launcher beside her, a pair of handcuffs closing on her wrist held by [CAITLYN]'s hand, comic resigned expression.",
+   "smoke clears, the handcuff snaps shut, [JINX] blows a strand of hair from her face and pouts."
+  ],
+  [
+   "17",
+   "«Побеждает Кейтлин… Одного глаза достаточно. Согласен?»",
+   8,
+   "[CAITLYN] lowering her rifle on the rainy Zaun rooftop, neon lights reflecting in puddles, [JINX] handcuffed and sitting behind her, dawn starting over the city, calm victory.",
+   "she lowers the rifle and exhales, rain eases, the neon dims as dawn light grows, [JINX] behind her sticks her tongue out, slow pull-back."
+  ]
+ ],
+ "footer": "\n## Публикация\n- Обложка: кадр 01 (прицел, в перекрестье Джинкс) или 00 + «КЕЙТЛИН vs ДЖИНКС» / «кто сильнее по лору?».\n- Подпись: «Кейтлин или Джинкс — кто сильнее по лору? 🎯 Битва по лору #9 👇 #leagueoflegends #lol #arcane #аркейн\n  #lorelol #jinx #caitlyn #джинкс #кейтлин». Закреп: «🎯 Кейтлин или 💥 Джинкс? Кого столкнуть следующим?».\n- Публикация 9–10 утра.\n"
+}
