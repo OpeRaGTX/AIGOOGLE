@@ -1,0 +1,246 @@
+{
+ "fps": 30,
+ "voice": "voice.mp3",
+ "voice_end": 96.5,
+ "segments": [
+  {
+   "start": 0.0,
+   "file": "00.mp4",
+   "src_in": 0,
+   "cue": "против",
+   "dur": 1.58,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 1.58,
+   "file": "01.mp4",
+   "src_in": 0,
+   "cue": "одна стреляет",
+   "dur": 4.16,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 5.74,
+   "file": "01.mp4",
+   "src_in": 2.0,
+   "cue": "ширив",
+   "dur": 4.16,
+   "type": "video",
+   "speed": 0.96,
+   "hold": 0
+  },
+  {
+   "start": 9.9,
+   "file": "02.mp4",
+   "src_in": 0,
+   "cue": "когда",
+   "dur": 4.4,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 14.3,
+   "file": "03.mp4",
+   "src_in": 0,
+   "cue": "но её бомба",
+   "dur": 2.5,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 16.8,
+   "file": "04.mp4",
+   "src_in": 0,
+   "cue": "так родилась",
+   "dur": 6.42,
+   "type": "video",
+   "speed": 0.93,
+   "hold": 0
+  },
+  {
+   "start": 23.22,
+   "file": "05.mp4",
+   "src_in": 0,
+   "cue": "её ракета",
+   "dur": 2.46,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 25.68,
+   "file": "06.mp4",
+   "src_in": 0,
+   "cue": "а позже",
+   "dur": 2.98,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 28.66,
+   "file": "07.mp4",
+   "src_in": 0,
+   "cue": "кейтлин кироман",
+   "dur": 7.74,
+   "type": "video",
+   "speed": 0.78,
+   "hold": 0.05
+  },
+  {
+   "start": 36.4,
+   "file": "08.mp4",
+   "src_in": 0,
+   "cue": "она детектив",
+   "dur": 6.94,
+   "type": "video",
+   "speed": 0.86,
+   "hold": 0
+  },
+  {
+   "start": 43.34,
+   "file": "05.mp4",
+   "src_in": 3.0,
+   "cue": "все уверены",
+   "dur": 3.08,
+   "type": "video",
+   "speed": 0.97,
+   "hold": 0
+  },
+  {
+   "start": 46.42,
+   "file": "09.mp4",
+   "src_in": 0,
+   "cue": "только кейтлин",
+   "dur": 7.94,
+   "type": "video",
+   "speed": 0.76,
+   "hold": 0.05
+  },
+  {
+   "start": 54.36,
+   "file": "10.mp4",
+   "src_in": 0,
+   "cue": "ночь",
+   "dur": 5.78,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 60.14,
+   "file": "11.mp4",
+   "src_in": 0,
+   "cue": "пулемёт рвёт",
+   "dur": 3.98,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 64.12,
+   "file": "12.mp4",
+   "src_in": 0,
+   "cue": "кейтлин не бежит",
+   "dur": 2.48,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0,
+   "freeze": {
+    "at": 65.64,
+    "dur": 0.3
+   }
+  },
+  {
+   "start": 66.6,
+   "file": "13.mp4",
+   "src_in": 0,
+   "cue": "джинкс смеётся",
+   "dur": 4.1,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 70.7,
+   "file": "14.mp4",
+   "src_in": 0,
+   "cue": "кейтлин стреляет",
+   "dur": 2.52,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 73.22,
+   "file": "13.mp4",
+   "src_in": 3.5,
+   "cue": "в ту долю",
+   "dur": 2.96,
+   "type": "video",
+   "speed": 0.84,
+   "hold": 0
+  },
+  {
+   "start": 76.18,
+   "file": "15.mp4",
+   "src_in": 0,
+   "cue": "взрыв",
+   "dur": 2.08,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0
+  },
+  {
+   "start": 78.26,
+   "file": "16.mp4",
+   "src_in": 0,
+   "cue": "джинкс в дыму",
+   "dur": 3.56,
+   "type": "video",
+   "speed": 1.3,
+   "hold": 0,
+   "freeze": {
+    "at": 80.5,
+    "dur": 0.2
+   }
+  },
+  {
+   "start": 81.82,
+   "file": "17.mp4",
+   "src_in": 0,
+   "cue": "побеждает",
+   "dur": 7.78,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  },
+  {
+   "start": 89.6,
+   "file": "08.mp4",
+   "src_in": 3.0,
+   "cue": "одного глаза",
+   "dur": 3.38,
+   "type": "video",
+   "speed": 0.89,
+   "hold": 0.01
+  },
+  {
+   "start": 92.98,
+   "file": "00.mp4",
+   "src_in": 0,
+   "cue": "согласим",
+   "dur": 3.52,
+   "type": "video",
+   "speed": 1.0,
+   "hold": 0
+  }
+ ],
+ "offset": 0
+}
