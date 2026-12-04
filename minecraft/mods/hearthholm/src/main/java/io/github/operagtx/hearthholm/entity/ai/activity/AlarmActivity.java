@@ -56,6 +56,7 @@ public final class AlarmActivity implements Activity {
     public boolean tick() {
         Settlement st = s.settlement();
         if (st == null || !(st.alarm || riftDuty(st))) return false;
+        if (s.skillState.treat(s, true)) return true;
         // Cavalryman mounts a nearby saddled horse right before rallying to a raid/alarm!
         if (mountCooldown > 0) mountCooldown--;
         if (mountTask != null) {

@@ -3,6 +3,7 @@
   "package": "io.github.operagtx.hearthholm.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "SkillProjectileMixin",
     "MobAccessor",
     "MobSpawnMixin",
     "WalkNodeEvaluatorMixin",

@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.entity.ai.jobs;
 
+import io.github.operagtx.hearthholm.skills.Perks;
 import io.github.operagtx.hearthholm.crafting.CraftPlanner;
 import io.github.operagtx.hearthholm.crafting.Workshop;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
@@ -59,7 +60,7 @@ public final class HealerJob extends BaseJob {
 
     public static @Nullable SettlerEntity findPatient(SettlerEntity healer, double range, Predicate<SettlerEntity> allowed) {
         SettlerEntity best = null;
-        float bestRatio = HURT;
+        float bestRatio = Perks.active(healer, "healer_medic") ? io.github.operagtx.hearthholm.core.Balance.MEDIC_THRESHOLD / 100f : HURT;
         for (SettlerEntity o : healer.level().getEntitiesOfClass(SettlerEntity.class, healer.getBoundingBox().inflate(range, 12, range),
                 x -> x != healer && x.isAlive() && !x.isLeaving() && x.hasArrived() && allowed.test(x) && java.util.Objects.equals(x.settlementId(), healer.settlementId()))) {
             float ratio = o.getHealth() / o.getMaxHealth();
@@ -148,6 +149,8 @@ public final class HealerJob extends BaseJob {
     }
 
     /** Walks up to a hurt settler and mends them: +1 health every half second with hearts. */
+    public static Task mend(SettlerEntity patient) { return new Heal(patient, () -> {}); }
+
     private static final class Heal implements Task {
         private final SettlerEntity patient;
         private final Runnable giveUp;
@@ -178,7 +181,7 @@ public final class HealerJob extends BaseJob {
             s.getLookControl().setLookAt(patient, 30f, 30f);
             if (ticks % 10 == 0 && s.level() instanceof ServerLevel sl) {
                 s.swingArm(InteractionHand.MAIN_HAND);
-                patient.heal(Math.max(0.5f, s.workSpeed()));
+                patient.heal(Math.max(0.5f, s.workSpeed()) * (Perks.active(s,"healer_medic") ? 1 + io.github.operagtx.hearthholm.core.Balance.MEDIC_PERCENT / 100f : 1));
                 sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.2, patient.getZ(), 2, 0.25, 0.1, 0.25, 0.02);
                 if (ticks % 40 == 0) sl.playSound(null, patient.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.5f, 1.4f);
             }

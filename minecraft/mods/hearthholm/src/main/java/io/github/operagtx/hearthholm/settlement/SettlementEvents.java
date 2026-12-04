@@ -95,6 +95,7 @@ public final class SettlementEvents {
                 io.github.operagtx.hearthholm.town.diplomacy.GuestRights::onUseEntity);
         // Wave U1: family pets - info on right-click, residents never hurt them, the family grieves a lost pet
         net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(io.github.operagtx.hearthholm.town.cosy.Pets::onUseEntity);
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register(io.github.operagtx.hearthholm.skills.PerkHooks::allowDeath);
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(io.github.operagtx.hearthholm.town.cosy.Pets::allowDamage);
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register(io.github.operagtx.hearthholm.town.cosy.Pets::onDeath);
         // Shift+Right-click with empty hand on container to configure chest role

@@ -74,6 +74,7 @@ public final class PlaceBlock implements Task {
         if (cost != null && !s.takeItem(cost, 1)) return Status.FAILED;
         BlockState toPlace = joinChest(level, pos, state);
         level.setBlock(pos, toPlace, 3);
+        if (cost != null && io.github.operagtx.hearthholm.skills.Perks.active(s,"builder_thrift") && s.getRandom().nextInt(100) < io.github.operagtx.hearthholm.core.Balance.BUILDER_THRIFT_PERCENT) s.store(new net.minecraft.world.item.ItemStack(cost));
         io.github.operagtx.hearthholm.world.damage.DamageLog.clearAt(level, pos);
         registerPlacedSettlementBlock(level, pos, toPlace);
         if (toPlace.getBlock() instanceof net.minecraft.world.level.block.ChestBlock) {   // the other half becomes the opposite half

@@ -1,5 +1,6 @@
 package io.github.operagtx.hearthholm.entity;
 
+import io.github.operagtx.hearthholm.skills.PerkHooks;
 import io.github.operagtx.hearthholm.skills.Perks;
 import com.mojang.serialization.Codec;
 import io.github.operagtx.hearthholm.Hearthholm;
@@ -81,7 +82,7 @@ public class SettlerEntity extends PathfinderMob {
 
     private SettlerProfile profile = SettlerProfile.DEFAULT;
     private @Nullable UUID settlementId;
-    private final SimpleContainer inventory = new SimpleContainer(18);
+    private SimpleContainer inventory = new SimpleContainer(18);
     private float food = MAX_FOOD;
     private float mood = 10f;
     private int unhappyTicks;
@@ -101,6 +102,7 @@ public class SettlerEntity extends PathfinderMob {
     private @Nullable UUID chatPartner;
     private boolean chatInitiator;
     private long chatDeadline;
+    public final PerkHooks skillState = new PerkHooks();
     public final java.util.Set<String> perks = new java.util.HashSet<>();
 
     private final Map<String, Integer> xp = new HashMap<>();
@@ -762,6 +764,7 @@ public class SettlerEntity extends PathfinderMob {
         Objects.requireNonNull(getAttribute(Attributes.MOVEMENT_SPEED)).setBaseValue(isCombatant()
                 ? Math.sqrt(io.github.operagtx.hearthholm.core.Balance.COMBAT_SPRINT_BPS_X10 * role.speedPercent() / 100.0 / 10.0 / io.github.operagtx.hearthholm.core.Balance.COMBAT_BPS_PER_ATTR_SQ)
                 : (isChild() ? 0.5 * 0.9 : 0.5));   // wave L1: guard 80%, warrior and archer 100%; wave N8: child 0.9x
+        inventory = io.github.operagtx.hearthholm.skills.HaulerBag.resize(this, inventory);
         var scaleAttr = getAttribute(Attributes.SCALE);
         if (scaleAttr != null) {
             scaleAttr.setBaseValue(isChild() ? 0.55 : 1.0);
@@ -1398,6 +1401,7 @@ public class SettlerEntity extends PathfinderMob {
             setFamily(family.withBornDay(SettlementService.day(level)));
         }
         tickNeeds();
+        skillState.tick(this, level);
         if (isMiner()) {   // wave N3: his own chunk ticket and his fight-or-flee decision
             io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.tick(this, level);
             if (tickCount % 5 == 0) io.github.operagtx.hearthholm.combat.MinerDefence.tick(this, level);
@@ -1424,7 +1428,7 @@ public class SettlerEntity extends PathfinderMob {
         if (io.github.operagtx.hearthholm.world.village.VillageResidents.ignoresDamage(this, source)) return false;   // wave G3
         if (source.getEntity() instanceof SettlerEntity) return false;   // no friendly fire (arrows, stray blows): it would start a brawl
         amount = io.github.operagtx.hearthholm.combat.Shields.reduce(this, level, source, amount);   // wave L1: any fighter with a shield in the off hand
-        boolean hurt = super.hurtServer(level, source, amount);
+        boolean hurt = super.hurtServer(level, source, PerkHooks.damage(this, amount));
         if (hurt && isProtectedOwner(source.getEntity())) {   // wave M1: an owner's stray blow hurts but never starts a fight
             setLastHurtByMob(null);
             if (getTarget() == source.getEntity()) setTarget(null);
@@ -1466,8 +1470,9 @@ public class SettlerEntity extends PathfinderMob {
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         if ((isCombatant() || isMiner()) && target instanceof LivingEntity le
                 && io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(le)) return false;
-        boolean hit = super.doHurtTarget(level, target);
+        boolean hit = skillState.strike(this, () -> super.doHurtTarget(level, target));
         if (hit && fightsInMelee() && target instanceof LivingEntity le) {
+            skillState.finishDash(this, le);
             gainXp(le.isDeadOrDying() ? 6 : 1);
             ItemStack weapon = getMainHandItem();
             if (weapon.isDamageableItem() && !weapon.is(Items.BOW)) weapon.hurtAndBreak(1, this, EquipmentSlot.MAINHAND);   // wave I2: weapons wear out
@@ -1553,6 +1558,7 @@ public class SettlerEntity extends PathfinderMob {
         out.store("Affinity", AFFINITY_CODEC, Map.copyOf(affinity));
         out.storeNullable("PartyOwner", UUIDUtil.CODEC, partyOwner);
         out.putLong("LastChatDay", lastChatDay);
+        skillState.save(out);
         out.store("Perks", Perks.CODEC, perks);
         out.store("Xp", XP_CODEC, Map.copyOf(xp));
         out.putInt("Shift", schedule.shift);
@@ -1590,6 +1596,7 @@ public class SettlerEntity extends PathfinderMob {
         partyOwner = in.read("PartyOwner", UUIDUtil.CODEC).orElse(null);
         if (partyOwner != null) io.github.operagtx.hearthholm.party.Party.markOwner(partyOwner);
         lastChatDay = in.getLongOr("LastChatDay", -1L);
+        skillState.load(in);
         perks.clear();
         perks.addAll(in.read("Perks", Perks.CODEC).orElse(java.util.Set.of()));
         xp.clear();
@@ -1605,6 +1612,7 @@ public class SettlerEntity extends PathfinderMob {
         setWarmClothing(in.getIntOr("WarmCoatDur", 0), in.getIntOr("WoolHatDur", 0));
         sharpenedUntil = in.getLongOr("SharpenedUntil", 0L);
         entityData.set(DATA_REQUEST_BADGE, personalRequest == null ? 0 : (personalRequest.isReady() ? 2 : 1));
+        inventory = io.github.operagtx.hearthholm.skills.HaulerBag.resize(this, inventory);
         inventory.fromItemList(in.listOrEmpty("Inventory", ItemStack.CODEC));
         refreshCombatStats();
         refreshName();

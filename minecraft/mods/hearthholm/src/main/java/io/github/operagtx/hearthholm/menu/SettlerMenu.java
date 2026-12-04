@@ -42,16 +42,22 @@ public final class SettlerMenu extends AbstractContainerMenu {
     private final Player viewer;
 
     /** Client side (and the server through the provider): {@code settler} is null on the client. */
-    public SettlerMenu(int containerId, Inventory playerInv, int entityId, @Nullable SettlerEntity settler) {
+    public SettlerMenu(int containerId, Inventory playerInv, int entityId, @Nullable SettlerEntity settler, int capacity) {
         super(ModMenus.SETTLER, containerId);
         this.entityId = entityId;
         this.viewer = playerInv.player;
         this.settler = settler;
-        this.pockets = settler != null ? settler.inventory() : new SimpleContainer(POCKETS);
+        this.pockets = settler != null ? settler.inventory() : new SimpleContainer(capacity);
         this.equipment = settler != null ? new EquipmentContainer(settler) : new SimpleContainer(EQUIP);
         for (int i = 0; i < POCKETS; i++) addSlot(new Slot(pockets, i, POCKET_X + (i % 9) * 18, POCKET_Y + (i / 9) * 18));
         for (int i = 0; i < EQUIP; i++) addSlot(new EquipSlot(equipment, i, EQUIP_SLOTS[i], EQUIP_POS[i][0], EQUIP_POS[i][1]));
-        addStandardInventorySlots(playerInv, 8, PLAYER_Y);
+        addStandardInventorySlots(playerInv, 8, PLAYER_Y + extraHeight());
+        for (int i = POCKETS; i < capacity; i++)
+            addSlot(new Slot(pockets, i, POCKET_X + i % 9 * 18, POCKET_Y + i / 9 * 18));
+    }
+
+    public int extraHeight() {
+        return ((pockets.getContainerSize() - POCKETS + 8) / 9) * 18;
     }
 
     public int entityId() { return entityId; }
@@ -62,7 +68,7 @@ public final class SettlerMenu extends AbstractContainerMenu {
     @Override
     public boolean stillValid(Player player) {
         if (settler == null) return true;   // client mirror
-        if (!settler.isAlive() || settler.isRemoved() || settler.isLeaving()) return false;
+        if (settler.inventory() != pockets || !settler.isAlive() || settler.isRemoved() || settler.isLeaving()) return false;
         if (player.distanceToSqr(settler) > REACH * REACH || settler.level() != player.level()) return false;
         Settlement s = settler.settlement();
         return s != null && player instanceof ServerPlayer sp && SettlementService.canManage(sp, s);
@@ -98,7 +104,7 @@ public final class SettlerMenu extends AbstractContainerMenu {
         if (slot == null || !slot.hasItem()) return ret;
         ItemStack st = slot.getItem();
         ret = st.copy();
-        if (index < PLAYER_START) {
+        if (index < PLAYER_START || index >= PLAYER_END) {
             // settler -> player
             if (!moveItemStackTo(st, PLAYER_START, PLAYER_END, true)) return ItemStack.EMPTY;
         } else {
@@ -113,7 +119,12 @@ public final class SettlerMenu extends AbstractContainerMenu {
             } else if (isToolOrWeapon(st)) {
                 if (!slots.get(EQUIP_START + 4).hasItem()) moved = moveItemStackTo(st, EQUIP_START + 4, EQUIP_START + 5, false);
             }
-            if (!moved && !moveItemStackTo(st, 0, POCKETS, false)) return ItemStack.EMPTY;
+            if (!moved) {
+                moved = moveItemStackTo(st, 0, POCKETS, false);
+                if (!st.isEmpty() && slots.size() > PLAYER_END)
+                    moved |= moveItemStackTo(st, PLAYER_END, slots.size(), false);
+                if (!moved) return ItemStack.EMPTY;
+            }
         }
         if (st.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         if (st.getCount() == ret.getCount()) return ItemStack.EMPTY;

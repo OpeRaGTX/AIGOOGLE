@@ -197,7 +197,7 @@ public final class SettlerRangedGoal extends Goal {
     }
 
     private void shoot(LivingEntity target, double dist, int drawn) {
-        if (!(settler.level() instanceof ServerLevel sl) || !settler.takeItem(Items.ARROW, 1)) return;
+        if (!(settler.level() instanceof ServerLevel sl) || !io.github.operagtx.hearthholm.skills.PerkHooks.spendArrow(settler)) return;
         ItemStack bow = settler.getMainHandItem();
         ItemStack ammo = new ItemStack(Items.ARROW);
         boolean crossbow = bow.is(Items.CROSSBOW);
@@ -208,7 +208,8 @@ public final class SettlerRangedGoal extends Goal {
         if (settler.hasFallenComradesMorale()) {
             baseDmg *= (1.0 + Balance.FALLEN_COMRADES_DMG_PERCENT / 100.0);
         }
-        arrow.setBaseDamage(baseDmg);
+        settler.skillState.markArrow(settler, arrow, crossbow);
+        arrow.setBaseDamage(settler.hasEffect(io.github.operagtx.hearthholm.registry.ModEffects.RALLIED) ? baseDmg * (1 + Balance.BANNER_PERCENT / 100d) : baseDmg);
         arrow.setCritArrow(false);
         arrow.pickup = AbstractArrow.Pickup.ALLOWED;
         double dx = target.getX() - settler.getX(), dy = target.getY(0.3333) - arrow.getY(), dz = target.getZ() - settler.getZ();

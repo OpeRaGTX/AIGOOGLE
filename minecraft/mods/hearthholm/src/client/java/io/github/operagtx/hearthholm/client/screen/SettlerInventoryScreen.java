@@ -16,18 +16,22 @@ public final class SettlerInventoryScreen extends AbstractContainerScreen<Settle
     private static final int INK = 0xFF3B2A1A, DIM = 0xFF6E5A40;
 
     public SettlerInventoryScreen(SettlerMenu menu, Inventory inv, Component title) {
-        super(menu, inv, title, SettlerMenu.WIDTH, SettlerMenu.HEIGHT);
+        super(menu, inv, title, SettlerMenu.WIDTH, SettlerMenu.HEIGHT + menu.extraHeight());
     }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float pt) {
         super.extractBackground(g, mx, my, pt);
-        g.blit(RenderPipelines.GUI_TEXTURED, BG, leftPos, topPos, 0f, 0f, imageWidth, imageHeight, 256, 256);
+        g.blit(RenderPipelines.GUI_TEXTURED, BG, leftPos, topPos, 0f, 0f, imageWidth, 86, 256, 256);
+        for (int y = 0; y < menu.extraHeight(); y += 18)
+            g.blit(RenderPipelines.GUI_TEXTURED, BG, leftPos, topPos + 86 + y, 0f, 68f, imageWidth, 18, 256, 256);
+        g.blit(RenderPipelines.GUI_TEXTURED, BG, leftPos, topPos + 86 + menu.extraHeight(), 0f, 86f, imageWidth,
+                SettlerMenu.HEIGHT - 86, 256, 256);
         String t = title.getString();
         while (t.length() > 3 && font.width(t) > imageWidth - 16) t = t.substring(0, t.length() - 2).stripTrailing() + "…";
         g.text(font, t, leftPos + 8, topPos + 7, INK, false);
         g.text(font, Component.translatable("gui.hearthholm.inv_pockets"), leftPos + 8, topPos + 40, DIM, false);
-        g.text(font, playerInventoryTitle, leftPos + 8, topPos + 100, DIM, false);
+        g.text(font, playerInventoryTitle, leftPos + 8, topPos + 100 + menu.extraHeight(), DIM, false);
     }
 
     @Override

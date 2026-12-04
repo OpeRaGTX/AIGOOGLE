@@ -10,7 +10,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.jetbrains.annotations.Nullable;
 
 /** Opens {@link SettlerMenu} for a player; the opening data is the settler's entity id. */
-public record SettlerMenuProvider(SettlerEntity settler) implements ExtendedMenuProvider<Integer> {
+public record SettlerMenuProvider(SettlerEntity settler) implements ExtendedMenuProvider<io.github.operagtx.hearthholm.registry.ModMenus.Opening> {
     @Override
     public Component getDisplayName() {
         return Component.translatable("gui.hearthholm.inventory_title", settler.getName());
@@ -18,11 +18,11 @@ public record SettlerMenuProvider(SettlerEntity settler) implements ExtendedMenu
 
     @Override
     public @Nullable AbstractContainerMenu createMenu(int id, Inventory inv, Player player) {
-        return new SettlerMenu(id, inv, settler.getId(), settler);
+        return new SettlerMenu(id, inv, settler.getId(), settler, settler.inventory().getContainerSize());
     }
 
     @Override
-    public Integer getScreenOpeningData(ServerPlayer player) {
-        return settler.getId();
+    public io.github.operagtx.hearthholm.registry.ModMenus.Opening getScreenOpeningData(ServerPlayer player) {
+        return new io.github.operagtx.hearthholm.registry.ModMenus.Opening(settler.getId(), settler.inventory().getContainerSize());
     }
 }

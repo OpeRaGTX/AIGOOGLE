@@ -73,6 +73,7 @@ public final class SettlerBrain {
     }
 
     public void tick() {
+        if (!(current instanceof AlarmActivity) && settler.skillState.treat(settler, false)) return;
         if (--evalCooldown <= 0) {
             evalCooldown = 20;
             for (Activity a : activities) {
