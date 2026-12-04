@@ -97,8 +97,9 @@ final class WaveK2Test {
         });
         setTime(sp, 5000);
         ctx.waitTicks(260);
-        int[] workAt = {0, 100, 4500, 8999};
-        int[] restAt = {9000, 10000, 11500, 12000, 23500, 23999};   // leisure: no work, not asleep (the late-evening limit is the night owl's 14500, so no 12600+)
+        final int W = Balance.workdayTicks();   // R4: the workday length is a setting (93% of daylight now)
+        int[] workAt = {0, 100, W / 2, W - 1};
+        int[] restAt = {W, (W + 12000) / 2, 12000, 23500, 23999};   // leisure: no work, not asleep (the late-evening limit is the night owl's 14500, so no 12600+)
         int[] sleepAt = {15000, 20000, 23000};
         for (int t : workAt) check(workState(sp, t, Professions.LUMBERJACK) == 1, "civilian must work at " + t);
         for (int t : restAt) check(workState(sp, t, Professions.LUMBERJACK) == 0, "civilian must be at leisure at " + t);
@@ -111,11 +112,12 @@ final class WaveK2Test {
         check(workState(sp, 10000, Professions.WARRIOR, SettlerEntity.SHIFT_POST) == 1, "a warrior keeps the old hours: works at 10000");
         check(workState(sp, 11900, Professions.WARRIOR, SettlerEntity.SHIFT_POST) == 0, "a warrior is off duty at 11900");
         check(workState(sp, 11900, Professions.GUARD, SettlerEntity.SHIFT_DAY) == 0, "a day-shift guard is off duty at 11900");
-        log("K2 workday checked: civilians 0..8999 work, 9000.. leisure, 15000 sleep; guards unchanged");
+        log("K2 workday checked: civilians 0.." + (W - 1) + " work, " + W + ".. leisure, 15000 sleep; guards unchanged");
         sp.getServer().runOnServer(s -> ((SettlerEntity) s.overworld().getEntity(LUMBER)).setProfession(Professions.LUMBERJACK));
 
         // ---- 2. leisure: after the workday no civilian runs the work activity
-        setTime(sp, 10000);
+        final int after = Balance.workdayTicks() + 300;   // R4: just after the workday
+        setTime(sp, after);
         ctx.waitTicks(100);
         sp.getServer().runOnServer(s -> {
             StringBuilder sb = new StringBuilder();
@@ -125,7 +127,7 @@ final class WaveK2Test {
                 if (e.brain().currentActivity().equals("WorkActivity")) working++;
                 sb.append(e.professionId().getPath()).append('=').append(e.brain().currentActivity()).append(' ');
             }
-            log("K2 leisure at 10000: " + sb);
+            log("K2 leisure at " + after + ": " + sb);
             check(working == 0, "civilians still work after the workday: " + sb);
         });
 
@@ -171,11 +173,11 @@ final class WaveK2Test {
             log("K2 unload A: chest at " + chestHolder[0].toShortString() + " forest=" + FOREST.toShortString() + " near before=" + before[0] + " warehouse before=" + before[1]
                     + " lumberjack at " + e.blockPosition().toShortString());
         });
-        setTime(sp, 9100);
+        setTime(sp, Balance.workdayTicks() + 100);
         AtomicBoolean lightA = new AtomicBoolean();
         for (int round = 0; round < 40 && !lightA.get(); round++) {
             ctx.waitTicks(40);
-            setTime(sp, 9100);
+            setTime(sp, Balance.workdayTicks() + 100);
             sp.getServer().runOnServer(s -> {
                 SettlerEntity e = (SettlerEntity) s.overworld().getEntity(LUMBER);
                 if (pocketsLight(e, Items.IRON_SWORD)) lightA.set(true);
@@ -200,7 +202,7 @@ final class WaveK2Test {
         // once per workday: what he picks up during the evening stays with him until the next shift
         sp.getServer().runOnServer(s -> ((SettlerEntity) s.overworld().getEntity(LUMBER)).inventory().addItem(new ItemStack(Items.COBBLESTONE, 7)));
         ctx.waitTicks(200);
-        setTime(sp, 9100);
+        setTime(sp, Balance.workdayTicks() + 100);
         sp.getServer().runOnServer(s -> {
             SettlerEntity e = (SettlerEntity) s.overworld().getEntity(LUMBER);
             log("K2 unload once: evening pick-up still in pockets=" + inPockets(e, Items.COBBLESTONE));
@@ -219,11 +221,11 @@ final class WaveK2Test {
             e.markWorked();
             log("K2 unload B: warehouse cobble before=" + before[2] + " hauler at " + e.blockPosition().toShortString());
         });
-        setTime(sp, 9100);
+        setTime(sp, Balance.workdayTicks() + 100);
         AtomicBoolean lightB = new AtomicBoolean();
         for (int round = 0; round < 40 && !lightB.get(); round++) {
             ctx.waitTicks(40);
-            setTime(sp, 9100);
+            setTime(sp, Balance.workdayTicks() + 100);
             sp.getServer().runOnServer(s -> {
                 SettlerEntity e = (SettlerEntity) s.overworld().getEntity(OTHER);
                 if (pocketsLight(e, Items.IRON_SWORD)) lightB.set(true);

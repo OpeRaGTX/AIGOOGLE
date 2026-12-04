@@ -111,6 +111,9 @@ public abstract class BaseJob implements Job {
         return settler.freeSlots() <= 2;
     }
 
+    /** Wave R4: a chest at the work site to unload into instead of the warehouse (a hauler carries it on), or null. */
+    protected @Nullable BlockPos nearDropOff(ItemStack sample) { return null; }
+
     /** Unloads everything except what {@code keep} wants to carry, stacking into matching chests first. */
     protected @Nullable Task depositTrip(Predicate<ItemStack> keep) {
         ItemStack sample = ItemStack.EMPTY;
@@ -119,8 +122,9 @@ public abstract class BaseJob implements Job {
             if (!st.isEmpty() && !keep.test(st)) { sample = st; break; }
         }
         Settlement set = settler.settlement();
-        BlockPos target = null;
-        if (set != null && !sample.isEmpty() && settler.level() instanceof ServerLevel sl) {
+        BlockPos target = sample.isEmpty() ? null : nearDropOff(sample);   // wave R4: e.g. the chest at the mine entrance
+        final boolean near = target != null;
+        if (target == null && set != null && !sample.isEmpty() && settler.level() instanceof ServerLevel sl) {
             target = StoragePlanner.findBestDepositTarget(sl, set, sample);
         }
         if (target == null) {
@@ -132,14 +136,14 @@ public abstract class BaseJob implements Job {
         }
         final ItemStack primarySample = sample.copy();
         final BlockPos chosenTarget = target;
-        settler.setStatus("depositing");
+        settler.setStatus(near ? "depositing_site" : "depositing");
         return new ContainerTrip(chosenTarget, (s, c) -> {
             ServerLevel sl = s.level() instanceof ServerLevel lv ? lv : null;
             for (int i = 0; i < s.inventory().getContainerSize(); i++) {
                 ItemStack st = s.inventory().getItem(i);
                 if (st.isEmpty() || keep.test(st)) continue;
                 boolean isPrimary = !primarySample.isEmpty() && ItemStack.isSameItemSameComponents(st, primarySample);
-                if (!isPrimary && set != null && sl != null
+                if (!near && !isPrimary && set != null && sl != null
                         && !StoragePlanner.isAcceptableDepositTarget(sl, set, chosenTarget, st)) {
                     // Leave stacks that belong in another chest (better role or existing matching stack) for the next trip
                     continue;

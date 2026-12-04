@@ -459,7 +459,37 @@ public final class MinerJob extends SiteJob {
         return fetch(filter, count, status);
     }
 
+    /** Wave R4: waste rock the miner leaves in the mine (beyond one stack of filler for floors and sealing water). */
+    private static final Set<Item> WASTE = Set.of(Items.DIRT, Items.COARSE_DIRT, Items.GRAVEL, Items.ANDESITE, Items.DIORITE, Items.GRANITE,
+            Items.TUFF, Items.CALCITE, Items.NETHERRACK, Items.DRIPSTONE_BLOCK, Items.POINTED_DRIPSTONE, Items.SMOOTH_BASALT);
+
+    private void dropWaste(List<ItemStack> drops) {
+        WorkSiteBlockEntity w = site();
+        if (w == null || w.flag("waste")) return;   // the owner wants every block carried out
+        for (ItemStack d : drops) {
+            if (!WASTE.contains(d.getItem())) continue;
+            int filler = settler.count(MinerJob::isFiller);
+            int extra = Math.min(d.getCount(), filler - Balance.SHIFT_END_KEEP_FILLER_MINER);
+            if (extra > 0) settler.takeItem(d.getItem(), extra);
+        }
+    }
+
+    /** Wave R4: with a hauler in town the miner unloads into a chest right by the mine stake; the hauler carries it on. */
+    @Override
+    protected @Nullable BlockPos nearDropOff(ItemStack sample) {
+        WorkSiteBlockEntity w = site();
+        Settlement st = settler.settlement();
+        if (w == null || st == null || st.residents.stream().noneMatch(r -> r.profession.equals(io.github.operagtx.hearthholm.core.Professions.HAULER.id()))) return null;
+        java.util.Set<BlockPos> warehouse = new java.util.HashSet<>(st.storagePositions());
+        for (BlockPos p : chestsNear(w.getBlockPos())) {
+            if (!warehouse.contains(p) && !io.github.operagtx.hearthholm.settlement.ChestRole.PARCEL.id().equals(st.chestRole(p)) && settler.level().getBlockEntity(p) instanceof net.minecraft.world.Container c
+                    && Storage.freeCapacityFor(c, sample) > 0) return p;
+        }
+        return null;
+    }
+
     private void onMined(List<ItemStack> drops) {
+        dropWaste(drops);
         settler.gainXp(1);
         Settlement st = settler.settlement();
         if (st != null) {

@@ -55,6 +55,12 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             sp.getServer().runCommand("time set 1000");
             sp.getServer().runCommand("gamerule doDaylightCycle false");
             sp.getServer().runOnServer(HearthholmClientTest::build);
+            if (System.getenv("HH_FAST_R4") != null) {   // R4: miner - a measured workday at a spiral mine
+                sp.getConnection().waitForChunksRender();
+                WaveR4Test.run(ctx, sp);
+                log("DONE");
+                return;
+            }
             if (System.getenv("HH_FAST_R2") != null) {   // R2: outings - With me! button, miner companion, herder hunt, guard torches
                 sp.getConnection().waitForChunksRender();
                 WaveR2Test.run(ctx, sp);

@@ -9,6 +9,7 @@ public final class Balance {
 
     /** Optional override file {@code config/hearthholm.json}: every field below by name; missing keys keep the defaults. */
     public static void load() {
+        if (defaults == null) defaults = toJson();   // the code's own defaults, before any file is applied
         java.nio.file.Path file = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("hearthholm.json");
         try {
             if (java.nio.file.Files.exists(file)) {
@@ -19,15 +20,25 @@ public final class Balance {
                     if (ver < CONFIG_VERSION) {
                         java.nio.file.Files.move(file, file.resolveSibling("hearthholm.json.v" + ver + ".bak"), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                         io.github.operagtx.hearthholm.Hearthholm.LOG.info("hearthholm.json is from an older version ({}): kept as a .bak file, the new defaults are used", ver);
-                    } else apply(o);
+                    } else {
+                        // wave R4: a value still equal to the default it was written with was never edited by the owner, so a
+                        // changed default in a newer mod version wins; only values the owner changed by hand are applied
+                        com.google.gson.JsonObject was = o.has("_defaults") && o.get("_defaults").isJsonObject() ? o.getAsJsonObject("_defaults") : null;
+                        if (was != null) for (String k : was.keySet()) if (o.has(k) && o.get(k).equals(was.get(k))) o.remove(k);
+                        apply(o);
+                    }
                 }
             }
             java.nio.file.Files.createDirectories(file.getParent());
-            java.nio.file.Files.writeString(file, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(toJson()), java.nio.charset.StandardCharsets.UTF_8);
+            com.google.gson.JsonObject out = toJson();
+            out.add("_defaults", defaults);
+            java.nio.file.Files.writeString(file, new com.google.gson.GsonBuilder().setPrettyPrinting().create().toJson(out), java.nio.charset.StandardCharsets.UTF_8);
         } catch (Exception ex) {
             io.github.operagtx.hearthholm.Hearthholm.LOG.warn("Cannot read hearthholm.json, using default balance", ex);
         }
     }
+
+    private static com.google.gson.JsonObject defaults;
 
     /** Current values of every tunable (int or int[] field), keyed by field name. */
     public static com.google.gson.JsonObject toJson() {
@@ -189,7 +200,7 @@ public final class Balance {
 
     // ---- wave K2: the civilian workday, the end-of-shift unload and the miner's pace
     /** The workday starts at sunrise (tick 0 = 06:00, when undead begin to burn) and lasts this percent of the 12000 daylight ticks (75 = until ~15:00). */
-    public static int WORKDAY_START_TICK = 0, WORKDAY_DAYLIGHT_PERCENT = 75;
+    public static int WORKDAY_START_TICK = 0, WORKDAY_DAYLIGHT_PERCENT = 93;   // R4 (owner): 75 -> 93, walking to work ate the day
     /** At the end of the shift a settler keeps this many food items (plus tools, weapons and armour) and deposits everything else. */
     public static int SHIFT_END_KEEP_FOOD = 2;
     /** Wave M1: the miner stays underground for hours, so he keeps more food at shift end; and how many filler stacks' worth of blocks (items) he keeps. */
@@ -210,7 +221,7 @@ public final class Balance {
      * Version of the default numbers. A {@code config/hearthholm.json} written by an older version pins every old default and would hide
      * the new ones, so an older file is kept as {@code hearthholm.json.v<N>.bak} and the new defaults are written (wave L0: levels 1.5x slower).
      */
-    private static final int CONFIG_VERSION = 3;   // wave R3: hunger back to 1x, seed cap 3 stacks (old files are kept as .bak)
+    private static final int CONFIG_VERSION = 4;   // R3: hunger 1x, seed cap 3 stacks; R4: workday 93%, "_defaults" (old files are kept as .bak)
 
     /** Length of the civilian workday in ticks. */
     public static int workdayTicks() { return 12000 * WORKDAY_DAYLIGHT_PERCENT / 100; }
