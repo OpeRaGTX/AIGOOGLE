@@ -3325,6 +3325,7 @@
  "message.hearthholm.town_woke": "%s wakes up after %s days of sleep: while no owner is in the game, time stands still there.",
  "entity.hearthholm.shard_spirit": "Shard Spirit",
  "message.hearthholm.tgolem_need_town": "This heart only answers inside your town.",
+ "message.hearthholm.tgolem_no_room": "There is no room here for the golem to stand.",
  "message.hearthholm.tgolem_not_yours": "This golem does not answer to you.",
  "message.hearthholm.tgolem_made": "%s rises and looks around the town.",
  "message.hearthholm.pet_golem_made": "%s rises beside you. Your own stone golem!",

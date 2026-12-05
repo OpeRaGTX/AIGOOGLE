@@ -97,6 +97,12 @@ public final class Golems {
         }
         TownGolemEntity g = typeOf(kind).create(level, EntitySpawnReason.MOB_SUMMONED);
         if (g == null) return null;
+        BlockPos spot = freeSpot(level, g, at);
+        if (spot == null) {
+            SettlementService.say(player, "tgolem_no_room");
+            return null;
+        }
+        at = spot;
         g.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, player.getYRot() + 180f, 0f);
         g.setup(town, player);
         level.addFreshEntity(g);
@@ -106,6 +112,20 @@ public final class Golems {
         g.say("greet", true);
         SettlementService.say(player, kind == GolemKind.PET ? "pet_golem_made" : "tgolem_made", g.getName());
         return g;
+    }
+
+    /** The nearest spot at or around {@code at} where the golem's body fits (a big golem steps aside or onto the floor). */
+    static @Nullable BlockPos freeSpot(ServerLevel level, TownGolemEntity g, BlockPos at) {
+        for (int dy = 0; dy <= 4; dy++)
+            for (int r = 0; r <= 3; r++)
+                for (int dx = -r; dx <= r; dx++)
+                    for (int dz = -r; dz <= r; dz++) {
+                        if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                        BlockPos p = at.offset(dx, dy, dz);
+                        g.snapTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0f, 0f);
+                        if (level.noCollision(g) && !level.getBlockState(p.below()).getCollisionShape(level, p.below()).isEmpty()) return p;
+                    }
+        return null;
     }
 
     // ---- screen ------------------------------------------------------------------------------------------------------

@@ -99,7 +99,7 @@ final class WaveG1Test {
         sp.getServer().runOnServer(s -> {
             ServerLevel l = s.overworld();
             ServerPlayer p = player(s);
-            p.teleportTo(base.getX() + 0.5, base.getY(), base.getZ() - 3.5);
+            p.teleportTo(base.getX() + 0.5, base.getY() + 1, base.getZ() - 3.5);
             for (String r : new String[]{"flower_golem_heart", "giant_golem_heart", "rift_golem_heart", "wood_golem_heart", "golem_heart"}) {
                 check(s.getRecipeManager().byKey(ResourceKey.create(Registries.RECIPE, Hearthholm.id(r))).isPresent(), "recipe " + r + " is loaded");
             }
@@ -139,7 +139,7 @@ final class WaveG1Test {
                 TownGolemEntity t = get(l, g[i], TownGolemEntity.class);
                 if (t != null) t.order(TownGolemEntity.STAY, null);
             }
-            player(s).teleportTo(base.getX() + 12.5, base.getY(), base.getZ() + 6.5);
+            player(s).teleportTo(base.getX() + 12.5, base.getY() + 1, base.getZ() + 6.5);
         });
         final double[] petDist = {99};
         for (int t = 0; t < 20 && petDist[0] > 5; t++) {
@@ -174,10 +174,11 @@ final class WaveG1Test {
             FlowerGolemEntity f = get(l, g[1], FlowerGolemEntity.class);
             if (f == null) return;
             f.order(TownGolemEntity.PATROL, null);
-            for (int dx = -6; dx <= 6; dx++)   // bare grass around it, nothing growing
-                for (int dz = -6; dz <= 6; dz++) {
+            for (int dx = -8; dx <= 8; dx++)   // a patch of bare grass around it, nothing growing
+                for (int dz = -8; dz <= 8; dz++) {
                     BlockPos q = f.blockPosition().offset(dx, 0, dz);
                     if (!l.getBlockState(q).isAir() && l.getBlockState(q).canBeReplaced()) l.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
+                    if (l.getBlockState(q).isAir() && l.getBlockState(q.below()).isSolidRender()) l.setBlock(q.below(), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
                 }
             BlockPos spot = f.blockPosition().offset(2, 0, 2);
             boolean planted = f.plantAt(l, spot) && l.getBlockState(spot).is(net.minecraft.tags.BlockTags.FLOWERS);
@@ -278,11 +279,11 @@ final class WaveG1Test {
             if (r == null) return;
             r.order(TownGolemEntity.PATROL, null);
             GiantGolemEntity gi = get(l, g[2], GiantGolemEntity.class);   // keep the others out of this fight
-            if (gi != null) { gi.teleportTo(base.getX() - 30.5, base.getY(), base.getZ() + 30.5); gi.order(TownGolemEntity.STAY, null); }
+            if (gi != null) { gi.teleportTo(base.getX() - 30.5, base.getY() + 1, base.getZ() + 30.5); gi.order(TownGolemEntity.STAY, null); }
             PetGolemEntity pet = get(l, g[0], PetGolemEntity.class);
-            if (pet != null) { pet.teleportTo(base.getX() + 30.5, base.getY(), base.getZ() + 30.5); pet.order(TownGolemEntity.STAY, null); }
+            if (pet != null) { pet.teleportTo(base.getX() + 30.5, base.getY() + 1, base.getZ() + 30.5); pet.order(TownGolemEntity.STAY, null); }
             WoodGolemEntity wo = get(l, g[4], WoodGolemEntity.class);
-            if (wo != null) { wo.teleportTo(base.getX() + 30.5, base.getY(), base.getZ() - 30.5); wo.order(TownGolemEntity.STAY, null); }
+            if (wo != null) { wo.teleportTo(base.getX() + 30.5, base.getY() + 1, base.getZ() - 30.5); wo.order(TownGolemEntity.STAY, null); }
             diag(l, "rift", r);
             Husk h = husk(l, r.blockPosition().offset(4, 0, 0), true);
             h.setTarget(r);
@@ -404,7 +405,7 @@ final class WaveG1Test {
         sp.getServer().runOnServer(s -> {
             WoodGolemEntity w = get(s.overworld(), g[4], WoodGolemEntity.class);
             check(w != null && w.mode() == TownGolemEntity.PATROL, "unridden for a minute, the wooden golem goes back to patrol the town");
-            player(s).teleportTo(base.getX() + 0.5, base.getY(), base.getZ() - 4.5);
+            player(s).teleportTo(base.getX() + 0.5, base.getY() + 1, base.getZ() - 4.5);
         });
 
         // ---- 8. crumble, repair, levels, orders --------------------------------------------------------------------------
@@ -448,7 +449,7 @@ final class WaveG1Test {
                 TownGolemEntity t = get(l, g[i], TownGolemEntity.class);
                 if (t == null) continue;
                 t.setNoAi(true);
-                t.snapTo(stage.getX() + xs[i] + 0.5, stage.getY(), stage.getZ() + 0.5, 180f, 0f);
+                t.snapTo(stage.getX() + xs[i] + 0.5, ground(l, stage.getX() + xs[i], stage.getZ()).getY(), stage.getZ() + 0.5, 180f, 0f);
                 t.setYHeadRot(180f);
                 t.setYBodyRot(180f);
                 t.say(i % 2 == 0 ? "quote" : "greet", true);

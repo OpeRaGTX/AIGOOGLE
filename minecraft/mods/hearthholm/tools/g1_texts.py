@@ -223,6 +223,7 @@ KIND_DESC = {
 TEXTS = {
     "entity.hearthholm.shard_spirit": ("Shard Spirit", "Осколковый дух"),
     "message.hearthholm.tgolem_need_town": ("This heart only answers inside your town.", "Это сердце откликается только на земле вашей деревни."),
+    "message.hearthholm.tgolem_no_room": ("There is no room here for the golem to stand.", "Здесь голему негде встать."),
     "message.hearthholm.tgolem_not_yours": ("This golem does not answer to you.", "Этот голем вас не слушается."),
     "message.hearthholm.tgolem_made": ("%s rises and looks around the town.", "%s поднимается и оглядывает деревню."),
     "message.hearthholm.pet_golem_made": ("%s rises beside you. Your own stone golem!", "Рядом с вами поднимается %s — ваш собственный каменный голем!"),

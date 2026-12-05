@@ -3325,6 +3325,7 @@
  "message.hearthholm.town_woke": "%s просыпается после %s дн. сна: пока хозяев нет в игре, время в деревне стоит.",
  "entity.hearthholm.shard_spirit": "Осколковый дух",
  "message.hearthholm.tgolem_need_town": "Это сердце откликается только на земле вашей деревни.",
+ "message.hearthholm.tgolem_no_room": "Здесь голему негде встать.",
  "message.hearthholm.tgolem_not_yours": "Этот голем вас не слушается.",
  "message.hearthholm.tgolem_made": "%s поднимается и оглядывает деревню.",
  "message.hearthholm.pet_golem_made": "Рядом с вами поднимается %s — ваш собственный каменный голем!",
