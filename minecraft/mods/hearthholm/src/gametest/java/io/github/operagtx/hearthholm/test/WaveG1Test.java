@@ -62,6 +62,15 @@ final class WaveG1Test {
         return h;
     }
 
+    private static void diag(ServerLevel l, String tag, TownGolemEntity t) {
+        if (t == null) { log("G1 diag " + tag + ": null"); return; }
+        BlockPos b = t.blockPosition();
+        log("G1 diag " + tag + ": pos=" + b + " at=" + l.getBlockState(b) + " below=" + l.getBlockState(b.below()) + " mode=" + t.mode()
+                + " dormant=" + t.isDormant() + " immobile=" + t.isImmobile() + " asleep=" + io.github.operagtx.hearthholm.settlement.Dormancy.asleep(t.townId())
+                + " retreat=" + t.isRetreating() + " hp=" + t.getHealth() + "/" + t.getMaxHealth() + " noAi=" + t.isNoAi() + " navDone=" + t.getNavigation().isDone()
+                + " dark=" + l.isDarkOutside() + " shelter=" + t.shelter());
+    }
+
     @SuppressWarnings("unchecked")
     private static <T extends Entity> T get(ServerLevel l, UUID id, Class<T> c) {
         Entity e = id == null ? null : l.getEntity(id);
@@ -171,7 +180,10 @@ final class WaveG1Test {
                     if (!l.getBlockState(q).isAir() && l.getBlockState(q).canBeReplaced()) l.setBlock(q, Blocks.AIR.defaultBlockState(), 3);
                 }
             BlockPos spot = f.blockPosition().offset(2, 0, 2);
-            check(f.plantAt(l, spot) && l.getBlockState(spot).is(net.minecraft.tags.BlockTags.FLOWERS), "the flower golem grows a flower on bare grass");
+            boolean planted = f.plantAt(l, spot) && l.getBlockState(spot).is(net.minecraft.tags.BlockTags.FLOWERS);
+            if (!planted) log("G1 diag spot " + spot + " at=" + l.getBlockState(spot) + " below=" + l.getBlockState(spot.below()));
+            diag(l, "flower", f);
+            check(planted, "the flower golem grows a flower on bare grass");
         });
         final int[] flowers = {0};
         for (int t = 0; t < 70 && flowers[0] < 2; t++) {
@@ -193,6 +205,7 @@ final class WaveG1Test {
             FlowerGolemEntity f = get(s.overworld(), g[1], FlowerGolemEntity.class);
             Husk h = get(s.overworld(), foe[0], Husk.class);
             fleeFrom[1] = f != null && h != null ? f.distanceTo(h) : 0;
+            diag(s.overworld(), "flower-flee", f);
             if (h != null) h.discard();
         });
         check(fleeFrom[1] > fleeFrom[0] + 3, String.format("the flower golem runs from a monster (%.1f -> %.1f)", fleeFrom[0], fleeFrom[1]));
@@ -247,6 +260,7 @@ final class WaveG1Test {
         ctx.waitTicks(40);
         sp.getServer().runOnServer(s -> {
             GiantGolemEntity gi = get(s.overworld(), g[2], GiantGolemEntity.class);
+            diag(s.overworld(), "giant-retreat", gi);
             check(gi != null && gi.isRetreating(), "the giant retreats to a house at low health");
             if (gi != null) { gi.setHealth(gi.getMaxHealth()); gi.order(TownGolemEntity.STAY, null); }
         });
@@ -263,6 +277,13 @@ final class WaveG1Test {
             RiftGolemEntity r = get(l, g[3], RiftGolemEntity.class);
             if (r == null) return;
             r.order(TownGolemEntity.PATROL, null);
+            GiantGolemEntity gi = get(l, g[2], GiantGolemEntity.class);   // keep the others out of this fight
+            if (gi != null) { gi.teleportTo(base.getX() - 30.5, base.getY(), base.getZ() + 30.5); gi.order(TownGolemEntity.STAY, null); }
+            PetGolemEntity pet = get(l, g[0], PetGolemEntity.class);
+            if (pet != null) { pet.teleportTo(base.getX() + 30.5, base.getY(), base.getZ() + 30.5); pet.order(TownGolemEntity.STAY, null); }
+            WoodGolemEntity wo = get(l, g[4], WoodGolemEntity.class);
+            if (wo != null) { wo.teleportTo(base.getX() + 30.5, base.getY(), base.getZ() - 30.5); wo.order(TownGolemEntity.STAY, null); }
+            diag(l, "rift", r);
             Husk h = husk(l, r.blockPosition().offset(4, 0, 0), true);
             h.setTarget(r);
             foe[0] = h.getUUID();
