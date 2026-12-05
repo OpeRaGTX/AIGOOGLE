@@ -135,9 +135,9 @@ final class WaveG1Test {
             if (pet == null) return;
             ItemStack left = pet.accept(new ItemStack(Items.COBBLESTONE, 64 * 10));
             check(left.isEmpty() && pet.usedSlots() == 10 && pet.load() >= 2, "the pet's bag takes the master's things (load " + pet.load() + ")");
-            for (int i = 1; i < 5; i++) {   // the town golems stay put for now
+            for (int i = 1; i < 5; i++) {   // the town golems stay put (and out of the fights) for now
                 TownGolemEntity t = get(l, g[i], TownGolemEntity.class);
-                if (t != null) t.order(TownGolemEntity.STAY, null);
+                if (t != null) { t.order(TownGolemEntity.STAY, null); if (i > 1) t.setNoAi(true); }
             }
             player(s).teleportTo(base.getX() + 12.5, base.getY() + 1, base.getZ() + 6.5);
         });
@@ -171,6 +171,8 @@ final class WaveG1Test {
         sp.getServer().runOnServer(s -> {
             ServerLevel l = s.overworld();
             clearFoes(l);
+            PetGolemEntity pet = get(l, g[0], PetGolemEntity.class);   // the pet waits aside: the flower golem's monster is not for it
+            if (pet != null) { pet.teleportTo(base.getX() + 30.5, base.getY() + 1, base.getZ() + 30.5); pet.order(TownGolemEntity.STAY, null); }
             FlowerGolemEntity f = get(l, g[1], FlowerGolemEntity.class);
             if (f == null) return;
             f.order(TownGolemEntity.PATROL, null);
@@ -229,6 +231,12 @@ final class WaveG1Test {
         sp.getServer().runCommand("time set 1000");
 
         // ---- 4. the giant: its archer shoots its own arrows ------------------------------------------------------------
+        sp.getServer().runOnServer(s -> {
+            for (int i = 2; i < 5; i++) {
+                TownGolemEntity t = get(s.overworld(), g[i], TownGolemEntity.class);
+                if (t != null) t.setNoAi(false);
+            }
+        });
         final int[] arrowsInTown = new int[1];
         sp.getServer().runOnServer(s -> {
             ServerLevel l = s.overworld();

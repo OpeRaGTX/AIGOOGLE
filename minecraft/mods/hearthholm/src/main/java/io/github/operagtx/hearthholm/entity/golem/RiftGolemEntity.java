@@ -80,7 +80,7 @@ public class RiftGolemEntity extends TownGolemEntity {
         if (tickCount % 3 == 0) level.sendParticles(ParticleTypes.PORTAL, getX(), getY() + 1.6, getZ(), 1, 0.3, 0.3, 0.3, 0.2);
         if (summonCooldown == 0 && tickCount % 5 == 0) {
             LivingEntity foe = nearestFoe(level, SUMMON_RANGE);
-            if (foe != null && spirits(level).size() < 2) {
+            if (foe != null && spirits(level).isEmpty()) {   // a new pair only when the last one has faded
                 summon(level, foe);
                 summonCooldown = Math.max(60, 180 - golemLevel() * 20);
             }
@@ -91,7 +91,8 @@ public class RiftGolemEntity extends TownGolemEntity {
     public void summon(ServerLevel level, LivingEntity foe) {
         castAnim = 20;
         level.broadcastEntityEvent(this, (byte) 6);
-        for (int i = 0; i < 2; i++) {
+        int alive = spirits(level).size();
+        for (int i = alive; i < 2; i++) {   // never more than two at a time
             ShardSpiritEntity s = ModEntities.SHARD_SPIRIT.create(level, EntitySpawnReason.MOB_SUMMONED);
             if (s == null) continue;
             double a = (i == 0 ? 1 : -1) * Math.PI / 2 + Math.toRadians(getYRot());
