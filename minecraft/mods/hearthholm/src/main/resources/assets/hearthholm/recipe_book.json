@@ -592,6 +592,24 @@
     ]
   },
   {
+    "id": "flower_golem_heart",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:small_flowers",
+      "minecraft:dirt",
+      "#minecraft:small_flowers",
+      "minecraft:dirt",
+      "minecraft:bone_meal",
+      "minecraft:dirt",
+      "#minecraft:small_flowers",
+      "minecraft:dirt",
+      "#minecraft:small_flowers"
+    ]
+  },
+  {
     "id": "foreman_hardhat",
     "count": 1,
     "kind": "shaped",
@@ -679,6 +697,24 @@
       null,
       null,
       null
+    ]
+  },
+  {
+    "id": "giant_golem_heart",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_block",
+      "minecraft:copper_block",
+      "minecraft:iron_block",
+      "minecraft:redstone",
+      "minecraft:diamond",
+      "minecraft:redstone",
+      "minecraft:copper_block",
+      "minecraft:bow",
+      "minecraft:copper_block"
     ]
   },
   {
@@ -1248,6 +1284,24 @@
       null,
       null,
       null
+    ]
+  },
+  {
+    "id": "rift_golem_heart",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:rift_shard",
+      "minecraft:redstone",
+      "hearthholm:rift_shard",
+      "hearthholm:rift_shard",
+      "minecraft:diamond",
+      "hearthholm:rift_shard",
+      "hearthholm:rift_shard",
+      "minecraft:redstone",
+      "hearthholm:rift_shard"
     ]
   },
   {
@@ -1967,6 +2021,24 @@
       "minecraft:cobblestone",
       "minecraft:cobblestone",
       "minecraft:cobblestone"
+    ]
+  },
+  {
+    "id": "wood_golem_heart",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:logs",
+      "#minecraft:saplings",
+      "#minecraft:logs",
+      "#minecraft:logs",
+      "minecraft:redstone",
+      "#minecraft:logs",
+      "#minecraft:logs",
+      null,
+      "#minecraft:logs"
     ]
   },
   {

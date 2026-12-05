@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#minecraft:logs",
+    "S": "#minecraft:saplings",
+    "R": "minecraft:redstone"
+  },
+  "pattern": [
+    "LSL",
+    "LRL",
+    "L L"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:wood_golem_heart"
+  }
+}

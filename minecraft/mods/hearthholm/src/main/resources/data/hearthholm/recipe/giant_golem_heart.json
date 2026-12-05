@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "I": "minecraft:iron_block",
+    "C": "minecraft:copper_block",
+    "R": "minecraft:redstone",
+    "D": "minecraft:diamond",
+    "W": "minecraft:bow"
+  },
+  "pattern": [
+    "ICI",
+    "RDR",
+    "CWC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:giant_golem_heart"
+  }
+}

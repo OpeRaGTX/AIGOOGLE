@@ -2104,6 +2104,8 @@ T.update(polish_texts.TEXTS)
 T.update(r6_texts.TEXTS)
 T.update(r7_texts.TEXTS)
 T.update(sleep_texts.TEXTS)
+import g1_texts   # G1 (Claude): pet stone golem, flower/giant/rift/wooden town golems
+T.update(g1_texts.TEXTS)
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

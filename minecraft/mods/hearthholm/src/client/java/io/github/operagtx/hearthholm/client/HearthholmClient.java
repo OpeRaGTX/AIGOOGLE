@@ -30,10 +30,30 @@ public final class HearthholmClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.ShepherdDogModel.LAYER, io.github.operagtx.hearthholm.client.render.ShepherdDogModel::createLayer);
         EntityRendererRegistry.register(ModEntities.SHEPHERD_DOG, io.github.operagtx.hearthholm.client.render.ShepherdDogRenderer::new);
         EntityRendererRegistry.register(ModEntities.STONE_GOLEM, io.github.operagtx.hearthholm.client.render.StoneGolemRenderer::new);
+        // G1: the pet golem and the town golems
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.RiftGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.RiftGolemModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.WoodGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.WoodGolemModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.ShardSpiritModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.ShardSpiritModel::createLayer);
+        EntityRendererRegistry.register(ModEntities.PET_GOLEM, ctx -> new io.github.operagtx.hearthholm.client.render.golem.TownGolemRenderer<>(ctx,
+                new io.github.operagtx.hearthholm.client.render.golem.PetGolemModel(ctx.bakeLayer(io.github.operagtx.hearthholm.client.render.StoneGolemModel.LAYER)), 0.6f,
+                io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/pet_golem.png"), io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/stone_golem_eyes.png"), 1f));
+        EntityRendererRegistry.register(ModEntities.FLOWER_GOLEM, ctx -> new io.github.operagtx.hearthholm.client.render.golem.TownGolemRenderer<>(ctx,
+                new io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel(ctx.bakeLayer(io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel.LAYER)), 0.45f, io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/flower_golem.png"), null, 1f));
+        EntityRendererRegistry.register(ModEntities.GIANT_GOLEM, ctx -> new io.github.operagtx.hearthholm.client.render.golem.TownGolemRenderer<>(ctx,
+                new io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel(ctx.bakeLayer(io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel.LAYER)), 1.3f, io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/giant_golem.png"), io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/giant_golem_eyes.png"), 1.4f));
+        EntityRendererRegistry.register(ModEntities.RIFT_GOLEM, ctx -> new io.github.operagtx.hearthholm.client.render.golem.TownGolemRenderer<>(ctx,
+                new io.github.operagtx.hearthholm.client.render.golem.RiftGolemModel(ctx.bakeLayer(io.github.operagtx.hearthholm.client.render.golem.RiftGolemModel.LAYER)), 0.6f, io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/rift_golem.png"), io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/rift_golem_eyes.png"), 1f));
+        EntityRendererRegistry.register(ModEntities.WOOD_GOLEM, ctx -> new io.github.operagtx.hearthholm.client.render.golem.TownGolemRenderer<>(ctx,
+                new io.github.operagtx.hearthholm.client.render.golem.WoodGolemModel(ctx.bakeLayer(io.github.operagtx.hearthholm.client.render.golem.WoodGolemModel.LAYER)), 0.8f, io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/wood_golem.png"), io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/wood_golem_eyes.png"), 1f));
+        EntityRendererRegistry.register(ModEntities.SHARD_SPIRIT, io.github.operagtx.hearthholm.client.render.golem.ShardSpiritRenderer::new);
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenGolem.TYPE,
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.GolemScreen.show(p.entityId())));
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {   // R6 hints
             int mark = stack.getOrDefault(io.github.operagtx.hearthholm.registry.ModComponents.COOK_MARK, 0);
             if (mark != 0) lines.add(net.minecraft.network.chat.Component.translatable((mark & 2) != 0 ? "item.hearthholm.tip.festive" : "item.hearthholm.tip.hearty"));
-            if (stack.is(io.github.operagtx.hearthholm.registry.ModItems.GOLEM_HEART) || stack.is(io.github.operagtx.hearthholm.registry.ModBlocks.IRON_TRAP.asItem())) {
+            if (stack.getItem() instanceof io.github.operagtx.hearthholm.item.GolemHeartItem || stack.is(io.github.operagtx.hearthholm.registry.ModBlocks.IRON_TRAP.asItem())) {
                 lines.add(net.minecraft.network.chat.Component.translatable(stack.getItem().getDescriptionId() + ".tip").withStyle(net.minecraft.ChatFormatting.GRAY));
             }
         });

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "hearthholm:rift_shard",
+    "R": "minecraft:redstone",
+    "D": "minecraft:diamond"
+  },
+  "pattern": [
+    "SRS",
+    "SDS",
+    "SRS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:rift_golem_heart"
+  }
+}

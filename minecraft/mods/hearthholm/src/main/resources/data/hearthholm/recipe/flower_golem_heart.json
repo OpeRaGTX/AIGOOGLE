@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "D": "minecraft:dirt",
+    "F": "#minecraft:small_flowers",
+    "B": "minecraft:bone_meal"
+  },
+  "pattern": [
+    "FDF",
+    "DBD",
+    "FDF"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:flower_golem_heart"
+  }
+}

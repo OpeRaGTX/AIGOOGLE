@@ -119,7 +119,7 @@ public final class SmithJob extends CrafterJob {
                 g -> g.needsRepair() && st.contains(level.dimension(), g.blockPosition()))) {
             if (golem == null || g.isDormant() && !golem.isDormant()) golem = g;
         }
-        if (golem == null) return null;
+        if (golem == null) return townGolemDuty(st, level);
         Predicate<ItemStack> stone = s -> s.is(net.minecraft.tags.ItemTags.STONE_CRAFTING_MATERIALS);
         if (settler.count(s -> s.is(Items.IRON_INGOT)) < Balance.GOLEM_REPAIR_IRON) {
             Task f = fetch(s -> s.is(Items.IRON_INGOT), Balance.GOLEM_REPAIR_IRON, "fetching_golem_repair");
@@ -142,6 +142,47 @@ public final class SmithJob extends CrafterJob {
                         ItemStack unit = who.takeFirst(stone, 1);
                         if (unit.isEmpty()) break;
                         hp += Balance.GOLEM_REPAIR_HP_STONE;
+                    }
+                    if (hp <= 0) return;
+                    who.swingArm(InteractionHand.MAIN_HAND);
+                    who.level().playSound(null, g.blockPosition(), ModSounds.HAMMER, SoundSource.NEUTRAL, 0.8f, 0.9f);
+                    g.repair(hp);
+                    who.gainXp(3);
+                    Settlement s2 = who.settlement();
+                    if (s2 != null) s2.count("golem_repaired", 1);
+                }));
+    }
+
+    /**
+     * G1: a crumbled or badly hurt town golem (or a pet golem inside the town): the smith brings its repair kit (iron for
+     * stone and giant golems, amethyst for the rift golem, logs for the wooden one, bone meal for the flower golem).
+     */
+    private @Nullable Task townGolemDuty(Settlement st, ServerLevel level) {
+        io.github.operagtx.hearthholm.entity.golem.TownGolemEntity golem = null;
+        for (var g : level.getEntitiesOfClass(io.github.operagtx.hearthholm.entity.golem.TownGolemEntity.class, settler.getBoundingBox().inflate(96),
+                g -> g.needsRepair() && st.contains(level.dimension(), g.blockPosition()))) {
+            if (golem == null || g.isDormant() && !golem.isDormant()) golem = g;
+        }
+        if (golem == null) return null;
+        var kind = golem.kind();
+        Predicate<ItemStack> kit = kind::isKitItem;
+        int need = kind.townRepairKit().getCount();
+        if (settler.count(kit) < need) {
+            Task f = fetch(kit, need, "fetching_golem_repair");
+            if (f != null) { nextGolemScan = level.getGameTime(); return f; }
+            if (settler.count(kit) == 0) return null;
+        }
+        final var g = golem;
+        settler.setStatus("repairing_golem");
+        return new io.github.operagtx.hearthholm.entity.ai.tasks.Sequence(MoveTo.block(g.blockPosition(), 2.0 + g.getBbWidth()),
+                new io.github.operagtx.hearthholm.entity.ai.tasks.Wait(40, g.position().add(0, 0.8, 0)),
+                new io.github.operagtx.hearthholm.entity.ai.tasks.Run(who -> {
+                    if (!g.isAlive() || who.distanceToSqr(g) > (3 + g.getBbWidth()) * (3 + g.getBbWidth())) return;
+                    int hp = 0;
+                    for (int i = 0; i < need; i++) {
+                        ItemStack unit = who.takeFirst(kit, 1);
+                        if (unit.isEmpty()) break;
+                        hp += Math.max(1, kind.repairValue(unit));
                     }
                     if (hp <= 0) return;
                     who.swingArm(InteractionHand.MAIN_HAND);
