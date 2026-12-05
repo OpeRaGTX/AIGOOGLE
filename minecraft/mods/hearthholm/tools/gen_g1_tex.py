@@ -1,356 +1,427 @@
-"""Wave G1 art (orchestrator): shard tools, shard armour icons, the steel rod and the shard armour worn on the body.
-Rift-steel look: dark blued steel with violet rift crystal set into edges and tips. Original pixel art.
-Run: python tools/gen_g1_tex.py (writes only these files)."""
-import math
+"""G1 art (Claude): skins of the pet stone golem (the R6 skin with a red scarf), the flower, giant, rift and wooden golems,
+their glow layers, the shard spirit, the four new golem hearts and five spawn eggs. Original pixel art painted per cube
+face (the UV boxes match the client models in client/render/golem/*). Run: python tools/gen_g1_tex.py"""
 import os
+import random
 from PIL import Image
 
-OUT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "hearthholm", "textures")
+ROOT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "hearthholm", "textures")
 
-OUTLINE = (22, 16, 32, 255)
-STEEL = [(206, 212, 226), (156, 162, 182), (112, 116, 138), (76, 78, 98), (50, 50, 66)]   # light -> dark
-CRYS = [(250, 232, 255), (226, 176, 255), (181, 94, 247), (126, 54, 196), (72, 26, 112)]
-ROD = [(150, 154, 168), (104, 108, 122), (70, 72, 86)]
-WRAP = [(150, 80, 200), (104, 46, 150)]
-
-
-def save(im, rel):
-    p = os.path.join(OUT, rel)
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    im.save(p)
-
-
-def outline(im, diag=False):
-    px = im.load()
-    filled = {(x, y) for y in range(16) for x in range(16) if px[x, y][3] > 0}
-    nb = [(1, 0), (-1, 0), (0, 1), (0, -1)] + ([(1, 1), (-1, -1), (1, -1), (-1, 1)] if diag else [])
-    for y in range(16):
-        for x in range(16):
-            if (x, y) not in filled and any((x + a, y + b) in filled for a, b in nb):
-                px[x, y] = OUTLINE
-    return im
+DIRT = [(58, 38, 24), (82, 56, 34), (104, 72, 44), (128, 92, 58), (150, 112, 72)]
+GRASS = [(42, 82, 30), (60, 110, 38), (86, 140, 50), (118, 170, 64), (150, 196, 90)]
+IRON = [(52, 54, 60), (84, 86, 94), (118, 120, 128), (152, 154, 160), (190, 192, 198), (222, 224, 228)]
+COPPER = [(110, 52, 30), (156, 78, 44), (196, 108, 64), (224, 140, 92), (240, 176, 128)]
+PATINA = [(54, 120, 104), (76, 156, 132), (110, 186, 160)]
+RIFT = [(16, 10, 24), (30, 18, 44), (46, 28, 66), (64, 40, 90), (86, 56, 118)]
+AMETHYST = [(98, 52, 156), (138, 84, 204), (178, 124, 236), (214, 172, 250), (240, 220, 255)]
+CYAN = [(30, 110, 140), (56, 168, 196), (110, 220, 236), (190, 248, 255)]
+BARK = [(46, 30, 18), (68, 46, 28), (92, 64, 38), (116, 84, 52), (140, 104, 66)]
+RINGS = [(150, 116, 74), (176, 138, 90), (196, 160, 108)]
+LEAF = [(30, 72, 28), (44, 100, 36), (62, 128, 46), (88, 156, 60), (120, 184, 80)]
+STONE = [(46, 44, 48), (66, 64, 68), (90, 87, 90), (114, 110, 110), (138, 133, 128), (162, 156, 146)]
+LEATHER = [(70, 42, 22), (98, 62, 34), (128, 86, 50)]
+GLOW_AMBER = (255, 196, 80)
+GLOW_GREEN = (170, 255, 120)
+GLOW_VIOLET = (220, 150, 255)
 
 
-def bez(p0, p1, p2, t):
-    return ((1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
-            (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1])
+def put(im, x, y, c, a=255):
+    if 0 <= x < im.width and 0 <= y < im.height:
+        im.putpixel((x, y), tuple(c[:3]) + (a,))
 
 
-def stroke(im, path, width, color, n=200):
-    """Fills pixels within width(t)/2 of the sampled path; color(t, side, x, y) gets side = signed offset."""
-    pts = [path(i / n) for i in range(n + 1)]
-    px = im.load()
-    for y in range(16):
-        for x in range(16):
-            cx, cy = x + 0.5, y + 0.5
-            best, bt, bs = 99, 0, 0
-            for i in range(n):
-                (ax, ay), (bx, by) = pts[i], pts[i + 1]
-                dx, dy = bx - ax, by - ay
-                l2 = dx * dx + dy * dy or 1e-9
-                u = max(0, min(1, ((cx - ax) * dx + (cy - ay) * dy) / l2))
-                qx, qy = ax + u * dx, ay + u * dy
-                d = math.hypot(cx - qx, cy - qy)
-                if d < best:
-                    best, bt = d, (i + u) / n
-                    bs = (dx * (cy - ay) - dy * (cx - ax)) / math.sqrt(l2)
-            if best <= width(bt) / 2:
-                c = color(bt, bs, x, y)
-                if c:
-                    px[x, y] = c + (255,)
-
-
-def rod(im, a, b, wrap=(0.12, 0.38)):
-    """A steel rod handle from a (bottom) to b, with a violet grip wrap."""
-    def col(t, s, x, y):
-        if wrap[0] <= t <= wrap[1]:
-            return WRAP[0] if (x + y) % 2 else WRAP[1]
-        return ROD[0] if s < -0.2 else ROD[2] if s > 0.35 else ROD[1]
-    stroke(im, lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t), lambda t: 1.9, col)
-
-
-def steel_col(edge_crystal_side=None, tips=()):
-    def col(t, s, x, y):
-        for lo, hi in tips:
-            if lo <= t <= hi:
-                k = min(t - lo, hi - t) / max(1e-6, hi - lo)
-                return CRYS[1] if s < -0.3 else CRYS[2] if k < 0.35 or s < 0.4 else CRYS[3]
-        if edge_crystal_side is not None and s * edge_crystal_side > 0.55:
-            return CRYS[2] if (x + y) % 3 else CRYS[1]
-        return STEEL[0] if s < -0.75 else STEEL[1] if s < -0.1 else STEEL[2] if s < 0.5 else STEEL[3]
-    return col
-
-
-def gem(im, x, y):
-    px = im.load()
-    for (dx, dy), c in (((0, 0), CRYS[1]), ((1, 0), CRYS[2]), ((0, 1), CRYS[2]), ((1, 1), CRYS[3])):
-        px[x + dx, y + dy] = c + (255,)
-    px[x, y] = CRYS[0] + (255,)
-
-
-def pickaxe():
-    im = Image.new("RGBA", (16, 16))
-    rod(im, (1.6, 14.4), (9.5, 6.5))
-    stroke(im, lambda t: bez((2.6, 4.2), (10.2, -1.6), (11.8, 13.4), t),
-           lambda t: 1.4 + 1.3 * math.sin(math.pi * t), steel_col(tips=((0.0, 0.2), (0.8, 1.0))))
-    gem(im, 8, 3)
-    return outline(im)
-
-
-def axe():
-    im = Image.new("RGBA", (16, 16))
-    rod(im, (1.6, 14.4), (11.5, 4.5))
-    px = im.load()
-    # the axe head: a broad bit on the upper left of the shaft, crystal along the cutting edge
-    for y in range(16):
-        for x in range(16):
-            u, v = (x + 0.5) - 10.0, (y + 0.5) - 6.0         # around the eye of the axe
-            a, b = (u - v) * 0.7071, (u + v) * 0.7071        # a along the shaft, b across (b < 0: blade side)
-            if -3.6 <= a <= 3.2 and -6.2 <= b <= 1.2 and abs(a) <= 1.5 + (-b) * 0.5:
-                edge = b < -4.9 + abs(a) * 0.3
-                if edge:
-                    c = CRYS[1] if a < -1 else CRYS[2] if a < 1.2 else CRYS[3]
-                else:
-                    c = STEEL[0] if a < -1.6 else STEEL[1] if a < 0.2 else STEEL[2] if a < 1.6 else STEEL[3]
-                px[x, y] = c + (255,)
-    gem(im, 10, 5)
-    return outline(im)
-
-
-def shovel():
-    im = Image.new("RGBA", (16, 16))
-    rod(im, (1.6, 14.4), (8.8, 7.2), wrap=(0.1, 0.34))
-    px = im.load()
-    for y in range(16):
-        for x in range(16):
-            u, v = (x + 0.5) - 11.0, (y + 0.5) - 5.0
-            a, b = (u - v) * 0.7071, (u + v) * 0.7071        # a along the shaft (tip at +a)
-            w = 2.6 - max(0, a - 1.2) * 1.1
-            if -2.6 <= a <= 3.6 and abs(b) <= w:
-                if a > 1.8 and abs(b) < w - 0.0 and a > 3.6 - (w - abs(b)) * 0.9:
-                    c = CRYS[2]
-                elif a > 2.3:
-                    c = CRYS[1] if b < 0 else CRYS[2]
-                else:
-                    c = STEEL[0] if b < -1.4 else STEEL[1] if b < 0.2 else STEEL[2] if b < 1.5 else STEEL[3]
-                px[x, y] = c + (255,)
-    gem(im, 9, 6)
-    return outline(im)
-
-
-def hoe():
-    im = Image.new("RGBA", (16, 16))
-    rod(im, (1.6, 14.4), (10.6, 5.4))
-    stroke(im, lambda t: bez((9.6, 4.0), (12.0, 1.2), (4.2, 1.6), t),
-           lambda t: 2.4 - 0.9 * t, steel_col(tips=((0.72, 1.0),)))
-    gem(im, 10, 3)
-    return outline(im)
-
-
-def sword():
-    im = Image.new("RGBA", (16, 16))
-    px = im.load()
-    # blade from the guard (4.6,11.4) to the tip (14.2,1.8): steel core, crystal edge on the lower right
-    stroke(im, lambda t: (4.8 + 9.2 * t, 11.2 - 9.2 * t), lambda t: 2.9 - 1.3 * max(0, t - 0.75) * 4 * 0.5,
-           lambda t, s, x, y: (CRYS[0] if t > 0.92 else CRYS[1] if s > 0.45 and t > 0.1 else CRYS[2] if s > 0.45
-                               else STEEL[0] if s < -0.45 else STEEL[1] if s < 0.05 else STEEL[2]))
-    # cross guard
-    stroke(im, lambda t: (2.4 + 5.6 * t, 8.6 + 5.6 * t), lambda t: 1.6,
-           lambda t, s, x, y: CRYS[2] if t < 0.18 or t > 0.82 else STEEL[2] if s > 0 else STEEL[1])
-    rod(im, (1.2, 14.8), (4.2, 11.8), wrap=(0.0, 0.8))
-    px[1, 14] = CRYS[2] + (255,)
-    px[2, 14] = CRYS[3] + (255,)
-    px[1, 13] = CRYS[1] + (255,)
-    return outline(im)
-
-
-def steel_rod():
-    im = Image.new("RGBA", (16, 16))
-    rod(im, (2.6, 13.4), (13.4, 2.6), wrap=(-1, -1))
-    px = im.load()
-    for x, y in ((3, 12), (12, 3)):
-        px[x, y] = STEEL[0] + (255,)
-    return outline(im)
-
-
-def _sym(rows, pal):
-    im = Image.new("RGBA", (16, 16))
-    px = im.load()
-    for j, half in enumerate(rows):
-        row = half + half[::-1]
-        for i, ch in enumerate(row):
-            if ch != ".":
-                c = pal[ch]
-                if i >= 8 and ch in "ABC":      # the right half is in shadow
-                    c = pal[{"A": "B", "B": "C", "C": "D"}[ch]]
-                px[i, j] = c + (255,)
-    return outline(im)
-
-
-ARMOR_PAL = {"A": STEEL[0], "B": STEEL[1], "C": STEEL[2], "D": STEEL[3], "E": STEEL[4],
-             "g": CRYS[0], "G": CRYS[1], "H": CRYS[2], "J": CRYS[3]}
-
-
-def helmet():
-    return _sym([
-        "........",
-        "........",
-        "...BBBBB",
-        "..ABBBHG",
-        ".ABBCCHH",
-        ".ABCDDDD",
-        ".AC.....",
-        ".HC.....",
-        ".JD.....",
-        "........",
-        "........", "........", "........", "........", "........", "........"], ARMOR_PAL)
-
-
-def chestplate():
-    return _sym([
-        "........",
-        ".BB...BB",
-        "ABBB.BBG",
-        "ABBBBBGH",
-        "ABDABBHH",
-        ".D.ABBBG",
-        "...ABBBB",
-        "...ABCHH",
-        "...ABBBG",
-        "...ABBBB",
-        "...ACCCH",
-        "...ADDDD",
-        "........", "........", "........", "........"], ARMOR_PAL)
-
-
-def leggings():
-    return _sym([
-        "........",
-        "..AHHHHH",
-        "..ABBBBB",
-        "..ABBCCD",
-        "..ABBC..",
-        "..ABGC..",
-        "..ABHC..",
-        "..ABBC..",
-        "..ABBC..",
-        "..ABBC..",
-        "..AHHD..",
-        "..DDDD..",
-        "........", "........", "........", "........"], ARMOR_PAL)
-
-
-def boots():
-    return _sym([
-        "........", "........", "........",
-        ".AHHH...",
-        ".ABBC...",
-        ".ABCC...",
-        ".ABGC...",
-        ".ABHC...",
-        ".ABBC...",
-        "AABBCC..",
-        "ABBBCD..",
-        "HJHHHD..",
-        "DDDDDD..",
-        "........", "........", "........"], ARMOR_PAL)
-
-
-# ------------------------------------------------------------- armour worn on the body (vanilla 64x32 layouts)
-def box(u, v, w, h, d):
+def faces(u, v, w, h, d):
     return {"top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d), "right": (u, v + d, d, h),
-            "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h), "back": (u + d + w + d, v + d, w, h)}
+            "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
 
 
-def plate(x, y, w, h, face, accent=None):
-    """Blued steel plate shading: lit top/left, darker bottom/right, riveted rim."""
-    if accent and accent(x, y, w, h):
-        return CRYS[2] if (x + y) % 2 else CRYS[1]
-    i = {"front": 2, "top": 1, "right": 3, "left": 3, "back": 2, "bottom": 4}[face]
-    band = y % 6
-    if face != "top" and band == 5 and y < h - 1:
-        i += 1                                  # seam between plates
-    elif face != "top" and band == 0 and face == "front":
-        i -= 1                                  # lit upper rim of each plate
-    if face == "front" and x == 0:
-        i -= 1
-    if face == "front" and x == w - 1:
-        i += 1
-    if face == "front" and y == 1 and x in (0, w - 1) and h > 6:
-        return STEEL[0]                         # rivets
-    return STEEL[max(0, min(4, i))]
+def box(im, u, v, w, h, d, paint):
+    """paint(face, x, y, fw, fh) -> colour or None for every pixel of every face of the cube."""
+    for name, (x0, y0, fw, fh) in faces(u, v, w, h, d).items():
+        for y in range(fh):
+            for x in range(fw):
+                c = paint(name, x, y, fw, fh)
+                if c is not None:
+                    put(im, x0 + x, y0 + y, c)
 
 
-def paint(im, rect, face, accent=None, skip=None):
-    x0, y0, w, h = rect
-    px = im.load()
-    for y in range(h):
-        for x in range(w):
-            if skip and skip(x, y, w, h):
-                continue
-            px[x0 + x, y0 + y] = plate(x, y, w, h, face, accent) + (255,)
+def noise(rnd, pal, base, spread=(-1, 0, 0, 0, 1)):
+    return pal[max(0, min(len(pal) - 1, base + rnd.choice(spread)))]
 
 
-def humanoid_layer():
-    im = Image.new("RGBA", (64, 32))
-    head = box(0, 0, 8, 8, 8)
-    for f, r in head.items():
-        if f == "bottom":
+# ---- materials -------------------------------------------------------------------------------------------------------
+def dirt_mat(rnd, grass_top=True, drip=2):
+    def p(face, x, y, fw, fh):
+        if face == "top" and grass_top:
+            return noise(rnd, GRASS, 2)
+        if face in ("right", "left", "front", "back") and grass_top and y < drip + (rnd.random() < 0.4):
+            return noise(rnd, GRASS, 1 if y else 2)
+        c = noise(rnd, DIRT, 2)
+        if rnd.random() < 0.05:
+            c = STONE[3]
+        return c
+    return p
+
+
+def bark_mat(rnd, rings=False):
+    cols = {}
+
+    def p(face, x, y, fw, fh):
+        if face in ("top", "bottom") and rings:
+            cx, cy = (fw - 1) / 2, (fh - 1) / 2
+            r = max(abs(x - cx), abs(y - cy))
+            if r >= min(fw, fh) / 2 - 1:
+                return noise(rnd, BARK, 1)
+            return RINGS[int(r) % 3]
+        key = (face, x)
+        if key not in cols:
+            cols[key] = rnd.choice((1, 2, 2, 3))
+        base = cols[key]
+        if rnd.random() < 0.08:
+            base -= 1
+        return noise(rnd, BARK, base, (0, 0, 1))
+    return p
+
+
+def leaf_mat(rnd):
+    def p(face, x, y, fw, fh):
+        r = rnd.random()
+        if r < 0.03:
+            return (220, 60, 50)   # a red berry
+        if r < 0.05:
+            return (240, 230, 120)   # a blossom
+        return noise(rnd, LEAF, 2, (-2, -1, 0, 0, 1, 1))
+    return p
+
+
+def iron_mat(rnd, seam=5, rivets=True):
+    def p(face, x, y, fw, fh):
+        if seam and y % seam == seam - 1:
+            return IRON[1]
+        if rivets and seam and y % seam == 1 and x in (1, fw - 2):
+            return IRON[5]
+        if x == 0 or x == fw - 1:
+            return IRON[2]
+        return noise(rnd, IRON, 3)
+    return p
+
+
+def copper_mat(rnd):
+    def p(face, x, y, fw, fh):
+        if rnd.random() < 0.12:
+            return noise(rnd, PATINA, 1)
+        return noise(rnd, COPPER, 2)
+    return p
+
+
+def rift_mat(rnd, veins=0.07):
+    def p(face, x, y, fw, fh):
+        if rnd.random() < veins:
+            return AMETHYST[1]
+        return noise(rnd, RIFT, 2)
+    return p
+
+
+def crystal_mat(rnd, pal):
+    def p(face, x, y, fw, fh):
+        if face in ("top",):
+            return pal[-1]
+        return pal[min(len(pal) - 1, max(0, len(pal) - 2 - (y * 2) // max(1, fh) + (x == 0)))]
+    return p
+
+
+def stone_mat(rnd, base=3):
+    def p(face, x, y, fw, fh):
+        return noise(rnd, STONE, base)
+    return p
+
+
+def solid(c):
+    return lambda face, x, y, fw, fh: c
+
+
+# ---- skins -----------------------------------------------------------------------------------------------------------
+def pet_golem():
+    src = Image.open(os.path.join(ROOT, "entity", "stone_golem.png")).convert("RGBA")
+    im = src.copy()
+    rnd = random.Random(61)
+    RED = [(120, 22, 26), (170, 36, 40), (208, 58, 56), (236, 110, 96)]
+    # body box texOffs(0,0) 10x9x7: a scarf around the top two rows of the four sides, the knot hanging on the front
+    for name, (x0, y0, fw, fh) in faces(0, 0, 10, 9, 7).items():
+        if name in ("top", "bottom"):
             continue
-        if f == "front":
-            paint(im, r, f, accent=lambda x, y, w, h: y == 1 and 2 <= x <= 5,
-                  skip=lambda x, y, w, h: 2 <= y <= 6 and 1 <= x <= 6 and not (y <= 4 and x in (3, 4)))
-        elif f in ("right", "left"):
-            paint(im, r, f, accent=lambda x, y, w, h: y == 3 and 2 <= x <= 5, skip=lambda x, y, w, h: y >= 6 and x <= 2)
-        else:
-            paint(im, r, f, accent=lambda x, y, w, h: (f == "top" and 3 <= x <= 4) or (f == "back" and y == 1 and 2 <= x <= 5))
-    body = box(16, 16, 8, 12, 4)
-    for f, r in body.items():
-        if f == "front":
-            paint(im, r, f, accent=lambda x, y, w, h: (y in (2, 3) and 3 <= x <= 4) or (y == 8 and 1 <= x <= 6))
-        else:
-            paint(im, r, f, accent=lambda x, y, w, h: f == "back" and 4 <= y <= 5 and 3 <= x <= 4,
-                  skip=lambda x, y, w, h: f in ("right", "left") and y >= 10)
-    arm = box(40, 16, 4, 12, 4)
-    for f, r in arm.items():
-        paint(im, r, f, accent=lambda x, y, w, h: f in ("front", "right", "back", "left") and y == 3,
-              skip=lambda x, y, w, h: f != "top" and y >= 9)
-    leg = box(0, 16, 4, 12, 4)       # boots
-    for f, r in leg.items():
-        paint(im, r, f, accent=lambda x, y, w, h: f in ("front", "right", "left", "back") and y == 7,
-              skip=lambda x, y, w, h: f in ("front", "right", "left", "back") and y < 7 or f == "top")
+        for y in range(2):
+            for x in range(fw):
+                c = RED[2] if (x + y) % 4 else RED[3]
+                put(im, x0 + x, y0 + y, c if y == 0 else RED[1])
+    fx, fy = 7, 7
+    for y, row in enumerate(("..##", "..##", "..#.", "...#")):
+        for x, ch in enumerate(row):
+            if ch == "#":
+                put(im, fx + 1 + x, fy + 2 + y, RED[1] if y > 1 else RED[2])
+    # mossy collar on the shoulder caps texOffs(0,42) 4x1x4 -> red pads
+    box(im, 0, 42, 4, 1, 4, lambda f, x, y, fw, fh: RED[2] if (x + y) % 3 else RED[3])
     return im
 
 
-def leggings_layer():
-    im = Image.new("RGBA", (64, 32))
-    body = box(16, 16, 8, 12, 4)
-    for f, r in body.items():
-        if f in ("top",):
-            continue
-        paint(im, r, f, accent=lambda x, y, w, h: y == 8 and f == "front" and 3 <= x <= 4,
-              skip=lambda x, y, w, h: y < 7)
-    leg = box(0, 16, 4, 12, 4)
-    for f, r in leg.items():
-        if f == "top":
-            continue
-        paint(im, r, f, accent=lambda x, y, w, h: f == "front" and y == 4 and 1 <= x <= 2,
-              skip=lambda x, y, w, h: y > 9)
+def flower_golem():
+    im = Image.new("RGBA", (64, 64))
+    rnd = random.Random(7)
+    box(im, 0, 0, 10, 9, 8, dirt_mat(rnd))                      # body
+    head = dirt_mat(rnd, grass_top=False)
+
+    def headp(face, x, y, fw, fh):
+        if face == "front":
+            if y == 2 and x in (1, 2, 5, 6):
+                return (24, 18, 14) if x in (2, 5) else (40, 30, 20)
+            if y == 1 and x in (2, 5):
+                return (240, 236, 220)
+            if y == 4 and 2 <= x <= 5:
+                return (60, 34, 24) if x in (3, 4) else None
+            if y == 3 and x in (0, 7):
+                return (214, 120, 110)   # rosy cheeks
+        return head(face, x, y, fw, fh)
+    box(im, 0, 17, 8, 6, 7, headp)                              # head
+    box(im, 0, 46, 9, 1, 8, lambda f, x, y, fw, fh: noise(rnd, GRASS, 2 if f == "top" else 1))   # grassy cap
+    petals = {(36, 0): [(170, 24, 30), (214, 40, 40)], (48, 0): [(220, 180, 30), (250, 220, 60)],
+              (36, 6): [(50, 90, 200), (90, 140, 240)], (48, 6): [(220, 140, 200), (246, 196, 230)]}
+    for (u, v), pal in petals.items():
+        def petal(f, x, y, fw, fh, pal=pal):
+            if f == "top" and x == 1 and y == 1:
+                return (250, 210, 60) if pal[0][0] < 200 or pal[0][1] < 150 else (130, 80, 20)
+            return pal[(x + y) % 2]
+        box(im, u, v, 3, 2, 3, petal)
+    box(im, 36, 12, 1, 2, 1, solid(GRASS[1]))                    # stems
+    arm = dirt_mat(rnd, grass_top=True, drip=3)
+    box(im, 0, 32, 3, 8, 3, lambda f, x, y, fw, fh: noise(rnd, GRASS, 3) if (f != "top" and y >= fh - 2) else arm(f, x, y, fw, fh))
+    box(im, 16, 32, 3, 4, 3, lambda f, x, y, fw, fh: noise(rnd, DIRT, 1) if y < fh - 1 else DIRT[0])
     return im
+
+
+def giant_golem():
+    im = Image.new("RGBA", (128, 128))
+    glow = Image.new("RGBA", (128, 128))
+    rnd = random.Random(19)
+    iron = iron_mat(rnd)
+    copper = copper_mat(rnd)
+
+    def bodyp(f, x, y, fw, fh):
+        if f in ("right", "left") and (x < 2 or x >= fw - 2):
+            return copper(f, x, y, fw, fh)
+        if f == "top" and y >= fh - 5 and 4 <= x < fw - 4:
+            return noise(rnd, LEATHER, 1)   # the archer's saddle pad
+        if f == "back" and y < 4 and 6 <= x < fw - 6:
+            return noise(rnd, LEATHER, 1)
+        return iron(f, x, y, fw, fh)
+    box(im, 0, 0, 20, 16, 12, bodyp)
+    box(im, 64, 0, 14, 9, 1, copper)                              # chest plate
+    fx, fy = faces(64, 0, 14, 9, 1)["front"][:2]
+    for y in range(3, 6):
+        for x in range(5, 9):
+            put(im, fx + x, fy + y, (255, 200, 90) if (x in (6, 7) and y == 4) else (220, 140, 40))
+            put(glow, fx + x, fy + y, GLOW_AMBER)
+
+    def headp(f, x, y, fw, fh):
+        if f == "front":
+            if y == 2:
+                return copper(f, x, y, fw, fh)   # copper brow
+            if y in (4, 5) and 1 <= x <= fw - 2:
+                return (20, 18, 22)   # visor slit
+        return iron(f, x, y, fw, fh)
+    box(im, 0, 28, 10, 9, 9, headp)
+    hx, hy = faces(0, 28, 10, 9, 9)["front"][:2]
+    for x in (2, 3, 6, 7):
+        put(im, hx + x, hy + 4, (255, 190, 70))
+        put(glow, hx + x, hy + 4, GLOW_AMBER)
+    box(im, 0, 46, 7, 24, 7, lambda f, x, y, fw, fh: copper(f, x, y, fw, fh) if (f != "top" and 14 <= y < 18) else iron(f, x, y, fw, fh))
+    box(im, 28, 46, 7, 14, 7, lambda f, x, y, fw, fh: copper(f, x, y, fw, fh) if (f != "top" and 5 <= y < 7) else iron(f, x, y, fw, fh))
+    # the little archer: a pebble golem with a green hood and a quiver
+    st = stone_mat(rnd, 3)
+    box(im, 64, 10, 5, 5, 3, lambda f, x, y, fw, fh: (noise(rnd, LEATHER, 1) if x in (1, 2, 3) else st(f, x, y, fw, fh)) if f == "back"
+        else (LEATHER[0] if (f == "front" and x == y) else st(f, x, y, fw, fh)))
+    bx, by = faces(64, 10, 5, 5, 3)["back"][:2]
+    for x in (1, 3):
+        put(im, bx + x, by, (236, 236, 230))   # arrow fletchings
+    box(im, 80, 18, 2, 2, 3, st)
+
+    def rhead(f, x, y, fw, fh):
+        if f == "top" or y == 0:
+            return noise(rnd, GRASS, 1)   # hood
+        if f == "front" and y == 2 and x in (0, 3):
+            return (255, 196, 80)
+        return st(f, x, y, fw, fh)
+    box(im, 64, 18, 4, 4, 4, rhead)
+    rx, ry = faces(64, 18, 4, 4, 4)["front"][:2]
+    for x in (0, 3):
+        put(glow, rx + x, ry + 2, GLOW_AMBER)
+    box(im, 88, 10, 2, 4, 2, st)
+    box(im, 96, 10, 1, 8, 1, lambda f, x, y, fw, fh: (225, 225, 215) if f == "back" else BARK[3 if y in (0, fh - 1) else 2])
+    return im, glow
+
+
+def rift_golem():
+    im = Image.new("RGBA", (64, 64))
+    glow = Image.new("RGBA", (64, 64))
+    rnd = random.Random(23)
+    body = rift_mat(rnd)
+
+    def bodyp(f, x, y, fw, fh):
+        c = body(f, x, y, fw, fh)
+        if f == "front" and 3 <= x <= 5 and 3 <= y <= 6:
+            c = AMETHYST[3] if (x == 4 and y in (4, 5)) else AMETHYST[1]
+        return c
+    box(im, 0, 0, 9, 12, 6, bodyp)
+    bxy = faces(0, 0, 9, 12, 6)
+    for name, (x0, y0, fw, fh) in bxy.items():   # veins glow
+        for y in range(fh):
+            for x in range(fw):
+                if im.getpixel((x0 + x, y0 + y))[:3] in (AMETHYST[1], AMETHYST[3]):
+                    put(glow, x0 + x, y0 + y, GLOW_VIOLET, 200)
+
+    def headp(f, x, y, fw, fh):
+        if f == "front" and y in (3, 4) and 1 <= x <= 5:
+            return AMETHYST[4] if y == 3 else AMETHYST[2]
+        return noise(rnd, RIFT, 1)
+    box(im, 30, 0, 7, 7, 6, headp)
+    hx, hy = faces(30, 0, 7, 7, 6)["front"][:2]
+    for x in range(1, 6):
+        put(glow, hx + x, hy + 3, GLOW_VIOLET)
+    box(im, 56, 0, 2, 5, 2, crystal_mat(rnd, AMETHYST))
+    box(glow, 56, 0, 2, 5, 2, lambda f, x, y, fw, fh: GLOW_VIOLET)
+    box(im, 56, 7, 2, 5, 2, crystal_mat(rnd, CYAN))
+    box(glow, 56, 7, 2, 5, 2, lambda f, x, y, fw, fh: CYAN[3])
+    arm = rift_mat(rnd, 0.03)
+    box(im, 0, 18, 3, 13, 3, lambda f, x, y, fw, fh: AMETHYST[2] if (f != "top" and y >= fh - 2) else arm(f, x, y, fw, fh))
+    box(im, 12, 18, 4, 10, 4, rift_mat(rnd, 0.04))
+    return im, glow
+
+
+def wood_golem():
+    im = Image.new("RGBA", (128, 64))
+    glow = Image.new("RGBA", (128, 64))
+    rnd = random.Random(31)
+    bark = bark_mat(rnd, rings=True)
+
+    def bodyp(f, x, y, fw, fh):
+        if f == "front" and 4 <= x <= 7 and 5 <= y <= 8:
+            return (30, 18, 10) if (5 <= x <= 6 and 6 <= y <= 7) else BARK[0]   # a knot hole
+        if f in ("front", "right", "left", "back") and y < 2 and rnd.random() < 0.3:
+            return noise(rnd, LEAF, 2)   # moss on the shoulders
+        return bark(f, x, y, fw, fh)
+    box(im, 0, 0, 12, 14, 8, bodyp)
+
+    def headp(f, x, y, fw, fh):
+        if f == "front":
+            if y == 3 and x in (1, 2, 5, 6):
+                return (20, 12, 6)
+            if y == 5 and 2 <= x <= 5:
+                return (34, 20, 10)
+        return bark(f, x, y, fw, fh)
+    box(im, 40, 0, 8, 7, 8, headp)
+    hx, hy = faces(40, 0, 8, 7, 8)["front"][:2]
+    for x in (1, 2, 5, 6):
+        put(im, hx + x, hy + 3, (150, 230, 90))
+        put(glow, hx + x, hy + 3, GLOW_GREEN)
+    box(im, 0, 22, 10, 4, 10, leaf_mat(rnd))
+    arm = bark_mat(rnd)
+    box(im, 40, 15, 4, 17, 4, lambda f, x, y, fw, fh: BARK[0] if (f != "top" and y >= fh - 3 and x % 2 == 0) else arm(f, x, y, fw, fh))
+    box(im, 72, 0, 1, 4, 1, lambda f, x, y, fw, fh: LEAF[3] if y == 0 else BARK[2])
+    box(im, 56, 15, 5, 9, 5, lambda f, x, y, fw, fh: BARK[0] if (f != "top" and y >= fh - 2 and (x + y) % 2) else arm(f, x, y, fw, fh))
+    return im, glow
+
+
+def shard_spirit():
+    im = Image.new("RGBA", (32, 32))
+    rnd = random.Random(5)
+    box(im, 0, 0, 3, 8, 3, crystal_mat(rnd, CYAN))
+    box(im, 12, 0, 1, 3, 1, crystal_mat(rnd, AMETHYST))
+    return im
+
+
+# ---- items -----------------------------------------------------------------------------------------------------------
+HEART = [
+    "................",
+    "................",
+    "...ooo....ooo...",
+    "..oHSSo..oHSSo..",
+    ".oHSSSSooSSSSdo.",
+    ".oSSSSSaaSSSSdo.",
+    ".oSSSSaGGaSSSdo.",
+    ".oSSSaGWWGaSddo.",
+    "..oSSSaGGaSSdo..",
+    "..oSSSSaaSSddo..",
+    "...oSSSSSSddo...",
+    "....oSSSSddo....",
+    ".....oSSddo.....",
+    "......oddo......",
+    ".......oo.......",
+    "................"]
+
+EGG = [
+    "................",
+    "......oooo......",
+    ".....oHSSSo.....",
+    "....oHSSaSSo....",
+    "....oSSSSSdo....",
+    "...oHSmSSSSdo...",
+    "...oSmmSSaSdo...",
+    "...oSSSSSSSdo...",
+    "..oSaSSSSmmSdo..",
+    "..oSSSSSSSmSdo..",
+    "..oSSSSaSSSddo..",
+    "..oSSSSSSSSddo..",
+    "...oSSSSSSddo...",
+    "....oddddddo....",
+    ".....oooooo.....",
+    "................"]
+
+
+def grid(rows, pal):
+    im = Image.new("RGBA", (16, 16))
+    for y, row in enumerate(rows):
+        for x, ch in enumerate(row):
+            if ch in pal:
+                put(im, x, y, pal[ch])
+    return im
+
+
+def heart(light, mid, dark, a1, a2, a3, extra=None):
+    im = grid(HEART, {"o": (28, 22, 20), "H": light, "S": mid, "d": dark, "a": a1, "G": a2, "W": a3})
+    if extra:
+        for (x, y), c in extra.items():
+            put(im, x, y, c)
+    return im
+
+
+def egg(light, mid, dark, spot, spot2):
+    return grid(EGG, {"o": (28, 22, 20), "H": light, "S": mid, "d": dark, "a": spot, "m": spot2})
 
 
 def run():
-    for name, fn in (("steel_rod", steel_rod), ("shard_pickaxe", pickaxe), ("shard_axe", axe), ("shard_shovel", shovel),
-                     ("shard_hoe", hoe), ("shard_sword", sword), ("shard_helmet", helmet), ("shard_chestplate", chestplate),
-                     ("shard_leggings", leggings), ("shard_boots", boots)):
-        save(fn(), f"item/{name}.png")
-    save(humanoid_layer(), "entity/equipment/humanoid/shard.png")
-    save(leggings_layer(), "entity/equipment/humanoid_leggings/shard.png")
-    eq = os.path.join(OUT, "..", "equipment", "shard.json")
-    os.makedirs(os.path.dirname(eq), exist_ok=True)
-    with open(eq, "w", encoding="utf-8") as f:
-        f.write('{\n  "layers": {\n    "humanoid": [{"texture": "hearthholm:shard"}],\n'
-                '    "humanoid_leggings": [{"texture": "hearthholm:shard"}]\n  }\n}\n')
+    for sub in ("entity", "item"):
+        os.makedirs(os.path.join(ROOT, sub), exist_ok=True)
+    E = lambda n: os.path.join(ROOT, "entity", n)
+    I = lambda n: os.path.join(ROOT, "item", n)
+    pet_golem().save(E("pet_golem.png"))
+    flower_golem().save(E("flower_golem.png"))
+    g, gl = giant_golem()
+    g.save(E("giant_golem.png")); gl.save(E("giant_golem_eyes.png"))
+    r, rl = rift_golem()
+    r.save(E("rift_golem.png")); rl.save(E("rift_golem_eyes.png"))
+    w, wl = wood_golem()
+    w.save(E("wood_golem.png")); wl.save(E("wood_golem_eyes.png"))
+    shard_spirit().save(E("shard_spirit.png"))
+    heart(DIRT[4], DIRT[2], DIRT[1], GRASS[2], (214, 40, 40), (250, 220, 60),
+          {(6, 2): GRASS[2], (7, 1): (214, 40, 40), (10, 2): GRASS[3]}).save(I("flower_golem_heart.png"))
+    heart(IRON[4], IRON[3], IRON[1], COPPER[1], COPPER[3], (255, 210, 120)).save(I("giant_golem_heart.png"))
+    heart(RIFT[4], RIFT[3], RIFT[1], AMETHYST[1], AMETHYST[3], CYAN[3]).save(I("rift_golem_heart.png"))
+    heart(BARK[4], BARK[3], BARK[1], LEAF[2], LEAF[3], (200, 255, 140), {(7, 1): LEAF[3], (8, 1): LEAF[2]}).save(I("wood_golem_heart.png"))
+    egg(STONE[5], STONE[4], STONE[2], (208, 58, 56), (236, 110, 96)).save(I("pet_golem_spawn_egg.png"))
+    egg(DIRT[4], DIRT[3], DIRT[1], (214, 40, 40), GRASS[2]).save(I("flower_golem_spawn_egg.png"))
+    egg(IRON[5], IRON[4], IRON[2], COPPER[2], PATINA[1]).save(I("giant_golem_spawn_egg.png"))
+    egg(RIFT[4], RIFT[3], RIFT[1], AMETHYST[3], CYAN[2]).save(I("rift_golem_spawn_egg.png"))
+    egg(BARK[4], BARK[3], BARK[1], LEAF[3], LEAF[2]).save(I("wood_golem_spawn_egg.png"))
+    print("G1 textures written")
 
 
 if __name__ == "__main__":
