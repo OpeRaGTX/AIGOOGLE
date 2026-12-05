@@ -24,6 +24,13 @@ public final class ModEntities {
     /** R6: the miner's stone golem. */
     public static EntityType<ShepherdDogEntity> SHEPHERD_DOG;
     public static EntityType<io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity> STONE_GOLEM;
+    /** G1: the player's pet golem, the four town golems and the rift golem's shard spirits. */
+    public static EntityType<io.github.operagtx.hearthholm.entity.golem.PetGolemEntity> PET_GOLEM;
+    public static EntityType<io.github.operagtx.hearthholm.entity.golem.FlowerGolemEntity> FLOWER_GOLEM;
+    public static EntityType<io.github.operagtx.hearthholm.entity.golem.GiantGolemEntity> GIANT_GOLEM;
+    public static EntityType<io.github.operagtx.hearthholm.entity.golem.RiftGolemEntity> RIFT_GOLEM;
+    public static EntityType<io.github.operagtx.hearthholm.entity.golem.WoodGolemEntity> WOOD_GOLEM;
+    public static EntityType<io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity> SHARD_SPIRIT;
     public static EntityType<io.github.operagtx.hearthholm.entity.trader.TraderEntity> TRADER;
     /** Rare Traveling Master guest visiting the settlement tavern. */
     public static EntityType<io.github.operagtx.hearthholm.entity.master.TavernMasterEntity> TAVERN_MASTER;
@@ -74,5 +81,23 @@ public final class ModEntities {
         STONE_GOLEM = reg("stone_golem", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity>of(io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity::new, MobCategory.MISC)
                 .sized(0.9f, 1.3f).eyeHeight(1.05f).fireImmune().clientTrackingRange(10));
         FabricDefaultAttributeRegistry.register(STONE_GOLEM, io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity.createAttributes());
+        PET_GOLEM = reg("pet_golem", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.PetGolemEntity>of(io.github.operagtx.hearthholm.entity.golem.PetGolemEntity::new, MobCategory.MISC)
+                .sized(0.9f, 1.3f).eyeHeight(1.05f).fireImmune().clientTrackingRange(10));
+        FabricDefaultAttributeRegistry.register(PET_GOLEM, io.github.operagtx.hearthholm.entity.golem.TownGolemEntity.attributes(io.github.operagtx.hearthholm.entity.golem.GolemKind.PET));
+        FLOWER_GOLEM = reg("flower_golem", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.FlowerGolemEntity>of(io.github.operagtx.hearthholm.entity.golem.FlowerGolemEntity::new, MobCategory.MISC)
+                .sized(0.7f, 1.1f).eyeHeight(0.85f).clientTrackingRange(10));
+        FabricDefaultAttributeRegistry.register(FLOWER_GOLEM, io.github.operagtx.hearthholm.entity.golem.TownGolemEntity.attributes(io.github.operagtx.hearthholm.entity.golem.GolemKind.FLOWER));
+        GIANT_GOLEM = reg("giant_golem", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.GiantGolemEntity>of(io.github.operagtx.hearthholm.entity.golem.GiantGolemEntity::new, MobCategory.MISC)
+                .sized(1.9f, 3.6f).eyeHeight(3.1f).fireImmune().clientTrackingRange(12));
+        FabricDefaultAttributeRegistry.register(GIANT_GOLEM, io.github.operagtx.hearthholm.entity.golem.TownGolemEntity.attributes(io.github.operagtx.hearthholm.entity.golem.GolemKind.GIANT));
+        RIFT_GOLEM = reg("rift_golem", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.RiftGolemEntity>of(io.github.operagtx.hearthholm.entity.golem.RiftGolemEntity::new, MobCategory.MISC)
+                .sized(0.9f, 2.2f).eyeHeight(1.9f).fireImmune().clientTrackingRange(10));
+        FabricDefaultAttributeRegistry.register(RIFT_GOLEM, io.github.operagtx.hearthholm.entity.golem.TownGolemEntity.attributes(io.github.operagtx.hearthholm.entity.golem.GolemKind.RIFT));
+        WOOD_GOLEM = reg("wood_golem", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.WoodGolemEntity>of(io.github.operagtx.hearthholm.entity.golem.WoodGolemEntity::new, MobCategory.MISC)
+                .sized(1.2f, 2.4f).eyeHeight(2.1f).clientTrackingRange(10));
+        FabricDefaultAttributeRegistry.register(WOOD_GOLEM, io.github.operagtx.hearthholm.entity.golem.TownGolemEntity.attributes(io.github.operagtx.hearthholm.entity.golem.GolemKind.WOOD));
+        SHARD_SPIRIT = reg("shard_spirit", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity>of(io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity::new, MobCategory.MISC)
+                .sized(0.5f, 0.6f).fireImmune().clientTrackingRange(8));
+        FabricDefaultAttributeRegistry.register(SHARD_SPIRIT, io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity.createAttributes());
     }
 }

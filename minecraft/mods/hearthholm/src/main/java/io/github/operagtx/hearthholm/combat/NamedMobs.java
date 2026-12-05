@@ -67,7 +67,7 @@ public final class NamedMobs {
     public static boolean allowDamage(LivingEntity victim, DamageSource source, float amount) {
         Entity attacker = source.getEntity();
         if (attacker == null && source.getDirectEntity() instanceof Projectile p) attacker = p.getOwner();
-        if ((attacker instanceof SettlerEntity || attacker instanceof io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity) && isPeaceful(victim)) return false;
+        if ((attacker instanceof SettlerEntity || attacker instanceof io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity || attacker instanceof io.github.operagtx.hearthholm.entity.golem.TownGolemEntity) && isPeaceful(victim)) return false;
         return true;
     }
 

@@ -1438,6 +1438,7 @@ public class SettlerEntity extends PathfinderMob {
         if (io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.isGuest(this)
                 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if (io.github.operagtx.hearthholm.world.village.VillageResidents.ignoresDamage(this, source)) return false;   // wave G3
+        if (source.getEntity() instanceof io.github.operagtx.hearthholm.entity.golem.TownGolemEntity || source.getEntity() instanceof io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity) return false;   // G1: golems and spirits never hurt settlers
         if (source.getEntity() instanceof SettlerEntity) return false;   // no friendly fire (arrows, stray blows): it would start a brawl
         amount = io.github.operagtx.hearthholm.combat.Shields.reduce(this, level, source, amount);   // wave L1: any fighter with a shield in the off hand
         boolean hurt = super.hurtServer(level, source, PerkHooks.damage(this, amount));
