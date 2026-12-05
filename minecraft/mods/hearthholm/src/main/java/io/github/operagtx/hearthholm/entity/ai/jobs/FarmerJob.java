@@ -298,7 +298,7 @@ public final class FarmerJob extends SiteJob {
         if (!hoe && w.flag("till")) complainNoTool();   // wave I1: nothing to do without a hoe (tilling): say so
         else if (Seasons.season(level) == Seasons.Season.WINTER && !Seasons.isSheltered(level, center.above())) s.setStatus("winter_rest");
         else s.setStatus(seed == null ? "need_seeds" : "field_tended");
-        return new Wait(160, Vec3.atCenterOf(center));
+        return idleAt(s, Vec3.atCenterOf(center), 160);
     }
 
     private List<BlockPos> farmChests(BlockPos marker, @Nullable BlockPos composter) {

@@ -291,7 +291,10 @@ final class WaveR2Test {
                     x -> x.getItem().is(Items.BEEF) || x.getItem().is(Items.PORKCHOP) || x.getItem().is(Items.LEATHER)).stream().map(x -> x.getItem().toString()).toList();
             log("R2 hunt loot: warehouse +" + stored + ", warehouse+pockets +" + got + " (beef/pork/leather), herder pockets=" + (h == null ? "-" : h.inventory().getItems().stream().filter(x -> !x.isEmpty()).map(ItemStack::toString).toList())
                     + " left on the ground=" + ground);
-            check(stored >= 4, "the hunt's meat and hides reach the warehouse (meat is not kept as wolf feed), stored " + stored + ", on the ground " + ground);
+            // the catch rides in the pockets until they fill up or the shift ends; then the meat is handed in (not kept as wolf feed)
+            check(got >= 4, "the hunt's meat and hides are picked up, warehouse+pockets " + got + ", on the ground " + ground);
+            check(h != null && h.brain().job() != null && h.brain().job().shiftEndKeep(h, new ItemStack(Items.BEEF), 0) == 0,
+                    "at shift end the meat goes to the warehouse (not kept as wolf feed)");
             log("R2 hunt: hunted=" + snap[5] + " wildLeft=" + wild + " pen=" + alive(l, game[0]) + " baby=" + alive(l, game[4])
                     + " named=" + alive(l, game[5]) + " pig=" + alive(l, game[6]));
             check(alive(l, game[0]), "the pen cow is never hunted");

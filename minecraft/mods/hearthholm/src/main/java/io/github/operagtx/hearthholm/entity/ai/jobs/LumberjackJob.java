@@ -149,7 +149,7 @@ public final class LumberjackJob extends SiteJob {
             Task plant = mapZone != null ? plantInZone((ServerLevel) s.level(), w, mapZone) : plantSpare((ServerLevel) s.level(), w);
             if (plant != null) return plant;
             s.setStatus("no_trees");
-            return new Wait(200, Vec3.atCenterOf(c));
+            return idleAt(s, Vec3.atCenterOf(c), 200);
         }
         Task tool = ToolKit.ensureToolForBlock(s, s.level().getBlockState(tree), this, nextToolTryByKind);
         if (tool != null) return tool;

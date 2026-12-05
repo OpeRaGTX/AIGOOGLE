@@ -150,13 +150,32 @@ public final class MoveTo implements Task {
         }
 
         if (totalStuckTicks >= 200 || ticks > 1600) {
-            if (!hop || io.github.operagtx.hearthholm.settlement.TerritoryMask.blocksWalk(s, BlockPos.containing(target))) return Status.FAILED;
+            BlockPos from = s.blockPosition();
+            if (!hop || io.github.operagtx.hearthholm.settlement.TerritoryMask.blocksWalk(s, BlockPos.containing(target))) return report(s, from, "gave up");
             boolean hopped = mount != null
                     ? io.github.operagtx.hearthholm.combat.Cavalry.hopMountNear(s, mount, target)
                     : s.hopNear(BlockPos.containing(target));
-            return hopped ? Status.DONE : Status.FAILED;
+            if (!hopped) return report(s, from, "no hop spot");
+            report(s, from, "hopped");
+            return Status.DONE;
         }
         return Status.RUNNING;
+    }
+
+    private static final java.util.Map<java.util.UUID, Long> LAST_REPORT = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Playtest diagnostics: a settler that could not walk to its goal goes into the log (once a minute per settler). */
+    private Status report(SettlerEntity s, BlockPos from, String what) {
+        long now = s.level().getGameTime();
+        Long last = LAST_REPORT.get(s.getUUID());
+        if (last == null || now - last >= 1200 || now < last) {
+            LAST_REPORT.put(s.getUUID(), now);
+            if (LAST_REPORT.size() > 512) LAST_REPORT.clear();
+            io.github.operagtx.hearthholm.Hearthholm.LOG.info("[HH path] {} ({}, \"{}\") {} walking {} -> {} after {} ticks",
+                    s.getName().getString(), s.professionId().getPath(), s.status().getString(), what,
+                    from.toShortString(), BlockPos.containing(target).toShortString(), ticks);
+        }
+        return what.equals("hopped") ? Status.DONE : Status.FAILED;
     }
 
     /**

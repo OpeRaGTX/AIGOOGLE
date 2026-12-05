@@ -272,6 +272,16 @@ public abstract class BaseJob implements Job {
         return new ContainerTrip(p, (s, c) -> s.equipToolFrom(c));
     }
 
+    /**
+     * Nothing to do right now: wait at {@code spot} (the work site), but walk back there first when a trip (the warehouse,
+     * a tool, feed) left the settler further than {@link Balance#IDLE_RETURN_DISTANCE} away - never "work" in the storeroom.
+     */
+    protected static Task idleAt(SettlerEntity s, net.minecraft.world.phys.Vec3 spot, int ticks) {
+        double r = Balance.IDLE_RETURN_DISTANCE;
+        if (s.position().distanceToSqr(spot) > r * r) return new io.github.operagtx.hearthholm.entity.ai.tasks.MoveTo(spot, 4.0, 0.55).noHop();
+        return new Wait(ticks, spot);
+    }
+
     private Task noTool() {
         complainNoTool();
         return new Wait(100);

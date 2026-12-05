@@ -146,6 +146,31 @@ public class StoneGolemEntity extends PathfinderMob {
         return sl.getEntity(owner) instanceof SettlerEntity s && s.isAlive() && s.professionId().equals(Professions.MINER.id()) ? s : null;
     }
 
+    /** The miner's record while he is out of reach (deep in a far mine, unloaded) but still the town's miner. */
+    private @Nullable io.github.operagtx.hearthholm.settlement.ResidentRecord minerRecord() {
+        Settlement st = settlement();
+        if (st == null || owner == null) return null;
+        var r = st.resident(owner);
+        return r != null && r.profession.equals(Professions.MINER.id()) ? r : null;
+    }
+
+    /** Its miner died, retired or took another craft: the nearest loaded miner of the town without a golem takes it. */
+    private boolean rebind(ServerLevel level) {
+        Settlement st = settlement();
+        if (st == null) return false;
+        SettlerEntity best = null;
+        double bd = Double.MAX_VALUE;
+        for (var r : st.residents) {
+            if (!r.profession.equals(Professions.MINER.id()) || !(level.getEntity(r.uuid) instanceof SettlerEntity s) || !s.isAlive()
+                    || !s.professionId().equals(Professions.MINER.id()) || StoneGolems.of(s) != null) continue;
+            double d = distanceToSqr(s);
+            if (d < bd) { bd = d; best = s; }
+        }
+        if (best == null) return false;
+        bind(best);
+        return true;
+    }
+
     private @Nullable Settlement settlement() {
         if (!(level() instanceof ServerLevel sl)) return null;
         SettlerEntity m = miner();
@@ -213,7 +238,9 @@ public class StoneGolemEntity extends PathfinderMob {
 
     private Component minerName() {
         SettlerEntity m = miner();
-        return m != null ? m.getName() : Component.translatable("entity.hearthholm.stone_golem");
+        if (m != null) return m.getName();
+        var r = minerRecord();
+        return r != null ? r.profile.name() : Component.translatable("entity.hearthholm.stone_golem");
     }
 
     /** Adds health; a dormant golem gets up again from half health. True when anything was mended. */
@@ -260,6 +287,18 @@ public class StoneGolemEntity extends PathfinderMob {
     }
 
     // ---- fight -------------------------------------------------------------------------------
+
+    /** Like settlers: a name-tagged mob that never hurt a settler is not a foe, nor the herder's dog. */
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        if (target instanceof io.github.operagtx.hearthholm.skills.ShepherdDogEntity || io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(target)) return false;
+        return super.canAttack(target);
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(target != null && !canAttack(target) ? null : target);
+    }
 
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
@@ -320,7 +359,8 @@ public class StoneGolemEntity extends PathfinderMob {
             if (anchor.distanceToSqr(StoneGolemEntity.this) > 24 * 24) anchor = StoneGolemEntity.this;
             int r = Balance.GOLEM_DEFEND_RADIUS;
             List<Mob> foes = level().getEntitiesOfClass(Mob.class, new AABB(anchor.blockPosition()).inflate(r, 4, r),
-                    e -> e instanceof Enemy && e.isAlive() && !(e instanceof StoneGolemEntity));
+                    e -> e instanceof Enemy && e.isAlive() && !(e instanceof StoneGolemEntity)
+                            && !io.github.operagtx.hearthholm.combat.NamedMobs.isPeaceful(e));   // name-tagged pets stay safe
             LivingEntity best = null;
             double bd = Double.MAX_VALUE;
             for (Mob e : foes) {
@@ -364,7 +404,7 @@ public class StoneGolemEntity extends PathfinderMob {
                 haulSince = level.getGameTime();
             }
             if (hauling) { haul(level); return; }
-            if (m == null) { getNavigation().stop(); return; }
+            if (m == null) { seekMiner(level); return; }
             double d = distanceToSqr(m);
             double keep = working ? 3 : 6;
             if (d > Balance.GOLEM_TELEPORT * Balance.GOLEM_TELEPORT) {
@@ -375,6 +415,24 @@ public class StoneGolemEntity extends PathfinderMob {
                 getNavigation().stop();
                 getLookControl().setLookAt(m);
             }
+        }
+
+        /**
+         * The miner is not loaded (gone deep into a far mine) or the bond went stale: a stale bond passes to a free miner
+         * of the town; otherwise the golem goes after the miner's last known spot (a hop only into loaded land).
+         */
+        private void seekMiner(ServerLevel level) {
+            var r = minerRecord();
+            if (r == null) {
+                if (!rebind(level)) getNavigation().stop();
+                return;
+            }
+            BlockPos at = r.lastPos;
+            if (at.equals(BlockPos.ZERO)) { getNavigation().stop(); return; }
+            double d = distanceToSqr(Vec3.atBottomCenterOf(at));
+            if (d <= 4 * 4) { getNavigation().stop(); return; }
+            if (d > Balance.GOLEM_TELEPORT * Balance.GOLEM_TELEPORT && level.isLoaded(at)) hopNear(level, at);
+            else getNavigation().moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 1.0);
         }
 
         private void haul(ServerLevel level) {

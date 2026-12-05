@@ -146,6 +146,28 @@ final class WaveR6Test {
         sp.getServer().runOnServer(s -> {
             var e = s.overworld().getEntity(ids[2]);
             if (e != null) e.discard();
+            // a name-tagged husk is a pet, not a foe; a golem whose bond went stale finds the town's miner again
+            ServerLevel l = s.overworld();
+            StoneGolemEntity g = golem(l, ids[1]);
+            if (g == null) return;
+            Husk pet = husk(l, g.blockPosition().offset(3, 0, 0));
+            pet.setNoAi(true);
+            pet.setCustomName(net.minecraft.network.chat.Component.literal("Bob"));
+            ids[2] = pet.getUUID();
+            try {
+                var f = StoneGolemEntity.class.getDeclaredField("owner");
+                f.setAccessible(true);
+                f.set(g, UUID.randomUUID());
+            } catch (ReflectiveOperationException ex) { check(false, "golem owner field: " + ex); }
+        });
+        ctx.waitTicks(60);
+        sp.getServer().runOnServer(s -> {
+            ServerLevel l = s.overworld();
+            StoneGolemEntity g = golem(l, ids[1]);
+            var pet = l.getEntity(ids[2]) instanceof Husk h ? h : null;
+            check(g != null && pet != null && g.getTarget() != pet && pet.getHealth() == pet.getMaxHealth(), "the golem leaves a name-tagged mob alone");
+            check(g != null && ids[0].equals(g.owner()), "a golem with a stale bond goes back to the town's miner");
+            if (pet != null) pet.discard();
         });
 
         // ---- 3. the miner unloads into the golem, the golem hauls to the warehouse -------------------------------------

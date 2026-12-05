@@ -247,14 +247,7 @@ public final class BeekeeperJob extends SiteJob {
             }
         }
 
-        // 5. Deliver harvested honeycomb to warehouse / site chests
-        if (s.count(st -> st.is(Items.HONEYCOMB) || st.is(Items.HONEY_BOTTLE)) > 0) {
-            Task dep = depositTrip(st -> BaseJob.keptGear(s, st) || st.is(Items.SHEARS) || isFlower(st));
-            if (dep != null) {
-                s.setStatus("delivering_goods");
-                return dep;
-            }
-        }
+        // 5. Honeycomb and honey stay in the pockets until they are full (above) or the shift ends (ShiftEndActivity)
 
         // 6. Patrol / tend peacefully near hives or marker
         s.setStatus("tending_bees");

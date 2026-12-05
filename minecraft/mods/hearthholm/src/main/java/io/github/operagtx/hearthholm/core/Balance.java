@@ -226,6 +226,8 @@ public final class Balance {
      *  from ORE_SENSE_RARE_LEVEL also diamond, emerald and gold, and digs a stair tunnel to the vein; a new look around every ORE_SENSE_INTERVAL ticks. */
     public static int ORE_SENSE_LEVEL = 3, ORE_SENSE_RARE_LEVEL = 5, ORE_SENSE_RADIUS = 15, ORE_SENSE_INTERVAL = 100, ORE_SENSE_MAX_STEPS = 40;
     /** R6 (owner): the miner's stone golem - health, blow, cargo slots; it hauls when this few slots are free; teleports to its miner beyond GOLEM_TELEPORT blocks. */
+    /** An idle settler further than this from its work site walks back before waiting (no "tending the herd" in the warehouse). */
+    public static int IDLE_RETURN_DISTANCE = 10;
     public static int GOLEM_HEALTH = 60, GOLEM_DAMAGE = 7, GOLEM_CARGO_SLOTS = 18, GOLEM_HAUL_FREE_SLOTS = 6, GOLEM_TELEPORT = 20, GOLEM_DEFEND_RADIUS = 10;
     /** R6: a crumbled golem comes back with iron (GOLEM_REPAIR_HP_IRON health per ingot) and stone (GOLEM_REPAIR_HP_STONE); the smith brings GOLEM_REPAIR_IRON + GOLEM_REPAIR_STONE. */
     public static int GOLEM_REPAIR_HP_IRON = 15, GOLEM_REPAIR_HP_STONE = 4, GOLEM_REPAIR_IRON = 2, GOLEM_REPAIR_STONE = 8;

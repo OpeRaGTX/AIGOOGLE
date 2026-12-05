@@ -129,7 +129,7 @@ public final class TailorJob extends BaseJob {
         }
         nextPlan = now + 40;
         s.setStatus("tailor_idle");
-        return new Wait(40);
+        return idleAt(s, net.minecraft.world.phys.Vec3.atCenterOf(station), 40);
     }
 
     private @Nullable Task tryPlan(ServerLevel level, Settlement st, BlockPos station, Item item, int deficit,

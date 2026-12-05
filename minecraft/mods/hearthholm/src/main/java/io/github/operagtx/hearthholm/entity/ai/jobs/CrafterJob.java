@@ -61,7 +61,7 @@ public class CrafterJob extends BaseJob {
         Task spare = SpareTime.next(s, kind, station, CraftPlanner.workshop(s.settlement(), kind));
         if (spare != null) return spare;
         s.setStatus("no_orders");
-        return new Wait(60, net.minecraft.world.phys.Vec3.atCenterOf(station));
+        return idleAt(s, net.minecraft.world.phys.Vec3.atCenterOf(station), 60);
     }
 
     @Override
@@ -104,7 +104,7 @@ public class CrafterJob extends BaseJob {
             }
             nextPlan = now + 80;
             s.setStatus("lacks", new ItemStack(v.item()).getHoverName(), v.status());
-            return new Wait(120, net.minecraft.world.phys.Vec3.atCenterOf(station));
+            return idleAt(s, net.minecraft.world.phys.Vec3.atCenterOf(station), 120);
         }
         Plan p = v.plan();
         Item first = p.take().keySet().iterator().next();

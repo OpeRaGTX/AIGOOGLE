@@ -219,19 +219,15 @@ public final class HerderJob extends SiteJob {
             }
         }
 
-        // 5. If carrying eggs or livestock products and no pending animal tasks, drop them into the site chest or warehouse
-        if (s.count(st -> st.is(Items.EGG)) > 0 || hasUnloadable(s, this)) {
-            Task dep = depositTrip(st -> BaseJob.keptGear(s, st) || st.is(Items.SHEARS) || keepsFeed(st));
-            if (dep != null) return dep;
-        }
+        // 5. Eggs, wool and meat stay in the pockets until they are full (above) or the shift ends (ShiftEndActivity)
 
         // 6. Wave R2: in the second half of the shift the herder goes hunting wild game around the town
         Task hunt = hunt(s, false);
         if (hunt != null) return hunt;
 
-        // 7. Everything is in order
+        // 7. Everything is in order: back to the pen (after a trip to the warehouse) and keep an eye on the herd
         s.setStatus("herding");
-        return new Wait(60, Vec3.atCenterOf(w.getBlockPos()));
+        return idleAt(s, Vec3.atCenterOf(w.getBlockPos()), 60);
     }
 
     private long nextHunt;
@@ -286,10 +282,6 @@ public final class HerderJob extends SiteJob {
         }
         Task hunt = hunt(s, true);
         if (hunt != null) return hunt;
-        if (hasUnloadable(s, this)) {   // nothing in sight: carry the catch home before roaming on
-            Task dep = depositTrip(x -> BaseJob.keptGear(s, x) || x.is(ItemTags.SWORDS) || x.is(Items.SHEARS));
-            if (dep != null) return dep;
-        }
         // nothing in sight: roam the outskirts and look again soon
         s.setStatus("hunting_roam");
         int r = st.radius() + Balance.HUNT_EXTRA_RADIUS / 2;

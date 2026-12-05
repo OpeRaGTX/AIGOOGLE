@@ -131,7 +131,7 @@ public final class WeaverJob extends BaseJob {
         }
         nextPlan = now + 40;
         s.setStatus("weaver_idle");
-        return new Wait(40);
+        return idleAt(s, net.minecraft.world.phys.Vec3.atCenterOf(station), 40);
     }
 
     private void takeAll(ServerLevel level, Settlement st, Map<Item, Integer> take) {
