@@ -181,6 +181,9 @@ final class WaveG1Test {
                     if (l.getBlockState(q).isAir() && l.getBlockState(q.below()).isSolidRender()) l.setBlock(q.below(), Blocks.GRASS_BLOCK.defaultBlockState(), 3);
                 }
             BlockPos spot = f.blockPosition().offset(2, 0, 2);
+            for (BlockPos q : BlockPos.betweenClosed(f.blockPosition().offset(-3, 0, -3), f.blockPosition().offset(3, 0, 3))) {
+                if (q.distManhattan(f.blockPosition()) >= 2 && l.getBlockState(q).isAir() && l.getBlockState(q.below()).is(Blocks.GRASS_BLOCK)) { spot = q.immutable(); break; }
+            }
             boolean planted = f.plantAt(l, spot) && l.getBlockState(spot).is(net.minecraft.tags.BlockTags.FLOWERS);
             if (!planted) log("G1 diag spot " + spot + " at=" + l.getBlockState(spot) + " below=" + l.getBlockState(spot.below()));
             diag(l, "flower", f);
