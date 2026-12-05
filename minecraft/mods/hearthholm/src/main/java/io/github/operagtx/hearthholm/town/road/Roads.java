@@ -275,6 +275,7 @@ public final class Roads {
 
     public static void tickMinute(MinecraftServer server, SettlementManager mgr, long now) {
         for (Settlement s : List.copyOf(mgr.all())) {
+            if (io.github.operagtx.hearthholm.settlement.Dormancy.asleep(s)) continue;   // a sleeping town's convoys wait on the road
             ServerLevel lvl = server.getLevel(s.dimension);
             if (lvl != null && lvl.isLoaded(s.center)) {
                 Convoys.refreshSnapshot(lvl, s);
@@ -297,7 +298,7 @@ public final class Roads {
             if (aLevel == null || !aLevel.isLoaded(a.center)) continue;
             for (RoadLink link : List.copyOf(a.roads)) {
                 Settlement b = mgr.byId(link.other());
-                if (b == null) continue;
+                if (b == null || io.github.operagtx.hearthholm.settlement.Dormancy.asleep(a) || io.github.operagtx.hearthholm.settlement.Dormancy.asleep(b)) continue;   // no convoys or migrants to or from a sleeping town
                 Convoys.tryDailyDispatch(aLevel, a, b, link, day, now);
                 RoadLink refreshed = a.roadTo(b.id);
                 if (refreshed != null) {

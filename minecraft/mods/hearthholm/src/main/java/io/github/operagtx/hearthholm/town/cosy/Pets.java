@@ -311,7 +311,7 @@ public final class Pets {
         if (isPet(e)) configure((TamableAnimal) e);
     }
 
-    static @Nullable Settlement townOf(ServerLevel level, UUID pet) {
+    public static @Nullable Settlement townOf(ServerLevel level, UUID pet) {
         for (Settlement s : SettlementManager.get(level.getServer()).all())
             for (PetRecord r : s.pets) if (r.entity().equals(pet)) return s;
         return null;

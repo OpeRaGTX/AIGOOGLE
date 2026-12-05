@@ -343,6 +343,8 @@ public final class Balance {
             PET_GUARD_RADIUS = 6, PET_GRIEF_DAYS = 5, PET_MOOD = 3, PET_RAID_RADIUS = 16, PET_RETREAT_HP_PCT = 35,
             PET_RETURN_HP_PCT = 70, PET_HEAL_AMOUNT = 4, PET_HEAL_TICKS = 100, PET_NAMES = 12;
     /** Wave U1 housewarming. */
+    /** Sleeping towns: 1 = a town whose founder and co-owners are all offline is on pause (see settlement/Dormancy). */
+    public static int DORMANT_TOWNS = 1;
     /** HOUSEWARMING_TIME: after the R4 workday (ends at 11160); 10800 found every guest still at work. */
     public static int HOUSEWARMING_TIME = 11200, HOUSEWARMING_WINDOW = 1000, HOUSEWARMING_GUESTS = 4, HOUSEWARMING_TICKS = 1200,
             HOUSEWARMING_HOST_MOOD = 6, HOUSEWARMING_GUEST_MOOD = 3, HOUSEWARMING_CHRONICLE = 5, HOUSEWARMING_EARLY_RENOWN = 2;

@@ -27,6 +27,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.clear();   // wave N3
             io.github.operagtx.hearthholm.town.BuildingBonuses.clear();   // wave N5
             io.github.operagtx.hearthholm.world.Seasons.reset();
+            Dormancy.reset();
             io.github.operagtx.hearthholm.social.Families.reset();
             io.github.operagtx.hearthholm.quest.StoryChain.reset();   // wave N6
             io.github.operagtx.hearthholm.item.shard.ShardToolAbilities.reset();
@@ -96,6 +97,7 @@ public final class SettlementEvents {
         // Wave U1: family pets - info on right-click, residents never hurt them, the family grieves a lost pet
         net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(io.github.operagtx.hearthholm.town.cosy.Pets::onUseEntity);
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register(io.github.operagtx.hearthholm.skills.PerkHooks::allowDeath);
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(Dormancy::allowDamage);   // a sleeping town takes no damage
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(io.github.operagtx.hearthholm.town.cosy.Pets::allowDamage);
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register(io.github.operagtx.hearthholm.town.cosy.Pets::onDeath);
         // Shift+Right-click with empty hand on container to configure chest role
@@ -188,6 +190,7 @@ public final class SettlementEvents {
         io.github.operagtx.hearthholm.party.Party.tick(server);
         io.github.operagtx.hearthholm.quest.WolfMadnessQuest.tick(server);
         if (server.getTickCount() % 20 != 0) return;
+        Dormancy.tick(server);   // towns whose managers are all offline sleep (before any other town system)
         io.github.operagtx.hearthholm.quest.StoryChain.tick(server);   // wave N6
         io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.sweep(server);   // wave N3
         io.github.operagtx.hearthholm.world.Seasons.tickServer(server);   // wave N7
@@ -199,7 +202,7 @@ public final class SettlementEvents {
         SettlementManager m = SettlementManager.get(server);
         for (Settlement s : m.all()) {
             ServerLevel level = server.getLevel(s.dimension);
-            if (level == null || !level.isLoaded(s.center)) continue;
+            if (level == null || !level.isLoaded(s.center) || Dormancy.asleep(s)) continue;
             io.github.operagtx.hearthholm.town.GreatWorks.tick(level, s);   // wave G4
             io.github.operagtx.hearthholm.town.port.Harbor.tick(level, s);   // wave T4
             if (level.getGameTime() - s.lastScan >= 600) {

@@ -131,6 +131,8 @@ public class StoneGolemEntity extends PathfinderMob {
     }
 
     public @Nullable UUID owner() { return owner; }
+    /** The miner's town (sleeping towns). */
+    public @Nullable UUID townId() { return settlementId; }
 
     public boolean isDormant() { return entityData.get(DATA_DORMANT); }
 
@@ -233,7 +235,7 @@ public class StoneGolemEntity extends PathfinderMob {
 
     @Override
     public boolean isImmobile() {
-        return isDormant() || super.isImmobile();
+        return isDormant() || super.isImmobile() || !level().isClientSide() && io.github.operagtx.hearthholm.settlement.Dormancy.asleep(settlementId);   // its town sleeps
     }
 
     @Override

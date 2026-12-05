@@ -136,7 +136,7 @@ public final class WolfMadnessQuest {
     public static void tick(MinecraftServer server) {
         SettlementManager m = SettlementManager.get(server);
         for (Settlement s : m.all()) {
-            if (!s.isQuestActive(StoryQuests.WOLF_MADNESS_ID)) continue;
+            if (!s.isQuestActive(StoryQuests.WOLF_MADNESS_ID) || io.github.operagtx.hearthholm.settlement.Dormancy.asleep(s)) continue;
             ServerLevel level = server.getLevel(s.dimension);
             if (level == null) continue;
 

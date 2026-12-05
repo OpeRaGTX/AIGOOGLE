@@ -78,6 +78,10 @@ public final class ShepherdDogEntity extends TamableAnimal {
         setTame(true,true); setOwner(e); setInSittingPose(false);
     }
     public boolean belongsTo(SettlerEntity e) { return e.getUUID().equals(master); }
+    public UUID townId() { return town; }
+    @Override protected boolean isImmobile() {   // its town sleeps: the dog waits where it stands
+        return super.isImmobile() || !level().isClientSide() && io.github.operagtx.hearthholm.settlement.Dormancy.asleep(town);
+    }
     public boolean available(ServerLevel level) {
         var st = SettlementService.manager(level).byId(town);
         var rec = st == null || master == null ? null : st.resident(master);

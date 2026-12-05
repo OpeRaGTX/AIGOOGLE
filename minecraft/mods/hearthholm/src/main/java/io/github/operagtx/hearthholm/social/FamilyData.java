@@ -57,6 +57,14 @@ public record FamilyData(
     public boolean isAdult() { return stage == STAGE_ADULT; }
     public boolean isElder() { return stage == STAGE_ELDER; }
 
+    /** Sleeping towns: every day stamp moves forward by {@code days}, as if the slept days never happened. */
+    public FamilyData shifted(long days) {
+        if (days == 0) return this;
+        return new FamilyData(partner, parents, children, bornDay < 0 ? bornDay : bornDay + days, stage,
+                stageSinceDay < 0 ? stageSinceDay : stageSinceDay + days, courting,
+                courtingSinceDay < 0 ? courtingSinceDay : courtingSinceDay + days, retired);
+    }
+
     public FamilyData withBornDay(long day) {
         long sDay = stageSinceDay < 0 ? day : stageSinceDay;
         return new FamilyData(partner, parents, children, day, stage, sDay, courting, courtingSinceDay, retired);

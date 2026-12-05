@@ -3322,6 +3322,7 @@
  "dogname.hearthholm.9": "Казбек",
  "dogname.hearthholm.10": "Альма",
  "dogname.hearthholm.11": "Байкал",
+ "message.hearthholm.town_woke": "%s просыпается после %s дн. сна: пока хозяев нет в игре, время в деревне стоит.",
  "gui.hearthholm.road_list_line": "%1$s бл. · %2$s",
  "council.hearthholm.grid_on": "✔ %1$s",
  "council.hearthholm.grid_off": "• %1$s",

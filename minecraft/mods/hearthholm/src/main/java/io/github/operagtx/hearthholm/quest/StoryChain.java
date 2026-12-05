@@ -154,7 +154,7 @@ public final class StoryChain {
         StoryUi.tickTrails(server);
         for (Settlement s : SettlementManager.get(server).all()) {
             ServerLevel level = server.getLevel(s.dimension);
-            if (level != null) tickSettlement(level, s, level.isLoaded(s.center));
+            if (level != null && !io.github.operagtx.hearthholm.settlement.Dormancy.asleep(s)) tickSettlement(level, s, level.isLoaded(s.center));
         }
     }
 

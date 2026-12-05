@@ -120,6 +120,7 @@ public class AshbornEntity extends Monster {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (raidSettlement != null && tickCount % 20 == 0 && io.github.operagtx.hearthholm.settlement.Dormancy.asleep(raidSettlement)) { discard(); return; }   // the raid is off: the town sleeps
         if (tickCount % 20 != 0 || raidTarget == null) return;
         LivingEntity t = getTarget();
         if (t instanceof SettlerEntity && distanceToSqr(t) > 6.25 && getNavigation().isDone()

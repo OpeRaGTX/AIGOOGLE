@@ -855,7 +855,7 @@ public final class Diplomacy {
         SettlementManager mgr = SettlementManager.get(server);
         for (Settlement s : List.copyOf(mgr.all())) {
             ServerLevel sl = server.getLevel(s.dimension);
-            if (sl == null || !sl.isLoaded(s.center)) continue;
+            if (sl == null || !sl.isLoaded(s.center) || io.github.operagtx.hearthholm.settlement.Dormancy.asleep(s)) continue;
             NeighbourFeasts.tickVisit(sl, s);
             UnionStone.tick(sl, s);
         }

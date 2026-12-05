@@ -370,6 +370,24 @@ public final class Threats {
     }
 
     /** Ends the running raid (also a test hook): rewards and thoughts, the next raid is planned. */
+    /** Sleeping towns: the raid is called off without a result, the raiders still in the world vanish. */
+    public static void cancelRaid(ServerLevel level, Settlement s) {
+        RaidState r = s.raid;
+        for (UUID id : r.raiders) {
+            net.minecraft.world.entity.Entity e = level.getEntity(id);
+            if (e != null) e.discard();
+        }
+        r.raiders.clear();
+        r.phase = RaidState.NONE;
+        r.nextDay = SettlementService.day(level) + ThreatConfig.raidMinDays;
+        dropBar(s.id + "/raid");
+        if (s.alarm && s.stats.getOrDefault("auto_alarm", 0) == 1) {
+            s.stats.remove("auto_alarm");
+            Defense.setAlarm(level, s, false, null);
+        }
+        dirty(level);
+    }
+
     public static void endRaid(ServerLevel level, Settlement s, boolean won) {
         RaidState r = s.raid;
         long day = SettlementService.day(level);

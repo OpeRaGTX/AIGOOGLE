@@ -201,6 +201,7 @@ public class SettlerEntity extends PathfinderMob {
     public void setup(SettlerProfile profile, UUID settlementId) {
         this.profile = profile;
         this.settlementId = settlementId;
+        this.townSleptSeen = io.github.operagtx.hearthholm.settlement.Dormancy.sleptDays(settlement());
         this.arrived = false;
         if (level() instanceof ServerLevel sl && family.bornDay() < 0) {
             this.family = io.github.operagtx.hearthholm.social.FamilyData.adult(SettlementService.day(sl));
@@ -287,9 +288,15 @@ public class SettlerEntity extends PathfinderMob {
     public boolean hasArrived() { return arrived; }
     public void markArrived() { arrived = true; }
 
+    /** Sleeping towns: how many slept days of its town this settler's family days already account for. */
+    private int townSleptSeen;
+    public int townSleptSeen() { return townSleptSeen; }
+    public void setTownSleptSeen(int v) { townSleptSeen = v; }
+
     /** Wave G2: attaches a freed fort prisoner to a settlement so it walks there via ArriveActivity. */
     public void assignSettlement(@Nullable UUID settlementId) {
         this.settlementId = settlementId;
+        this.townSleptSeen = io.github.operagtx.hearthholm.settlement.Dormancy.sleptDays(settlement());
         this.arrived = false;
         this.food = MAX_FOOD;
         this.mood = 0f;
@@ -300,6 +307,7 @@ public class SettlerEntity extends PathfinderMob {
     /** Wave T3: moves this restored resident to a new town without resetting needs or identity. */
     public void transferSettlement(UUID settlementId) {
         this.settlementId = settlementId;
+        this.townSleptSeen = io.github.operagtx.hearthholm.settlement.Dormancy.sleptDays(settlement());
         this.arrived = true;
         this.leaving = false;
         this.partyOwner = null;
@@ -682,13 +690,14 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     protected boolean isImmobile() {
-        return super.isImmobile() || isInventoryOpen();
+        // sleeping towns: a resident of a town whose managers are all offline stands still - no AI, needs, work or XP
+        return super.isImmobile() || isInventoryOpen() || io.github.operagtx.hearthholm.settlement.Dormancy.frozen(this);
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide() && isCavalryMounted()) {
+        if (!level().isClientSide() && isCavalryMounted() && !io.github.operagtx.hearthholm.settlement.Dormancy.frozen(this)) {
             io.github.operagtx.hearthholm.combat.Cavalry.tickMounted(this);
         }
         if (!level().isClientSide() && inventoryViewer != null && isInventoryOpen()
@@ -1402,6 +1411,7 @@ public class SettlerEntity extends PathfinderMob {
         if (family.bornDay() < 0) {
             setFamily(family.withBornDay(SettlementService.day(level)));
         }
+        if (tickCount % 20 == 0) io.github.operagtx.hearthholm.settlement.Dormancy.catchUp(this, settlement());   // its town slept: ages move on
         tickNeeds();
         skillState.tick(this, level);
         if (isMiner()) {   // wave N3: his own chunk ticket and his fight-or-flee decision
@@ -1550,6 +1560,7 @@ public class SettlerEntity extends PathfinderMob {
         super.addAdditionalSaveData(out);
         out.store("Profile", SettlerProfile.CODEC, profile);
         out.storeNullable("Settlement", UUIDUtil.CODEC, settlementId);
+        out.putInt("TownSleptSeen", townSleptSeen);
         out.putString("Profession", professionId().toString());
         out.putFloat("Food", food);
         out.putFloat("Mood", mood);
@@ -1581,6 +1592,7 @@ public class SettlerEntity extends PathfinderMob {
         super.readAdditionalSaveData(in);
         profile = in.read("Profile", SettlerProfile.CODEC).orElse(SettlerProfile.DEFAULT);
         settlementId = in.read("Settlement", UUIDUtil.CODEC).orElse(null);
+        townSleptSeen = in.getIntOr("TownSleptSeen", 0);
         entityData.set(DATA_PROFESSION, in.getStringOr("Profession", Professions.UNEMPLOYED_ID.toString()));
         entityData.set(DATA_LOOK, profile.appearance());
         entityData.set(DATA_NAME, profile.nameIndex() | (profile.female() ? 1 << 16 : 0));
