@@ -454,7 +454,9 @@ final class WaveG1Test {
         });
 
         // ---- 9. screen and pictures ---------------------------------------------------------------------------------------
-        final BlockPos stage = O.offset(14, 0, 10);
+        final BlockPos stage = O.offset(4, 0, -44);   // open land outside the houses
+        sp.getServer().runCommand("tp @p " + (stage.getX() + 2.5) + " " + (stage.getY() + 3) + " " + (stage.getZ() - 11.5) + " 0 12");
+        ctx.waitTicks(60);   // the chunks there load
         sp.getServer().runOnServer(s -> {
             ServerLevel l = s.overworld();
             clearFoes(l);

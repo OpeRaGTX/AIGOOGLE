@@ -251,6 +251,10 @@ TEXTS = {
     "gui.hearthholm.golem.power": ("Hurl: up to %s blocks", "Бросок: до %s блоков"),
     "gui.hearthholm.golem.spirits": ("Spirits strike %s times", "Духи бьют %s раз"),
     "gui.hearthholm.golem.arrows": ("Archer: arrows of its own", "Лучник: стрелы свои"),
+    "gui.hearthholm.golem.bag_load.0": ("Bag: empty", "Сумка: пустая"),
+    "gui.hearthholm.golem.bag_load.1": ("Bag: a few things", "Сумка: немного вещей"),
+    "gui.hearthholm.golem.bag_load.2": ("Bag: half full", "Сумка: наполовину полна"),
+    "gui.hearthholm.golem.bag_load.3": ("Bag: almost full", "Сумка: почти полна"),
     "gui.hearthholm.golem.flowers": ("Plants a flower every ~%s s", "Сажает цветок каждые ~%s с"),
 }
 

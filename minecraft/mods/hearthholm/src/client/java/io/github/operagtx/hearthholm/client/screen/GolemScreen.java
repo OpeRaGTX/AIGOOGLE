@@ -105,7 +105,7 @@ public final class GolemScreen extends HhScreen {
         }
         y += 18;
         float hp = e.getHealth() / e.getMaxHealth();
-        text(g, Component.translatable("gui.hearthholm.golem.health", (int) Math.ceil(e.getHealth()), (int) e.getMaxHealth()), x + 2, y, TEXT);
+        text(g, Component.translatable("gui.hearthholm.golem.health", (int) Math.ceil(e.getHealth()), (int) Math.ceil(e.getMaxHealth())), x + 2, y, TEXT);
         bar(g, x + 110, y + 1, w - 112, 6, hp, hp > 0.5f ? GOOD : hp > 0.25f ? WARN : BAD);
         y += 11;
         Component status;
@@ -133,6 +133,7 @@ public final class GolemScreen extends HhScreen {
         if (e instanceof RiftGolemEntity r) return Component.translatable("gui.hearthholm.golem.spirits", r.spiritStrikes());
         if (e instanceof GiantGolemEntity) return Component.translatable("gui.hearthholm.golem.arrows");
         if (e.kind() == GolemKind.FLOWER) return Component.translatable("gui.hearthholm.golem.flowers", (700 - e.golemLevel() * 90 + 100) / 20);
-        return Component.translatable("gui.hearthholm.golem.desc.pet");
+        if (e instanceof PetGolemEntity p) return Component.translatable("gui.hearthholm.golem.bag_load." + Math.max(0, Math.min(3, p.load())));
+        return Component.empty();
     }
 }
