@@ -198,19 +198,23 @@ final class WaveG1Test {
         }
         check(flowers[0] >= 2, "the flower golem plants flowers by itself while patrolling (" + flowers[0] + ")");
         final double[] fleeFrom = new double[2];
+        final Vec3[] fleeAt = new Vec3[1];
         sp.getServer().runOnServer(s -> {
             ServerLevel l = s.overworld();
             FlowerGolemEntity f = get(l, g[1], FlowerGolemEntity.class);
             if (f == null) return;
             Husk h = husk(l, f.blockPosition().offset(3, 0, 0), false);
+            h.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000);   // the town guards must not end this lesson early
+            h.setHealth(1000f);
             foe[0] = h.getUUID();
+            fleeAt[0] = h.position();
             fleeFrom[0] = f.distanceTo(h);
         });
         ctx.waitTicks(80);
         sp.getServer().runOnServer(s -> {
             FlowerGolemEntity f = get(s.overworld(), g[1], FlowerGolemEntity.class);
             Husk h = get(s.overworld(), foe[0], Husk.class);
-            fleeFrom[1] = f != null && h != null ? f.distanceTo(h) : 0;
+            fleeFrom[1] = f != null ? Math.sqrt(f.distanceToSqr(fleeAt[0])) : 0;
             diag(s.overworld(), "flower-flee", f);
             if (h != null) h.discard();
         });
