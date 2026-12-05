@@ -11,7 +11,8 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.bee.Bee;
 import net.minecraft.world.level.Level;
@@ -47,14 +48,7 @@ public class FlowerGolemEntity extends TownGolemEntity {
 
     @Override
     protected void registerKindGoals() {
-        goalSelector.addGoal(2, new AvoidEntityGoal<>(this, LivingEntity.class, e -> TownGolemEntity.isFoe(e), 10f, 1.0, 1.35, e -> true) {
-            @Override
-            public boolean canUse() {
-                if (isDormant() || !super.canUse()) return false;
-                say("kind.flee", false);
-                return true;
-            }
-        });
+        goalSelector.addGoal(2, new FleeGoal());
         goalSelector.addGoal(4, new PlantGoal());
     }
 
@@ -130,6 +124,57 @@ public class FlowerGolemEntity extends TownGolemEntity {
             }
         }
         if (friends && random.nextInt(4) == 0) say("kind.bees", false);
+    }
+
+    /** Runs from any monster within 10 blocks, quicker than it walks, until it is 14 blocks away. */
+    private final class FleeGoal extends Goal {
+        private @Nullable LivingEntity threat;
+        private int repath;
+
+        FleeGoal() { setFlags(EnumSet.of(Flag.MOVE)); }
+
+        private @Nullable LivingEntity nearestFoe() {
+            LivingEntity best = null;
+            double bd = Double.MAX_VALUE;
+            for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(10, 4, 10), TownGolemEntity::isFoe)) {
+                double d = e.distanceToSqr(FlowerGolemEntity.this);
+                if (d < bd && d <= 100) { bd = d; best = e; }
+            }
+            return best;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (isDormant() || tickCount % 4 != 0) return false;
+            threat = nearestFoe();
+            return threat != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !isDormant() && threat != null && threat.isAlive() && threat.distanceToSqr(FlowerGolemEntity.this) < 14 * 14;
+        }
+
+        @Override
+        public void start() {
+            repath = 0;
+            say("kind.flee", false);
+        }
+
+        @Override
+        public void tick() {
+            if (threat == null) return;
+            if (--repath > 0 && !getNavigation().isDone()) return;
+            repath = 12;
+            Vec3 away = LandRandomPos.getPosAway(FlowerGolemEntity.this, 16, 6, threat.position());
+            if (away != null) getNavigation().moveTo(away.x, away.y, away.z, 1.35);
+        }
+
+        @Override
+        public void stop() {
+            threat = null;
+            getNavigation().stop();
+        }
     }
 
     /** Walks to a spot of earth and grows a flower there, every half minute or so while out in the day. */
