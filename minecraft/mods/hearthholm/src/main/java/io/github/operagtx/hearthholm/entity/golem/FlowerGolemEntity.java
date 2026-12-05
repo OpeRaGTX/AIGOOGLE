@@ -145,7 +145,7 @@ public class FlowerGolemEntity extends TownGolemEntity {
 
         @Override
         public boolean canUse() {
-            if (isDormant() || tickCount % 4 != 0) return false;
+            if (isDormant()) return false;
             threat = nearestFoe();
             return threat != null;
         }
