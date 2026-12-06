@@ -15,11 +15,11 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /**
- * G1: the player's stone pet golem (the R6 stone golem's body) - squat and broad (1.3 blocks), short legs, long heavy arms with knuckles near the ground, a
+ * Q1: the player's stone pet golem (the R6 stone golem's body) - squat and broad (1.3 blocks), short legs, long heavy arms with knuckles near the ground, a
  * small head sunk between the shoulders, a rune core in the chest and a stone basket on its back that fills with ore.
  */
 public class PetGolemModel extends EntityModel<TownGolemRenderState> {
-    /** G1: the pet shares the stone golem's geometry (StoneGolemModel.LAYER); its skin has a red scarf. */
+    /** Q1: the pet shares the stone golem's geometry (StoneGolemModel.LAYER); its skin has a red scarf. */
     private final ModelPart body, head, rightArm, leftArm, rightLeg, leftLeg, basket, pile, pileTop;
 
     public PetGolemModel(ModelPart root) {

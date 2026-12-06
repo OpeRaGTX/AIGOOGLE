@@ -24,7 +24,7 @@ public final class ModEntities {
     /** R6: the miner's stone golem. */
     public static EntityType<ShepherdDogEntity> SHEPHERD_DOG;
     public static EntityType<io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity> STONE_GOLEM;
-    /** G1: the player's pet golem, the four town golems and the rift golem's shard spirits. */
+    /** Q1: the player's pet golem, the four town golems and the rift golem's shard spirits. */
     public static EntityType<io.github.operagtx.hearthholm.entity.golem.PetGolemEntity> PET_GOLEM;
     public static EntityType<io.github.operagtx.hearthholm.entity.golem.FlowerGolemEntity> FLOWER_GOLEM;
     public static EntityType<io.github.operagtx.hearthholm.entity.golem.GiantGolemEntity> GIANT_GOLEM;

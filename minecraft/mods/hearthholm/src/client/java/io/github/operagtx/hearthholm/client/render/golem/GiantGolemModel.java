@@ -12,7 +12,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
 /**
- * G1: the giant golem - a broad iron hulk with copper plates (drawn at 1.4x), long heavy arms, and a little golem
+ * Q1: the giant golem - a broad iron hulk with copper plates (drawn at 1.4x), long heavy arms, and a little golem
  * archer sitting on its back with a bow that draws when it shoots.
  */
 public class GiantGolemModel extends EntityModel<TownGolemRenderState> {

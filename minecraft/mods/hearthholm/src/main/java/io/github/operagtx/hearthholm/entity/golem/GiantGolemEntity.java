@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * G1: the giant golem of iron and copper. A small golem rides on its back and shoots a bow at monsters (its arrows are
+ * Q1: the giant golem of iron and copper. A small golem rides on its back and shoots a bow at monsters (its arrows are
  * its own, never taken from the warehouse, and cannot be picked up). The giant itself stomps foes and knocks the crowd
  * around them back. Lots of health; when it runs low the giant walks back to a house to mend, the archer still shooting.
  */

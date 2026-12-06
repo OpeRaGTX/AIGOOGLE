@@ -40,7 +40,7 @@ public final class HhNetwork {
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenMasterDialog.TYPE, Payloads.OpenMasterDialog.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenPersonalRequest.TYPE, Payloads.OpenPersonalRequest.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenMemorial.TYPE, Payloads.OpenMemorial.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenGolem.TYPE, Payloads.OpenGolem.CODEC);   // G1
+        PayloadTypeRegistry.clientboundPlay().register(Payloads.OpenGolem.TYPE, Payloads.OpenGolem.CODEC);   // Q1
         PayloadTypeRegistry.serverboundPlay().register(Payloads.GolemAction.TYPE, Payloads.GolemAction.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.MemorialsSync.TYPE, Payloads.MemorialsSync.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(Payloads.SeasonSync.TYPE, Payloads.SeasonSync.CODEC);
@@ -98,7 +98,7 @@ public final class HhNetwork {
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.Memorials.dedicate(ctx.player(), p.pos(), p.heroId())));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.PersonalRequestAction.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.social.PersonalRequests.handleAction(ctx.player(), p)));
-        ServerPlayNetworking.registerGlobalReceiver(Payloads.GolemAction.TYPE,   // G1
+        ServerPlayNetworking.registerGlobalReceiver(Payloads.GolemAction.TYPE,   // Q1
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.entity.golem.Golems.handleAction(ctx.player(), p)));
         ServerPlayNetworking.registerGlobalReceiver(Payloads.MasterAction.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.TavernMasters.handleAction(ctx.player(), p)));

@@ -56,7 +56,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * G1: the common body of the player's stone pet and the four town golems (flower, giant, rift, wooden). A golem has a
+ * Q1: the common body of the player's stone pet and the four town golems (flower, giant, rift, wooden). A golem has a
  * character (speech lines and quotes), levels 1..5 (experience from fights and work), three orders (patrol the town,
  * follow me, stay here), never dies (it crumbles into a glowing heap that waits for repair materials) and slowly mends
  * itself out of a fight, faster near a house.

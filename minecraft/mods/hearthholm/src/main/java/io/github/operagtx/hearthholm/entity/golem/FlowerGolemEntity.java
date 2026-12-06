@@ -25,7 +25,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * G1: the flower golem - a small walking mound of earth with a flower crown. It belongs to its town, not to a settler:
+ * Q1: the flower golem - a small walking mound of earth with a flower crown. It belongs to its town, not to a settler:
  * strolls through the town and every now and then grows a flower on bare earth or grass, makes friends with bees (they
  * calm down near it and fly to its flowers), runs from hostile mobs and hides in a house at night. Mended with bone meal,
  * flowers or earth.

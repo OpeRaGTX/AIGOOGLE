@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-/** G1: common renderer of the golems - texture, glowing eyes (dark while crumbled), speech bubbles, model scale. */
+/** Q1: common renderer of the golems - texture, glowing eyes (dark while crumbled), speech bubbles, model scale. */
 public class TownGolemRenderer<T extends TownGolemEntity> extends MobRenderer<T, TownGolemRenderState, EntityModel<TownGolemRenderState>> {
     private final Identifier texture;
     private final float modelScale;

@@ -1285,7 +1285,7 @@ public final class Payloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** G1: open the golem screen for entity {@code entityId} (the screen reads the golem's synced data). */
+    /** Q1: open the golem screen for entity {@code entityId} (the screen reads the golem's synced data). */
     public record OpenGolem(int entityId) implements CustomPacketPayload {
         public static final Type<OpenGolem> TYPE = new Type<>(Hearthholm.id("open_golem"));
         public static final StreamCodec<RegistryFriendlyByteBuf, OpenGolem> CODEC = StreamCodec.composite(
@@ -1293,7 +1293,7 @@ public final class Payloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** G1: an order from the golem screen. */
+    /** Q1: an order from the golem screen. */
     public record GolemAction(int entityId, int action) implements CustomPacketPayload {
         public static final int FOLLOW = 0, PATROL = 1, STAY = 2, INVENTORY = 3, RIDE = 4;
         public static final Type<GolemAction> TYPE = new Type<>(Hearthholm.id("golem_action"));

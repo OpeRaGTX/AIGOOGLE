@@ -2,7 +2,7 @@ package io.github.operagtx.hearthholm.entity.golem;
 
 import net.minecraft.ChatFormatting;
 
-/** G1: a golem's character - picks its speech lines and quotes ({@code bubble.hearthholm.golem.<id>.<situation>.<n>}). */
+/** Q1: a golem's character - picks its speech lines and quotes ({@code bubble.hearthholm.golem.<id>.<situation>.<n>}). */
 public enum GolemCharacter {
     GRUMPY("grumpy", ChatFormatting.GRAY),
     CHEERFUL("cheerful", ChatFormatting.YELLOW),

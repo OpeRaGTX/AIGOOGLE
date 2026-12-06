@@ -28,7 +28,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * G1: the player's own stone golem. Made from a golem heart set on the ground (not on a miner). It runs with its master,
+ * Q1: the player's own stone golem. Made from a golem heart set on the ground (not on a miner). It runs with its master,
  * fights hostiles around him and whatever he strikes, levels up, and carries what the master puts into its bag
  * (27 slots, Shift+click). It never takes anything to the warehouse.
  */

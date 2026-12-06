@@ -30,7 +30,7 @@ public final class HearthholmClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.ShepherdDogModel.LAYER, io.github.operagtx.hearthholm.client.render.ShepherdDogModel::createLayer);
         EntityRendererRegistry.register(ModEntities.SHEPHERD_DOG, io.github.operagtx.hearthholm.client.render.ShepherdDogRenderer::new);
         EntityRendererRegistry.register(ModEntities.STONE_GOLEM, io.github.operagtx.hearthholm.client.render.StoneGolemRenderer::new);
-        // G1: the pet golem and the town golems
+        // Q1: the pet golem and the town golems
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel::createLayer);
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel::createLayer);
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.RiftGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.RiftGolemModel::createLayer);

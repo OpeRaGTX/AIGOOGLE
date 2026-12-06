@@ -25,7 +25,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-/** G1: making golems from their hearts, the golem screen's orders, and the soft landing of players a wooden golem hurls. */
+/** Q1: making golems from their hearts, the golem screen's orders, and the soft landing of players a wooden golem hurls. */
 public final class Golems {
     private Golems() {}
 

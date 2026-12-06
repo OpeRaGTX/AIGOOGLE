@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-/** G1: the flower golem - a mound of earth with a grassy cap and four flowers on its head, stubby arms and legs. */
+/** Q1: the flower golem - a mound of earth with a grassy cap and four flowers on its head, stubby arms and legs. */
 public class FlowerGolemModel extends EntityModel<TownGolemRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Hearthholm.id("flower_golem"), "main");
     private static final float[][] FLOWERS = {{-2.5f, -1.5f}, {2f, 0.5f}, {-0.5f, 2f}, {1.2f, -2.2f}};

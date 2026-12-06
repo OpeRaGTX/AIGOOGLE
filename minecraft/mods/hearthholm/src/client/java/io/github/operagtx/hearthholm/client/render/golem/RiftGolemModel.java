@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-/** G1: the rift golem - tall and thin, dark rift-stone with shard crystals on the shoulders and a shard floating over its head. */
+/** Q1: the rift golem - tall and thin, dark rift-stone with shard crystals on the shoulders and a shard floating over its head. */
 public class RiftGolemModel extends EntityModel<TownGolemRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Hearthholm.id("rift_golem"), "main");
     private final ModelPart body, head, halo, rightArm, leftArm, rightLeg, leftLeg;

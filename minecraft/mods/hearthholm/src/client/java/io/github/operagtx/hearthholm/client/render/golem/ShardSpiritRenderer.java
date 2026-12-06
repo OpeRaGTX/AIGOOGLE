@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 
-/** G1: the shard spirit, always fully lit. */
+/** Q1: the shard spirit, always fully lit. */
 public class ShardSpiritRenderer extends MobRenderer<ShardSpiritEntity, LivingEntityRenderState, ShardSpiritModel> {
     private static final Identifier TEXTURE = Hearthholm.id("textures/entity/shard_spirit.png");
 

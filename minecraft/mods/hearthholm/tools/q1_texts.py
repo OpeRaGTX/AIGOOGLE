@@ -1,5 +1,5 @@
-"""G1 texts by Claude: the player's pet stone golem and the four town golems (flower, giant, rift, wooden).
-Imported by gen_lang.py (T.update(g1_texts.TEXTS)). Bubble pools are keys bubble.hearthholm.golem.<character>.<situation>.<n>
+"""Q1 texts by Claude: the player's pet stone golem and the four town golems (flower, giant, rift, wooden).
+Imported by gen_lang.py (T.update(q1_texts.TEXTS)). Bubble pools are keys bubble.hearthholm.golem.<character>.<situation>.<n>
 and bubble.hearthholm.golem.kind.<kind>.<situation>.<n>; gen_lang counts them into bubbles.json.
 Present tense only (no gendered past-tense verbs): several golem names are feminine in Russian."""
 

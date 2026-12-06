@@ -72,7 +72,7 @@ public final class Dormancy {
     public static @Nullable UUID townOf(LivingEntity e) {
         if (e instanceof SettlerEntity s) return s.settlementId();
         if (e instanceof io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity g) return g.townId();
-        if (e instanceof io.github.operagtx.hearthholm.entity.golem.TownGolemEntity g) return g.townId();   // G1
+        if (e instanceof io.github.operagtx.hearthholm.entity.golem.TownGolemEntity g) return g.townId();   // Q1
         if (e instanceof io.github.operagtx.hearthholm.skills.ShepherdDogEntity d) return d.townId();
         if (e.level() instanceof ServerLevel level && io.github.operagtx.hearthholm.town.cosy.Pets.isPet(e)) {
             Settlement s = io.github.operagtx.hearthholm.town.cosy.Pets.townOf(level, e.getUUID());

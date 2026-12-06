@@ -12,7 +12,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
 
-/** G1: a shard spirit - a spinning crystal with three splinters circling it. */
+/** Q1: a shard spirit - a spinning crystal with three splinters circling it. */
 public class ShardSpiritModel extends EntityModel<LivingEntityRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Hearthholm.id("shard_spirit"), "main");
     private final ModelPart core, orbit;

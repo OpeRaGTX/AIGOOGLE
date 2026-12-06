@@ -5,7 +5,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * G1 golems (owner request): the player's stone pet and the four town golems. Each kind has its base strength, the
+ * Q1 golems (owner request): the player's stone pet and the four town golems. Each kind has its base strength, the
  * items that mend it (health per item) and a name pool. Strength grows with the golem's level (1..5).
  */
 public enum GolemKind {

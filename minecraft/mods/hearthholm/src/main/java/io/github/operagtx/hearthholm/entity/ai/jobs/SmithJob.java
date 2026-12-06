@@ -154,7 +154,7 @@ public final class SmithJob extends CrafterJob {
     }
 
     /**
-     * G1: a crumbled or badly hurt town golem (or a pet golem inside the town): the smith brings its repair kit (iron for
+     * Q1: a crumbled or badly hurt town golem (or a pet golem inside the town): the smith brings its repair kit (iron for
      * stone and giant golems, amethyst for the rift golem, logs for the wooden one, bone meal for the flower golem).
      */
     private @Nullable Task townGolemDuty(Settlement st, ServerLevel level) {

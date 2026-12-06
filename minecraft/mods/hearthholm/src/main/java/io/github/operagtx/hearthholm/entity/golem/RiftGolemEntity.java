@@ -24,7 +24,7 @@ import java.util.EnumSet;
 import java.util.List;
 
 /**
- * G1: the rift golem - a summoner of rift shards. It never closes in: it keeps its distance from hostiles and calls two
+ * Q1: the rift golem - a summoner of rift shards. It never closes in: it keeps its distance from hostiles and calls two
  * shard spirits at a time, which strike monsters a few times and then fade. Patrols the town, follows on "With me!".
  */
 public class RiftGolemEntity extends TownGolemEntity {

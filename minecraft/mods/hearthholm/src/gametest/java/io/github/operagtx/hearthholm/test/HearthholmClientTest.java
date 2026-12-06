@@ -55,7 +55,7 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             sp.getServer().runCommand("time set 1000");
             sp.getServer().runCommand("gamerule doDaylightCycle false");
             sp.getServer().runOnServer(HearthholmClientTest::build);
-            if (System.getenv("HH_FAST_G1") != null) { sp.getConnection().waitForChunksRender(); WaveG1Test.run(ctx, sp); log("DONE"); return; }   // G1: golems
+            if (System.getenv("HH_FAST_Q1") != null) { sp.getConnection().waitForChunksRender(); WaveQ1Test.run(ctx, sp); log("DONE"); return; }   // Q1: golems
             if (System.getenv("HH_FAST_R7") != null) { WaveR7Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_SLEEP") != null) { WaveSleepTest.run(ctx, sp); log("DONE"); return; }   // sleeping towns
             if (System.getenv("HH_FAST_R6") != null) {   // R6: the miner's stone golem, the guard's iron traps

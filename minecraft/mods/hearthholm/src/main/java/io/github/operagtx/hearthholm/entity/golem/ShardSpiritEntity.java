@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * G1: a shard spirit called by a rift golem. It flies straight through the air at monsters, strikes a few times and
+ * Q1: a shard spirit called by a rift golem. It flies straight through the air at monsters, strikes a few times and
  * fades (also after 30 s, or when its golem is gone). Friends cannot hurt it and it hurts only foes.
  */
 public class ShardSpiritEntity extends PathfinderMob {

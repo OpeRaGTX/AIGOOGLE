@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.Mth;
 
-/** G1: the wooden golem - a walking trunk with a leafy crown, long branch arms with twigs and stumpy root legs. */
+/** Q1: the wooden golem - a walking trunk with a leafy crown, long branch arms with twigs and stumpy root legs. */
 public class WoodGolemModel extends EntityModel<TownGolemRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Hearthholm.id("wood_golem"), "main");
     private final ModelPart body, head, crown, rightArm, leftArm, rightLeg, leftLeg;

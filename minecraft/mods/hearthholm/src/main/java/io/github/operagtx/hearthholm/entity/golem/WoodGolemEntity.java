@@ -26,7 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * G1: the wooden golem. Patrols the town and fights, weaker than the others and quick to retreat when hurt, but it
+ * Q1: the wooden golem. Patrols the town and fights, weaker than the others and quick to retreat when hurt, but it
  * grabs monsters and hurls them far away or high up. It can be ridden at a walking pace; holding and releasing the
  * jump key (like on a horse) makes it hurl its rider where he looks - up to 60-80 blocks at the top level, with a soft
  * landing. Left unridden for a minute, it walks back to its town and patrols again.

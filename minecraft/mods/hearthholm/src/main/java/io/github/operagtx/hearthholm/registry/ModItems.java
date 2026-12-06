@@ -80,7 +80,7 @@ public final class ModItems {
     public static Item LUTE;
     /** R6: used on a miner, it raises his stone golem. */
     public static Item GOLEM_HEART;
-    /** G1: hearts of the town golems. */
+    /** Q1: hearts of the town golems. */
     public static Item FLOWER_GOLEM_HEART, GIANT_GOLEM_HEART, RIFT_GOLEM_HEART, WOOD_GOLEM_HEART;
     public static final net.minecraft.world.item.ToolMaterial OBSIDIAN_TOOL_MATERIAL = new net.minecraft.world.item.ToolMaterial(
             net.minecraft.tags.BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
@@ -199,7 +199,7 @@ public final class ModItems {
         LUNCH_BASKET = reg("lunch_basket", Item::new, new Item.Properties().stacksTo(1));
         LUTE = reg("lute", Item::new, new Item.Properties().stacksTo(1));
         GOLEM_HEART = reg("golem_heart", p -> new io.github.operagtx.hearthholm.item.GolemHeartItem(io.github.operagtx.hearthholm.entity.golem.GolemKind.PET, p), new Item.Properties().stacksTo(16));
-        FLOWER_GOLEM_HEART = reg("flower_golem_heart", p -> new io.github.operagtx.hearthholm.item.GolemHeartItem(io.github.operagtx.hearthholm.entity.golem.GolemKind.FLOWER, p), new Item.Properties().stacksTo(16));   // G1
+        FLOWER_GOLEM_HEART = reg("flower_golem_heart", p -> new io.github.operagtx.hearthholm.item.GolemHeartItem(io.github.operagtx.hearthholm.entity.golem.GolemKind.FLOWER, p), new Item.Properties().stacksTo(16));   // Q1
         GIANT_GOLEM_HEART = reg("giant_golem_heart", p -> new io.github.operagtx.hearthholm.item.GolemHeartItem(io.github.operagtx.hearthholm.entity.golem.GolemKind.GIANT, p), new Item.Properties().stacksTo(16));
         RIFT_GOLEM_HEART = reg("rift_golem_heart", p -> new io.github.operagtx.hearthholm.item.GolemHeartItem(io.github.operagtx.hearthholm.entity.golem.GolemKind.RIFT, p), new Item.Properties().stacksTo(16));
         WOOD_GOLEM_HEART = reg("wood_golem_heart", p -> new io.github.operagtx.hearthholm.item.GolemHeartItem(io.github.operagtx.hearthholm.entity.golem.GolemKind.WOOD, p), new Item.Properties().stacksTo(16));
@@ -211,7 +211,7 @@ public final class ModItems {
         egg("rift_wisp", ModEntities.RIFT_WISP);
         egg("shepherd_dog", ModEntities.SHEPHERD_DOG);
         egg("stone_golem", ModEntities.STONE_GOLEM);
-        egg("pet_golem", ModEntities.PET_GOLEM);   // G1
+        egg("pet_golem", ModEntities.PET_GOLEM);   // Q1
         egg("flower_golem", ModEntities.FLOWER_GOLEM);
         egg("giant_golem", ModEntities.GIANT_GOLEM);
         egg("rift_golem", ModEntities.RIFT_GOLEM);

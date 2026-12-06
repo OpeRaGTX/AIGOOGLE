@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 
 /**
- * G1: a golem heart. Used on the ground it raises its golem on the clicked spot: the stone heart gives the player's own
+ * Q1: a golem heart. Used on the ground it raises its golem on the clicked spot: the stone heart gives the player's own
  * pet golem (used on a miner it still gives the miner's golem, see SettlementService); the other hearts raise a town
  * golem and work only inside a town the player may manage.
  */

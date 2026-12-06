@@ -18,7 +18,7 @@ import net.minecraft.util.FormattedCharSequence;
 import java.util.List;
 
 /**
- * G1: the golem card - name, kind, character, level and experience, strength, its order, what its power does now, one
+ * Q1: the golem card - name, kind, character, level and experience, strength, its order, what its power does now, one
  * of its quotes, and the order buttons: "With me!", "Patrol", "Stay" (+ "Bag" for the pet, "Ride" for the wooden golem).
  */
 public final class GolemScreen extends HhScreen {
