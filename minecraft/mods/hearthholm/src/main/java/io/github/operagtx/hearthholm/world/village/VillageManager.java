@@ -29,6 +29,7 @@ import java.util.*;
 /** Wave G3: coordinator for regional village generation, resident spawning, elder UI, calls for help, and Town Hall Overview. */
 public final class VillageManager {
     private static final Set<Long> PENDING_QUEUE = new LinkedHashSet<>();
+    /** Long.MIN_VALUE = nothing built yet this session (never subtract it: now - MIN_VALUE overflows and blocked every build). */
     private static long lastBuildTick = Long.MIN_VALUE;
 
     private VillageManager() {}
@@ -73,7 +74,7 @@ public final class VillageManager {
         NeighbourState state = NeighbourState.get(server);
         long now = overworld.getGameTime();
 
-        if (!PENDING_QUEUE.isEmpty() && now - lastBuildTick >= Balance.VILLAGE_BUILD_INTERVAL_TICKS) {
+        if (!PENDING_QUEUE.isEmpty() && (lastBuildTick == Long.MIN_VALUE || now < lastBuildTick || now - lastBuildTick >= Balance.VILLAGE_BUILD_INTERVAL_TICKS)) {
             Iterator<Long> it = PENDING_QUEUE.iterator();
             while (it.hasNext()) {
                 long key = it.next();

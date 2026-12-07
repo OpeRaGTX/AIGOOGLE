@@ -32,6 +32,7 @@ import java.util.*;
 public final class FortManager {
     private static final Set<Long> PENDING_QUEUE = new LinkedHashSet<>();
     private static final Map<UUID, Trail> MAP_TRAILS = new HashMap<>();
+    /** Long.MIN_VALUE = nothing built yet this session (never subtract it: now - MIN_VALUE overflows and blocked every build). */
     private static long lastBuildTick = Long.MIN_VALUE;
 
     private record Trail(BlockPos target, long endTick) {}
@@ -98,7 +99,7 @@ public final class FortManager {
         FortStorage storage = FortStorage.get(server);
 
         long now = overworld.getGameTime();
-        if (!PENDING_QUEUE.isEmpty() && now - lastBuildTick >= Balance.FORT_BUILD_INTERVAL_TICKS) {
+        if (!PENDING_QUEUE.isEmpty() && (lastBuildTick == Long.MIN_VALUE || now < lastBuildTick || now - lastBuildTick >= Balance.FORT_BUILD_INTERVAL_TICKS)) {
             Iterator<Long> it = PENDING_QUEUE.iterator();
             while (it.hasNext()) {
                 long key = it.next();
