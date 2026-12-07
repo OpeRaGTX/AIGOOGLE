@@ -22,11 +22,19 @@ import java.util.UUID;
  */
 public final class ShardSettlerAbilities {
     private static final Map<UUID, Long> DASH_COOLDOWN = new HashMap<>();
+    /** Wave W2: a dual-wielding settler's second shard sword has its own dash. */
+    private static final Map<UUID, Long> DASH_COOLDOWN_OFF = new HashMap<>();
 
     private ShardSettlerAbilities() {}
 
     public static void reset() {
         DASH_COOLDOWN.clear();
+        DASH_COOLDOWN_OFF.clear();
+    }
+
+    /** W2: the off-hand shard sword's dash. */
+    public static boolean isOffDashOnCooldown(SettlerEntity s) {
+        return DASH_COOLDOWN_OFF.getOrDefault(s.getUUID(), 0L) > s.level().getGameTime();
     }
 
     public static boolean isDashOnCooldown(SettlerEntity s) {
@@ -36,15 +44,20 @@ public final class ShardSettlerAbilities {
     public static void tick(SettlerEntity s, ServerLevel sl) {
         if (!s.isAlive()) return;
         if (ShardGear.wearsAny(s)) ShardArmorAbilities.tickArmorBuffs(s);
-        if (!s.getMainHandItem().is(ModItems.SHARD_SWORD)) return;
+        boolean main = s.getMainHandItem().is(ModItems.SHARD_SWORD);
+        boolean off = s.getOffhandItem().is(ModItems.SHARD_SWORD) && io.github.operagtx.hearthholm.combat.DualWield.allowed(s);
+        if (!main && !off) return;
         LivingEntity target = s.getTarget();
         if (target == null || !target.isAlive() || s.isPassenger() || !s.onGround() || s.isSleeping()) return;
         double d = s.distanceTo(target);
         if (d < Balance.SHARD_SETTLER_DASH_MIN_X10 / 10.0 || d > Balance.SHARD_SETTLER_DASH_MAX_X10 / 10.0) return;
         if (!s.hasLineOfSight(target)) return;
         long now = sl.getGameTime();
-        if (DASH_COOLDOWN.getOrDefault(s.getUUID(), 0L) > now) return;
-        DASH_COOLDOWN.put(s.getUUID(), now + Balance.SHARD_SWORD_DASH_COOLDOWN_TICKS);
+        Map<UUID, Long> cd = main && DASH_COOLDOWN.getOrDefault(s.getUUID(), 0L) <= now ? DASH_COOLDOWN
+                : off && DASH_COOLDOWN_OFF.getOrDefault(s.getUUID(), 0L) <= now ? DASH_COOLDOWN_OFF : null;
+        if (cd == null) return;
+        cd.put(s.getUUID(), now + Balance.SHARD_SWORD_DASH_COOLDOWN_TICKS);
+        if (cd == DASH_COOLDOWN_OFF) s.swingArm(net.minecraft.world.InteractionHand.OFF_HAND);
         s.getLookControl().setLookAt(target);
         ShardSwordItem.dash(s, target.position().subtract(s.position()));
     }

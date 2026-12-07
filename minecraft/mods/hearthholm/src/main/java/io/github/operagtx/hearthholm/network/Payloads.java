@@ -1318,4 +1318,20 @@ public final class Payloads {
                 ByteBufCodecs.STRING_UTF8, LabAction::arg, ByteBufCodecs.VAR_INT, LabAction::index, LabAction::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    /** Wave W2: the player strikes {@code entityId} with the off-hand weapon (the main hand is still recharging). */
+    public record OffhandAttack(int entityId) implements CustomPacketPayload {
+        public static final Type<OffhandAttack> TYPE = new Type<>(Hearthholm.id("offhand_attack"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OffhandAttack> CODEC =
+                ByteBufCodecs.VAR_INT.<RegistryFriendlyByteBuf>cast().map(OffhandAttack::new, OffhandAttack::entityId);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Wave W2: whether the player may dual-wield (a settlement they manage has the research). */
+    public record DualWieldSync(boolean allowed) implements CustomPacketPayload {
+        public static final Type<DualWieldSync> TYPE = new Type<>(Hearthholm.id("dual_wield_sync"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, DualWieldSync> CODEC =
+                ByteBufCodecs.BOOL.<RegistryFriendlyByteBuf>cast().map(DualWieldSync::new, DualWieldSync::allowed);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

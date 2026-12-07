@@ -59,6 +59,17 @@ public final class CombatGear {
                 return new ContainerTrip(chest, CombatGear::equipAll);
             }
         }
+        // wave W2: after "Dual wielding" a spare sword or axe goes into the off hand; the shield goes back to the chest
+        if (meleeRole(s) && io.github.operagtx.hearthholm.combat.DualWield.isWeapon(s.getMainHandItem())
+                && !io.github.operagtx.hearthholm.combat.DualWield.isWeapon(s.getOffhandItem())
+                && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(s.getOffhandItem())
+                && io.github.operagtx.hearthholm.combat.DualWield.allowed(s)) {
+            BlockPos chest = job.findWith(chests, CombatGear::spareBlade);
+            if (chest != null) {
+                s.setStatus("fetching_tool");
+                return new ContainerTrip(chest, CombatGear::takeSecondBlade);
+            }
+        }
         // wave L1: guards, warriors and their promotions carry a shield in the off hand when the storage has one
         if (meleeRole(s) && s.getOffhandItem().isEmpty()) {
             BlockPos chest = job.findWith(chests, st -> st.is(Items.SHIELD) && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st));
@@ -92,6 +103,32 @@ public final class CombatGear {
                 || st.has(DataComponents.EQUIPPABLE)
                 || (st.has(DataComponents.FOOD) && !isMobFoodDrop(st))
                 || st.is(io.github.operagtx.hearthholm.registry.ModItems.HEALING_SALVE);
+    }
+
+    private static boolean spareBlade(ItemStack st) {
+        return io.github.operagtx.hearthholm.combat.DualWield.isWeapon(st) && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st);
+    }
+
+    /** W2: the most durable spare blade of {@code c} into the off hand; what was there goes into the chest (or the swap is skipped). */
+    public static void takeSecondBlade(SettlerEntity who, net.minecraft.world.Container c) {
+        int best = -1;
+        for (int i = 0; i < c.getContainerSize(); i++) {
+            ItemStack st = c.getItem(i);
+            if (spareBlade(st) && (best < 0 || st.getMaxDamage() > c.getItem(best).getMaxDamage())) best = i;
+        }
+        if (best < 0) return;
+        ItemStack old = who.getOffhandItem();
+        ItemStack blade = c.getItem(best).split(1);
+        if (!old.isEmpty()) {
+            ItemStack left = Storage.insert(List.of(c), old.copy());
+            if (!left.isEmpty()) {   // no room for the shield: put the blade back
+                Storage.insert(List.of(c), blade);
+                c.setChanged();
+                return;
+            }
+        }
+        who.setItemSlot(EquipmentSlot.OFFHAND, blade);
+        c.setChanged();
     }
 
     /** The roles that fight in melee and so use a shield (archers and crossbowmen need a free hand for the string). */

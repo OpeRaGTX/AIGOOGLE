@@ -5,6 +5,7 @@
   "mixins": [
     "SkillProjectileMixin",
     "MobAccessor",
+    "LivingEntityAccessor",
     "MobSpawnMixin",
     "WalkNodeEvaluatorMixin",
     "HostileTargetMixin",
@@ -19,7 +20,8 @@
   ],
   "client": [
     "client.PlaneRiderTiltMixin",
-    "client.PlaneCameraRollMixin"
+    "client.PlaneCameraRollMixin",
+    "client.DualWieldAttackMixin"
   ],
   "injectors": { "defaultRequire": 1 }
 }

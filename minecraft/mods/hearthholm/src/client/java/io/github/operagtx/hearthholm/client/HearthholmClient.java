@@ -36,6 +36,7 @@ public final class HearthholmClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.CROP_DUSTER, io.github.operagtx.hearthholm.client.render.CropDusterRenderer::new);
         EntityRendererRegistry.register(ModEntities.BALLISTA, io.github.operagtx.hearthholm.client.render.BallistaRenderer::new);
         PlaneHud.register();
+        ClientDualWield.register();   // W2
         // Q1: the pet golem and the town golems
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel::createLayer);
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel::createLayer);

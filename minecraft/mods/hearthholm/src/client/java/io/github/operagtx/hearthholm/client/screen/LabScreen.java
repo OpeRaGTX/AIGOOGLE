@@ -18,12 +18,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 /**
- * Wave W1: the research table. Left: the tree (three branches, lines to prerequisites; green = researched, gold = queued,
+ * Wave W1: the research table. Left: the tree (four branches, lines to prerequisites; green = researched, gold = queued,
  * white = can be queued, grey = needs an earlier node). Right: the selected node - description, price with warehouse
  * counts, and "Research" (or, once researched, "Assemble" for the thing it unlocks). Bottom: the queue with progress.
  */
 public final class LabScreen extends HhScreen {
-    private static final int NODE_W = 70, NODE_H = 32, COL_STEP = 78, ROW_STEP = 40;
+    private static final int NODE_W = 70, NODE_H = 30, COL_STEP = 78, ROW_STEP = 34;
     private static final int TREE_X = 8, TREE_Y = 24, SIDE_X = 248, SIDE_W = 124;
     private Views.LabView view;
     private LabTech.Tech selected = LabTech.Tech.DRAFTING;
@@ -68,6 +68,8 @@ public final class LabScreen extends HhScreen {
             case SEARCHLIGHT -> ModItems.SEARCHLIGHT;
             case ENGINE -> Items.BLAST_FURNACE;
             case PLANE -> ModItems.CROP_DUSTER;
+            case FENCING -> Items.IRON_SWORD;
+            case DUAL_WIELD -> Items.DIAMOND_SWORD;
         });
     }
 
@@ -143,7 +145,7 @@ public final class LabScreen extends HhScreen {
             g.fill(x, y, x + NODE_W, y + NODE_H, done(t) ? 0xFF22301C : BG2);
             g.item(icon(t), x + (NODE_W - 16) / 2, y + 2);
             String name = fit(t.label(), NODE_W - 4);
-            text(g, name, x + (NODE_W - font.width(name)) / 2, y + 21, done(t) ? GOOD : queueable(t) || queued(t) ? TEXT : DIM);
+            text(g, name, x + (NODE_W - font.width(name)) / 2, y + 20, done(t) ? GOOD : queueable(t) || queued(t) ? TEXT : DIM);
             if (done(t)) text(g, "✔", x + NODE_W - 9, y + 2, GOOD);
             else if (queued(t)) text(g, "⌛", x + NODE_W - 9, y + 2, WARN);
             if (inside(mx, my, x, y, NODE_W, NODE_H) && !name.equals(t.label().getString())) hover = t.label();

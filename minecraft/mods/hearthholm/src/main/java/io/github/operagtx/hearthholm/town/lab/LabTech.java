@@ -45,7 +45,7 @@ public final class LabTech {
     }
 
     public enum Branch {
-        MECHANICS, OPTICS, AVIATION;
+        MECHANICS, OPTICS, AVIATION, MARTIAL;
         public Component label() { return Component.translatable("lab.hearthholm.branch." + name().toLowerCase(java.util.Locale.ROOT)); }
     }
 
@@ -66,6 +66,13 @@ public final class LabTech {
                 item(Items.REDSTONE, 16), item(Items.DIAMOND, 2))),
         PLANE("plane", Branch.AVIATION, 2, 2, List.of("engine"), () -> List.of(
                 item(Items.IRON_INGOT, 64), item(Items.DIAMOND, 8), item(Items.COPPER_INGOT, 16), item(Items.REDSTONE, 16),
+                item(Items.PAPER, 32))),
+        /** W2: combat settlers strike 10% more often. */
+        FENCING("fencing", Branch.MARTIAL, 1, 3, List.of("drafting"), () -> List.of(
+                item(Items.IRON_INGOT, 32), item(Items.LEATHER, 16), item(Items.BOOK, 4), item(Items.PAPER, 24))),
+        /** W2: a sword or an axe in each hand, each hand with its own swing cooldown (player and settlers). */
+        DUAL_WIELD("dual_wield", Branch.MARTIAL, 2, 3, List.of("fencing"), () -> List.of(
+                item(Items.IRON_INGOT, 48), item(Items.DIAMOND, 6), item(Items.GOLD_INGOT, 12), item(Items.BOOK, 8),
                 item(Items.PAPER, 32)));
 
         public final String id;
