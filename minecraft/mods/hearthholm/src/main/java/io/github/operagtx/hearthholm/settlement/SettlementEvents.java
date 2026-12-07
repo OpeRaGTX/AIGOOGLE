@@ -34,6 +34,8 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.item.shard.ShardArmorAbilities.reset();
             io.github.operagtx.hearthholm.item.shard.ShardSettlerAbilities.reset();
             io.github.operagtx.hearthholm.combat.DualWield.reset();   // W2
+            io.github.operagtx.hearthholm.combat.BladeArts.reset();   // W3
+            io.github.operagtx.hearthholm.entity.vehicle.Bolts.reset();
             io.github.operagtx.hearthholm.world.fort.FortManager.reset();
             io.github.operagtx.hearthholm.world.village.VillageManager.reset();
             io.github.operagtx.hearthholm.entity.ai.spare.SpareTime.reset();

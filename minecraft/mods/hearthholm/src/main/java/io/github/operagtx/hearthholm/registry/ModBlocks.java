@@ -70,6 +70,7 @@ public final class ModBlocks {
     /** Wave W1: the engineer's research table (laboratory anchor) and the searchlight. */
     public static WorkshopBlock RESEARCH_TABLE;
     public static Block SEARCHLIGHT;
+    public static Block BALLISTA_MOUNT;   // W3
     public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE, HARBOR_POST;
     /** Wave V1: peaceful multiplayer trading post and shared union stone monument heart. */
     public static Block TRADING_POST, UNION_STONE;
@@ -218,6 +219,8 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
         SEARCHLIGHT = register("searchlight", p -> new io.github.operagtx.hearthholm.block.SearchlightBlock(p, Block.box(2, 0, 2, 14, 15, 14)),
                 BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.LANTERN).lightLevel(st -> 15).noOcclusion());
+        BALLISTA_MOUNT = register("ballista_mount", io.github.operagtx.hearthholm.block.BallistaMountBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3f, 8f).sound(SoundType.WOOD));
         IRON_TRAP = register("iron_trap", io.github.operagtx.hearthholm.block.IronTrapBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.CHAIN).noOcclusion().noCollision());
         initCozy();

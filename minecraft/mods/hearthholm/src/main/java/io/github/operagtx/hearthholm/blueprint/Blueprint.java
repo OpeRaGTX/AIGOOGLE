@@ -148,6 +148,7 @@ public final class Blueprint {
     /** Item paid for placing this state, or null when free (air, desk relocation). */
     public static @Nullable Item cost(BlockState state) {
         if (state.getBlock() instanceof TownHallDeskBlock) return null;
+        if (state.getBlock() instanceof io.github.operagtx.hearthholm.block.BallistaMountBlock) return io.github.operagtx.hearthholm.registry.ModItems.BALLISTA;   // W3: the mount comes with its ballista
         Item item = state.getBlock().asItem();
         return item == Items.AIR ? null : item;
     }

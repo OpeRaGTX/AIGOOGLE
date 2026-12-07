@@ -61,6 +61,8 @@ public final class Hearthholm implements ModInitializer {
         io.github.operagtx.hearthholm.item.shard.ShardToolAbilities.init();
         io.github.operagtx.hearthholm.item.shard.ShardArmorAbilities.init();
         io.github.operagtx.hearthholm.combat.DualWield.register();   // W2
+        io.github.operagtx.hearthholm.combat.BladeArts.register();   // W3
+        io.github.operagtx.hearthholm.entity.vehicle.Bolts.register();
         io.github.operagtx.hearthholm.world.fort.FortManager.init();
         io.github.operagtx.hearthholm.world.village.VillageManager.init();
         io.github.operagtx.hearthholm.town.Quests.init();

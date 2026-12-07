@@ -73,7 +73,23 @@ public final class LabTech {
         /** W2: a sword or an axe in each hand, each hand with its own swing cooldown (player and settlers). */
         DUAL_WIELD("dual_wield", Branch.MARTIAL, 2, 3, List.of("fencing"), () -> List.of(
                 item(Items.IRON_INGOT, 48), item(Items.DIAMOND, 6), item(Items.GOLD_INGOT, 12), item(Items.BOOK, 8),
-                item(Items.PAPER, 32)));
+                item(Items.PAPER, 32))),
+        /** W3: incendiary, explosive and piercing bolts for the ballista (crafted at a workbench, fletched by archers). */
+        SPECIAL_BOLTS("special_bolts", Branch.MECHANICS, 2, 0, List.of("ballista"), () -> List.of(
+                item(Items.GUNPOWDER, 24), tag("coals", ItemTags.COALS, Items.COAL, 24), item(Items.IRON_INGOT, 24),
+                item(Items.FLINT, 16), item(Items.PAPER, 24))),
+        /** W3: the ballista tower blueprint (a low stone tower with a ballista mount on top). */
+        BALLISTA_TOWER("ballista_tower", Branch.MECHANICS, 3, 0, List.of("special_bolts"), () -> List.of(
+                item(Items.STONE_BRICKS, 48), tag("logs", ItemTags.LOGS, Items.OAK_LOG, 16), item(Items.IRON_INGOT, 16),
+                item(Items.PAPER, 24), item(Items.BOOK, 2))),
+        /** W3: a well-timed use-click with two blades parries a melee blow; the next strike is a critical one. */
+        PARRY("parry", Branch.MARTIAL, 3, 3, List.of("dual_wield"), () -> List.of(
+                item(Items.IRON_INGOT, 40), item(Items.GOLD_INGOT, 16), item(Items.LEATHER, 24), item(Items.BOOK, 8),
+                item(Items.PAPER, 32))),
+        /** W3: Shift + attack with both blades charged cuts every foe around. */
+        WHIRLWIND("whirlwind", Branch.MARTIAL, 4, 3, List.of("parry"), () -> List.of(
+                item(Items.DIAMOND, 8), item(Items.IRON_INGOT, 48), item(Items.GOLD_INGOT, 16), item(Items.BOOK, 10),
+                item(Items.PAPER, 40)));
 
         public final String id;
         public final Branch branch;

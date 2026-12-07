@@ -250,6 +250,24 @@
     ]
   },
   {
+    "id": "chain_bolt",
+    "count": 4,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:arrow",
+      "minecraft:arrow",
+      "minecraft:arrow",
+      "minecraft:arrow",
+      "minecraft:iron_ingot",
+      "minecraft:flint",
+      null,
+      null,
+      null
+    ]
+  },
+  {
     "id": "chair",
     "count": 1,
     "kind": "shaped",
@@ -487,6 +505,24 @@
       "#minecraft:planks",
       null,
       "#minecraft:planks"
+    ]
+  },
+  {
+    "id": "explosive_bolt",
+    "count": 4,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:arrow",
+      "minecraft:arrow",
+      "minecraft:arrow",
+      "minecraft:arrow",
+      "minecraft:gunpowder",
+      "minecraft:gunpowder",
+      "minecraft:string",
+      null,
+      null
     ]
   },
   {
@@ -894,6 +930,24 @@
       null,
       null,
       null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "id": "incendiary_bolt",
+    "count": 4,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:arrow",
+      "minecraft:arrow",
+      "minecraft:arrow",
+      "minecraft:arrow",
+      "#minecraft:coals",
+      "minecraft:string",
       null,
       null,
       null

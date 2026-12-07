@@ -1327,11 +1327,25 @@ public final class Payloads {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    /** Wave W2: whether the player may dual-wield (a settlement they manage has the research). */
-    public record DualWieldSync(boolean allowed) implements CustomPacketPayload {
+    /**
+     * Wave W2: what the player may do with two blades (a settlement they manage has the research). W3: a bit set -
+     * {@link #DUAL} dual wielding, {@link #PARRY} parrying, {@link #WHIRLWIND} the whirlwind.
+     */
+    public record DualWieldSync(int flags) implements CustomPacketPayload {
+        public static final int DUAL = 1, PARRY = 2, WHIRLWIND = 4;
         public static final Type<DualWieldSync> TYPE = new Type<>(Hearthholm.id("dual_wield_sync"));
         public static final StreamCodec<RegistryFriendlyByteBuf, DualWieldSync> CODEC =
-                ByteBufCodecs.BOOL.<RegistryFriendlyByteBuf>cast().map(DualWieldSync::new, DualWieldSync::allowed);
+                ByteBufCodecs.VAR_INT.<RegistryFriendlyByteBuf>cast().map(DualWieldSync::new, DualWieldSync::flags);
+        public boolean allowed() { return (flags & DUAL) != 0; }
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Wave W3: a blade art asked by the client - {@link #PARRY} (use key) or {@link #WHIRLWIND} (sneak + attack). */
+    public record BladeArt(int kind) implements CustomPacketPayload {
+        public static final int PARRY = 0, WHIRLWIND = 1;
+        public static final Type<BladeArt> TYPE = new Type<>(Hearthholm.id("blade_art"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, BladeArt> CODEC =
+                ByteBufCodecs.VAR_INT.<RegistryFriendlyByteBuf>cast().map(BladeArt::new, BladeArt::kind);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 }

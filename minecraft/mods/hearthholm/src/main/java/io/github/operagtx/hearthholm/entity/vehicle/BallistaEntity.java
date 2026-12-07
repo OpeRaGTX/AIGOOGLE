@@ -47,6 +47,8 @@ import java.util.UUID;
  */
 public class BallistaEntity extends Mob {
     public static final float MIN_PITCH = -25f, MAX_PITCH = 40f, TURN_SPEED = 7f;
+    /** W3: on a tower's mount the ballista may aim this far down, so it sees the foes at the tower's foot. */
+    public static final float MOUNT_MAX_PITCH = 62f;
     private int reload;
     /** Game time the seated settler last confirmed it is manning the ballista (see {@code Ballistas.Man}). */
     private long lastManned;
@@ -57,6 +59,10 @@ public class BallistaEntity extends Mob {
 
     public BallistaEntity(EntityType<? extends Mob> type, Level level) {
         super(type, level);
+        // W3: the vanilla look control levels a mob's head every tick; the ballista keeps its bow's pitch
+        this.lookControl = new net.minecraft.world.entity.ai.control.LookControl(this) {
+            @Override protected boolean resetXRotOnTick() { return false; }
+        };
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -68,6 +74,18 @@ public class BallistaEntity extends Mob {
     public void setSettlementId(@Nullable UUID id) { settlement = id; }
 
     public boolean free() { return getPassengers().isEmpty(); }
+
+    /** W3: standing on a ballista tower's mount. */
+    public boolean onMount() {
+        return level().getBlockState(blockPosition().below()).getBlock() instanceof io.github.operagtx.hearthholm.block.BallistaMountBlock
+                || level().getBlockState(net.minecraft.core.BlockPos.containing(getX(), getY() - 0.2, getZ())).getBlock() instanceof io.github.operagtx.hearthholm.block.BallistaMountBlock;
+    }
+
+    public float maxPitch() { return onMount() ? MOUNT_MAX_PITCH : MAX_PITCH; }
+
+    private io.github.operagtx.hearthholm.settlement.@Nullable Settlement settlement(ServerLevel level) {
+        return settlement == null ? null : io.github.operagtx.hearthholm.settlement.SettlementService.manager(level).byId(settlement);
+    }
 
     public void manned(long gameTime) { lastManned = gameTime; }
 
@@ -124,29 +142,34 @@ public class BallistaEntity extends Mob {
         if (reload > 0) reload--;
         Entity rider = getFirstPassenger();
         if (rider instanceof ServerPlayer p) {
-            turnTo(p.getYRot(), Mth.clamp(p.getXRot(), MIN_PITCH, MAX_PITCH), 30f);
+            turnTo(p.getYRot(), Mth.clamp(p.getXRot(), MIN_PITCH, maxPitch()), 30f);
             if (p.getLastClientInput().jump() && reload <= 0) {
-                boolean free = p.getAbilities().instabuild;
-                if (!free && !takeArrow(p)) {
+                boolean allowed = Bolts.researched(settlement(sl));
+                if (!allowed && Bolts.isSpecial(p.getMainHandItem()))
+                    p.sendOverlayMessage(Component.translatable("message.hearthholm.bolts_need_research"));
+                Bolts.Kind kind = Bolts.takeFor(p, allowed);
+                if (kind == null) {
                     p.sendOverlayMessage(Component.translatable("message.hearthholm.ballista_no_arrows"));
                     reload = 20;
-                } else fire(sl, p, null);
+                } else fire(sl, p, null, kind);
             }
         } else if (rider instanceof SettlerEntity s && (s.isSleeping() || sl.getGameTime() - lastManned > 60)) {
             s.stopRiding();   // the settler went off duty (sleep, meal, another task): nobody stays stuck on the seat
         } else if (rider instanceof SettlerEntity s) {
             LivingEntity target = target(sl);
             if (target != null) {
-                Vec3 eye = muzzle();
+                Vec3 eye = muzzleToward(target);
                 double dx = target.getX() - eye.x, dz = target.getZ() - eye.z;
-                double dy = target.getY(0.5) - eye.y;
+                double dy = aimY(target, eye) - eye.y;
                 double flat = Math.sqrt(dx * dx + dz * dz);
                 float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90f;
                 float pitch = (float) -(Mth.atan2(dy + flat * 0.02, flat) * Mth.RAD_TO_DEG);
-                turnTo(yaw, Mth.clamp(pitch, MIN_PITCH, MAX_PITCH), TURN_SPEED);
-                if (reload <= 0 && Math.abs(Mth.wrapDegrees(yaw - getYRot())) < 6f) {
-                    if (s.takeItem(Items.ARROW, 1)) {
-                        fire(sl, s, target);
+                turnTo(yaw, Mth.clamp(pitch, MIN_PITCH, maxPitch()), TURN_SPEED);
+                if (reload <= 0 && Math.abs(Mth.wrapDegrees(yaw - getYRot())) < 6f
+                        && Math.abs(Mth.clamp(pitch, MIN_PITCH, maxPitch()) - getXRot()) < 6f) {   // W3: the bow is lowered to the target first
+                    Bolts.Kind kind = Bolts.choose(s, sl, target, Bolts.researched(settlement(sl)));
+                    if (s.takeItem(kind.item(), 1)) {
+                        fire(sl, s, target, kind);
                         s.gainXp(1);
                     } else s.stopRiding();
                 }
@@ -161,12 +184,24 @@ public class BallistaEntity extends Mob {
         setXRot(getXRot() + Mth.clamp(pitch - getXRot(), -maxStep, maxStep));
     }
 
-    private static boolean takeArrow(Player p) {
-        for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
-            ItemStack st = p.getInventory().getItem(i);
-            if (st.is(Items.ARROW)) { st.shrink(1); return true; }
+    /** W3: the muzzle as it will be once the ballista has turned to face {@code e}. */
+    private Vec3 muzzleToward(Entity e) {
+        Vec3 flat = new Vec3(e.getX() - getX(), 0, e.getZ() - getZ());
+        if (flat.lengthSqr() < 1e-4) return muzzle();
+        return position().add(0, 1.05, 0).add(flat.normalize().scale(0.9));
+    }
+
+    /**
+     * W3: the height to aim at - the body's middle, or higher when a steep shot from a tower would graze the deck's
+     * edge on the way down.
+     */
+    private double aimY(LivingEntity t, Vec3 from) {
+        for (double f : new double[]{0.5, 0.75, 0.9}) {
+            Vec3 to = new Vec3(t.getX(), t.getY(f), t.getZ());
+            if (level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS)
+                return to.y;
         }
-        return false;
+        return t.getY(0.5);
     }
 
     private Vec3 muzzle() {
@@ -176,45 +211,65 @@ public class BallistaEntity extends Mob {
     private @Nullable LivingEntity target(ServerLevel level) {
         int r = Balance.BALLISTA_RANGE;
         List<Mob> foes = level.getEntitiesOfClass(Mob.class, new AABB(blockPosition()).inflate(r, 16, r), TownGolemEntity::isFoe);
-        Vec3 eye = muzzle();
         LivingEntity best = null;
         double bd = Double.MAX_VALUE;
         for (Mob m : foes) {
             double d = m.distanceToSqr(this);
             if (d > r * r || d >= bd || d < 4) continue;
-            HitResult hit = level.clip(new ClipContext(eye, m.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+            HitResult hit = level.clip(new ClipContext(muzzleToward(m), m.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
             if (hit.getType() == HitResult.Type.MISS) { bd = d; best = m; }
         }
         return best;
     }
 
-    /** One heavy bolt along the ballista's aim; settlers' bolts only hit foes. */
-    private void fire(ServerLevel level, LivingEntity shooter, @Nullable LivingEntity target) {
+    /** One heavy bolt along the ballista's aim; settlers' bolts only hit foes. W3: special bolts add their effect. */
+    public void fire(ServerLevel level, LivingEntity shooter, @Nullable LivingEntity target, Bolts.Kind kind) {
         Vec3 from = muzzle();
         boolean settlerShot = shooter instanceof SettlerEntity;
         Arrow bolt = new Arrow(level, from.x, from.y, from.z, new ItemStack(Items.ARROW), new ItemStack(Items.CROSSBOW)) {
+            private boolean spent;
+
             @Override
             protected boolean canHitEntity(Entity e) {
                 if (e == BallistaEntity.this || e == shooter) return false;
                 if (settlerShot && !(e instanceof LivingEntity le && TownGolemEntity.isFoe(le))) return false;
                 return super.canHitEntity(e);
             }
+
+            @Override
+            protected void onHitEntity(net.minecraft.world.phys.EntityHitResult hit) {
+                super.onHitEntity(hit);
+                if (spent || !(level() instanceof ServerLevel sl)) return;
+                LivingEntity le = hit.getEntity() instanceof LivingEntity l ? l : null;
+                if (kind == Bolts.Kind.INCENDIARY) { spent = true; Bolts.ignite(sl, hit.getLocation(), shooter, le); }
+                else if (kind == Bolts.Kind.EXPLOSIVE) { spent = true; Bolts.blast(sl, hit.getLocation(), shooter, this); discard(); }
+            }
+
+            @Override
+            protected void onHitBlock(net.minecraft.world.phys.BlockHitResult hit) {
+                super.onHitBlock(hit);
+                if (spent || !(level() instanceof ServerLevel sl)) return;
+                if (kind == Bolts.Kind.INCENDIARY) { spent = true; Bolts.ignite(sl, hit.getLocation(), shooter, null); discard(); }
+                else if (kind == Bolts.Kind.EXPLOSIVE) { spent = true; Bolts.blast(sl, hit.getLocation(), shooter, this); discard(); }
+            }
         };
         bolt.setOwner(shooter);
-        bolt.pickup = settlerShot ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
+        bolt.pickup = settlerShot || kind.special() ? AbstractArrow.Pickup.CREATIVE_ONLY : AbstractArrow.Pickup.ALLOWED;
+        if (kind == Bolts.Kind.CHAIN) ((io.github.operagtx.hearthholm.mixin.AbstractArrowInvoker) bolt).hearthholm$setPierceLevel((byte) Balance.BOLT_CHAIN_PIERCE);
+        if (kind == Bolts.Kind.INCENDIARY) bolt.igniteForSeconds(100);
         float power = 3.6f;
         bolt.setBaseDamage(Balance.BALLISTA_DAMAGE / power);
         bolt.setCritArrow(true);
         Vec3 dir = Vec3.directionFromRotation(getXRot(), getYRot());
         if (target != null) {
-            double dx = target.getX() - from.x, dz = target.getZ() - from.z, dy = target.getY(0.5) - from.y;
+            double dx = target.getX() - from.x, dz = target.getZ() - from.z, dy = aimY(target, from) - from.y;
             double flat = Math.sqrt(dx * dx + dz * dz);
             dir = new Vec3(dx, dy + flat * 0.02, dz);
         }
         bolt.shoot(dir.x, dir.y, dir.z, power, settlerShot ? 1.0f : 0.4f);
         level.addFreshEntity(bolt);
         level.playSound(null, blockPosition(), SoundEvents.CROSSBOW_SHOOT, SoundSource.NEUTRAL, 1.2f, 0.55f);
-        level.sendParticles(ParticleTypes.CRIT, from.x, from.y, from.z, 6, 0.1, 0.1, 0.1, 0.1);
+        level.sendParticles(kind == Bolts.Kind.INCENDIARY ? ParticleTypes.FLAME : ParticleTypes.CRIT, from.x, from.y, from.z, 6, 0.1, 0.1, 0.1, 0.1);
         level.broadcastEntityEvent(this, (byte) 70);
         reload = Balance.BALLISTA_RELOAD_TICKS;
     }

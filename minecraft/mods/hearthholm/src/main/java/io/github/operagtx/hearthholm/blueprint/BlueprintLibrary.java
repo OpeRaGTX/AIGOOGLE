@@ -113,12 +113,22 @@ public final class BlueprintLibrary {
         return SCROLL_ONLY.contains(id.getPath());
     }
 
+    /** Wave W3: plans opened only by a laboratory research (the research puts the plan into {@code civic.unlocked}). */
+    private static final Map<String, String> RESEARCH_ONLY = Map.of("ballista_tower", "ballista_tower");
+
+    public static @org.jetbrains.annotations.Nullable String researchFor(Identifier id) {
+        return RESEARCH_ONLY.get(id.getPath());
+    }
+
     public static int requiredTier(Identifier id) {
         return TIER.getOrDefault(id.getPath(), 0);
     }
 
     /** What a locked plan needs, for messages: the tier name, or "a plan scroll" for the scroll-only plans. */
     public static net.minecraft.network.chat.Component requirementLabel(Identifier id) {
+        String tech = researchFor(id);
+        if (tech != null) return net.minecraft.network.chat.Component.translatable("gui.hearthholm.research_requirement",
+                net.minecraft.network.chat.Component.translatable("lab.hearthholm.tech." + tech));
         return isScrollOnly(id) ? net.minecraft.network.chat.Component.translatable("gui.hearthholm.scroll_requirement")
                 : io.github.operagtx.hearthholm.settlement.SettlementTier.TIERS.get(requiredTier(id)).label();
     }
@@ -126,13 +136,13 @@ public final class BlueprintLibrary {
     /** Blueprints a tier unlocks (file names), for hints (scroll-only plans are never listed: the tier does not open them). */
     public static List<String> unlockedAt(int tier) {
         List<String> out = new ArrayList<>();
-        for (Identifier id : IDS) if (requiredTier(id) == tier && !isScrollOnly(id)) out.add(id.getPath());
+        for (Identifier id : IDS) if (requiredTier(id) == tier && !isScrollOnly(id) && researchFor(id) == null) out.add(id.getPath());
         return out;
     }
 
     public static boolean isUnlocked(Identifier id, int tierIndex, java.util.Collection<String> bought) {
         if (bought.contains(id.getPath())) return true;
-        return !isScrollOnly(id) && tierIndex >= requiredTier(id);
+        return !isScrollOnly(id) && researchFor(id) == null && tierIndex >= requiredTier(id);
     }
 
     public static synchronized void register(Blueprint bp) {

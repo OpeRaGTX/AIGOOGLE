@@ -2110,6 +2110,8 @@ import w1_texts   # W1 (Claude): scientist-engineer, research table, ballista, s
 T.update(w1_texts.TEXTS)
 import w2_texts   # W2 (Claude): fencing and dual wielding
 T.update(w2_texts.TEXTS)
+import w3_texts   # W3 (Claude): special bolts, ballista tower, parry, whirlwind
+T.update(w3_texts.TEXTS)
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

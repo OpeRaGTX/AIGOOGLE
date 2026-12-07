@@ -22,6 +22,9 @@ public final class ModTab {
                     output.accept(ModItems.FOUNDERS_CHRONICLE);
                     output.accept(ModItems.CROP_DUSTER);   // W1
                     output.accept(ModItems.BALLISTA);
+                    output.accept(ModItems.INCENDIARY_BOLT);
+                    output.accept(ModItems.EXPLOSIVE_BOLT);
+                    output.accept(ModItems.CHAIN_BOLT);
                     output.accept(ModItems.HEARTH_MARK);
                     output.accept(ModItems.RIFT_SHARD);
                     output.accept(ModItems.FOREMAN_HARDHAT);

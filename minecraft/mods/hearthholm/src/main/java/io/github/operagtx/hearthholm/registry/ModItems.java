@@ -80,6 +80,7 @@ public final class ModItems {
     public static Item LUTE;
     /** Wave W1: engineer-built machines (the searchlight item is its block's). */
     public static Item CROP_DUSTER, BALLISTA, SEARCHLIGHT;
+    public static Item INCENDIARY_BOLT, EXPLOSIVE_BOLT, CHAIN_BOLT;   // W3
     /** R6: used on a miner, it raises his stone golem. */
     public static Item GOLEM_HEART;
     /** Q1: hearts of the town golems. */
@@ -203,6 +204,9 @@ public final class ModItems {
         CROP_DUSTER = reg("crop_duster", p -> new io.github.operagtx.hearthholm.item.VehicleItem(p, () -> ModEntities.CROP_DUSTER), new Item.Properties().stacksTo(1).fireResistant());
         BALLISTA = reg("ballista", p -> new io.github.operagtx.hearthholm.item.VehicleItem(p, () -> ModEntities.BALLISTA), new Item.Properties().stacksTo(4));
         SEARCHLIGHT = ModBlocks.SEARCHLIGHT.asItem();
+        INCENDIARY_BOLT = reg("incendiary_bolt", Item::new, new Item.Properties().stacksTo(64));
+        EXPLOSIVE_BOLT = reg("explosive_bolt", Item::new, new Item.Properties().stacksTo(64));
+        CHAIN_BOLT = reg("chain_bolt", Item::new, new Item.Properties().stacksTo(64));
         GOLEM_HEART = reg("golem_heart", p -> new io.github.operagtx.hearthholm.item.GolemHeartItem(io.github.operagtx.hearthholm.entity.golem.GolemKind.PET, p), new Item.Properties().stacksTo(16));
         FLOWER_GOLEM_HEART = reg("flower_golem_heart", p -> new io.github.operagtx.hearthholm.item.GolemHeartItem(io.github.operagtx.hearthholm.entity.golem.GolemKind.FLOWER, p), new Item.Properties().stacksTo(16));   // Q1
         GIANT_GOLEM_HEART = reg("giant_golem_heart", p -> new io.github.operagtx.hearthholm.item.GolemHeartItem(io.github.operagtx.hearthholm.entity.golem.GolemKind.GIANT, p), new Item.Properties().stacksTo(16));

@@ -6,6 +6,7 @@
     "SkillProjectileMixin",
     "MobAccessor",
     "LivingEntityAccessor",
+    "AbstractArrowInvoker",
     "MobSpawnMixin",
     "WalkNodeEvaluatorMixin",
     "HostileTargetMixin",

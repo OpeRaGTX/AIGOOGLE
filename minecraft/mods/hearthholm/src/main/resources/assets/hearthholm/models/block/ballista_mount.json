@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "hearthholm:block/ballista_mount_top",
+    "bottom": "hearthholm:block/ballista_mount_bottom",
+    "side": "hearthholm:block/ballista_mount_side"
+  }
+}

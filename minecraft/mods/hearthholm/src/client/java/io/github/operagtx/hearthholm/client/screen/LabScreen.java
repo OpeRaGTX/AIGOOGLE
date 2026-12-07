@@ -23,13 +23,13 @@ import java.util.List;
  * counts, and "Research" (or, once researched, "Assemble" for the thing it unlocks). Bottom: the queue with progress.
  */
 public final class LabScreen extends HhScreen {
-    private static final int NODE_W = 70, NODE_H = 30, COL_STEP = 78, ROW_STEP = 34;
-    private static final int TREE_X = 8, TREE_Y = 24, SIDE_X = 248, SIDE_W = 124;
+    private static final int NODE_W = 52, NODE_H = 30, COL_STEP = 55, ROW_STEP = 34;
+    private static final int TREE_X = 6, TREE_Y = 24, SIDE_X = 284, SIDE_W = 120;
     private Views.LabView view;
     private LabTech.Tech selected = LabTech.Tech.DRAFTING;
 
     private LabScreen(Views.LabView view) {
-        super(Component.translatable("gui.hearthholm.lab.title"), 380, 246);
+        super(Component.translatable("gui.hearthholm.lab.title"), 412, 246);
         this.view = view;
         for (LabTech.Tech t : LabTech.Tech.values()) if (!done(t)) { selected = t; break; }
     }
@@ -70,6 +70,10 @@ public final class LabScreen extends HhScreen {
             case PLANE -> ModItems.CROP_DUSTER;
             case FENCING -> Items.IRON_SWORD;
             case DUAL_WIELD -> Items.DIAMOND_SWORD;
+            case SPECIAL_BOLTS -> ModItems.EXPLOSIVE_BOLT;
+            case BALLISTA_TOWER -> ModBlocks.BALLISTA_MOUNT.asItem();
+            case PARRY -> Items.GOLDEN_SWORD;
+            case WHIRLWIND -> Items.NETHERITE_SWORD;
         });
     }
 

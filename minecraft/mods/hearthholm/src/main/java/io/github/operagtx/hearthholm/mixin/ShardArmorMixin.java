@@ -29,7 +29,8 @@ public abstract class ShardArmorMixin {
         DamageSource source = HEARTHHOLM$DAMAGE_SOURCE.get();
         HEARTHHOLM$DAMAGE_SOURCE.remove();
         if (source == null) return amount;
-        return ShardArmorAbilities.modifyIncomingDamage((LivingEntity) (Object) this, source, amount);
+        float a = ShardArmorAbilities.modifyIncomingDamage((LivingEntity) (Object) this, source, amount);
+        return io.github.operagtx.hearthholm.combat.BladeArts.modifyIncoming((LivingEntity) (Object) this, source, a);   // W3 riposte
     }
 
     @Inject(method = "hurtServer", at = @At("RETURN"))

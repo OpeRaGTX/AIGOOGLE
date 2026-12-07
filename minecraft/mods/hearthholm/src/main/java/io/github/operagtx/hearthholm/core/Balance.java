@@ -585,6 +585,16 @@ public final class Balance {
     public static int LAB_RESEARCH_TICKS = 9000, LAB_CRAFT_TICKS = 4500, LAB_PLANE_TICKS = 9000, LAB_FINISH_XP = 15;
     /** Ballista: bolt damage, range, reload ticks, how far a shooter walks to a free ballista. */
     public static int BALLISTA_DAMAGE = 14, BALLISTA_RANGE = 56, BALLISTA_RELOAD_TICKS = 50, BALLISTA_SEEK = 48;
+    /** W3 special bolts: fire patch radius/lifetime, burn time; blast radius/damage; how many foes a chain bolt pierces after the first. */
+    public static double BOLT_FIRE_RADIUS = 2.5, BOLT_BLAST_RADIUS = 3.5;
+    public static int BOLT_FIRE_TICKS = 100, BOLT_BURN_SECONDS = 6, BOLT_CHAIN_PIERCE = 2;
+    public static float BOLT_BLAST_DAMAGE = 12f;
+    /** Archers keep this many of each special bolt in the town (warehouse plus quivers) and fletch more below it. */
+    public static int BOLT_TOWN_TARGET = 16, BOLT_FETCH = 8;
+    /** W3 blade arts: parry window and cooldown (ticks), riposte multiplier and how long it waits, stun ticks; whirlwind radius. */
+    public static int PARRY_WINDOW_TICKS = 8, PARRY_COOLDOWN_TICKS = 20, RIPOSTE_TICKS = 60, PARRY_STUN_TICKS = 20;
+    public static float RIPOSTE_MULT = 1.5f, SETTLER_PARRY_CHANCE = 0.25f;
+    public static double WHIRLWIND_RADIUS = 3.5;
     /** Searchlight: radius without monster spawns at night, radius where monsters are lit up (glowing). */
     public static int SEARCHLIGHT_SPAWN_RADIUS = 32, SEARCHLIGHT_GLOW_RADIUS = 48;
     /** Crop duster: seconds of flight per coal (a coal block = 9 coal), the tank in seconds, health. */

@@ -14,6 +14,8 @@ public final class SettlerMeleeGoal extends MeleeAttackGoal {
     private long nextBlow;
     /** Wave W2: the off hand's own cooldown when the settler dual-wields. */
     private long nextOff;
+    /** W3: whirlwinds spun (for the tests). */
+    public int whirls;
 
     /** Vanilla-like cooldown of the held weapon: 20 ticks / attack speed (sword 1.6 -> 13 ticks, bare hand 4 -> 5), never below the balance floor. */
     private int interval() {
@@ -44,6 +46,15 @@ public final class SettlerMeleeGoal extends MeleeAttackGoal {
         if (!canPerformAttack(target)) return;
         net.minecraft.server.level.ServerLevel level = getServerLevel(settler);
         long now = level.getGameTime();
+        if (dual() && io.github.operagtx.hearthholm.combat.BladeArts.whirlwindResearched(settler)
+                && io.github.operagtx.hearthholm.combat.BladeArts.around(settler).size() >= 3) {   // W3: surrounded - gather both charges, then spin
+            if (now < nextBlow || now < nextOff) return;
+            resetAttackCooldown();
+            nextOff = now + interval(io.github.operagtx.hearthholm.combat.DualWield.attackDelay(settler, settler.getOffhandItem()));
+            io.github.operagtx.hearthholm.combat.BladeArts.whirlwind(settler, level);
+            whirls++;
+            return;
+        }
         if (now >= nextBlow) {
             resetAttackCooldown();
             settler.swingForAttack(net.minecraft.world.InteractionHand.MAIN_HAND);

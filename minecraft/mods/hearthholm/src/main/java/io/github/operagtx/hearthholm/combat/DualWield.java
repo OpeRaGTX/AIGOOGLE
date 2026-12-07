@@ -49,7 +49,7 @@ public final class DualWield {
     /** Game time of each player's last off-hand blow. */
     private static final Map<UUID, Long> LAST_OFF = new HashMap<>();
     /** The flag last sent to each player (so the client knows when to offer off-hand blows). */
-    private static final Map<ServerPlayer, Boolean> SENT = new java.util.WeakHashMap<>();   // a new player object after a reconnect gets the flag again
+    private static final Map<ServerPlayer, Integer> SENT = new java.util.WeakHashMap<>();   // a new player object after a reconnect gets the flag again
 
     public static void register() {
         ServerTickEvents.END_SERVER_TICK.register(DualWield::tick);
@@ -89,10 +89,27 @@ public final class DualWield {
 
     /** A player may dual-wield once any settlement they manage has the research. */
     public static boolean allowed(ServerPlayer p) {
+        return allowed(p, LabTech.Tech.DUAL_WIELD);
+    }
+
+    /** W3: a settlement the player manages has {@code tech} (and dual wielding). */
+    public static boolean allowed(ServerPlayer p, LabTech.Tech tech) {
         for (Settlement s : SettlementService.manager(p.level()).all()) {
-            if (researched(s) && SettlementService.canManage(p, s)) return true;
+            if (researched(s) && Lab.has(s, tech) && SettlementService.canManage(p, s)) return true;
         }
         return false;
+    }
+
+    /** W3: the flags of {@link Payloads.DualWieldSync}. */
+    public static int flags(ServerPlayer p) {
+        int f = 0;
+        for (Settlement s : SettlementService.manager(p.level()).all()) {
+            if (!researched(s) || !SettlementService.canManage(p, s)) continue;
+            f |= Payloads.DualWieldSync.DUAL;
+            if (Lab.has(s, LabTech.Tech.PARRY)) f |= Payloads.DualWieldSync.PARRY;
+            if (Lab.has(s, LabTech.Tech.WHIRLWIND)) f |= Payloads.DualWieldSync.WHIRLWIND;
+        }
+        return f;
     }
 
     /** Set by the client from {@link Payloads.DualWieldSync}, so client-side item code predicts the same as the server. */
@@ -158,6 +175,11 @@ public final class DualWield {
 
     // ---- player ----
 
+    /** W3: marks the off hand as just used (the whirlwind spends both charges). */
+    public static void spendOff(Player p) {
+        LAST_OFF.put(p.getUUID(), p.level().getGameTime());
+    }
+
     /** Ticks since the player's last off-hand blow (large when never). */
     public static long offTicks(Player p) {
         Long last = LAST_OFF.get(p.getUUID());
@@ -191,8 +213,8 @@ public final class DualWield {
     private static void tick(MinecraftServer server) {
         if (server.getTickCount() % 20 != 0) return;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            boolean now = allowed(p);
-            Boolean was = SENT.put(p, now);
+            int now = flags(p);
+            Integer was = SENT.put(p, now);
             if (was == null || was != now) ServerPlayNetworking.send(p, new Payloads.DualWieldSync(now));
         }
     }

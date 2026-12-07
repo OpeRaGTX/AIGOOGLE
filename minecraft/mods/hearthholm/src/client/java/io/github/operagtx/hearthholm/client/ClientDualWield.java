@@ -26,15 +26,59 @@ public final class ClientDualWield {
     private ClientDualWield() {}
 
     private static boolean allowed;
+    private static int flags;
     private static int offTicks = 1000;
+    /** W3: client-side parry cooldown, so a held use key does not flood the server. */
+    private static int parryCooldown;
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(Payloads.DualWieldSync.TYPE, (p, ctx) -> ctx.client().execute(() -> { allowed = p.allowed(); DualWield.clientAllowed = allowed; }));
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> { if (offTicks < 1000) offTicks++; });
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.DualWieldSync.TYPE, (p, ctx) -> ctx.client().execute(() -> { flags = p.flags(); allowed = p.allowed(); DualWield.clientAllowed = allowed; }));
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+            if (offTicks < 1000) offTicks++;
+            if (parryCooldown > 0) parryCooldown--;
+        });
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Hearthholm.id("offhand_charge"), (g, tick) -> draw(g));
     }
 
     public static boolean allowed() { return allowed; }
+
+    public static boolean can(int flag) { return (flags & flag) != 0; }
+
+    /**
+     * W3: the use key with a blade in each hand parries - unless the player looks at a block (doors, chests) or at a
+     * friendly creature (a settler's menu). With a shard sword in either hand the plain use key keeps its dash, and
+     * parrying needs sneak + use.
+     */
+    public static boolean tryParry(Minecraft mc) {
+        net.minecraft.client.player.LocalPlayer p = mc.player;
+        if (!can(Payloads.DualWieldSync.PARRY) || p == null || mc.gameMode == null || mc.gameMode.isSpectator() || p.isHandsBusy() || !DualWield.armed(p)) return false;
+        HitResult hit = mc.hitResult;
+        if (hit != null && hit.getType() == HitResult.Type.BLOCK) return false;
+        if (hit instanceof EntityHitResult eh && !(eh.getEntity() instanceof net.minecraft.world.entity.monster.Enemy)) return false;
+        boolean shard = p.getMainHandItem().getItem() instanceof io.github.operagtx.hearthholm.item.shard.ShardSwordItem
+                || p.getOffhandItem().getItem() instanceof io.github.operagtx.hearthholm.item.shard.ShardSwordItem;
+        if (shard && !p.isShiftKeyDown()) return false;
+        if (parryCooldown > 0) return true;   // swallowed: no use action while the parry recovers
+        parryCooldown = io.github.operagtx.hearthholm.core.Balance.PARRY_COOLDOWN_TICKS;
+        ClientPlayNetworking.send(new Payloads.BladeArt(Payloads.BladeArt.PARRY));
+        p.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
+        return true;
+    }
+
+    /** W3: sneak + attack with both hands charged spins the whirlwind. */
+    public static boolean tryWhirlwind(Minecraft mc) {
+        net.minecraft.client.player.LocalPlayer p = mc.player;
+        if (!can(Payloads.DualWieldSync.WHIRLWIND) || p == null || mc.gameMode == null || mc.gameMode.isSpectator() || p.isHandsBusy()
+                || !p.isShiftKeyDown() || !DualWield.armed(p)) return false;
+        if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) return false;   // sneak-mining stays mining
+        if (p.getAttackStrengthScale(0.5f) < 0.9f || offCharge(p) < 0.9f) return false;
+        ClientPlayNetworking.send(new Payloads.BladeArt(Payloads.BladeArt.WHIRLWIND));
+        p.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+        p.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
+        p.resetAttackStrengthTicker();
+        offTicks = 0;
+        return true;
+    }
 
     /** The off hand's charge, 0..1. */
     public static float offCharge(Player p) {

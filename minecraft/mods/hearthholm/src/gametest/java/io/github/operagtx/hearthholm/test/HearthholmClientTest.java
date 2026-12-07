@@ -58,6 +58,7 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             if (System.getenv("HH_FAST_FORTGEN") != null) { FortGenProbe.run(ctx, sp); log("DONE"); return; }   // diagnostics: natural fort generation
             if (System.getenv("HH_FAST_W1") != null) { sp.getConnection().waitForChunksRender(); WaveW1Test.run(ctx, sp); log("DONE"); return; }   // W1: engineer, lab, ballista, crop duster
             if (System.getenv("HH_FAST_W2") != null) { sp.getConnection().waitForChunksRender(); WaveW2Test.run(ctx, sp); log("DONE"); return; }   // W2: dual wielding
+            if (System.getenv("HH_FAST_W3") != null) { sp.getConnection().waitForChunksRender(); WaveW3Test.run(ctx, sp); log("DONE"); return; }   // W3: bolts, ballista tower, parry, whirlwind
             if (System.getenv("HH_FAST_Q1") != null) { sp.getConnection().waitForChunksRender(); WaveQ1Test.run(ctx, sp); log("DONE"); return; }   // Q1: golems
             if (System.getenv("HH_FAST_R7") != null) { WaveR7Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_SLEEP") != null) { WaveSleepTest.run(ctx, sp); log("DONE"); return; }   // sleeping towns

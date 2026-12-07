@@ -18,7 +18,7 @@ import java.util.List;
  * fights in melee.
  */
 public class ArcherJob extends GuardJob {
-    private long nextArrowTrip, nextArrowSay;
+    private long nextArrowTrip, nextArrowSay, nextBoltCheck, nextRearmCheck, nextBoltFletch;
 
     public ArcherJob(SettlerEntity settler) {
         super(settler);
@@ -29,7 +29,7 @@ public class ArcherJob extends GuardJob {
         long now = s.level().getGameTime();
         // W1: keep manning the ballista while there are arrows; get off it before any errand on foot
         if (s.getVehicle() instanceof io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity) {
-            if (s.count(st -> st.is(Items.ARROW)) > 0) {
+            if (BoltWork.anyAmmo(s)) {
                 Task stay = io.github.operagtx.hearthholm.entity.vehicle.Ballistas.man(s);
                 if (stay != null) return stay;
             }
@@ -44,10 +44,25 @@ public class ArcherJob extends GuardJob {
             }
             nextArrowTrip = now + 400;
         }
+        if (now >= nextBoltCheck) {   // W3: special bolts and empty ballista mounts
+            nextBoltCheck = now + 200;
+            Task bolts = BoltWork.fetch(this, s);
+            if (bolts != null) return bolts;
+        }
         Task fletch = fletch(s, now);
         if (fletch != null) return fletch;
         Task ballista = io.github.operagtx.hearthholm.entity.vehicle.Ballistas.man(s);   // W1
         if (ballista != null) return ballista;
+        if (now >= nextRearmCheck) {
+            nextRearmCheck = now + 200;
+            Task rearm = BoltWork.rearm(this, s);
+            if (rearm != null) return rearm;
+        }
+        if (now >= nextBoltFletch) {
+            nextBoltFletch = now + 600;
+            Task bf = BoltWork.fletch(this, s);
+            if (bf != null) return bf;
+        }
         Task t = super.next(s);
         if (s.needsArrows()) {
             s.setStatus("needs_arrows");
@@ -58,6 +73,13 @@ public class ArcherJob extends GuardJob {
             }
         }
         return t;
+    }
+
+    /** W3: the special bolts stay in the quiver (a few of each) and a ballista on its way to a mount is not unloaded. */
+    @Override
+    public int shiftEndKeep(SettlerEntity settler, net.minecraft.world.item.ItemStack stack, int keptSoFar) {
+        if (io.github.operagtx.hearthholm.entity.vehicle.Bolts.isSpecial(stack)) return Math.max(0, Balance.BOLT_FETCH - keptSoFar);
+        return super.shiftEndKeep(settler, stack, keptSoFar);
     }
 
     private long nextFletchCheck;
