@@ -27,5 +27,11 @@ public class SettlerModel extends HumanoidModel<SettlerRenderState> {
         float h = state.hairVolume;
         hat.xScale = hat.zScale = h;
         hat.yScale = 1f + (h - 1f) * 0.6f;
+        if (state.inCockpit) {   // W1: hands together on the stick, inside the narrow cockpit
+            rightArm.xRot = leftArm.xRot = -1.05f;
+            rightArm.yRot = -0.42f;
+            leftArm.yRot = 0.42f;
+            rightArm.zRot = leftArm.zRot = 0f;
+        }
     }
 }

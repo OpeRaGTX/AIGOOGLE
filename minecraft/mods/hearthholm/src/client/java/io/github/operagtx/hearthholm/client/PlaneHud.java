@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * W1: the crop duster's gauges above the hotbar while piloting - fuel, speed (blocks per second), height above the
- * ground and a stall warning; and a one-line hint while sitting at a ballista.
+ * ground, the throttle lever and a stall warning; and a one-line hint while sitting at a ballista.
  */
 public final class PlaneHud {
     private PlaneHud() {}
@@ -46,12 +46,14 @@ public final class PlaneHud {
         String al = Component.translatable("hud.hearthholm.plane_alt", alt).getString();
         g.text(mc.font, sp, bx + 56, y + 3, 0xFFE8DCC4, false);
         g.text(mc.font, al, x + 179 - mc.font.width(al), y + 3, 0xFFE8DCC4, false);
+        Component thr = Component.translatable("hud.hearthholm.plane_throttle", Math.round(plane.throttle * 100));
+        g.text(mc.font, thr, x + 179 - mc.font.width(thr), y - 11, 0xFFE8DCC4, true);
         if (plane.fuel() <= 0) {
             Component warn = Component.translatable("hud.hearthholm.plane_empty");
-            g.text(mc.font, warn, (w - mc.font.width(warn)) / 2, y - 11, 0xFFE36B5B, true);
+            g.text(mc.font, warn, (w - mc.font.width(warn)) / 2, y - 22, 0xFFE36B5B, true);
         } else if (!plane.onGround() && plane.speed < CropDusterEntity.TAKEOFF_SPEED) {
             Component warn = Component.translatable("hud.hearthholm.plane_stall");
-            g.text(mc.font, warn, (w - mc.font.width(warn)) / 2, y - 11, 0xFFE8B84A, true);
+            g.text(mc.font, warn, (w - mc.font.width(warn)) / 2, y - 22, 0xFFE8B84A, true);
         }
     }
 

@@ -12,7 +12,13 @@ public class CropDusterRenderer extends MobRenderer<CropDusterEntity, CropDuster
     private static final Identifier TEXTURE = Hearthholm.id("textures/entity/crop_duster.png");
 
     public CropDusterRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new CropDusterModel(ctx.bakeLayer(CropDusterModel.LAYER)), 1.6f);
+        super(ctx, new CropDusterModel(ctx.bakeLayer(CropDusterModel.LAYER)), 2.4f);
+    }
+
+    /** The model is drawn at one and a half times its pixel size: two grown-ups fit in the cockpits. */
+    @Override
+    protected void scale(CropDusterRenderState state, com.mojang.blaze3d.vertex.PoseStack poseStack) {
+        poseStack.scale(CropDusterModel.SCALE, CropDusterModel.SCALE, CropDusterModel.SCALE);
     }
 
     @Override

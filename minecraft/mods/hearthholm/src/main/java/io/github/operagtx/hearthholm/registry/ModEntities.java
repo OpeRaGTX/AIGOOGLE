@@ -103,7 +103,7 @@ public final class ModEntities {
                 .sized(0.5f, 0.6f).fireImmune().clientTrackingRange(8));
         FabricDefaultAttributeRegistry.register(SHARD_SPIRIT, io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity.createAttributes());
         CROP_DUSTER = reg("crop_duster", EntityType.Builder.<io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity>of(io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity::new, MobCategory.MISC)
-                .sized(2.4f, 1.5f).eyeHeight(1.2f).fireImmune().clientTrackingRange(16).updateInterval(1));
+                .sized(3.4f, 2.1f).eyeHeight(1.7f).fireImmune().clientTrackingRange(16).updateInterval(1));
         FabricDefaultAttributeRegistry.register(CROP_DUSTER, io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity.createAttributes());
         BALLISTA = reg("ballista", EntityType.Builder.<io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity>of(io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity::new, MobCategory.MISC)
                 .sized(1.3f, 1.3f).eyeHeight(1.0f).clientTrackingRange(10));

@@ -17,5 +17,9 @@
     "BreakDoorGoalMixin",
     "WitherBossMixin"
   ],
+  "client": [
+    "client.PlaneRiderTiltMixin",
+    "client.PlaneCameraRollMixin"
+  ],
   "injectors": { "defaultRequire": 1 }
 }

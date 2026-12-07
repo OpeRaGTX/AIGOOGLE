@@ -9,6 +9,8 @@ public class SettlerRenderState extends HumanoidRenderState {
     public boolean slim;
     /** Wave H3: skirt width factor of the trouser layer (1 = plain trousers) and hat-layer (hair) growth factor. */
     public float skirtFlare = 1f, hairVolume = 1f;
+    /** Wave W1: sitting in a crop duster cockpit - both hands forward on the stick, inside the hull. */
+    public boolean inCockpit;
     /** Speech bubble text (null when silent) and whether it is a legendary settler (gold text). */
     public net.minecraft.network.chat.Component bubble;
     /** Personal request overhead marker: 0 = none, 1 = golden "!", 2 = green "✔!". */

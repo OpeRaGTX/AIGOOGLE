@@ -88,6 +88,8 @@ TEXTS.update({
     "message.hearthholm.plane_tank_full": ("The tank is full.", "Бак полон."),
     "message.hearthholm.plane_fuel": ("Fuel: %s%%", "Топливо: %s%%"),
     "message.hearthholm.plane_repaired": ("Repaired: %s/%s", "Починено: %s/%s"),
+    "message.hearthholm.plane_controls": ("Mouse - where to fly, W/S - throttle, A/D - bank, Shift - get out",
+                                          "Мышь - куда лететь, W/S - газ, A/D - крен, Shift - выйти"),
     "message.hearthholm.plane_no_fuel": ("The tank is empty: right-click the plane with coal", "Бак пуст: ПКМ по самолёту углём"),
     "message.hearthholm.plane_out_of_fuel": ("Out of fuel - gliding down!", "Топливо кончилось - планируем вниз!"),
     "message.hearthholm.ballista_seated": ("Mouse - aim, Space - shoot (arrows from your inventory), Shift - get off",
@@ -102,7 +104,8 @@ TEXTS.update({
     "hud.hearthholm.plane_speed": ("%s bl/s", "%s бл/с"),
     "hud.hearthholm.plane_alt": ("Height %s", "Высота %s"),
     "hud.hearthholm.plane_empty": ("Tank empty - gliding", "Бак пуст - планирование"),
-    "hud.hearthholm.plane_stall": ("Too slow - press W!", "Мало скорости - жмите W!"),
+    "hud.hearthholm.plane_stall": ("Stalling - more throttle or nose down!", "Мало скорости - газ или нос вниз!"),
+    "hud.hearthholm.plane_throttle": ("Throttle %s%%", "Газ %s%%"),
     # Founder's Chronicle, chapter 5: one more sentence about the laboratory
     "guide.hearthholm.ch5.p1": (
         "A carpenter's bench, mason's table, smith's anvil or kitchen stove in a closed room with a door makes a workshop with its own crafter. Masons and smiths need a furnace in the room. Crafters use vanilla recipes and burn fuel from the warehouse when smelting or cooking. A Research Table makes a laboratory: the engineer researches ballistas, searchlights and the crop duster (a day each) and then assembles them.",

@@ -394,7 +394,7 @@ final class WaveW1Test {
             crew[0] = back.getUUID();
             check(plane.getControllingPassenger() == null, "a settler in the plane does not fly it");
             for (var e : plane.getPassengers()) log("W1 crew " + e.getName().getString() + " at " + e.position().subtract(plane.position()));
-            p.teleportTo(l, ppos.getX() + 4.0, ppos.getY(), ppos.getZ() + 1.4, java.util.Set.of(), 106f, 6f, false);
+            p.teleportTo(l, ppos.getX() + 5.5, ppos.getY() + 1.2, ppos.getZ() + 4.5, java.util.Set.of(), 129f, 14f, false);
         });
         ctx.waitTicks(40);
         sp.getServer().runOnServer(s -> {
@@ -424,10 +424,59 @@ final class WaveW1Test {
         ctx.waitTicks(30);
         ctx.takeScreenshot("hh_w1_plane_seated");
         ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+
+        // ---- 7b. a real flight with the keys and the mouse: take-off run, climb, a banked turn by mouse, a dive ----------
+        final float[] t = new float[8];   // 0 y0, 1 maxY, 2 maxRoll, 3 speedLevel, 4 speedDive, 5 yawAfterTurn, 6 groundSpeed, 7 throttle
+        final java.util.function.Consumer<String> probe = tag -> ctx.runOnClient(mc -> {
+            if (!(mc.player != null && mc.player.getVehicle() instanceof CropDusterEntity cp)) { log("W1 flight " + tag + ": not in the plane"); return; }
+            t[1] = Math.max(t[1], (float) cp.getY());
+            t[2] = Math.max(t[2], Math.abs(cp.roll));
+            log(String.format(java.util.Locale.ROOT, "W1 flight %s: y=%.1f speed=%.2f thr=%.2f yaw=%.0f pitch=%.0f roll=%.0f ground=%s",
+                    tag, cp.getY() - t[0], cp.speed, cp.throttle, net.minecraft.util.Mth.wrapDegrees(cp.getYRot()), cp.getXRot(), cp.roll, cp.onGround()));
+        });
+        ctx.runOnClient(mc -> { if (mc.player != null && mc.player.getVehicle() instanceof CropDusterEntity cp) t[0] = (float) cp.getY(); });
+        ctx.getInput().lookAt(0f, 0f);
+        ctx.getInput().holdKey(o -> o.keyUp);   // full throttle, the lever stays there
+        for (int i = 0; i < 6; i++) { ctx.waitTicks(10); probe.accept("run" + i); }
+        ctx.getInput().releaseKey(o -> o.keyUp);
+        ctx.runOnClient(mc -> { if (mc.player.getVehicle() instanceof CropDusterEntity cp) { t[6] = cp.speed; t[7] = cp.throttle; } });
+        ctx.getInput().lookAt(0f, -22f);   // pull up
+        for (int i = 0; i < 8; i++) { ctx.waitTicks(10); probe.accept("climb" + i); }
+        ctx.getInput().lookAt(0f, 0f);
+        for (int i = 0; i < 3; i++) { ctx.waitTicks(10); probe.accept("level" + i); }
+        ctx.runOnClient(mc -> { if (mc.player.getVehicle() instanceof CropDusterEntity cp) t[3] = cp.speed; });
+        ctx.getInput().lookAt(-90f, 0f);   // look to the left wing tip: the plane banks and comes round by itself
+        ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+        for (int i = 0; i < 8; i++) {
+            ctx.waitTicks(i == 0 ? 7 : 10);
+            probe.accept("turn" + i);
+            if (i == 0) {
+                ctx.takeScreenshot("hh_w1_plane_flight");
+                ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+                ctx.waitTicks(1);
+                ctx.takeScreenshot("hh_w1_plane_cockpit");   // banking: the cockpit stays level on screen, the horizon tilts
+            }
+        }
+        ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+        ctx.runOnClient(mc -> { if (mc.player.getVehicle() instanceof CropDusterEntity cp) t[5] = net.minecraft.util.Mth.wrapDegrees(cp.getYRot()); });
+        ctx.getInput().lookAt(-90f, 35f);   // dive
+        for (int i = 0; i < 3; i++) { ctx.waitTicks(10); probe.accept("dive" + i); }
+        ctx.runOnClient(mc -> { if (mc.player.getVehicle() instanceof CropDusterEntity cp) t[4] = cp.speed; });
+        ctx.getInput().lookAt(-90f, -10f);
+        ctx.waitTicks(20);
+        probe.accept("recover");
+        check(t[7] > 0.95f, "W held for 3 s opens the throttle fully (" + t[7] + ")");
+        check(t[6] >= CropDusterEntity.TAKEOFF_SPEED, "a take-off run of 3 s reaches take-off speed (" + t[6] + ")");
+        check(t[1] - t[0] >= 6f, "pulling the nose up climbs (" + (t[1] - t[0]) + " blocks)");
+        check(t[2] >= 25f, "a mouse turn banks the wings (" + t[2] + " deg)");
+        check(Math.abs(net.minecraft.util.Mth.wrapDegrees(t[5] + 90f)) < 25f, "the plane comes round to where the pilot looks (yaw " + t[5] + ")");
+        check(t[4] > t[3], "a dive gains speed (" + t[3] + " -> " + t[4] + ")");
+
         sp.getServer().runOnServer(s -> {
             ServerLevel l = s.overworld();
             ServerPlayer p = player(s);
             p.stopRiding();
+            p.teleportTo(l, ppos.getX() + 0.5, ppos.getY(), ppos.getZ() + 0.5, java.util.Set.of(), 0f, 0f, false);
             if (l.getEntity(ids[4]) instanceof CropDusterEntity plane) {
                 plane.hurtServer(l, l.damageSources().playerAttack(p), 1000f);
                 int dropped = l.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, plane.getBoundingBox().inflate(4),

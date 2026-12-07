@@ -43,6 +43,7 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         state.slim = ap.female();
         state.skirtFlare = ap.female() && ap.outfit() >= 1 && ap.outfit() <= 3 ? (ap.outfit() == 2 ? 1.3f : 1.4f) : ap.outfit() == 6 ? 1.2f : 1f;
         state.hairVolume = ap.female() && ap.headwear() == 0 ? 1.1f : 1f;
+        state.inCockpit = entity.getVehicle() instanceof io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity;
         state.texture = SettlerTextures.get(look, entity.professionId(), entity.warmClothingMask());   // C1: coat and cap are part of the skin
         state.bubble = entity.hasBubble() ? entity.bubble() : null;
         state.requestBadge = entity.requestBadge();

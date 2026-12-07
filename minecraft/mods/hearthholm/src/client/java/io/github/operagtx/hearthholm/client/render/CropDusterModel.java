@@ -18,6 +18,8 @@ import net.minecraft.util.Mth;
  */
 public class CropDusterModel extends EntityModel<CropDusterRenderState> {
     public static final ModelLayerLocation LAYER = new ModelLayerLocation(Hearthholm.id("crop_duster"), "main");
+    /** Render scale of the model (see CropDusterEntity seats: hull 0.28-1.22, upper wing from 1.88 up). */
+    public static final float SCALE = 1.5f;
     private final ModelPart body, propeller;
 
     public CropDusterModel(ModelPart root) {
@@ -50,7 +52,8 @@ public class CropDusterModel extends EntityModel<CropDusterRenderState> {
                         .texOffs(116, 0).addBox(-6.5f, 3, -11, 1, 3, 1)         // gear legs
                         .texOffs(116, 0).addBox(5.5f, 3, -11, 1, 3, 1)
                         .texOffs(116, 0).addBox(-0.5f, 3, 23, 1, 5, 1)          // tail skid
-                        .texOffs(80, 16).addBox(-4, -8, -11, 8, 3, 1),          // windscreen
+                        .texOffs(80, 16).addBox(-4, -8, -11, 8, 3, 1)           // front windscreen
+                        .texOffs(80, 16).addBox(-4, -8, 0, 8, 3, 1),            // rear windscreen
                 PartPose.offset(0, 16, 0));
         body.addOrReplaceChild("propeller", CubeListBuilder.create()
                         .texOffs(100, 16).addBox(-1, -10, -0.5f, 2, 20, 1)
