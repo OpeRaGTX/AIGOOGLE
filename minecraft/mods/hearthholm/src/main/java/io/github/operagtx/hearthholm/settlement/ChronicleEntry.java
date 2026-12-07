@@ -76,6 +76,8 @@ public record ChronicleEntry(
     /** Wave U1: a housewarming and a family pet. */
     public static final String KIND_HOUSEWARMING = "housewarming";
     public static final String KIND_PET = "pet";
+    /** Wave W1: the engineer finished a research or the first plane was assembled. */
+    public static final String KIND_RESEARCH = "research";
 
     public static final Codec<ChronicleEntry> CODEC = RecordCodecBuilder.create(i -> i.group(
             Codec.LONG.optionalFieldOf("day", 1L).forGetter(ChronicleEntry::day),

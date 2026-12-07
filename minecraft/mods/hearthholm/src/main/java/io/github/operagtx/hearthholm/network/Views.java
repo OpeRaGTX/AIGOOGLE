@@ -1138,4 +1138,48 @@ public final class Views {
                     b.readVarInt(), b.readVarInt(), b.readBoolean());
         }
     }
+
+    /** Wave W1: the research table screen - finished research, the queue, the head's progress and warehouse counts per cost key. */
+    public record LabView(BlockPos table, List<String> done, List<String> queue, float progress, boolean paid,
+                          boolean hasEngineer, Component engineer, List<String> stockKeys, List<Integer> stockCounts) {
+        public static final StreamCodec<RegistryFriendlyByteBuf, LabView> CODEC = StreamCodec.of(LabView::write, LabView::read);
+
+        static void write(RegistryFriendlyByteBuf b, LabView v) {
+            b.writeBlockPos(v.table);
+            b.writeVarInt(v.done.size());
+            for (String s : v.done) b.writeUtf(s);
+            b.writeVarInt(v.queue.size());
+            for (String s : v.queue) b.writeUtf(s);
+            b.writeFloat(v.progress);
+            b.writeBoolean(v.paid);
+            b.writeBoolean(v.hasEngineer);
+            COMP.encode(b, v.engineer);
+            b.writeVarInt(v.stockKeys.size());
+            for (int i = 0; i < v.stockKeys.size(); i++) {
+                b.writeUtf(v.stockKeys.get(i));
+                b.writeVarInt(v.stockCounts.get(i));
+            }
+        }
+
+        static LabView read(RegistryFriendlyByteBuf b) {
+            BlockPos table = b.readBlockPos();
+            List<String> done = new java.util.ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) done.add(b.readUtf());
+            List<String> queue = new java.util.ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) queue.add(b.readUtf());
+            float progress = b.readFloat();
+            boolean paid = b.readBoolean();
+            boolean hasEngineer = b.readBoolean();
+            Component engineer = COMP.decode(b);
+            List<String> keys = new java.util.ArrayList<>();
+            List<Integer> counts = new java.util.ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) { keys.add(b.readUtf()); counts.add(b.readVarInt()); }
+            return new LabView(table, done, queue, progress, paid, hasEngineer, engineer, keys, counts);
+        }
+
+        public int stock(String key) {
+            int i = stockKeys.indexOf(key);
+            return i < 0 ? 0 : stockCounts.get(i);
+        }
+    }
 }

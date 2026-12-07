@@ -1287,6 +1287,24 @@
     ]
   },
   {
+    "id": "research_table",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:paper",
+      "minecraft:book",
+      "minecraft:paper",
+      "#minecraft:planks",
+      "minecraft:crafting_table",
+      "#minecraft:planks",
+      "#minecraft:logs",
+      "minecraft:iron_ingot",
+      "#minecraft:logs"
+    ]
+  },
+  {
     "id": "rift_golem_heart",
     "count": 1,
     "kind": "shaped",

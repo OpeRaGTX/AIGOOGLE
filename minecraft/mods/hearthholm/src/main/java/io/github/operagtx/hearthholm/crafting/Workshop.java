@@ -113,7 +113,9 @@ public enum Workshop {
                     io.github.operagtx.hearthholm.registry.ModItems.WOOL_HAT,
                     io.github.operagtx.hearthholm.registry.ModItems.TAILORING_GOODS)),
     /** Wave B2: a theatre is a room with a costume trunk; the bard stages plays there in the evening. Has no crafter. */
-    THEATRE("theatre", 4096, "theatre_none", false, List.of(), List::of);
+    THEATRE("theatre", 4096, "theatre_none", false, List.of(), List::of),
+    /** Wave W1: the engineer's laboratory - a room with a research table. No orders: research and assembly go through the table's own screen. */
+    LABORATORY("laboratory", 8192, "engineer", false, List.of(), List::of);
 
     /** Without any kitchen order, cooks keep this many meals in the warehouse. */
     public static final int DEFAULT_MEALS = 32;
@@ -168,7 +170,7 @@ public enum Workshop {
 
     /** Whether orders can be placed for this kind (it has a catalogue). */
     public boolean hasCatalog() {
-        return this != HERBALISM && this != BARRACKS && this != TAVERN && this != WEAVING && this != TAILORING && this != THEATRE;
+        return this != HERBALISM && this != BARRACKS && this != TAVERN && this != WEAVING && this != TAILORING && this != THEATRE && this != LABORATORY;
     }
 
     public Component label() {
@@ -185,6 +187,7 @@ public enum Workshop {
             case WEAVING -> net.minecraft.sounds.SoundEvents.WOOL_PLACE;
             case TAILORING -> net.minecraft.sounds.SoundEvents.SHEEP_SHEAR;
             case THEATRE -> net.minecraft.sounds.SoundEvents.WOOL_PLACE;
+            case LABORATORY -> net.minecraft.sounds.SoundEvents.VILLAGER_WORK_CARTOGRAPHER;
         };
     }
 

@@ -22,7 +22,7 @@ public record BuildingRecord(int roles, BlockPos anchor, List<BlockPos> beds, Li
         this(roles, anchor, beds, containers, comfort, size, problem, stations, features, List.of());
     }
     public static final int HALL = 1, WAREHOUSE = 2, HOUSING = 4;
-    public static final int WORKSHOPS = 8 | 16 | 32 | 64 | 128 | 256 | 512 | 1024 | 2048 | 4096;
+    public static final int WORKSHOPS = 8 | 16 | 32 | 64 | 128 | 256 | 512 | 1024 | 2048 | 4096 | 8192;   // 8192: wave W1 laboratory
     public static final int FURNACE = 1;
 
     public static final Codec<BuildingRecord> CODEC = RecordCodecBuilder.create(i -> i.group(

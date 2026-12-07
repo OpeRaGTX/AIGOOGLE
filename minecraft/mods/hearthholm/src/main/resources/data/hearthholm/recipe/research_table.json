@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "R": "minecraft:paper",
+    "B": "minecraft:book",
+    "P": "#minecraft:planks",
+    "C": "minecraft:crafting_table",
+    "L": "#minecraft:logs",
+    "I": "minecraft:iron_ingot"
+  },
+  "pattern": [
+    "RBR",
+    "PCP",
+    "LIL"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:research_table"
+  }
+}

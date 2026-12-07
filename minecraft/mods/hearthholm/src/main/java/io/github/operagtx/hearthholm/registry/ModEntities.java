@@ -36,6 +36,9 @@ public final class ModEntities {
     public static EntityType<io.github.operagtx.hearthholm.entity.master.TavernMasterEntity> TAVERN_MASTER;
     /** Wave H1: invisible seat for chairs and stools. */
     public static EntityType<io.github.operagtx.hearthholm.entity.SeatEntity> SEAT;
+    /** Wave W1: the engineer's machines. */
+    public static EntityType<io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity> CROP_DUSTER;
+    public static EntityType<io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity> BALLISTA;
 
     private ModEntities() {}
 
@@ -99,5 +102,11 @@ public final class ModEntities {
         SHARD_SPIRIT = reg("shard_spirit", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity>of(io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity::new, MobCategory.MISC)
                 .sized(0.5f, 0.6f).fireImmune().clientTrackingRange(8));
         FabricDefaultAttributeRegistry.register(SHARD_SPIRIT, io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity.createAttributes());
+        CROP_DUSTER = reg("crop_duster", EntityType.Builder.<io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity>of(io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity::new, MobCategory.MISC)
+                .sized(2.4f, 1.5f).eyeHeight(1.2f).fireImmune().clientTrackingRange(16).updateInterval(1));
+        FabricDefaultAttributeRegistry.register(CROP_DUSTER, io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity.createAttributes());
+        BALLISTA = reg("ballista", EntityType.Builder.<io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity>of(io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity::new, MobCategory.MISC)
+                .sized(1.3f, 1.3f).eyeHeight(1.0f).clientTrackingRange(10));
+        FabricDefaultAttributeRegistry.register(BALLISTA, io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity.createAttributes());
     }
 }

@@ -56,6 +56,7 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             sp.getServer().runCommand("gamerule doDaylightCycle false");
             sp.getServer().runOnServer(HearthholmClientTest::build);
             if (System.getenv("HH_FAST_FORTGEN") != null) { FortGenProbe.run(ctx, sp); log("DONE"); return; }   // diagnostics: natural fort generation
+            if (System.getenv("HH_FAST_W1") != null) { sp.getConnection().waitForChunksRender(); WaveW1Test.run(ctx, sp); log("DONE"); return; }   // W1: engineer, lab, ballista, crop duster
             if (System.getenv("HH_FAST_Q1") != null) { sp.getConnection().waitForChunksRender(); WaveQ1Test.run(ctx, sp); log("DONE"); return; }   // Q1: golems
             if (System.getenv("HH_FAST_R7") != null) { WaveR7Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_SLEEP") != null) { WaveSleepTest.run(ctx, sp); log("DONE"); return; }   // sleeping towns

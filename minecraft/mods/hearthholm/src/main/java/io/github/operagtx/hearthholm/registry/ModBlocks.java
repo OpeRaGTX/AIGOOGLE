@@ -67,6 +67,9 @@ public final class ModBlocks {
     public static Block CATHEDRAL_ALTAR, LIGHTHOUSE_FIRE, GREAT_ANVIL, FOUNDER_PLINTH;
     /** R6: the guard's iron trap. */
     public static Block FISHING_NET, IRON_TRAP;
+    /** Wave W1: the engineer's research table (laboratory anchor) and the searchlight. */
+    public static WorkshopBlock RESEARCH_TABLE;
+    public static Block SEARCHLIGHT;
     public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE, HARBOR_POST;
     /** Wave V1: peaceful multiplayer trading post and shared union stone monument heart. */
     public static Block TRADING_POST, UNION_STONE;
@@ -211,6 +214,10 @@ public final class ModBlocks {
                 .mapColor(MapColor.STONE).strength(2.5f, 6f).sound(SoundType.STONE).noOcclusion()
                 .lightLevel(st -> st.getValue(MemorialStoneBlock.DEDICATED) ? 9 : 0));
         FISHING_NET = register("fishing_net", io.github.operagtx.hearthholm.skills.FishingNetBlock::new, BlockBehaviour.Properties.of().strength(.4f).noCollision().noOcclusion());
+        RESEARCH_TABLE = register("research_table", p -> new WorkshopBlock(p, Workshop.LABORATORY, Block.box(0, 0, 0, 16, 14, 16)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f).sound(SoundType.WOOD).noOcclusion());
+        SEARCHLIGHT = register("searchlight", p -> new io.github.operagtx.hearthholm.block.SearchlightBlock(p, Block.box(2, 0, 2, 14, 15, 14)),
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.LANTERN).lightLevel(st -> 15).noOcclusion());
         IRON_TRAP = register("iron_trap", io.github.operagtx.hearthholm.block.IronTrapBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.CHAIN).noOcclusion().noCollision());
         initCozy();

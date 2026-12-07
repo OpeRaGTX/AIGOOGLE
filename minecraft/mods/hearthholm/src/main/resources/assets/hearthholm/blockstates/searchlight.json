@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/searchlight"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/searchlight",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/searchlight",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/searchlight",
+      "y": 270
+    }
+  }
+}

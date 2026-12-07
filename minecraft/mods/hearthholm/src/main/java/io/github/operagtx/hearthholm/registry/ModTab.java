@@ -20,6 +20,8 @@ public final class ModTab {
                     for (Block b : ModBlocks.TAB_ORDER) output.accept(b);
                     for (var f : ModItems.FOODS.values()) output.accept(f);
                     output.accept(ModItems.FOUNDERS_CHRONICLE);
+                    output.accept(ModItems.CROP_DUSTER);   // W1
+                    output.accept(ModItems.BALLISTA);
                     output.accept(ModItems.HEARTH_MARK);
                     output.accept(ModItems.RIFT_SHARD);
                     output.accept(ModItems.FOREMAN_HARDHAT);

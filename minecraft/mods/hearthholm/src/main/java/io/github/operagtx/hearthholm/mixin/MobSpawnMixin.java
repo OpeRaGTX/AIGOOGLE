@@ -25,5 +25,7 @@ public abstract class MobSpawnMixin {
         Mob self = (Mob) (Object) this;
         if (server.getPoiManager().getCountInRange(h -> h.value() == Hearthholm.RIFT_LANTERN_POI, self.blockPosition(),
                 RiftLanternBlock.RADIUS, PoiManager.Occupancy.ANY) > 0) cir.setReturnValue(false);
+        else if (Hearthholm.SEARCHLIGHT_POI != null && server.getPoiManager().getCountInRange(h -> h.value() == Hearthholm.SEARCHLIGHT_POI,
+                self.blockPosition(), io.github.operagtx.hearthholm.core.Balance.SEARCHLIGHT_SPAWN_RADIUS, PoiManager.Occupancy.ANY) > 0) cir.setReturnValue(false);   // W1
     }
 }

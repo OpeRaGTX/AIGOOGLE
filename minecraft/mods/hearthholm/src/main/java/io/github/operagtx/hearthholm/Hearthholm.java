@@ -22,6 +22,8 @@ public final class Hearthholm implements ModInitializer {
 
     /** Rift lanterns are points of interest so the spawn check can find them cheaply. */
     public static net.minecraft.world.entity.ai.village.poi.PoiType RIFT_LANTERN_POI;
+    /** Wave W1: searchlights keep monsters from spawning around them (see MobSpawnMixin). */
+    public static net.minecraft.world.entity.ai.village.poi.PoiType SEARCHLIGHT_POI;
 
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
@@ -52,6 +54,7 @@ public final class Hearthholm implements ModInitializer {
         io.github.operagtx.hearthholm.core.Balance.load();
         io.github.operagtx.hearthholm.threat.ThreatConfig.load();
         RIFT_LANTERN_POI = net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper.register(id("rift_lantern"), 0, 1, ModBlocks.RIFT_LANTERN);
+        SEARCHLIGHT_POI = net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper.register(id("searchlight"), 0, 1, ModBlocks.SEARCHLIGHT);
         SettlementEvents.init();
         io.github.operagtx.hearthholm.combat.NamedMobs.init();
         io.github.operagtx.hearthholm.entity.golem.Golems.init();   // Q1: golems, soft landing of hurled riders

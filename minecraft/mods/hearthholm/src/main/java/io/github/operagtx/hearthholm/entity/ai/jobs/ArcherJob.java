@@ -27,6 +27,14 @@ public class ArcherJob extends GuardJob {
     @Override
     public @Nullable Task next(SettlerEntity s) {
         long now = s.level().getGameTime();
+        // W1: keep manning the ballista while there are arrows; get off it before any errand on foot
+        if (s.getVehicle() instanceof io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity) {
+            if (s.count(st -> st.is(Items.ARROW)) > 0) {
+                Task stay = io.github.operagtx.hearthholm.entity.vehicle.Ballistas.man(s);
+                if (stay != null) return stay;
+            }
+            s.stopRiding();
+        }
         if (s.count(st -> st.is(Items.ARROW)) < Balance.ARROWS_LOW && now >= nextArrowTrip) {
             BlockPos p = findWith(dropOffs(), st -> st.is(Items.ARROW));
             if (p != null) {
@@ -38,6 +46,8 @@ public class ArcherJob extends GuardJob {
         }
         Task fletch = fletch(s, now);
         if (fletch != null) return fletch;
+        Task ballista = io.github.operagtx.hearthholm.entity.vehicle.Ballistas.man(s);   // W1
+        if (ballista != null) return ballista;
         Task t = super.next(s);
         if (s.needsArrows()) {
             s.setStatus("needs_arrows");

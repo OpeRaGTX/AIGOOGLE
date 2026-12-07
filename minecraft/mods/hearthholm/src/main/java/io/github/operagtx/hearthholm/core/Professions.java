@@ -39,6 +39,8 @@ public final class Professions {
     public static Profession CROSSBOWMAN, CAVALRYMAN;
     /** Wave B1: the tavern bard who turns Chronicle events into evening ballads. */
     public static Profession BARD;
+    /** Wave W1: the scientist-engineer at the research table (research tree, ballistas, searchlights, the crop duster). */
+    public static Profession ENGINEER;
     public static final Identifier KNIGHT_ID = Hearthholm.id("knight"), CROSSBOWMAN_ID = Hearthholm.id("crossbowman"), CAVALRYMAN_ID = Hearthholm.id("cavalryman");
 
     /** Wave L1: archers and crossbowmen shoot (they need arrows, strafe and keep their distance). */
@@ -148,6 +150,10 @@ public final class Professions {
                 .weight(Stat.WITS, 3).weight(Stat.PERCEPTION, 2).weight(Stat.DEXTERITY, 1)
                 .color(0xD4A84E).icon(() -> new ItemStack(io.github.operagtx.hearthholm.registry.ModItems.LUTE))
                 .job(BardJob::new).build());
+        ENGINEER = reg(Profession.builder(Workshop.LABORATORY.profession())
+                .weight(Stat.WITS, 3).weight(Stat.PERCEPTION, 2).weight(Stat.DEXTERITY, 1)
+                .color(0x6FB7D9).icon(() -> new ItemStack(Items.SPYGLASS))
+                .job(io.github.operagtx.hearthholm.entity.ai.jobs.EngineerJob::new).build());
         KNIGHT = reg(Profession.builder(KNIGHT_ID)
                 .weight(Stat.STRENGTH, 3).weight(Stat.ENDURANCE, 3).weight(Stat.PERCEPTION, 1)
                 .tool(s -> s.is(ItemTags.SWORDS) || s.is(ItemTags.AXES)).site(WorkSiteTypes.TERRITORY_ID)

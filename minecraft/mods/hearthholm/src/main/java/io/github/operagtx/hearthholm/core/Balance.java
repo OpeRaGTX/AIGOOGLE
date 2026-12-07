@@ -579,4 +579,14 @@ public final class Balance {
     public static int V1_AID_FIGHTERS = 3, V1_AID_RETURN_DAYS = 1, V1_AID_XP = 40, V1_AID_TROPHY_PCT = 30;
     public static int V1_FEAST_GUESTS = 3, V1_FEAST_MOOD = 3, V1_FEAST_GIFT_MARKS = 6, V1_CONTEST_RENOWN = 10;
     public static int V1_UNION_MAX_DIST = 64, V1_UNION_MIN_BLOCKS = 120, V1_UNION_RENOWN = 25, V1_UNION_DISCOUNT = 10;
+
+    // ---- wave W1: scientist-engineer, ballista, searchlight, crop duster ----
+    /** Work ticks at the research table: a research is about one work day, an assembly half of it, the plane a full day. */
+    public static int LAB_RESEARCH_TICKS = 9000, LAB_CRAFT_TICKS = 4500, LAB_PLANE_TICKS = 9000, LAB_FINISH_XP = 15;
+    /** Ballista: bolt damage, range, reload ticks, how far a shooter walks to a free ballista. */
+    public static int BALLISTA_DAMAGE = 14, BALLISTA_RANGE = 56, BALLISTA_RELOAD_TICKS = 50, BALLISTA_SEEK = 48;
+    /** Searchlight: radius without monster spawns at night, radius where monsters are lit up (glowing). */
+    public static int SEARCHLIGHT_SPAWN_RADIUS = 32, SEARCHLIGHT_GLOW_RADIUS = 48;
+    /** Crop duster: seconds of flight per coal (a coal block = 9 coal), the tank in seconds, health. */
+    public static int PLANE_SECONDS_PER_COAL = 40, PLANE_TANK_SECONDS = 64 * 40, PLANE_HEALTH = 80;
 }

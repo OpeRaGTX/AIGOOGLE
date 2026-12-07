@@ -1301,4 +1301,21 @@ public final class Payloads {
                 ByteBufCodecs.VAR_INT, GolemAction::entityId, ByteBufCodecs.VAR_INT, GolemAction::action, GolemAction::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    /** Wave W1: opens the research table screen. */
+    public record OpenLab(Views.LabView view) implements CustomPacketPayload {
+        public static final Type<OpenLab> TYPE = new Type<>(Hearthholm.id("open_lab"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, OpenLab> CODEC = Views.LabView.CODEC.map(OpenLab::new, OpenLab::view);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Wave W1: queue a research ({@code arg} = tech id), queue an assembly ({@code arg} = craft id) or cancel queue entry {@code index}. */
+    public record LabAction(BlockPos table, int action, String arg, int index) implements CustomPacketPayload {
+        public static final int RESEARCH = 0, ASSEMBLE = 1, CANCEL = 2;
+        public static final Type<LabAction> TYPE = new Type<>(Hearthholm.id("lab_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, LabAction> CODEC = StreamCodec.composite(
+                BlockPos.STREAM_CODEC, LabAction::table, ByteBufCodecs.VAR_INT, LabAction::action,
+                ByteBufCodecs.STRING_UTF8, LabAction::arg, ByteBufCodecs.VAR_INT, LabAction::index, LabAction::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

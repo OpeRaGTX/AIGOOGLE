@@ -90,6 +90,10 @@ public final class OrdersService {
                     Component.translatable("problem.hearthholm." + b.problem())).withStyle(ChatFormatting.RED));
             return;
         }
+        if (kind == Workshop.LABORATORY) {   // wave W1: the research table opens the lab screen
+            io.github.operagtx.hearthholm.town.lab.Lab.open(player, s, pos);
+            return;
+        }
         if (kind == Workshop.THEATRE) {   // wave B2: seats, the next play, what is missing
             io.github.operagtx.hearthholm.town.theatre.TheatreShow.describe(player, s);
             return;

@@ -30,6 +30,12 @@ public final class HearthholmClient implements ClientModInitializer {
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.ShepherdDogModel.LAYER, io.github.operagtx.hearthholm.client.render.ShepherdDogModel::createLayer);
         EntityRendererRegistry.register(ModEntities.SHEPHERD_DOG, io.github.operagtx.hearthholm.client.render.ShepherdDogRenderer::new);
         EntityRendererRegistry.register(ModEntities.STONE_GOLEM, io.github.operagtx.hearthholm.client.render.StoneGolemRenderer::new);
+        // W1: the engineer's machines
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.CropDusterModel.LAYER, io.github.operagtx.hearthholm.client.render.CropDusterModel::createLayer);
+        net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.BallistaModel.LAYER, io.github.operagtx.hearthholm.client.render.BallistaModel::createLayer);
+        EntityRendererRegistry.register(ModEntities.CROP_DUSTER, io.github.operagtx.hearthholm.client.render.CropDusterRenderer::new);
+        EntityRendererRegistry.register(ModEntities.BALLISTA, io.github.operagtx.hearthholm.client.render.BallistaRenderer::new);
+        PlaneHud.register();
         // Q1: the pet golem and the town golems
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel::createLayer);
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel::createLayer);
@@ -107,6 +113,8 @@ public final class HearthholmClient implements ClientModInitializer {
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer.update(p.roles())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.SeasonSync.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> ClientSeason.update(p)));
+        ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenLab.TYPE,   // W1
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.LabScreen.show(p.view())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenExpedition.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.ExpeditionScreen.show(p.view())));
         ClientPlayNetworking.registerGlobalReceiver(Payloads.OpenVillageElder.TYPE,

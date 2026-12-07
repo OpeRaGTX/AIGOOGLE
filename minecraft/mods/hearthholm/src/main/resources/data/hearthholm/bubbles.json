@@ -206,5 +206,6 @@
  "golem.kind.wood.ride": 2,
  "golem.kind.wood.launch": 3,
  "golem.kind.wood.home": 2,
- "golem.kind.wood.retreat": 2
+ "golem.kind.wood.retreat": 2,
+ "lab_missing": 5
 }
