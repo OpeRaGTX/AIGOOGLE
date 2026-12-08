@@ -75,6 +75,8 @@ public final class SettlementManager extends SavedData {
         Settlement s = new Settlement(UUID.randomUUID(), owner, dim, center.immutable());
         s.ownerName = ownerName;
         byId.put(s.id, s);
+        Land.invalidateAll(this);   // wave W4: neighbours split their automatic circles with the newcomer
+        Land.refresh(this);
         setDirty();
         return s;
     }
@@ -82,6 +84,7 @@ public final class SettlementManager extends SavedData {
     public void remove(UUID id) {
         Settlement removed = byId.remove(id);
         if (removed != null) {
+            Land.invalidateAll(this);   // wave W4
             if (server != null) {
                 io.github.operagtx.hearthholm.expedition.Expeditions.cancelAllForSettlement(server, removed);
                 io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.onSettlementRemoved(server, removed);

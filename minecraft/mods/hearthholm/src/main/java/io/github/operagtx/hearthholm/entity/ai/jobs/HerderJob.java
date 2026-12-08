@@ -27,6 +27,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
+import io.github.operagtx.hearthholm.zone.WorkZone;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -282,20 +283,23 @@ public final class HerderJob extends SiteJob {
         }
         Task hunt = hunt(s, true);
         if (hunt != null) return hunt;
-        // nothing in sight: roam the outskirts and look again soon
+        // nothing in sight: walk to a random spot of the hunting grounds and look again soon (wave W4: never outside them)
+        List<WorkZone> grounds = grounds((ServerLevel) s.level(), st);
+        if (grounds.isEmpty()) {
+            s.setStatus("hunting_no_grounds");
+            return new Wait(100);
+        }
         s.setStatus("hunting_roam");
-        int r = st.radius() + Balance.HUNT_EXTRA_RADIUS / 2;
-        for (int attempt = 0; attempt < 8; attempt++) {
-            // short steps (so it looks around often), turning back towards the town when it strays past the hunting ring
-            double ang = s.getRandom().nextDouble() * Math.PI * 2;
-            double step = 10 + s.getRandom().nextInt(9);
-            int x = s.getBlockX() + (int) Math.round(Math.cos(ang) * step), z = s.getBlockZ() + (int) Math.round(Math.sin(ang) * step);
-            double dc = Math.hypot(x - st.center.getX(), z - st.center.getZ());
-            if (dc > r) {
-                x = (int) Math.round(st.center.getX() + (x - st.center.getX()) * r * 0.8 / dc);
-                z = (int) Math.round(st.center.getZ() + (z - st.center.getZ()) * r * 0.8 / dc);
-            }
+        WorkZone g = grounds.get(s.getRandom().nextInt(grounds.size()));
+        int cells = g.cellCount(WorkZone.SURFACE);
+        for (int attempt = 0; attempt < 8 && cells > 0; attempt++) {
+            int pick = s.getRandom().nextInt(cells);
+            int[] at = new int[2];
+            int[] k = {0};
+            g.forEachCell(WorkZone.SURFACE, (ix, iz) -> { if (k[0]++ == pick) { at[0] = ix; at[1] = iz; } });
+            int x = g.blockX(at[0]) + g.cell() / 2, z = g.blockZ(at[1]) + g.cell() / 2;
             if (!s.level().hasChunkAt(new BlockPos(x, st.center.getY(), z))) continue;
+            if (foreign((ServerLevel) s.level(), st, x, z)) continue;
             int y = s.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             if (io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, x, z)) continue;
             return new Sequence(new MoveTo(new Vec3(x + 0.5, y, z + 0.5), 3, 0.6), new Wait(40));
@@ -303,23 +307,54 @@ public final class HerderJob extends SiteJob {
         return new Wait(60);
     }
 
-    /** The nearest wild game animal the herder may take, or null. */
+    /** Wave W4: the town's hunting grounds - the drawn zones of its hunting markers (none drawn: no hunting at all). */
+    public static List<WorkZone> grounds(ServerLevel level, Settlement st) {
+        List<WorkZone> out = new ArrayList<>();
+        for (Settlement.SiteRecord rec : st.sitesOf(WorkSiteTypes.HUNT_ID)) {
+            if (!level.isLoaded(rec.pos()) || !(level.getBlockEntity(rec.pos()) instanceof WorkSiteBlockEntity w)) continue;
+            if (w.hasZone() && !w.zone().isEmpty()) out.add(w.zone());
+        }
+        return out;
+    }
+
+    private static boolean inGrounds(List<WorkZone> grounds, int x, int z) {
+        for (WorkZone g : grounds) {
+            int ix = g.cellX(x), iz = g.cellZ(z);
+            if (g.inGrid(ix, iz) && g.get(WorkZone.SURFACE, ix, iz)) return true;
+        }
+        return false;
+    }
+
+    /** Wave W4: the spot is another town's land or quarter - a herder never hunts or walks there. */
+    private static boolean foreign(ServerLevel level, Settlement st, int x, int z) {
+        for (Settlement t : io.github.operagtx.hearthholm.settlement.SettlementService.manager(level).all()) {
+            if (t != st && t.dimension.equals(level.dimension()) && t.inLand(x, z)) return true;
+        }
+        return false;
+    }
+
+    /** The nearest wild game animal the herder may take, or null: only inside the drawn hunting grounds, never on another town's land. */
     public static @Nullable Animal prey(ServerLevel level, SettlerEntity s, Settlement st) {
-        int r = st.radius() + Balance.HUNT_EXTRA_RADIUS;
-        if (io.github.operagtx.hearthholm.skills.Perks.active(s,"herder_hunter")) r = r * Balance.HUNT_RANGE_PERCENT / 100;
-        List<AABB> pens = pens(level,st);
-        List<Animal> wild = level.getEntitiesOfClass(Animal.class, new AABB(st.center).inflate(r, 24, r), a -> game(a, pens));
+        List<WorkZone> grounds = grounds(level, st);
+        if (grounds.isEmpty()) return null;
+        List<AABB> pens = pens(level, st);
         Animal best = null;
         double bestD = Double.MAX_VALUE;
-        for (Animal a : wild) {
-            double d = a.distanceToSqr(s);
-            if (d < bestD) { bestD = d; best = a; }
+        for (WorkZone g : grounds) {
+            AABB box = g.bounds(s.getY() - 24, s.getY() + 24);
+            if (box == null) continue;
+            for (Animal a : level.getEntitiesOfClass(Animal.class, box, a -> game(a, pens))) {
+                if (!inGrounds(grounds, a.getBlockX(), a.getBlockZ()) || foreign(level, st, a.getBlockX(), a.getBlockZ())) continue;
+                double d = a.distanceToSqr(s);
+                if (d < bestD) { bestD = d; best = a; }
+            }
         }
         return best;
     }
 
     public static boolean huntable(ServerLevel level, Settlement town, Animal animal) {
-        return game(animal, pens(level,town));
+        return game(animal, pens(level, town)) && inGrounds(grounds(level, town), animal.getBlockX(), animal.getBlockZ())
+                && !foreign(level, town, animal.getBlockX(), animal.getBlockZ());
     }
 
     public static List<AABB> pens(ServerLevel level, Settlement st) {
@@ -529,7 +564,11 @@ public final class HerderJob extends SiteJob {
                 s.gainXp(3);
                 return Status.DONE;
             }
-            if (hunt) io.github.operagtx.hearthholm.skills.Hunting.track(s,target);
+            if (hunt) {
+                // wave W4: game that fled out of the hunting grounds or onto another town's land is let go
+                if ((ticks & 15) == 0 && s.settlement() != null && !huntable((ServerLevel) s.level(), s.settlement(), target)) return Status.FAILED;
+                io.github.operagtx.hearthholm.skills.Hunting.track(s,target);
+            }
             s.equipFromPockets(st -> st.is(ItemTags.SWORDS));
             double distSq = s.distanceToSqr(target);
             if (distSq > INTERACT_REACH_SQR) {

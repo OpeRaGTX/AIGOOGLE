@@ -205,7 +205,7 @@ final class WaveT1Test {
         int lz0 = Math.floorDiv(Math.min(z0, z1), c) - oz;
         int lx1 = Math.floorDiv(Math.max(x0, x1), c) - ox;
         int lz1 = Math.floorDiv(Math.max(z0, z1), c) - oz;
-        return new Payloads.TerritoryEdit(desk, op, List.of(new Payloads.Rect(lx0, lz0, lx1, lz1)));
+        return new Payloads.TerritoryEdit(desk, op, List.of(new Payloads.Rect(lx0, lz0, lx1, lz1)), Payloads.TerritoryEdit.LAYER_CLOSED);
     }
 
     static void run(ClientGameTestContext ctx, TestSingleplayerContext sp) {
@@ -749,7 +749,7 @@ final class WaveT1Test {
 
                 p.teleportTo(sl, DESK.getX() + 0.5, DESK.getY(), DESK.getZ() - 1.5, Set.of(), 0f, 0f, false);
                 check(!TerritoryMask.handleEdit(p, new Payloads.TerritoryEdit(DESK, Payloads.TerritoryEdit.SET,
-                        List.of(new Payloads.Rect(-1, 0, Balance.TERRITORY_MASK_CELLS, 0)))), "out-of-bounds rect must be rejected");
+                        List.of(new Payloads.Rect(-1, 0, Balance.TERRITORY_MASK_CELLS, 0)), Payloads.TerritoryEdit.LAYER_CLOSED)), "out-of-bounds rect must be rejected");
                 check(TerritoryMask.rejected >= 3, "expected >=3 rejected edits, got " + TerritoryMask.rejected);
 
                 TerritoryMask.handleRequest(p, new Payloads.TerritoryMapRequest(DESK));
@@ -896,6 +896,7 @@ final class WaveT1Test {
         // Open TerritoryMapScreen via Overview button
         TestKit.clickButtonKey(ctx, "gui.hearthholm.territory_map");
         ctx.waitForScreen(TerritoryMapScreen.class);
+        ctx.runOnClient(mc -> ((TerritoryMapScreen) mc.gui.screen()).setLandMode(false));   // W4: the map opens on the land layer
         ctx.waitTicks(18);
         List<String> mapCutRuBig = ctx.computeOnClient(mc -> mc.gui.screen() instanceof TerritoryMapScreen ts ? ts.truncatedLabels() : List.of("not TerritoryMapScreen"));
         log("T1 TerritoryMapScreen RU 1280x720 truncated=" + mapCutRuBig);

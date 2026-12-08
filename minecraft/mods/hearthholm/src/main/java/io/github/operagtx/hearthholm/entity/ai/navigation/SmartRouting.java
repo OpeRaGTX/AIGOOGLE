@@ -18,7 +18,9 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Modular, non-oscillating navigation &amp; obstacle-recovery helpers for settlers.
@@ -121,10 +123,20 @@ public final class SmartRouting {
                 .thenComparingDouble(p -> p.distToCenterSqr(target))
                 .thenComparingDouble(p -> p.distSqr(s.blockPosition())));
 
-        int checked = 0;
-        for (BlockPos cand : candidates) {
-            if (++checked > 20) break;
-            Path path = s.getNavigation().createPath(cand, 0);
+        // One multi-target A* per tier instead of one search per tile: a failed search walks the
+        // whole node budget, so 20 single searches could stall a tick for ~100 ms (W4 perf probe).
+        // Tier 1 = tiles touching the target at its own height; tier 2 = the rest of the best 20.
+        Set<BlockPos> near = new HashSet<>();
+        Set<BlockPos> rest = new HashSet<>();
+        for (int i = 0; i < candidates.size() && i < 20; i++) {
+            BlockPos cand = candidates.get(i);
+            boolean touching = cand.getY() == center.getY()
+                    && Math.abs(cand.getX() - center.getX()) <= 1 && Math.abs(cand.getZ() - center.getZ()) <= 1;
+            (touching ? near : rest).add(cand);
+        }
+        for (Set<BlockPos> tier : List.of(near, rest)) {
+            if (tier.isEmpty()) continue;
+            Path path = s.getNavigation().createPath(tier, 0);
             if (path != null && path.canReach()) {
                 return path;
             }

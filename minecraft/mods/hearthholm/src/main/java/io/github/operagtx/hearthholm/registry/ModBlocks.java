@@ -45,6 +45,8 @@ public final class ModBlocks {
     public static WorkSiteBlock FISHING_MARKER;
     public static WorkSiteBlock HERD_MARKER;
     public static WorkSiteBlock APIARY_MARKER;
+    public static WorkSiteBlock HUNT_MARKER;   // W4
+    public static Block BOUNDARY_STAKE;   // W4
     public static WorkSiteBlock PATROL_POST;
     public static WorkSiteBlock TERRITORY_BANNER;
     public static WorkshopBlock HERBALIST_TABLE, WEAPON_RACK;
@@ -133,6 +135,7 @@ public final class ModBlocks {
         FISHING_MARKER = workSite("fishing_marker", WorkSiteTypes.FISHING_ID, MapColor.WATER);
         HERD_MARKER = workSite("herd_marker", WorkSiteTypes.HERD_ID, MapColor.COLOR_YELLOW);
         APIARY_MARKER = workSite("apiary_marker", WorkSiteTypes.APIARY_ID, MapColor.COLOR_YELLOW);
+        HUNT_MARKER = workSite("hunt_marker", WorkSiteTypes.HUNT_ID, MapColor.COLOR_BROWN);   // wave W4: the herder's hunting grounds
         PATROL_POST = workSite("patrol_post", WorkSiteTypes.PATROL_ID, MapColor.COLOR_BLUE);
         TERRITORY_BANNER = workSite("territory_banner", WorkSiteTypes.TERRITORY_ID, MapColor.COLOR_RED);
         // wave C: defence and threats
@@ -221,6 +224,8 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f).sound(SoundType.LANTERN).lightLevel(st -> 15).noOcclusion());
         BALLISTA_MOUNT = register("ballista_mount", io.github.operagtx.hearthholm.block.BallistaMountBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3f, 8f).sound(SoundType.WOOD));
+        BOUNDARY_STAKE = register("boundary_stake", io.github.operagtx.hearthholm.block.BoundaryStakeBlock::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.WOOD).strength(0.4f).sound(SoundType.WOOD).noOcclusion().noCollision());   // wave W4
         IRON_TRAP = register("iron_trap", io.github.operagtx.hearthholm.block.IronTrapBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.CHAIN).noOcclusion().noCollision());
         initCozy();

@@ -751,7 +751,8 @@ public final class Payloads {
 
     public record TerritoryMapData(BlockPos desk, Component name, int size, int cell, int originX, int originZ,
                                    int centerX, int centerZ, int radius, byte[] colors, byte[] flags,
-                                   long[] closedBits, List<MapMarker> markers, int bedsOpen, int bedsClosed)
+                                   long[] closedBits, List<MapMarker> markers, int bedsOpen, int bedsClosed,
+                                   long[] landBits, long[] quarterBits, long[] foreignBits, int landCells, int landBudget, int quarters)
             implements CustomPacketPayload {
         public static final Type<TerritoryMapData> TYPE = new Type<>(Hearthholm.id("territory_map_data"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TerritoryMapData> CODEC =
@@ -778,6 +779,12 @@ public final class Payloads {
             }
             b.writeVarInt(d.bedsOpen);
             b.writeVarInt(d.bedsClosed);
+            b.writeLongArray(d.landBits);
+            b.writeLongArray(d.quarterBits);
+            b.writeLongArray(d.foreignBits);
+            b.writeVarInt(d.landCells);
+            b.writeVarInt(d.landBudget);
+            b.writeVarInt(d.quarters);
         }
 
         static TerritoryMapData read(RegistryFriendlyByteBuf b) {
@@ -792,14 +799,19 @@ public final class Payloads {
             List<MapMarker> markers = new java.util.ArrayList<>(mc);
             for (int i = 0; i < mc; i++) markers.add(new MapMarker(b.readVarInt(), b.readInt(), b.readInt()));
             int open = b.readVarInt(), cl = b.readVarInt();
-            return new TerritoryMapData(desk, name, size, cell, ox, oz, cx, cz, radius, colors, flags, closed, markers, open, cl);
+            long[] land = b.readLongArray(), quarter = b.readLongArray(), foreign = b.readLongArray();
+            int landCells = b.readVarInt(), landBudget = b.readVarInt(), quarters = b.readVarInt();
+            return new TerritoryMapData(desk, name, size, cell, ox, oz, cx, cz, radius, colors, flags, closed, markers, open, cl,
+                    land, quarter, foreign, landCells, landBudget, quarters);
         }
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
-    public record TerritoryEdit(BlockPos desk, int op, List<Rect> rects) implements CustomPacketPayload {
+    public record TerritoryEdit(BlockPos desk, int op, List<Rect> rects, int layer) implements CustomPacketPayload {
         public static final int SET = 0, CLEAR = 1, CLEAR_ALL = 2;
+        /** Wave W4: which map layer the edit paints - the closed cells or the town's land. */
+        public static final int LAYER_CLOSED = 0, LAYER_LAND = 1;
         public static final int MAX_RECTS = ZoneEdit.MAX_RECTS;
         public static final Type<TerritoryEdit> TYPE = new Type<>(Hearthholm.id("territory_edit"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TerritoryEdit> CODEC =
@@ -808,6 +820,7 @@ public final class Payloads {
         static void write(RegistryFriendlyByteBuf b, TerritoryEdit e) {
             b.writeBlockPos(e.desk);
             b.writeVarInt(e.op);
+            b.writeVarInt(e.layer);
             b.writeVarInt(e.rects.size());
             for (Rect r : e.rects) {
                 b.writeVarInt(r.x0());
@@ -820,10 +833,11 @@ public final class Payloads {
         static TerritoryEdit read(RegistryFriendlyByteBuf b) {
             BlockPos desk = b.readBlockPos();
             int op = b.readVarInt();
+            int layer = b.readVarInt();
             int n = Math.min(b.readVarInt(), MAX_RECTS + 1);
             List<Rect> rects = new java.util.ArrayList<>(n);
             for (int i = 0; i < n; i++) rects.add(new Rect(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
-            return new TerritoryEdit(desk, op, rects);
+            return new TerritoryEdit(desk, op, rects, layer);
         }
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }

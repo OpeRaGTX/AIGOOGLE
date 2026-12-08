@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:stick",
+    "minecraft:leather",
+    "minecraft:bone"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:hunt_marker"
+  }
+}

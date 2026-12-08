@@ -36,6 +36,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.combat.DualWield.reset();   // W2
             io.github.operagtx.hearthholm.combat.BladeArts.reset();   // W3
             io.github.operagtx.hearthholm.entity.vehicle.Bolts.reset();
+            Quarters.reset();   // W4
             io.github.operagtx.hearthholm.world.fort.FortManager.reset();
             io.github.operagtx.hearthholm.world.village.VillageManager.reset();
             io.github.operagtx.hearthholm.entity.ai.spare.SpareTime.reset();
@@ -192,7 +193,9 @@ public final class SettlementEvents {
     private static void tick(MinecraftServer server) {
         io.github.operagtx.hearthholm.party.Party.tick(server);
         io.github.operagtx.hearthholm.quest.WolfMadnessQuest.tick(server);
+        Quarters.tick(server);   // wave W4: glowing quarter borders while a stake is in hand
         if (server.getTickCount() % 20 != 0) return;
+        Land.refresh(SettlementManager.get(server));   // wave W4: automatic lands (first tick, tier growth, new neighbours)
         Dormancy.tick(server);   // towns whose managers are all offline sleep (before any other town system)
         io.github.operagtx.hearthholm.quest.StoryChain.tick(server);   // wave N6
         io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.sweep(server);   // wave N3

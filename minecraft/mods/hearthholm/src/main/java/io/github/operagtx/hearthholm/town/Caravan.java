@@ -511,6 +511,15 @@ public final class Caravan {
         return true;
     }
 
+    /** Wave W4: takes {@code amount} hearth marks - the warehouse first, then the player's pockets; false (nothing taken) when short. */
+    public static boolean payMarks(ServerLevel level, Settlement s, ServerPlayer player, int amount) {
+        if (amount <= 0) return true;
+        if (marks(level, s, player) < amount) return false;
+        int left = takeWarehouseMarks(Storage.resolve(level, s.storagePositions()), amount);
+        if (left > 0) left -= takeFromPlayer(player, ModItems.HEARTH_MARK, left);
+        return left <= 0;
+    }
+
     private static int takeWarehouseMarks(List<Container> storage, int amount) {
         int left = amount;
         while (left > 0) {

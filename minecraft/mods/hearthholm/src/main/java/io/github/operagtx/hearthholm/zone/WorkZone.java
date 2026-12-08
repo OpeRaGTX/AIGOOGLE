@@ -32,6 +32,8 @@ public final class WorkZone {
         public static final Spec MINER = new Spec(50, 2, true);
         /** Wave L2: the farmer's field is 30 x 30 blocks, the fisher's water 10 x 10, the warrior's patrol 50 x 50 (cells of one block). */
         public static final Spec FARMER = new Spec(30, 1, false), FISHER = new Spec(10, 1, false), WARRIOR = new Spec(50, 1, false), HERDER = new Spec(60, 1, false), APIARY = new Spec(50, 1, false);
+        /** Wave W4: the herder's hunting grounds, 64 x 64 cells of 2 x 2 blocks (128 x 128 blocks). */
+        public static final Spec HUNT = new Spec(io.github.operagtx.hearthholm.core.Balance.HUNT_ZONE_SIZE, io.github.operagtx.hearthholm.core.Balance.HUNT_ZONE_CELL, false);
     }
 
     /** Zone grids by work-site type id; the profession module registers its own. */

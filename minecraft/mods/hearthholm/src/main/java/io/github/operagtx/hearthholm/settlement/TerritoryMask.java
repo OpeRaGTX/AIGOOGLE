@@ -187,6 +187,14 @@ public final class TerritoryMask {
         return changed;
     }
 
+    /** Wave W4: sets one cell by world cell coordinates (the grid is placed around the hall on first use); false when outside the grid or unchanged. */
+    public boolean setCellWorld(Settlement st, int cx, int cz, boolean on) {
+        ensureOrigin(st);
+        int ix = cx - originCellX, iz = cz - originCellZ, n = size();
+        if (ix < 0 || iz < 0 || ix >= n || iz >= n) return false;
+        return setRect(ix, iz, ix, iz, on) > 0;
+    }
+
     public void clearAll() {
         bits = null;
         closedCount = 0;
@@ -201,11 +209,7 @@ public final class TerritoryMask {
     /** O(1) check whether column ({@code blockX}, {@code blockZ}) is closed inside {@code st}'s active territory. */
     public static boolean closed(@Nullable Settlement st, int blockX, int blockZ) {
         if (st == null || st.closedZone == null || st.closedZone.closedCount == 0) return false;
-        long dx = (long) blockX - st.center.getX();
-        long dz = (long) blockZ - st.center.getZ();
-        long r = st.radius();
-        if (dx * dx + dz * dz > r * r) return false;
-        return st.closedZone.getBlockRaw(blockX, blockZ);
+        return st.closedZone.getBlockRaw(blockX, blockZ) && Land.in(st, blockX, blockZ);   // wave W4: closed cells count only on the town's land
     }
 
     /** True if any block in inclusive rectangle {@code [x0..x1] x [z0..z1]} falls inside an active closed cell. */
@@ -359,10 +363,27 @@ public final class TerritoryMask {
             }
         }
 
+        // wave W4: the town's land, its quarters and neighbours' land on the same grid
+        int words = (n * n + 63) >>> 6;
+        long[] landBits = new long[words], quarterBits = new long[words], foreignBits = new long[words];
+        List<Settlement> others = new ArrayList<>();
+        for (Settlement t : SettlementService.manager(level).all()) if (t != s && t.dimension.equals(s.dimension)) others.add(t);
+        for (int iz = 0; iz < n; iz++) {
+            for (int ix = 0; ix < n; ix++) {
+                int i = iz * n + ix;
+                int x0 = originX + ix * cell, z0 = originZ + iz * cell, x1 = x0 + cell - 1, z1 = z0 + cell - 1;
+                long bit = 1L << (i & 63);
+                if (s.land.ready() ? s.land.cells.getCellWorld(ocx + ix, ocz + iz) : Land.in(s, x0 + cell / 2, z0 + cell / 2)) landBits[i >>> 6] |= bit;
+                for (Land.Quarter q : s.land.quarters) if (q.overlaps(x0, z0, x1, z1)) { quarterBits[i >>> 6] |= bit; break; }
+                for (Settlement t : others) if (Land.intersects(t, x0, z0, x1, z1)) { foreignBits[i >>> 6] |= bit; break; }
+            }
+        }
+
         return new Payloads.TerritoryMapData(
                 s.center, s.displayName(), n, cell, originX, originZ,
                 s.center.getX(), s.center.getZ(), s.radius(),
-                colors, flags, m.copyBits(), markers, bedsOpen, bedsClosed);
+                colors, flags, m.copyBits(), markers, bedsOpen, bedsClosed,
+                landBits, quarterBits, foreignBits, s.land.cellCount(), Land.budget(s), s.land.quarters.size());
     }
 
     public static boolean handleEdit(ServerPlayer player, Payloads.TerritoryEdit e) {
@@ -391,6 +412,7 @@ public final class TerritoryMask {
             rejected++;
             return false;
         }
+        if (e.layer() == Payloads.TerritoryEdit.LAYER_LAND) return editLand(player, level, s, e);
         TerritoryMask m = s.closedZone;
         int n = m.size();
         for (Payloads.Rect r : e.rects()) {
@@ -420,6 +442,65 @@ public final class TerritoryMask {
         ServerPlayNetworking.send(player, data);
         player.sendOverlayMessage(Component.translatable("message.hearthholm.territory_saved", data.bedsOpen(), data.bedsClosed())
                 .withStyle(ChatFormatting.GOLD));
+        return true;
+    }
+
+    /**
+     * Wave W4: paints or erases the town's land on the same grid as the closed cells. New cells must not be a neighbour's land
+     * or quarter and must fit the tier's budget; the hall's own cell is never erased. "Clear all" returns to the automatic circle.
+     */
+    private static boolean editLand(ServerPlayer player, ServerLevel level, Settlement s, Payloads.TerritoryEdit e) {
+        TerritoryMask grid = s.closedZone;
+        int n = grid.size(), cell = cellSize();
+        int ocx = grid.originCellX(s), ocz = grid.originCellZ(s);
+        for (Payloads.Rect r : e.rects()) {
+            if (r.x0() > r.x1() || r.z0() > r.z1() || r.x0() < 0 || r.z0() < 0 || r.x1() >= n || r.z1() >= n) {
+                rejected++;
+                return false;
+            }
+        }
+        Land land = s.land;
+        SettlementManager mgr = SettlementService.manager(level);
+        if (e.op() == Payloads.TerritoryEdit.CLEAR_ALL) {
+            land.edited = false;
+            land.invalidateAuto();
+            Land.refresh(mgr);
+        } else {
+            if (!land.ready()) Land.refresh(mgr);
+            boolean on = e.op() == Payloads.TerritoryEdit.SET;
+            int hallX = Math.floorDiv(s.center.getX(), cell), hallZ = Math.floorDiv(s.center.getZ(), cell);
+            List<long[]> cells = new ArrayList<>();
+            for (Payloads.Rect r : e.rects()) {
+                for (int iz = r.z0(); iz <= r.z1(); iz++) {
+                    for (int ix = r.x0(); ix <= r.x1(); ix++) {
+                        int cx = ocx + ix, cz = ocz + iz;
+                        if (land.cells.getCellWorld(cx, cz) == on) continue;
+                        if (!on && cx == hallX && cz == hallZ) continue;
+                        if (on && Land.claimedByOther(mgr, s, cx * cell, cz * cell, cx * cell + cell - 1, cz * cell + cell - 1) != null) continue;
+                        cells.add(new long[]{cx, cz});
+                    }
+                }
+            }
+            int budget = Land.budget(s), have = land.cellCount();
+            if (on && have + cells.size() > Math.max(budget, have)) {
+                player.sendOverlayMessage(Component.translatable("message.hearthholm.land_budget", have, budget).withStyle(ChatFormatting.RED));
+                rejected++;
+                LAST_REQUEST.remove(player.getUUID());
+                ServerPlayNetworking.send(player, snapshot(level, s));
+                return false;
+            }
+            for (long[] c : cells) land.cells.setCellWorld(s, (int) c[0], (int) c[1], on);
+            land.edited = true;
+        }
+        land.changed();
+        s.assignBeds();
+        mgr.setDirty();
+        BuildingBonuses.invalidate(s.id);
+        PlotFinder.clear(s.id);
+        applied++;
+        LAST_REQUEST.remove(player.getUUID());
+        ServerPlayNetworking.send(player, snapshot(level, s));
+        player.sendOverlayMessage(Component.translatable("message.hearthholm.land_saved", land.cellCount(), Land.budget(s)).withStyle(ChatFormatting.GOLD));
         return true;
     }
 }

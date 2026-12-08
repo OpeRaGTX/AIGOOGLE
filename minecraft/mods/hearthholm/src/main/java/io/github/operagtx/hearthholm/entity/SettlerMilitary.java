@@ -72,8 +72,9 @@ final class SettlerMilitary {
     }
 
     static boolean wantsRetreat(SettlerEntity s) {
+        if (!s.isCombatant() || s.inParty() || s.getHealth() >= s.getMaxHealth() * 0.3f) return false;   // cheap checks before the entity scan
         BlockPos spot = retreatSpot(s);
-        if (!s.isCombatant() || s.inParty() || s.getHealth() >= s.getMaxHealth() * 0.3f || spot == null) return false;
+        if (spot == null) return false;
         boolean atRecovery = inBarracks(s) || spot.distSqr(s.blockPosition()) <= 9;
         return !(atRecovery && !s.hasImmediateThreat(10.0));
     }

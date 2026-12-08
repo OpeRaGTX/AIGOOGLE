@@ -34,9 +34,13 @@ public final class TerritoryMapScreen extends HhScreen {
     private boolean editDirty;
     private final List<Button> toolButtons = new ArrayList<>();
     private final Button[] zoomButtons = new Button[3];
+    /** Wave W4: paint the town's land (default) or the closed cells. */
+    private boolean landMode = true;
+    private final Button[] modeButtons = new Button[2];
+    private Button clearBtn;
 
     public TerritoryMapScreen(Payloads.TerritoryMapData data) {
-        super(Component.translatable("gui.hearthholm.territory_title", data.name()), 420, 232);
+        super(Component.translatable("gui.hearthholm.territory_title", data.name()), 420, 250);
         this.data = data;
     }
 
@@ -57,13 +61,17 @@ public final class TerritoryMapScreen extends HhScreen {
         return data;
     }
 
-    private static Payloads.ZoneMapData asZoneData(Payloads.TerritoryMapData d) {
+    private Payloads.ZoneMapData asZoneData(Payloads.TerritoryMapData d) {
+        return asZoneData(d, landMode);
+    }
+
+    private static Payloads.ZoneMapData asZoneData(Payloads.TerritoryMapData d, boolean land) {
         Views.WorkSite stub = new Views.WorkSite(
                 d.desk(), Identifier.fromNamespaceAndPath("hearthholm", "territory"),
                 Map.of(), Component.empty(), Component.empty(), 0, 0);
         return new Payloads.ZoneMapData(
                 stub, WorkZone.SURFACE, d.size(), d.cell(), d.originX(), d.originZ(),
-                d.colors(), d.flags(), d.closedBits(), d.markers(),
+                d.colors(), d.flags(), land ? d.landBits() : d.closedBits(), d.markers(),
                 new long[0], new long[0], Payloads.MineInfo.NONE);
     }
 
@@ -71,8 +79,8 @@ public final class TerritoryMapScreen extends HhScreen {
         this.data = d;
         if (map == null) return;
         boolean fresh = minecraft == null || minecraft.level == null || minecraft.level.getGameTime() - lastEdit > 30;
-        map.setTerritoryMode(d.centerX(), d.centerZ(), d.radius());
         map.setData(asZoneData(d), fresh && !map.busy());
+        map.setTerritoryMode(d.landBits(), d.quarterBits(), d.foreignBits(), landMode);
     }
 
     private void sendEdit(int op, List<Payloads.Rect> rects) {
@@ -80,7 +88,22 @@ public final class TerritoryMapScreen extends HhScreen {
         editDirty = true;
         int mapped = op == Payloads.ZoneEdit.CLEAR_ALL ? Payloads.TerritoryEdit.CLEAR_ALL
                 : op == Payloads.ZoneEdit.CLEAR ? Payloads.TerritoryEdit.CLEAR : Payloads.TerritoryEdit.SET;
-        ClientPlayNetworking.send(new Payloads.TerritoryEdit(data.desk(), mapped, List.copyOf(rects)));
+        ClientPlayNetworking.send(new Payloads.TerritoryEdit(data.desk(), mapped, List.copyOf(rects),
+                landMode ? Payloads.TerritoryEdit.LAYER_LAND : Payloads.TerritoryEdit.LAYER_CLOSED));
+    }
+
+    /** Wave W4: switches between painting the town's land and the closed places. */
+    public void setLandMode(boolean on) {
+        if (landMode == on || map == null) return;
+        map.flush();
+        landMode = on;
+        confirmClear = false;
+        map.setData(asZoneData(data), true);
+        map.setTerritoryMode(data.landBits(), data.quarterBits(), data.foreignBits(), landMode);
+        if (clearBtn != null) {
+            clearBtn.setMessage(fitLabel(Component.translatable(landMode ? "gui.hearthholm.land_reset" : "gui.hearthholm.territory_clear"), RW - 8));
+            clearBtn.setTooltip(Tooltip.create(Component.translatable(landMode ? "gui.hearthholm.land_reset_confirm" : "gui.hearthholm.territory_clear_confirm")));
+        }
     }
 
     @Override
@@ -88,10 +111,16 @@ public final class TerritoryMapScreen extends HhScreen {
         super.init();
         if (map == null) {
             map = new ZoneMapWidget(left + 10, top + 18, MAP_VIEW, asZoneData(data), this::sendEdit);
-            map.setTerritoryMode(data.centerX(), data.centerZ(), data.radius());
+            map.setTerritoryMode(data.landBits(), data.quarterBits(), data.foreignBits(), landMode);
         }
         toolButtons.clear();
-        int x0 = left + RX, y = top + 18;
+        int x0 = left + RX, y = top + 36;
+        String[] modes = {"gui.hearthholm.land_mode", "gui.hearthholm.closed_mode"};
+        for (int i = 0; i < 2; i++) {
+            boolean land = i == 0;
+            modeButtons[i] = button(fitLabel(Component.translatable(modes[i]), 104), x0 + i * 114, top + 16, 110, 15, b -> setLandMode(land));
+            modeButtons[i].setTooltip(Tooltip.create(Component.translatable(modes[i] + ".tip")));
+        }
         ZoneMapWidget.Tool[] tools = {
                 ZoneMapWidget.Tool.BRUSH, ZoneMapWidget.Tool.RECT,
                 ZoneMapWidget.Tool.ERASER, ZoneMapWidget.Tool.ERASE_RECT
@@ -106,7 +135,7 @@ public final class TerritoryMapScreen extends HhScreen {
         }
 
         // Brush size on left (110px), Zoom on right (110px)
-        int rowY = top + 55;
+        int rowY = top + 73;
         button(Component.literal("-"), x0, rowY, 16, 15, b -> map.setBrush(map.brush() - 1));
         button(Component.literal("+"), x0 + 94, rowY, 16, 15, b -> map.setBrush(map.brush() + 1));
 
@@ -118,8 +147,8 @@ public final class TerritoryMapScreen extends HhScreen {
         }
 
         // Clear all button (confirmation prompt appears in the help panel so the button label never truncates)
-        Button clearBtn = button(fitLabel(Component.translatable("gui.hearthholm.territory_clear"), RW - 8),
-                x0, top + 74, RW, 15, b -> {
+        clearBtn = button(fitLabel(Component.translatable(landMode ? "gui.hearthholm.land_reset" : "gui.hearthholm.territory_clear"), RW - 8),
+                x0, top + 92, RW, 15, b -> {
                     long now = minecraft == null || minecraft.level == null ? 0 : minecraft.level.getGameTime();
                     if (confirmClear && now <= confirmUntil) {
                         map.clearAll();
@@ -129,7 +158,7 @@ public final class TerritoryMapScreen extends HhScreen {
                         confirmUntil = now + 80;
                     }
                 });
-        clearBtn.setTooltip(Tooltip.create(Component.translatable("gui.hearthholm.territory_clear_confirm")));
+        clearBtn.setTooltip(Tooltip.create(Component.translatable(landMode ? "gui.hearthholm.land_reset_confirm" : "gui.hearthholm.territory_clear_confirm")));
     }
 
     @Override
@@ -189,6 +218,12 @@ public final class TerritoryMapScreen extends HhScreen {
                 g.outline(b.getX() - 1, b.getY() - 1, b.getWidth() + 2, b.getHeight() + 2, 0xFFFFE08A);
             }
         }
+        for (int i = 0; i < 2; i++) {
+            if ((i == 0) == landMode && modeButtons[i] != null) {
+                Button b = modeButtons[i];
+                g.outline(b.getX() - 1, b.getY() - 1, b.getWidth() + 2, b.getHeight() + 2, 0xFFFFE08A);
+            }
+        }
         for (int i = 0; i < 3; i++) {
             if (map.zoomLevel() == i && zoomButtons[i] != null) {
                 Button b = zoomButtons[i];
@@ -203,51 +238,59 @@ public final class TerritoryMapScreen extends HhScreen {
 
         int x0 = left + RX;
         String bs = fit(Component.translatable("gui.hearthholm.zone.brush_size", map.brush()), 72);
-        g.text(font, bs, x0 + 18 + (74 - font.width(bs)) / 2, top + 59, TEXT, false);
+        g.text(font, bs, x0 + 18 + (74 - font.width(bs)) / 2, top + 77, TEXT, false);
 
         // Legend (2 rows)
-        legend(g, x0, top + 94, ZoneMapWidget.bedOpenRgb(), "gui.hearthholm.territory_legend_bed", 102, mx, my);
-        legend(g, x0 + 114, top + 94, ZoneMapWidget.legendColor(2), "gui.hearthholm.territory_legend_chest", 98, mx, my);
-        legend(g, x0, top + 104, ZoneMapWidget.bedClosedRgb(), "gui.hearthholm.territory_legend_bed_closed", 154, mx, my);
-        legend(g, x0 + 166, top + 104, ZoneMapWidget.hallRgb(), "gui.hearthholm.territory_legend_hall", 48, mx, my);
+        if (landMode) {
+            legend(g, x0, top + 112, 0xFF48B838, "gui.hearthholm.land_legend_land", 102, mx, my);
+            legend(g, x0 + 114, top + 112, 0xFF4A8CF0, "gui.hearthholm.land_legend_quarter", 98, mx, my);
+            legend(g, x0, top + 122, 0xFFC02424, "gui.hearthholm.land_legend_foreign", 154, mx, my);
+        } else {
+            legend(g, x0, top + 112, ZoneMapWidget.bedOpenRgb(), "gui.hearthholm.territory_legend_bed", 102, mx, my);
+            legend(g, x0 + 114, top + 112, ZoneMapWidget.legendColor(2), "gui.hearthholm.territory_legend_chest", 98, mx, my);
+            legend(g, x0, top + 122, ZoneMapWidget.bedClosedRgb(), "gui.hearthholm.territory_legend_bed_closed", 154, mx, my);
+        }
+        legend(g, x0 + 166, top + 122, ZoneMapWidget.hallRgb(), "gui.hearthholm.territory_legend_hall", 48, mx, my);
 
         // Help / confirm panel
-        inset(g, x0, top + 115, RW, 71);
+        inset(g, x0, top + 133, RW, 71);
         Component info = confirmClear
-                ? Component.translatable("gui.hearthholm.territory_clear_confirm")
-                : Component.translatable("gui.hearthholm.territory_help");
+                ? Component.translatable(landMode ? "gui.hearthholm.land_reset_confirm" : "gui.hearthholm.territory_clear_confirm")
+                : Component.translatable(landMode ? "gui.hearthholm.land_help" : "gui.hearthholm.territory_help");
         int infoColor = confirmClear ? WARN : DIM;
-        int hy = top + 119;
+        int hy = top + 137;
         for (var line : font.split(info, RW - 10)) {
-            if (hy + 9 > top + 184) break;
+            if (hy + 9 > top + 202) break;
             g.text(font, line, x0 + 5, hy, infoColor, false);
             hy += 9;
         }
 
         // Bottom summary + cursor info
         WorkZone zone = map.zone();
-        int closedCells = zone.cellCount(WorkZone.SURFACE);
-        Component summary = Component.translatable("gui.hearthholm.territory_summary", data.bedsOpen(), data.bedsClosed(), closedCells);
-        fitText(g, summary, left + 10, top + 191, panelW - 20, TEXT, mx, my);
+        int cells = zone.cellCount(WorkZone.SURFACE);
+        Component summary = landMode
+                ? Component.translatable("gui.hearthholm.land_summary", cells, data.landBudget(), data.quarters())
+                : Component.translatable("gui.hearthholm.territory_summary", data.bedsOpen(), data.bedsClosed(), cells);
+        fitText(g, summary, left + 10, top + 209, panelW - 20, cells > data.landBudget() && landMode ? WARN : TEXT, mx, my);
 
-        if (map.hoverX() >= 0 && map.hoverX() < zone.size() && map.hoverZ() >= 0 && map.hoverZ() < zone.size()) {
-            int wx = zone.blockX(map.hoverX()) + zone.cell() / 2;
-            int wz = zone.blockZ(map.hoverZ()) + zone.cell() / 2;
-            long dx = (long) wx - data.centerX(), dz = (long) wz - data.centerZ();
-            boolean outside = dx * dx + dz * dz > (long) data.radius() * data.radius();
-            String coords = "X: " + wx + ", Z: " + wz;
-            g.text(font, coords, left + 10, top + 203, DIM, false);
-            if (outside) {
-                Component outNote = Component.translatable("gui.hearthholm.territory_outside");
-                int oy = top + 213;
-                for (var l : font.split(outNote, panelW - 20)) {
+        int hx = map.hoverX(), hz = map.hoverZ();
+        if (hx >= 0 && hx < zone.size() && hz >= 0 && hz < zone.size()) {
+            int wx = zone.blockX(hx) + zone.cell() / 2;
+            int wz = zone.blockZ(hz) + zone.cell() / 2;
+            g.text(font, "X: " + wx + ", Z: " + wz, left + 10, top + 221, DIM, false);
+            String note = map.foreignAt(hx, hz) ? "gui.hearthholm.land_foreign_here"
+                    : map.quarterAt(hx, hz) ? "gui.hearthholm.land_quarter_here"
+                    : !landMode && !map.landAt(hx, hz) ? "gui.hearthholm.territory_outside" : null;
+            if (note != null) {
+                int oy = top + 231;
+                for (var l : font.split(Component.translatable(note), panelW - 20)) {
                     if (oy + 9 > top + panelH - 2) break;
                     g.text(font, l, left + 10, oy, WARN, false);
                     oy += 9;
                 }
             }
         } else {
-            fitText(g, Component.translatable("gui.hearthholm.zone.hint"), left + 10, top + 203, panelW - 20, DIM, mx, my);
+            fitText(g, Component.translatable("gui.hearthholm.zone.hint"), left + 10, top + 221, panelW - 20, DIM, mx, my);
         }
     }
 

@@ -43,7 +43,9 @@ public final class ZoneMapWidget {
     private final int n;
 
     private boolean territoryMode;
-    private int terrCenterX, terrCenterZ, terrRadius;
+    /** Wave W4: the town's land (+ quarters) bounds the closed-cell map; in land mode the zone itself is the land. */
+    private long[] terrLand = new long[0], terrQuarters = new long[0], terrForeign = new long[0];
+    private boolean landMode;
 
     private Tool tool = Tool.BRUSH;
     private int brush = 3;
@@ -117,21 +119,36 @@ public final class ZoneMapWidget {
         return (argb & 0xFF00FF00) | ((argb & 0xFF) << 16) | ((argb >> 16) & 0xFF);
     }
 
-    public void setTerritoryMode(int centerX, int centerZ, int radius) {
+    public void setTerritoryMode(long[] land, long[] quarters, long[] foreign, boolean landMode) {
         this.territoryMode = true;
-        this.terrCenterX = centerX;
-        this.terrCenterZ = centerZ;
-        this.terrRadius = radius;
+        this.terrLand = land;
+        this.terrQuarters = quarters;
+        this.terrForeign = foreign;
+        this.landMode = landMode;
         paintMap();
         paintZone();
     }
 
-    private boolean inTerritoryRadius(int ix, int iz) {
-        int wx = data.originX() + ix * data.cell() + data.cell() / 2;
-        int wz = data.originZ() + iz * data.cell() + data.cell() / 2;
-        long dx = (long) wx - terrCenterX, dz = (long) wz - terrCenterZ;
-        return dx * dx + dz * dz <= (long) terrRadius * terrRadius;
+    private static boolean bit(long[] bits, int i) {
+        return i >= 0 && (i >> 6) < bits.length && (bits[i >> 6] & (1L << (i & 63))) != 0;
     }
+
+    private boolean inTerritoryRadius(int ix, int iz) {
+        if (ix < 0 || iz < 0 || ix >= n || iz >= n) return false;
+        int i = iz * n + ix;
+        return bit(terrLand, i) || bit(terrQuarters, i);
+    }
+
+    /** Wave W4: the cell belongs to a neighbouring town (land or quarter). */
+    public boolean foreignAt(int ix, int iz) {
+        return ix >= 0 && iz >= 0 && ix < n && iz < n && bit(terrForeign, iz * n + ix);
+    }
+
+    public boolean quarterAt(int ix, int iz) {
+        return ix >= 0 && iz >= 0 && ix < n && iz < n && bit(terrQuarters, iz * n + ix);
+    }
+
+    public boolean landAt(int ix, int iz) { return inTerritoryRadius(ix, iz); }
 
     private void paintMap() {
         NativeImage img = mapTex.getPixels();
@@ -145,9 +162,12 @@ public final class ZoneMapWidget {
                 if (flag == Payloads.ZoneMapData.ORE) c = lighten(c, 0.45f);
             } else if (flag == Payloads.ZoneMapData.LEAF) c = darken(c, 0.82f);
             else if (flag == Payloads.ZoneMapData.LOG) c = abgr(0xFF000000 | TREE_TRUNK);
-            if (territoryMode) {
+            if (territoryMode && landMode) {
+                if (bit(terrForeign, i)) c = blend(darken(c, 0.7f), abgr(0xFFC02424), 0.62f);
+                else if (bit(terrQuarters, i)) c = blend(c, abgr(0xFF4A8CF0), 0.62f);
+            } else if (territoryMode) {
                 if (!inTerritoryRadius(ix, iz)) {
-                    c = darken(c, 0.45f);
+                    c = bit(terrForeign, i) ? blend(darken(c, 0.45f), abgr(0xFF9A2020), 0.35f) : darken(c, 0.45f);
                 } else if (!inTerritoryRadius(ix - 1, iz) || !inTerritoryRadius(ix + 1, iz)
                         || !inTerritoryRadius(ix, iz - 1) || !inTerritoryRadius(ix, iz + 1)) {
                     c = blend(c, abgr(0xFFE0B85A), 0.72f);
@@ -206,6 +226,10 @@ public final class ZoneMapWidget {
     private int zoneColor(int ix, int iz) {
         int layer = data.layerY();
         boolean edge = !zone.get(layer, ix - 1, iz) || !zone.get(layer, ix + 1, iz) || !zone.get(layer, ix, iz - 1) || !zone.get(layer, ix, iz + 1);
+        if (territoryMode && landMode) {
+            if (edge) return abgr(0xE858C848);
+            return abgr(((ix + iz) & 1) == 0 ? 0x7048B838 : 0x34307828);
+        }
         if (territoryMode) {
             if (edge) return abgr(0xE8E03030);
             return abgr(((ix + iz) & 1) == 0 ? 0xC4D82828 : 0x58981818);

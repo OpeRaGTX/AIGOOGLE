@@ -532,6 +532,10 @@ public final class Balance {
 
     // ---- wave T1: territory map closed zones
     public static int TERRITORY_CELL = 4, TERRITORY_MASK_CELLS = 84, TERRITORY_EDIT_REACH = 16;
+    /** Wave W4: a quarter bought with two boundary stakes - marks per this many new blocks, the longest side, how far from the hall, how long the first stake waits. */
+    public static int QUARTER_BLOCKS_PER_MARK = 64, QUARTER_MAX_SIDE = 128, QUARTER_MAX_DISTANCE = 512, QUARTER_PENDING_TICKS = 12000;
+    /** Wave W4: the herder's hunting grounds - 64 x 64 cells of 2 x 2 blocks around the hunting marker. */
+    public static int HUNT_ZONE_SIZE = 64, HUNT_ZONE_CELL = 2;
 
     // ---- wave T2: master craftsmen's masterpieces and town hall treasury
     public static int MASTERPIECE_CHANCE_PERMILLE = 20, MASTERPIECE_MIN_MOOD = 0;

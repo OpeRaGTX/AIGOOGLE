@@ -23,6 +23,8 @@ public final class WorkSiteTypes {
     public static final Identifier TERRITORY_ID = Hearthholm.id("territory");
     public static final Identifier HERD_ID = Hearthholm.id("herd");
     public static final Identifier APIARY_ID = Hearthholm.id("apiary");
+    /** Wave W4: the herder's hunting grounds - drawn on a map; without one the herder never hunts. */
+    public static final Identifier HUNT_ID = Hearthholm.id("hunt");
     public static final List<String> HERD_ANIMALS = List.of("cow", "sheep", "pig", "chicken", "rabbit", "horse", "donkey", "llama", "goat", "turtle", "fox", "panda", "wolf", "cat", "strider", "hoglin", "sniffer", "armadillo", "frog", "camel", "axolotl");
 
     private WorkSiteTypes() {}
@@ -98,5 +100,8 @@ public final class WorkSiteTypes {
                 SiteOption.range("bee_limit", 2, 24, 1, 12)), 0xE8B931, be ->
                 zoneOr(be, 6, 12, around(be.getBlockPos(), 16, 4, 8))));
         io.github.operagtx.hearthholm.zone.WorkZone.register(APIARY_ID, io.github.operagtx.hearthholm.zone.WorkZone.Spec.APIARY);
+        REGISTRY.register(HUNT_ID, new WorkSiteType(HUNT_ID, Hearthholm.id("herder"), List.of(), 0x8A5A2B, be ->
+                zoneOr(be, 8, 16, around(be.getBlockPos(), 6, 2, 4))));
+        io.github.operagtx.hearthholm.zone.WorkZone.register(HUNT_ID, io.github.operagtx.hearthholm.zone.WorkZone.Spec.HUNT);   // wave W4: 128 x 128 blocks
     }
 }

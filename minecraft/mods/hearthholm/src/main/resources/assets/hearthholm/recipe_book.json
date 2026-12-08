@@ -156,6 +156,24 @@
     ]
   },
   {
+    "id": "boundary_stake",
+    "count": 4,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:stick",
+      "minecraft:stick",
+      "#minecraft:wool",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
     "id": "bulletin_board",
     "count": 1,
     "kind": "shapeless",
@@ -928,6 +946,24 @@
       "minecraft:wheat",
       "minecraft:egg",
       null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "id": "hunt_marker",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:stick",
+      "minecraft:stick",
+      "minecraft:leather",
+      "minecraft:bone",
       null,
       null,
       null,

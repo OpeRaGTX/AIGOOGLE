@@ -196,6 +196,19 @@ public final class Settlement {
         ).apply(i, Extra5::new));
     }
 
+    /**
+     * Wave W4: markers for a field missing from an older save. A codec default is ONE shared object, so handing it to every
+     * settlement would make all towns share one closed zone / harbour / lab / land; the decoder swaps each for a fresh one.
+     */
+    private static final TerritoryMask NO_CLOSED_ZONE = new TerritoryMask();
+    private static final HarborState NO_HARBOR = new HarborState();
+    private static final io.github.operagtx.hearthholm.town.lab.LabState NO_LAB = new io.github.operagtx.hearthholm.town.lab.LabState();
+    private static final Land NO_LAND = new Land();
+
+    private static <T> T fresh(T decoded, T marker, java.util.function.Supplier<T> make) {
+        return decoded == marker ? make.get() : decoded;
+    }
+
     /** Wave B2/S1/S2/S3/S4/T1/T2/T3: sixth extension (districts, theatre, council, decrees, plots, apprentices, militia, closed zone, treasury, roads). */
     private record Extra6(int districts, long theatreLastDay, int theatrePlay, int councilOff,
                           List<io.github.operagtx.hearthholm.town.council.Decree> decrees,
@@ -219,21 +232,21 @@ public final class Settlement {
                 io.github.operagtx.hearthholm.town.council.RejectedPlot.CODEC.listOf().optionalFieldOf("rejected_plots", List.of()).forGetter(Extra6::rejectedPlots),
                 Codec.unboundedMap(UUIDUtil.STRING_CODEC, Identifier.CODEC).optionalFieldOf("apprentices", Map.of()).forGetter(Extra6::apprentices),
                 io.github.operagtx.hearthholm.town.council.MilitiaRecord.CODEC.listOf().optionalFieldOf("militia", List.of()).forGetter(Extra6::militia),
-                TerritoryMask.CODEC.optionalFieldOf("closed_zone", new TerritoryMask()).forGetter(Extra6::closedZone),
+                TerritoryMask.CODEC.optionalFieldOf("closed_zone", NO_CLOSED_ZONE).forGetter(Extra6::closedZone),
                 MasterpieceRecord.CODEC.listOf().optionalFieldOf("masterpieces", List.of()).forGetter(Extra6::masterpieces),
                 Codec.LONG.optionalFieldOf("last_masterpiece_day", -1000L).forGetter(Extra6::lastMasterpieceDay),
                 Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG).optionalFieldOf("master_last_day", Map.of()).forGetter(Extra6::masterLastDay),
                 RoadLink.CODEC.listOf().optionalFieldOf("roads", List.of()).forGetter(Extra6::roads),
                 ConvoyRecord.CODEC.listOf().optionalFieldOf("convoys", List.of()).forGetter(Extra6::convoys),
                 ConvoyRecord.ConvoyLog.CODEC.listOf().optionalFieldOf("convoy_log", List.of()).forGetter(Extra6::convoyLog),
-                HarborState.CODEC.optionalFieldOf("harbor", new HarborState()).forGetter(Extra6::harbor)   // wave T4
+                HarborState.CODEC.optionalFieldOf("harbor", NO_HARBOR).forGetter(Extra6::harbor)   // wave T4
         ).apply(i, Extra6::new));
     }
 
     private record Extra7(io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask guestRights,
                           List<io.github.operagtx.hearthholm.town.cosy.PetRecord> pets, List<BlockPos> housewarmed,
                           boolean housewarmInit, Map<String, Long> petGrief,
-                          io.github.operagtx.hearthholm.town.lab.LabState lab) {
+                          io.github.operagtx.hearthholm.town.lab.LabState lab, Land land) {
         static final MapCodec<Extra7> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask.CODEC
                         .optionalFieldOf("guest_rights", io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask.DEFAULT)
@@ -242,7 +255,8 @@ public final class Settlement {
                 BlockPos.CODEC.listOf().optionalFieldOf("housewarmed", List.of()).forGetter(Extra7::housewarmed),
                 Codec.BOOL.optionalFieldOf("housewarm_init", false).forGetter(Extra7::housewarmInit),
                 Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("pet_grief", Map.of()).forGetter(Extra7::petGrief),
-                io.github.operagtx.hearthholm.town.lab.LabState.CODEC.optionalFieldOf("lab", new io.github.operagtx.hearthholm.town.lab.LabState()).forGetter(Extra7::lab)   // wave W1
+                io.github.operagtx.hearthholm.town.lab.LabState.CODEC.optionalFieldOf("lab", NO_LAB).forGetter(Extra7::lab),   // wave W1
+                Land.CODEC.optionalFieldOf("land", NO_LAND).forGetter(Extra7::land)   // wave W4
         ).apply(i, Extra7::new));
     }
 
@@ -307,20 +321,21 @@ public final class Settlement {
         s.rejectedPlots.addAll(top.getSecond().rejectedPlots());
         s.apprentices.putAll(top.getSecond().apprentices());
         s.militia.addAll(top.getSecond().militia());
-        s.closedZone = top.getSecond().closedZone();
+        s.closedZone = fresh(top.getSecond().closedZone(), NO_CLOSED_ZONE, TerritoryMask::new);
         s.masterpieces.addAll(top.getSecond().masterpieces());
         s.lastMasterpieceDay = top.getSecond().lastMasterpieceDay();
         s.masterLastDay.putAll(top.getSecond().masterLastDay());
         s.roads.addAll(top.getSecond().roads());
         s.convoys.addAll(top.getSecond().convoys());
         s.convoyLog.addAll(top.getSecond().convoyLog());
-        s.harbor = top.getSecond().harbor();
+        s.harbor = fresh(top.getSecond().harbor(), NO_HARBOR, HarborState::new);
         s.guestRights = outerTop.getSecond().guestRights();
         s.pets.addAll(outerTop.getSecond().pets());   // wave U1
         s.housewarmed.addAll(outerTop.getSecond().housewarmed());
         s.housewarmInit = outerTop.getSecond().housewarmInit();
         s.petGrief.putAll(outerTop.getSecond().petGrief());
-        s.lab = outerTop.getSecond().lab();   // wave W1
+        s.lab = fresh(outerTop.getSecond().lab(), NO_LAB, io.github.operagtx.hearthholm.town.lab.LabState::new);   // wave W1
+        s.land = fresh(outerTop.getSecond().land(), NO_LAND, Land::new);   // wave W4
         return s;
     }, s -> Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(Pair.of(s, new Extra(List.copyOf(s.workshops), List.copyOf(s.orders), s.marksMinted,
             s.lastFestival, s.festivalStart, s.festivalEnd, s.raid, s.rift, s.alarm, List.copyOf(s.bells),
@@ -336,7 +351,7 @@ public final class Settlement {
                     List.copyOf(s.rejectedPlots), Map.copyOf(s.apprentices), List.copyOf(s.militia), s.closedZone,
                     List.copyOf(s.masterpieces), s.lastMasterpieceDay, Map.copyOf(s.masterLastDay),
                     List.copyOf(s.roads), List.copyOf(s.convoys), List.copyOf(s.convoyLog), s.harbor)),
-            new Extra7(s.guestRights, List.copyOf(s.pets), List.copyOf(s.housewarmed), s.housewarmInit, Map.copyOf(s.petGrief), s.lab))).codec();
+            new Extra7(s.guestRights, List.copyOf(s.pets), List.copyOf(s.housewarmed), s.housewarmInit, Map.copyOf(s.petGrief), s.lab, s.land))).codec();
 
     public final UUID id;
     public final UUID owner;
@@ -427,6 +442,8 @@ public final class Settlement {
     public HarborState harbor = new HarborState();
     /** Wave W1: the engineer's research and assembly queue. */
     public io.github.operagtx.hearthholm.town.lab.LabState lab = new io.github.operagtx.hearthholm.town.lab.LabState();
+    /** Wave W4: the town hall's painted land and the quarters bought with boundary stakes (Extra7). */
+    public Land land = new Land();
     /** Wave V1: per-settlement guest permissions (persisted in Extra7). */
     public io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask guestRights = io.github.operagtx.hearthholm.town.diplomacy.GuestRights.Mask.DEFAULT;
     /** Wave U1: family pets (Extra7). */
@@ -636,9 +653,11 @@ public final class Settlement {
     }
 
     public SettlementTier tier() {
+        // wave W4 (perf): the hall and warehouse checks once, not once per tier - radius() asks for the tier very often
+        boolean built = hallValid() && warehouseValid();
         SettlementTier best = SettlementTier.TIERS.getFirst();
         for (SettlementTier t : SettlementTier.TIERS) {
-            if (meetsTier(t)) best = t;
+            if (renown >= t.renown() && (!t.needsBuildings() || built)) best = t;
         }
         return best;
     }
@@ -650,8 +669,9 @@ public final class Settlement {
 
     /** Wave B2: past the top tier every founded district widens the territory (up to a ceiling) and raises the resident cap. */
     public int radius() {
-        int base = tier().radius();
-        if (districts <= 0 || nextTier() != null) return base;
+        SettlementTier t = tier();   // once: tier() checks the buildings
+        int base = t.radius();
+        if (districts <= 0 || t != SettlementTier.TIERS.getLast()) return base;
         return Math.max(base, Math.min(io.github.operagtx.hearthholm.core.Balance.DISTRICT_RADIUS_MAX,
                 base + districts * io.github.operagtx.hearthholm.core.Balance.DISTRICT_RADIUS));
     }
@@ -665,9 +685,12 @@ public final class Settlement {
 
     public boolean contains(ResourceKey<Level> dim, BlockPos pos) {
         if (!dim.equals(dimension)) return false;
-        long dx = pos.getX() - center.getX(), dz = pos.getZ() - center.getZ();
-        int r = radius();
-        return dx * dx + dz * dz <= (long) r * r && Math.abs(pos.getY() - center.getY()) <= 128;
+        return Math.abs(pos.getY() - center.getY()) <= 128 && Land.in(this, pos.getX(), pos.getZ());   // wave W4: painted land + quarters
+    }
+
+    /** Wave W4: whether column (x, z) is this town's land (no dimension or height check). */
+    public boolean inLand(int x, int z) {
+        return Land.in(this, x, z);
     }
 
     public void addRenown(int amount) {
@@ -698,11 +721,13 @@ public final class Settlement {
     }
 
     public boolean hallValid() {
-        return buildings.stream().anyMatch(b -> b.is(BuildingRecord.HALL) && b.valid());
+        for (int i = 0, n = buildings.size(); i < n; i++) { BuildingRecord b = buildings.get(i); if (b.is(BuildingRecord.HALL) && b.valid()) return true; }
+        return false;
     }
 
     public boolean warehouseValid() {
-        return buildings.stream().anyMatch(b -> b.is(BuildingRecord.WAREHOUSE) && b.valid());
+        for (int i = 0, n = buildings.size(); i < n; i++) { BuildingRecord b = buildings.get(i); if (b.is(BuildingRecord.WAREHOUSE) && b.valid()) return true; }
+        return false;
     }
 
     public List<BlockPos> storagePositions() {
@@ -759,15 +784,10 @@ public final class Settlement {
      * O(block entities in loaded settlement chunks) — fast and safe to run on rescan or on-demand site lookup.
      */
     public boolean discoverWorkSites(ServerLevel level) {
-        int r = radius();
-        int minCx = (center.getX() - r) >> 4, maxCx = (center.getX() + r) >> 4;
-        int minCz = (center.getZ() - r) >> 4, maxCz = (center.getZ() + r) >> 4;
         boolean foundAny = false;
-        for (int cx = minCx; cx <= maxCx; cx++) {
-            for (int cz = minCz; cz <= maxCz; cz++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
-                if (chunk != null && discoverChunkWorkSites(level, chunk)) foundAny = true;
-            }
+        for (net.minecraft.world.level.ChunkPos cp : Land.chunks(this)) {   // wave W4: the land and every quarter
+            LevelChunk chunk = level.getChunkSource().getChunkNow(cp.x(), cp.z());
+            if (chunk != null && discoverChunkWorkSites(level, chunk)) foundAny = true;
         }
         return foundAny;
     }
@@ -853,12 +873,8 @@ public final class Settlement {
             roles.get(idx)[0] |= wb.kind().role();
             stations.get(idx).add(ws);
         }
-        int r = radius();
-        int minCx = (center.getX() - r) >> 4, maxCx = (center.getX() + r) >> 4;
-        int minCz = (center.getZ() - r) >> 4, maxCz = (center.getZ() + r) >> 4;
-        for (int cx = minCx; cx <= maxCx; cx++)
-            for (int cz = minCz; cz <= maxCz; cz++) {
-                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+        for (net.minecraft.world.level.ChunkPos cp : Land.chunks(this)) {   // wave W4: the land and every quarter
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cp.x(), cp.z());
                 if (chunk == null) continue;
                 for (BlockPos p : bedHeads(chunk)) {
                     if (!contains(level.dimension(), p) || roomIndex(rooms, p) >= 0) continue;
