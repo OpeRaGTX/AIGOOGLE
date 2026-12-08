@@ -36,6 +36,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.item.samurai.SamuraiBlade.reset();
             io.github.operagtx.hearthholm.combat.DualWield.reset();   // W2
             io.github.operagtx.hearthholm.combat.BladeArts.reset();   // W3
+            io.github.operagtx.hearthholm.combat.ShadowArts.reset();   // W8
             io.github.operagtx.hearthholm.entity.vehicle.Bolts.reset();
             Quarters.reset();   // W4
             io.github.operagtx.hearthholm.world.fort.FortManager.reset();

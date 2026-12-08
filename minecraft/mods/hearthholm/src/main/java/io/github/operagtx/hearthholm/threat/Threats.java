@@ -71,6 +71,11 @@ public final class Threats {
 
     // ---- helpers ---------------------------------------------------------------------------------
 
+    /** Wave W8: the samurai variant of a raid text while a samurai raid runs. */
+    static String nk(Settlement s, String key) {
+        return SamuraiWar.samuraiRaid(s) ? key + "_samurai" : key;
+    }
+
     public static int tierIndex(Settlement s) {
         return SettlementTier.TIERS.indexOf(s.tier());
     }
@@ -196,7 +201,9 @@ public final class Threats {
             case RaidState.WARNING -> tickWarning(level, s);
             case RaidState.ACTIVE -> tickRaid(level, s);
             default -> {
-                if (ThreatConfig.raids && tierIndex(s) >= 1 && !s.residents.isEmpty() && !io.github.operagtx.hearthholm.quest.StoryChain.raidsPaused(s, day)) {   // wave N6: the finale pauses raids
+                if (SamuraiWar.tryStart(level, s, day, tod)) {
+                    // wave W8: a samurai raid takes this evening
+                } else if (ThreatConfig.raids && tierIndex(s) >= 1 && !s.residents.isEmpty() && !io.github.operagtx.hearthholm.quest.StoryChain.raidsPaused(s, day)) {   // wave N6: the finale pauses raids
                     if (r.nextDay < 0) {
                         r.nextDay = day + ThreatConfig.graceDays + level.getRandom().nextInt(2);
                         dirty(level);
@@ -245,7 +252,7 @@ public final class Threats {
         r.raiders.clear();
         r.spawned = r.deaths = r.killed = 0;
         horn(level, s);
-        SettlementService.notify(level, s, Component.translatable("message.hearthholm.raid_warning", direction(r.dir), ticks / 20)
+        SettlementService.notify(level, s, Component.translatable(nk(s, "message.hearthholm.raid_warning"), direction(r.dir), ticks / 20)
                 .withStyle(ChatFormatting.RED));
         if (!s.alarm) {
             Defense.setAlarm(level, s, true, null);
@@ -282,7 +289,7 @@ public final class Threats {
         r.wavesLeft = r.strength > 10 ? 3 : 2;
         spawnWave(level, s);
         horn(level, s);
-        SettlementService.notify(level, s, Component.translatable("message.hearthholm.raid_start", direction(r.dir)).withStyle(ChatFormatting.DARK_RED));
+        SettlementService.notify(level, s, Component.translatable(nk(s, "message.hearthholm.raid_start"), direction(r.dir)).withStyle(ChatFormatting.DARK_RED));
         io.github.operagtx.hearthholm.world.village.VillageAlliance.onSettlementRaidStart(level, s);
         io.github.operagtx.hearthholm.town.diplomacy.Aid.onRaidWarning(level, s);
         dirty(level);
@@ -300,7 +307,8 @@ public final class Threats {
         int base = r.spawned;
         for (int i = 0; i < count; i++) {
             int n = base + i;
-            EntityType<? extends AshbornEntity> type = n % 6 == 5 ? ModEntities.ASH_BRUTE
+            EntityType<? extends AshbornEntity> type = SamuraiWar.samuraiRaid(s) ? SamuraiWar.raiderType(n)   // wave W8
+                    : n % 6 == 5 ? ModEntities.ASH_BRUTE
                     : n % 3 == 1 ? ModEntities.ASH_ARCHER
                     : (n % 4 == 2 && ThreatConfig.raidFire) ? ModEntities.ASH_ARSONIST : ModEntities.ASH_RAIDER;
             spawnRaider(level, s, type, edgePoint(level, s, r.dir, rnd), hall);
@@ -343,7 +351,7 @@ public final class Threats {
         if (r.wavesLeft > 0 && (now >= r.nextWave || alive <= Math.max(1, r.spawned / 4))) spawnWave(level, s);
         alive = r.raiders.size();
         ServerBossEvent bar = bar(s.id + "/raid", Component.empty(), BossEvent.BossBarColor.RED);
-        bar.setName(Component.translatable("bossbar.hearthholm.raid", alive));
+        bar.setName(Component.translatable(nk(s, "bossbar.hearthholm.raid"), alive));
         bar.setProgress(Math.max(0f, Math.min(1f, (alive + r.wavesLeft * 3) / (float) Math.max(1, r.strength))));
         showBar(level, bar, Vec3.atCenterOf(s.center), s.radius() + 48);
         if (r.wavesLeft <= 0 && alive == 0) endRaid(level, s, true);
@@ -380,6 +388,7 @@ public final class Threats {
         r.raiders.clear();
         r.phase = RaidState.NONE;
         r.nextDay = SettlementService.day(level) + ThreatConfig.raidMinDays;
+        if (SamuraiWar.samuraiRaid(s)) SamuraiWar.onEnd(level, s, false, true);   // wave W8
         dropBar(s.id + "/raid");
         if (s.alarm && s.stats.getOrDefault("auto_alarm", 0) == 1) {
             s.stats.remove("auto_alarm");
@@ -390,6 +399,7 @@ public final class Threats {
 
     public static void endRaid(ServerLevel level, Settlement s, boolean won) {
         RaidState r = s.raid;
+        boolean samurai = SamuraiWar.samuraiRaid(s);   // wave W8
         long day = SettlementService.day(level);
         r.phase = RaidState.NONE;
         r.lastResult = won ? RaidState.RESULT_WON : RaidState.RESULT_LOST;
@@ -398,7 +408,7 @@ public final class Threats {
         r.raiders.clear();
         dropBar(s.id + "/raid");
         if (won) {
-            io.github.operagtx.hearthholm.quest.StoryChain.onRaidRepelled(level, s);   // wave N6
+            if (!samurai) io.github.operagtx.hearthholm.quest.StoryChain.onRaidRepelled(level, s);   // wave N6 (the Ashborn story only)
             r.won++;
             int renown = io.github.operagtx.hearthholm.core.Balance.RAID_WIN_RENOWN_BASE + io.github.operagtx.hearthholm.core.Balance.RAID_WIN_RENOWN_PER_STRENGTH * r.strength;
             int marks = io.github.operagtx.hearthholm.core.Balance.RAID_WIN_MARKS_BASE + r.strength;
@@ -407,20 +417,21 @@ public final class Threats {
             io.github.operagtx.hearthholm.town.diplomacy.Aid.onRaidEnd(level, s, true, marks);
             thought(level, s, "held_line", io.github.operagtx.hearthholm.core.Balance.MOOD_HELD_LINE);
             io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_RAID_WON,
-                    Component.translatable("chronicle.hearthholm.raid_won", r.killed), null,
+                    Component.translatable(nk(s, "chronicle.hearthholm.raid_won"), r.killed), null,
                     io.github.operagtx.hearthholm.town.bard.Songbook.bestDefenderName(s).getString(), "");
-            SettlementService.notify(level, s, Component.translatable("message.hearthholm.raid_won", r.killed, renown, marks).withStyle(ChatFormatting.GOLD));
+            SettlementService.notify(level, s, Component.translatable(nk(s, "message.hearthholm.raid_won"), r.killed, renown, marks).withStyle(ChatFormatting.GOLD));
         } else {
             r.lost++;
             io.github.operagtx.hearthholm.town.diplomacy.Aid.onRaidEnd(level, s, false, 0);
             thought(level, s, "raid_losses", io.github.operagtx.hearthholm.core.Balance.MOOD_RAID_LOSSES);
             io.github.operagtx.hearthholm.town.Memorials.recordEvent(level, s, ChronicleEntry.KIND_RAID_LOST,
-                    Component.translatable("chronicle.hearthholm.raid_lost", r.deaths), null,
+                    Component.translatable(nk(s, "chronicle.hearthholm.raid_lost"), r.deaths), null,
                     io.github.operagtx.hearthholm.town.bard.Songbook.bestDefenderName(s).getString(), "");
-            SettlementService.notify(level, s, Component.translatable("message.hearthholm.raid_retreat").withStyle(ChatFormatting.RED));
+            SettlementService.notify(level, s, Component.translatable(nk(s, "message.hearthholm.raid_retreat")).withStyle(ChatFormatting.RED));
         }
         if (r.deaths > 0) thought(level, s, "raid_losses", io.github.operagtx.hearthholm.core.Balance.MOOD_RAID_LOSSES);
         s.count("raids", 1);
+        if (samurai) SamuraiWar.onEnd(level, s, won, false);
         if (s.alarm && s.stats.getOrDefault("auto_alarm", 0) == 1) {
             s.stats.remove("auto_alarm");
             Defense.setAlarm(level, s, false, null);

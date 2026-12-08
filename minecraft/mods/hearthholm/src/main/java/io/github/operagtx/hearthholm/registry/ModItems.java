@@ -67,6 +67,8 @@ public final class ModItems {
     public static Item SHARD_SWORD;
     /** Wave W7: the samurai blade (forged by the smith only, after the research). */
     public static Item SAMURAI_BLADE;
+    /** Wave W8: the ninja gear and the samurai's rare materials. */
+    public static Item NINJA_MASK, NINJA_SUIT, TAMAHAGANE, SHADOW_SILK;
     public static Item SHARD_HELMET;
     public static Item SHARD_CHESTPLATE;
     public static Item SHARD_LEGGINGS;
@@ -194,6 +196,12 @@ public final class ModItems {
                 new Item.Properties().sword(new net.minecraft.world.item.ToolMaterial(net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL,
                         io.github.operagtx.hearthholm.core.Balance.SAMURAI_BLADE_DURABILITY, 6.0f, 2.5f, 16, net.minecraft.tags.ItemTags.IRON_TOOL_MATERIALS),
                         io.github.operagtx.hearthholm.core.Balance.SAMURAI_BLADE_DAMAGE, io.github.operagtx.hearthholm.core.Balance.SAMURAI_BLADE_SPEED).rarity(Rarity.RARE));
+        NINJA_MASK = reg("ninja_mask", p -> new ShardGearItem(p, "item.hearthholm.ninja_mask.desc"),
+                new Item.Properties().humanoidArmor(io.github.operagtx.hearthholm.combat.ShadowArts.ARMOR, ArmorType.HELMET).rarity(Rarity.EPIC));
+        NINJA_SUIT = reg("ninja_suit", p -> new ShardGearItem(p, "item.hearthholm.ninja_suit.desc"),
+                new Item.Properties().humanoidArmor(io.github.operagtx.hearthholm.combat.ShadowArts.ARMOR, ArmorType.CHESTPLATE).rarity(Rarity.EPIC));
+        TAMAHAGANE = reg("tamahagane", Item::new, new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON));
+        SHADOW_SILK = reg("shadow_silk", Item::new, new Item.Properties().stacksTo(64).rarity(Rarity.UNCOMMON));
         SHARD_HELMET = reg("shard_helmet", p -> new ShardGearItem(p, "item.hearthholm.shard_helmet.desc"),
                 new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.HELMET).rarity(Rarity.RARE));
         SHARD_CHESTPLATE = reg("shard_chestplate", p -> new ShardGearItem(p, "item.hearthholm.shard_chestplate.desc"),
@@ -226,6 +234,8 @@ public final class ModItems {
         egg("ash_archer", ModEntities.ASH_ARCHER);
         egg("ash_brute", ModEntities.ASH_BRUTE);
         egg("ash_chieftain", ModEntities.ASH_CHIEFTAIN);
+        egg("samurai", ModEntities.SAMURAI);   // W8
+        egg("ninja", ModEntities.NINJA);
         egg("rift_wisp", ModEntities.RIFT_WISP);
         egg("shepherd_dog", ModEntities.SHEPHERD_DOG);
         egg("stone_golem", ModEntities.STONE_GOLEM);

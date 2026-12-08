@@ -2120,6 +2120,8 @@ import w6_texts   # W6 (Claude): feasts by choice, helping dishes, hungry neighb
 T.update(w6_texts.TEXTS)
 import w7_texts   # W7 (Claude): the samurai blade
 T.update(w7_texts.TEXTS)
+import w8_texts   # W8 (Claude): the Samurai nation
+T.update(w8_texts.TEXTS)
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

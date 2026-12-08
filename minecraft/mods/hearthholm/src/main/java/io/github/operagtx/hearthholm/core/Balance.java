@@ -648,4 +648,15 @@ public final class Balance {
     public static int SAMURAI_DASH_BLOCKS = 4, SAMURAI_DASH_COOLDOWN_TICKS = 300, SAMURAI_DASH_DAMAGE_X10 = 110;
     /** Settlers dash when the target is this far (x10 blocks) and in sight. */
     public static int SAMURAI_SETTLER_DASH_MIN_X10 = 20, SAMURAI_SETTLER_DASH_MAX_X10 = 45;
+
+    // ---- wave W8: the Samurai nation ----
+    /** War is declared when the samurai blade is researched; the first raid comes after FIRST_DAYS, then every RAID_DAYS. */
+    public static int SAMURAI_WAR_FIRST_DAYS = 3, SAMURAI_RAID_DAYS = 10;
+    /** Raid size: small parties (base + per town tier + per won samurai raid, capped). Every NINJA_EVERY-th is a ninja. */
+    public static int SAMURAI_RAID_BASE = 3, SAMURAI_RAID_PER_TIER = 1, SAMURAI_RAID_MAX = 9, SAMURAI_NINJA_EVERY = 3;
+    /** Ninja mask: on a melee hit the wearer steps behind the target (cooldown). Suit: two shadow clones (cooldown). */
+    public static int NINJA_MASK_COOLDOWN_TICKS = 400, NINJA_SUIT_COOLDOWN_TICKS = 600;
+    public static int SHADOW_CLONE_HEALTH = 10, SHADOW_CLONE_DAMAGE = 2, SHADOW_CLONE_LIFE_TICKS = 400;
+    /** Drop chances in percent: the worn ninja gear, the blade, and the rare materials. */
+    public static int NINJA_GEAR_DROP_PERCENT = 5, SAMURAI_BLADE_DROP_PERCENT = 4, TAMAHAGANE_DROP_PERCENT = 6, SHADOW_SILK_DROP_PERCENT = 6;
 }

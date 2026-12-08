@@ -150,7 +150,7 @@ public class AshbornEntity extends Monster {
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel sl && !isRemoved()) {
             Threats.onRaiderDied(sl, this);
-            io.github.operagtx.hearthholm.quest.StoryChain.onAshbornKilled(sl, this, source.getEntity());   // wave N6
+            if (ashLoot()) io.github.operagtx.hearthholm.quest.StoryChain.onAshbornKilled(sl, this, source.getEntity());   // wave N6 (W8: not for samurai)
             io.github.operagtx.hearthholm.world.fort.FortGarrison.onAshbornDied(sl, this, source.getEntity());   // wave G2
             io.github.operagtx.hearthholm.world.village.VillageAid.onAshbornDied(sl, this);   // wave G3
         }
@@ -161,6 +161,10 @@ public class AshbornEntity extends Monster {
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean playerKill) {
         super.dropCustomDeathLoot(level, source, playerKill);
         RandomSource r = getRandom();
+        if (!ashLoot()) {   // wave W8: the samurai carry their own loot
+            extraLoot(level, r);
+            return;
+        }
         if (r.nextFloat() < 0.5f) spawnAtLocation(level, new ItemStack(Items.CHARCOAL, 1 + r.nextInt(2)));
         if (r.nextFloat() < 0.25f) spawnAtLocation(level, new ItemStack(Items.FLINT));
         if (r.nextFloat() < 0.2f) spawnAtLocation(level, new ItemStack(Items.IRON_NUGGET, 1 + r.nextInt(3)));
@@ -170,6 +174,9 @@ public class AshbornEntity extends Monster {
     }
 
     protected void extraLoot(ServerLevel level, RandomSource r) {}
+
+    /** Wave W8: false for the Samurai nation (no charcoal, sigils or story kills - they are not Ashborn). */
+    protected boolean ashLoot() { return true; }
 
     @Override
     public boolean removeWhenFarAway(double distance) {

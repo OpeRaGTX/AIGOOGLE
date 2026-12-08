@@ -22,6 +22,9 @@ public final class HearthholmClient implements ClientModInitializer {
         EntityRendererRegistry.register(ModEntities.ASH_ARCHER, io.github.operagtx.hearthholm.client.render.AshbornRenderer::new);
         EntityRendererRegistry.register(ModEntities.ASH_BRUTE, io.github.operagtx.hearthholm.client.render.AshbornRenderer::new);
         EntityRendererRegistry.register(ModEntities.ASH_CHIEFTAIN, io.github.operagtx.hearthholm.client.render.AshbornRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SAMURAI, io.github.operagtx.hearthholm.client.render.AshbornRenderer::new);   // W8
+        EntityRendererRegistry.register(ModEntities.NINJA, io.github.operagtx.hearthholm.client.render.AshbornRenderer::new);
+        EntityRendererRegistry.register(ModEntities.SHADOW_CLONE, io.github.operagtx.hearthholm.client.render.ShadowCloneRenderer::new);
         net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry.registerModelLayer(
                 io.github.operagtx.hearthholm.client.render.RiftWispModel.LAYER, io.github.operagtx.hearthholm.client.render.RiftWispModel::createLayer);
         EntityRendererRegistry.register(ModEntities.RIFT_WISP, io.github.operagtx.hearthholm.client.render.RiftWispRenderer::new);

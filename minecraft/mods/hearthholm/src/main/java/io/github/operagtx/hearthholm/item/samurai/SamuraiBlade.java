@@ -141,6 +141,8 @@ public final class SamuraiBlade {
         if (e instanceof Mob m && m.getTarget() == le) return true;
         if (le instanceof Mob m && m.getTarget() == e) return true;
         if (e.getLastHurtMob() == le) return true;
+        if (e instanceof io.github.operagtx.hearthholm.entity.ashborn.AshbornEntity)   // W8: a samurai raider cuts the town's folk
+            return le instanceof Player || le instanceof SettlerEntity || le instanceof TownGolemEntity;
         if (e instanceof Player || e instanceof SettlerEntity) return TownGolemEntity.isFoe(le);
         return false;
     }

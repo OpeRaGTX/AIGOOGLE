@@ -83,6 +83,7 @@ public final class Lab {
             if (t == null) return;
             st.lab.done.add(t.id);
             if (t == LabTech.Tech.BALLISTA_TOWER) st.civic.unlocked.add("ballista_tower");   // W3: the tower plan
+            io.github.operagtx.hearthholm.threat.SamuraiWar.onResearch(level, st, t);   // W8: the theft is discovered
             st.addChronicle(new ChronicleEntry(day, ChronicleEntry.KIND_RESEARCH,
                     Component.translatable("chronicle.hearthholm.research", who, t.label()), null));
             SettlementService.notify(level, st, Component.translatable("message.hearthholm.lab_research_done", who, t.label())

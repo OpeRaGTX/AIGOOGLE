@@ -21,6 +21,10 @@ public final class ModEntities {
     public static EntityType<AshBruteEntity> ASH_BRUTE;
     public static EntityType<AshChieftainEntity> ASH_CHIEFTAIN;
     public static EntityType<RiftWispEntity> RIFT_WISP;
+    /** Wave W8: the Samurai nation and the ninja suit's shadow clone. */
+    public static EntityType<io.github.operagtx.hearthholm.entity.samurai.SamuraiEntity> SAMURAI;
+    public static EntityType<io.github.operagtx.hearthholm.entity.samurai.NinjaEntity> NINJA;
+    public static EntityType<io.github.operagtx.hearthholm.entity.samurai.ShadowCloneEntity> SHADOW_CLONE;
     /** R6: the miner's stone golem. */
     public static EntityType<ShepherdDogEntity> SHEPHERD_DOG;
     public static EntityType<io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity> STONE_GOLEM;
@@ -79,6 +83,15 @@ public final class ModEntities {
         FabricDefaultAttributeRegistry.register(ASH_BRUTE, AshBruteEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ASH_CHIEFTAIN, AshChieftainEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(RIFT_WISP, RiftWispEntity.createAttributes());
+        SAMURAI = reg("samurai", EntityType.Builder.<io.github.operagtx.hearthholm.entity.samurai.SamuraiEntity>of(io.github.operagtx.hearthholm.entity.samurai.SamuraiEntity::new, MobCategory.MONSTER)
+                .sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+        NINJA = reg("ninja", EntityType.Builder.<io.github.operagtx.hearthholm.entity.samurai.NinjaEntity>of(io.github.operagtx.hearthholm.entity.samurai.NinjaEntity::new, MobCategory.MONSTER)
+                .sized(0.6f, 1.95f).eyeHeight(1.62f).clientTrackingRange(10));
+        SHADOW_CLONE = reg("shadow_clone", EntityType.Builder.<io.github.operagtx.hearthholm.entity.samurai.ShadowCloneEntity>of(io.github.operagtx.hearthholm.entity.samurai.ShadowCloneEntity::new, MobCategory.MISC)
+                .sized(0.6f, 1.95f).eyeHeight(1.62f).noSummon().clientTrackingRange(10));
+        FabricDefaultAttributeRegistry.register(SAMURAI, io.github.operagtx.hearthholm.entity.samurai.SamuraiEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(NINJA, io.github.operagtx.hearthholm.entity.samurai.NinjaEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(SHADOW_CLONE, io.github.operagtx.hearthholm.entity.samurai.ShadowCloneEntity.createAttributes());
         SHEPHERD_DOG = reg("shepherd_dog", EntityType.Builder.<ShepherdDogEntity>of(ShepherdDogEntity::new, MobCategory.CREATURE).sized(.8f,1.05f).clientTrackingRange(10));
         FabricDefaultAttributeRegistry.register(SHEPHERD_DOG, ShepherdDogEntity.attributes());
         STONE_GOLEM = reg("stone_golem", EntityType.Builder.<io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity>of(io.github.operagtx.hearthholm.entity.golem.StoneGolemEntity::new, MobCategory.MISC)
