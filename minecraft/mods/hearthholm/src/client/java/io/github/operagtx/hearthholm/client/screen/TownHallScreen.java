@@ -33,6 +33,8 @@ public final class TownHallScreen extends HhScreen {
     private int tab = lastTab;
     private int scroll;
     private int chronicleSub;
+    /** Wave W5: the People tab shows the residents (0) or the double shifts per profession (1). */
+    private static int peopleSub;
     /** Wave N6: the quests tab shows the main story (0) or the side quests (1); -1 = pick by whether the story has begun. */
     private static int questSub = -1;
     private EditBox nameBox;
@@ -211,6 +213,24 @@ public final class TownHallScreen extends HhScreen {
                 Button alarm = button(Component.translatable(on ? "gui.hearthholm.alarm_off" : "gui.hearthholm.alarm_on"), left + 8, bottom, 160, 18,
                         b -> send(Payloads.TownHallAction.ALARM, 0, ""));
                 alarm.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.alarm_tip")));
+            }
+            case PEOPLE -> {   // wave W5: residents <-> double shifts
+                button(fitLabel(Component.translatable(peopleSub == 0 ? "gui.hearthholm.shift_tab" : "gui.hearthholm.shift_back"), 136),
+                        left + 8, top + panelH - 24, 140, 16, b -> {
+                            peopleSub = 1 - peopleSub;
+                            scroll = 0;
+                            rebuildWidgets();
+                        }).setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.shift_tip")));
+                if (peopleSub == 1) {
+                    List<String> profs = shiftProfessions();
+                    int y = top + 76;
+                    for (int i = scroll; i < profs.size() && i < scroll + shiftRows(); i++, y += 18) {
+                        String p = profs.get(i);
+                        boolean on = view.stats().getOrDefault("shift." + p, 0) == 1;
+                        button(fitLabel(Component.translatable(on ? "gui.hearthholm.shift_on" : "gui.hearthholm.shift_off"), 112),
+                                left + panelW - 128, y, 120, 16, b -> send(Payloads.TownHallAction.DOUBLE_SHIFT, 0, p));
+                    }
+                }
             }
             case BUILDINGS -> {
                 button(Component.translatable("gui.hearthholm.rescan"), left + 8, bottom, 160, 18,
@@ -770,7 +790,62 @@ public final class TownHallScreen extends HhScreen {
         return (panelH - 80) / 22;
     }
 
+    /** Wave W5: professions of the grown-up residents, the most numerous first. */
+    private List<String> shiftProfessions() {
+        java.util.Map<String, Integer> count = new java.util.LinkedHashMap<>();
+        for (Views.Resident r : view.people()) {
+            if ((r.familyFlags() & 3) == 0) continue;   // children
+            String p = r.profession().getPath();
+            if (!io.github.operagtx.hearthholm.town.Provisions.shiftable(p)) continue;
+            count.merge(p, 1, Integer::sum);
+        }
+        for (String k : view.stats().keySet())   // a shift stays listed even when its last worker is away
+            if (k.startsWith("shift.") && !k.equals("shift.min")) count.putIfAbsent(k.substring(6), 0);
+        List<String> out = new java.util.ArrayList<>(count.keySet());
+        out.sort((a, b) -> count.get(b) != count.get(a).intValue() ? count.get(b) - count.get(a) : a.compareTo(b));
+        return out;
+    }
+
+    private int shiftRows() {
+        return (panelH - 76 - 30) / 18;
+    }
+
+    private int shiftCount(String path) {
+        int n = 0;
+        for (Views.Resident r : view.people()) if ((r.familyFlags() & 3) != 0 && r.profession().getPath().equals(path)) n++;
+        return n;
+    }
+
+    private void shifts(GuiGraphicsExtractor g, int mx, int my) {
+        g.textWithWordWrap(font, Component.translatable("gui.hearthholm.shift_help"), left + 10, top + 52, panelW - 20, DIM);
+        List<String> profs = shiftProfessions();
+        int y = top + 76;
+        for (int i = scroll; i < profs.size() && i < scroll + shiftRows(); i++, y += 18) {
+            String p = profs.get(i);
+            boolean on = view.stats().getOrDefault("shift." + p, 0) == 1;
+            g.fill(left + 8, y, left + panelW - 132, y + 16, on ? 0xFF4A3A1C : BG2);
+            Profession prof = Professions.get(io.github.operagtx.hearthholm.Hearthholm.id(p));
+            g.text(font, fit(prof.label(), 120), left + 12, y + 4, 0xFF000000 | prof.color(), false);
+            text(g, "×" + shiftCount(p), left + 136, y + 4, TEXT);
+            int pct = io.github.operagtx.hearthholm.town.Provisions.workHungerPercent(p);
+            if (on) pct = pct * io.github.operagtx.hearthholm.core.Balance.DOUBLE_SHIFT_HUNGER_PERCENT / 100;
+            Component food = Component.translatable("gui.hearthholm.shift_food", pct);
+            g.text(font, fit(food, panelW - 132 - 168), left + 164, y + 4, pct > 150 ? 0xFFE0A050 : DIM, false);
+            if (inside(mx, my, left + 8, y, panelW - 140, 16)) {
+                g.setTooltipForNextFrame(font, Component.translatable(on ? "gui.hearthholm.shift_row_on" : "gui.hearthholm.shift_row_off",
+                        io.github.operagtx.hearthholm.core.Balance.DOUBLE_SHIFT_SPEED_PERCENT), mx, my);
+            }
+        }
+        if (profs.isEmpty()) text(g, Component.translatable("gui.hearthholm.no_people"), left + 10, top + 80, DIM);
+        text(g, Component.translatable("gui.hearthholm.shift_stock", view.food(), view.stats().getOrDefault("shift.min", 0)),
+                left + 156, top + panelH - 20, view.food() >= view.stats().getOrDefault("shift.min", 0) ? DIM : BAD);
+    }
+
     private void people(GuiGraphicsExtractor g, int mx, int my) {
+        if (peopleSub == 1) {
+            shifts(g, mx, my);
+            return;
+        }
         List<Views.Resident> list = view.people();
         if (list.isEmpty()) {
             g.textWithWordWrap(font, Component.translatable("gui.hearthholm.no_people"), left + 10, top + 56, panelW - 20, DIM);
@@ -1106,7 +1181,7 @@ public final class TownHallScreen extends HhScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
-        if (tab == PEOPLE) {
+        if (tab == PEOPLE && peopleSub == 0) {
             int y = top + 52;
             for (int i = scroll; i < view.people().size() && i < scroll + rows(); i++, y += 22) {
                 if (inside(e.x(), e.y(), left + 8, y, panelW - 16, 20)) {
@@ -1135,6 +1210,15 @@ public final class TownHallScreen extends HhScreen {
             int visible = Math.max(1, (top + panelH - 7 - listY) / 9);
             int maxScroll = Math.max(0, total - visible);
             scroll = Math.max(0, Math.min(maxScroll, scroll - (int) Math.signum(sy)));
+            return true;
+        }
+        if (tab == PEOPLE && peopleSub == 1) {   // wave W5: shift rows are buttons, rebuild them
+            int max = Math.max(0, shiftProfessions().size() - shiftRows());
+            int next = Math.max(0, Math.min(max, scroll - (int) Math.signum(sy)));
+            if (next != scroll) {
+                scroll = next;
+                rebuildWidgets();
+            }
             return true;
         }
         int size = tab == PEOPLE ? view.people().size() : tab == BUILDINGS ? view.buildings().size() : 0;

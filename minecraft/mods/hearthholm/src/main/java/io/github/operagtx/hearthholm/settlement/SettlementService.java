@@ -340,6 +340,7 @@ public final class SettlementService {
                 io.github.operagtx.hearthholm.threat.Defense.setAlarm(level, s, !s.alarm, player);
             }
             case Payloads.TownHallAction.TOGGLE_TRAILS -> s.paveTrails = !s.paveTrails;
+            case Payloads.TownHallAction.DOUBLE_SHIFT -> io.github.operagtx.hearthholm.town.Provisions.toggleShift(level, s, player, a.text());
             case Payloads.TownHallAction.COUNCIL_TOGGLE -> io.github.operagtx.hearthholm.town.council.Council.toggle(level, s, a.arg());
             case Payloads.TownHallAction.COUNCIL_BUILD -> io.github.operagtx.hearthholm.town.council.CouncilBuild.handleAction(level, s, a.arg());
             case Payloads.TownHallAction.COUNCIL_BUDGET -> io.github.operagtx.hearthholm.town.council.CouncilTrade.handleBudgetAction(level, s, a.arg());

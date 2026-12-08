@@ -304,6 +304,7 @@ public final class BuilderJob extends SiteJob {
         BlockState placed = use == null ? op.state() : Blueprint.variant(op.state(), use);
         BlockState companion = op.companionState() == null || use == null ? op.companionState() : Blueprint.variant(op.companionState(), use);
         int delay = Math.max(2, Balance.BUILD_DELAY_TICKS * 100 / (100 + Balance.BUILD_SKILL_PERCENT_PER_LEVEL * (s.level(s.professionId()) - 1)));
+        delay = Math.max(2, Math.round(delay / io.github.operagtx.hearthholm.town.Provisions.shiftSpeed(s)));   // wave W5: double shift
         delay = io.github.operagtx.hearthholm.skills.CitySkills.delay(s,delay);
         delay = Math.max(2, Math.round(delay / io.github.operagtx.hearthholm.settlement.Clothing.winterWorkMultiplier(s)));
         final BuildOp placing = op;

@@ -210,6 +210,7 @@ public final class SettlementEvents {
             ServerLevel level = server.getLevel(s.dimension);
             if (level == null || !level.isLoaded(s.center) || Dormancy.asleep(s)) continue;
             io.github.operagtx.hearthholm.town.GreatWorks.tick(level, s);   // wave G4
+            io.github.operagtx.hearthholm.town.Provisions.tick(level, s);   // wave W5: the double shift ends on an empty warehouse
             io.github.operagtx.hearthholm.town.port.Harbor.tick(level, s);   // wave T4
             if (level.getGameTime() - s.lastScan >= 600) {
                 for (Component c : s.rescan(level)) SettlementService.notify(level, s, c);

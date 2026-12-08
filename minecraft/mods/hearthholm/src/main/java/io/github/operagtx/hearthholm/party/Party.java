@@ -87,6 +87,7 @@ public final class Party {
             e.joinParty(player.getUUID());
             ((ServerLevel) e.level()).sendParticles(ParticleTypes.NOTE, e.getX(), e.getY() + 2.2, e.getZ(), 2, 0.2, 0.1, 0.2, 1.0);
             e.say("party_join");
+            io.github.operagtx.hearthholm.town.Provisions.packRation(e);   // wave W5: the ration from the warehouse
             n++;
         }
         if (n == 0) say(player, "party_none");
@@ -131,6 +132,7 @@ public final class Party {
         e.joinParty(player.getUUID());
         ((ServerLevel) e.level()).sendParticles(ParticleTypes.NOTE, e.getX(), e.getY() + 2.2, e.getZ(), 2, 0.2, 0.1, 0.2, 1.0);
         e.say("party_join");
+        io.github.operagtx.hearthholm.town.Provisions.packRation(e);   // wave W5: the ration from the warehouse
         return e.isCombatant() ? "companion_fighter" : "companion_miner";
     }
 

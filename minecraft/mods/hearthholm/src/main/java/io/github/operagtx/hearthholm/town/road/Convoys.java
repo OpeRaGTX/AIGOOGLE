@@ -116,6 +116,7 @@ public final class Convoys {
 
         int dist = Roads.horizontalDistance(a.center, b.center);
         int days = transitDays(dist);
+        days += io.github.operagtx.hearthholm.town.Provisions.convoyRation(aStorage, days);   // wave W5: the drivers' ration (short = one more day)
         long arriveTick = now + days * 24000L;
         UUID convoyId = UUID.randomUUID();
         String aName = a.displayName().getString();

@@ -1035,7 +1035,8 @@ public class SettlerEntity extends PathfinderMob {
         if (isElder()) trait *= io.github.operagtx.hearthholm.core.Balance.FAMILY_ELDER_WORK_PERCENT / 100f;
         float hunger = food <= 0 ? 0.6f : 1f;
         float clothing = io.github.operagtx.hearthholm.settlement.Clothing.winterWorkMultiplier(this);
-        return Math.max(0.2f, apt * lvl * moodF * trait * hunger * clothing);
+        float shift = io.github.operagtx.hearthholm.town.Provisions.shiftSpeed(this);   // wave W5: double shift
+        return Math.max(0.2f, apt * lvl * moodF * trait * hunger * clothing * shift);
     }
 
     public float moveFactor() {
@@ -1072,6 +1073,7 @@ public class SettlerEntity extends PathfinderMob {
         if (isElder()) skill *= io.github.operagtx.hearthholm.core.Balance.FAMILY_ELDER_WORK_PERCENT / 100f;
         if (food <= 0) skill *= 0.6f;
         skill *= io.github.operagtx.hearthholm.settlement.Clothing.winterWorkMultiplier(this);
+        skill *= io.github.operagtx.hearthholm.town.Provisions.shiftSpeed(this);   // wave W5: double shift
         float ticks = vanilla * io.github.operagtx.hearthholm.core.Balance.BREAK_PACE_PERCENT / 100f / Math.max(0.3f, skill);
         ticks *= minerSlowdown();
         return Mth.clamp(Mth.ceil(ticks), 4, 1200);
@@ -1255,7 +1257,19 @@ public class SettlerEntity extends PathfinderMob {
         }
         if (isChild()) rate *= 0.5f;
         if (isSleeping()) rate *= 0.5f;
-        return rate;
+        return rate * provisionsFactor();
+    }
+
+    private float provisionsFactorCached = 1f;
+    private int provisionsCachedTick = -100;
+
+    /** Wave W5: heavy labour, double shift, the march and wounds; looked up once a second. */
+    private float provisionsFactor() {
+        if (tickCount - provisionsCachedTick >= 20 || tickCount < provisionsCachedTick) {
+            provisionsCachedTick = tickCount;
+            provisionsFactorCached = level() instanceof ServerLevel ? io.github.operagtx.hearthholm.town.Provisions.hungerFactor(this) : 1f;
+        }
+        return provisionsFactorCached;
     }
 
     /** The season is looked up at most once per second per settler (it only changes with the day). */
@@ -1274,6 +1288,7 @@ public class SettlerEntity extends PathfinderMob {
             return;
         }
         food = Math.max(isChild() ? 4f : 0f, food - hungerPerTick());
+        if (partyOwner != null && tickCount % 100 == 0) io.github.operagtx.hearthholm.town.Provisions.marchTick(this);   // wave W5
         if (tickCount % 600 == 0) updateMood(true);
         else if (moodDirty && tickCount % 20 == 0) updateMood(false);
         if (tickCount % 20 == 0) checkQuestProgress();

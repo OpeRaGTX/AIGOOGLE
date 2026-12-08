@@ -53,7 +53,8 @@ public final class Payloads {
                 FOUND_DISTRICT = 17,   // wave B2: found the next city district (Goals tab, top tier)
                 COUNCIL_TOGGLE = 18,   // wave S1: switch a council area (arg = its bit) between the council and the player
                 COUNCIL_BUILD = 19,    // wave S2: waiting council plan (0 = start now, 1 = cancel & reject plot)
-                COUNCIL_BUDGET = 20;   // wave S4: caravan spending budget index in Balance.COUNCIL_TRADE_BUDGETS
+                COUNCIL_BUDGET = 20,   // wave S4: caravan spending budget index in Balance.COUNCIL_TRADE_BUDGETS
+                DOUBLE_SHIFT = 21;     // wave W5: toggle the double shift of a profession (text = profession id path)
         public static final Type<TownHallAction> TYPE = new Type<>(Hearthholm.id("town_hall_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TownHallAction> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, TownHallAction::desk,

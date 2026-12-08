@@ -207,5 +207,9 @@
  "golem.kind.wood.launch": 3,
  "golem.kind.wood.home": 2,
  "golem.kind.wood.retreat": 2,
- "lab_missing": 5
+ "lab_missing": 5,
+ "ration_packed": 3,
+ "ration_missing": 3,
+ "ration_hungry": 3,
+ "broth_thanks": 3
 }

@@ -603,4 +603,25 @@ public final class Balance {
     public static int SEARCHLIGHT_SPAWN_RADIUS = 32, SEARCHLIGHT_GLOW_RADIUS = 48;
     /** Crop duster: seconds of flight per coal (a coal block = 9 coal), the tank in seconds, health. */
     public static int PLANE_SECONDS_PER_COAL = 40, PLANE_TANK_SECONDS = 64 * 40, PLANE_HEALTH = 80;
+
+    // ---- wave W5: food at work - heavy labour, rations, double shift, healing broth ----
+    /** Hunger during work hours, percent of the base rate, by profession path (others 100). Heavy labour eats up to twice as much. */
+    public static String WORK_HUNGER_PERCENT = "miner:200,lumberjack:175,smith:175,builder:160,mason:160,"
+            + "farmer:125,hauler:125,carpenter:125,guard:125,warrior:125,knight:125,cavalryman:125";
+    /** Double shift: work speed and hunger (percent) during work hours; it stops by itself below this much food per resident. */
+    public static int DOUBLE_SHIFT_SPEED_PERCENT = 150, DOUBLE_SHIFT_HUNGER_PERCENT = 200, DOUBLE_SHIFT_MIN_FOOD_PER_RESIDENT = 15;
+    /** Party ration in nutrition points packed from the warehouse when the horn or "With me!" calls a settler. */
+    public static int RATION_PARTY_POINTS = 30;
+    /** On the march (party member outside the town's land): hunger percent; beyond FAR blocks from the hall it is FAR_PERCENT. */
+    public static int MARCH_HUNGER_PERCENT = 150, MARCH_FAR_BLOCKS = 256, MARCH_FAR_HUNGER_PERCENT = 200;
+    /** A hungry marcher without a ration: mood penalty; weakness and slowness while starving. */
+    public static int MARCH_STARVING_MOOD = -8;
+    /** Expedition rations: nutrition per member per day away; without the full ration the party's power falls to MIN percent. */
+    public static int EXPEDITION_RATION_PER_DAY = 18, EXPEDITION_NO_RATION_POWER_PERCENT = 60;
+    /** Convoy drivers' ration per day on the road; without it the convoy needs one more day. */
+    public static int CONVOY_RATION_PER_DAY = 12;
+    /** Wounded (below 70 % health): the body eats more while it heals. */
+    public static int WOUNDED_HUNGER_PERCENT = 150;
+    /** Broth at the healer: heal speed percent for broth / other soups and how long it lasts; the mood lift. */
+    public static int BROTH_HEAL_PERCENT = 200, SOUP_HEAL_PERCENT = 150, BROTH_TICKS = 1200, BROTH_MOOD = 4;
 }

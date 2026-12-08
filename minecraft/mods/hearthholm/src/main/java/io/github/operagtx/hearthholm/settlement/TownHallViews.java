@@ -150,6 +150,8 @@ public final class TownHallViews {
         out.put("fest.phase", s.festival.day == today ? s.festival.phase : 0);
         out.put("fest.contest", io.github.operagtx.hearthholm.town.Festivals.contestOpen(level, s) ? 1 : 0);
         out.put("f.children", children);
+        for (String p : s.doubleShift) out.put("shift." + p, 1);   // wave W5: professions on a double shift
+        out.put("shift.min", Math.max(1, s.residents.size()) * io.github.operagtx.hearthholm.core.Balance.DOUBLE_SHIFT_MIN_FOOD_PER_RESIDENT);
         return out;
     }
 

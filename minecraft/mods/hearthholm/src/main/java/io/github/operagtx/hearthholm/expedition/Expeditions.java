@@ -208,6 +208,7 @@ public final class Expeditions {
                 ^ expId.getMostSignificantBits();
 
         List<Expedition.StoredMember> members = new ArrayList<>(party.size());
+        int rationPct = io.github.operagtx.hearthholm.town.Provisions.expeditionRation(level, s, party.size(), dest.durationTicks());   // wave W5
         for (SettlerEntity e : party) {
             ResidentRecord rec = s.resident(e.getUUID());
             if (rec == null) continue;
@@ -215,7 +216,7 @@ public final class Expeditions {
             rec.awayUntil = returnTick;
             e.setStatus("expedition_gathering");
             e.syncRecord();
-            int power = ExpeditionResolver.memberPower(e, dest);
+            int power = ExpeditionResolver.memberPower(e, dest) * rationPct / 100;
             members.add(new Expedition.StoredMember(
                     e.getUUID(), new CompoundTag(), e.profile().name().getString(),
                     e.professionId(), e.effectiveLevel(e.professionId()), power, false));

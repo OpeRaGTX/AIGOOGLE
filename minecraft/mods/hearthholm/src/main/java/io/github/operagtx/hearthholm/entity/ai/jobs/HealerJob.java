@@ -155,6 +155,7 @@ public final class HealerJob extends BaseJob {
         private final SettlerEntity patient;
         private final Runnable giveUp;
         private int ticks, repath;
+        private boolean fed;
 
         Heal(SettlerEntity patient, Runnable giveUp) { this.patient = patient; this.giveUp = giveUp; }
 
@@ -179,9 +180,14 @@ public final class HealerJob extends BaseJob {
             }
             s.getNavigation().stop();
             s.getLookControl().setLookAt(patient, 30f, 30f);
+            if (!fed) {   // wave W5: a bowl of broth or soup first
+                fed = true;
+                io.github.operagtx.hearthholm.town.Provisions.serveBroth(s, patient);
+            }
             if (ticks % 10 == 0 && s.level() instanceof ServerLevel sl) {
                 s.swingArm(InteractionHand.MAIN_HAND);
-                patient.heal(Math.max(0.5f, s.workSpeed()) * (Perks.active(s,"healer_medic") ? 1 + io.github.operagtx.hearthholm.core.Balance.MEDIC_PERCENT / 100f : 1));
+                patient.heal(Math.max(0.5f, s.workSpeed()) * (Perks.active(s,"healer_medic") ? 1 + io.github.operagtx.hearthholm.core.Balance.MEDIC_PERCENT / 100f : 1)
+                        * io.github.operagtx.hearthholm.town.Provisions.healBoost(patient));
                 sl.sendParticles(ParticleTypes.HEART, patient.getX(), patient.getY() + patient.getBbHeight() + 0.2, patient.getZ(), 2, 0.25, 0.1, 0.25, 0.02);
                 if (ticks % 40 == 0) sl.playSound(null, patient.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.5f, 1.4f);
             }
