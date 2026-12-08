@@ -639,4 +639,13 @@ public final class Balance {
     public static int VILLAGE_FAMINE_CHANCE_WINTER = 35, VILLAGE_FAMINE_CHANCE = 15, VILLAGE_FAMINE_MARKS = 24, VILLAGE_FAMINE_RELATION = 25;
     /** A player's town starves below this much food per resident: towns linked by road (or within the radius) hear of it daily. */
     public static int TOWN_FAMINE_FOOD_PER_RESIDENT = 3, TOWN_FAMINE_NEWS_RADIUS = 600;
+
+    // ---- wave W7: the samurai blade ----
+    /** Blade stats: durability, attack damage over the bare hand (sword formula), attack speed (vanilla sword -2.4). */
+    public static int SAMURAI_BLADE_DURABILITY = 2400;
+    public static float SAMURAI_BLADE_DAMAGE = 3.5f, SAMURAI_BLADE_SPEED = -1.8f;
+    /** The dash: blocks, cooldown, damage dealt to each foe on its path (x10). */
+    public static int SAMURAI_DASH_BLOCKS = 4, SAMURAI_DASH_COOLDOWN_TICKS = 300, SAMURAI_DASH_DAMAGE_X10 = 110;
+    /** Settlers dash when the target is this far (x10 blocks) and in sight. */
+    public static int SAMURAI_SETTLER_DASH_MIN_X10 = 20, SAMURAI_SETTLER_DASH_MAX_X10 = 45;
 }

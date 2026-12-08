@@ -89,7 +89,11 @@ public final class LabTech {
         /** W3: Shift + attack with both blades charged cuts every foe around. */
         WHIRLWIND("whirlwind", Branch.MARTIAL, 4, 3, List.of("parry"), () -> List.of(
                 item(Items.DIAMOND, 8), item(Items.IRON_INGOT, 48), item(Items.GOLD_INGOT, 16), item(Items.BOOK, 10),
-                item(Items.PAPER, 40)));
+                item(Items.PAPER, 40))),
+        /** W7: the smith learns to forge the samurai blade (smithy only, never a crafting table). */
+        SAMURAI_BLADE("samurai_blade", Branch.MARTIAL, 3, 4, List.of("dual_wield"), () -> List.of(
+                item(Items.IRON_INGOT, 64), item(Items.DIAMOND, 10), item(Items.GOLD_INGOT, 16), item(Items.OBSIDIAN, 8),
+                item(Items.BOOK, 10), item(Items.PAPER, 40)));
 
         public final String id;
         public final Branch branch;

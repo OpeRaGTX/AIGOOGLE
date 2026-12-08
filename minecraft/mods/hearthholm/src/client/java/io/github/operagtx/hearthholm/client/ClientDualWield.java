@@ -46,7 +46,7 @@ public final class ClientDualWield {
 
     /**
      * W3: the use key with a blade in each hand parries - unless the player looks at a block (doors, chests) or at a
-     * friendly creature (a settler's menu). With a shard sword in either hand the plain use key keeps its dash, and
+     * friendly creature (a settler's menu). With a shard sword or a samurai blade in either hand the plain use key keeps its dash, and
      * parrying needs sneak + use.
      */
     public static boolean tryParry(Minecraft mc) {
@@ -56,7 +56,9 @@ public final class ClientDualWield {
         if (hit != null && hit.getType() == HitResult.Type.BLOCK) return false;
         if (hit instanceof EntityHitResult eh && !(eh.getEntity() instanceof net.minecraft.world.entity.monster.Enemy)) return false;
         boolean shard = p.getMainHandItem().getItem() instanceof io.github.operagtx.hearthholm.item.shard.ShardSwordItem
-                || p.getOffhandItem().getItem() instanceof io.github.operagtx.hearthholm.item.shard.ShardSwordItem;
+                || p.getOffhandItem().getItem() instanceof io.github.operagtx.hearthholm.item.shard.ShardSwordItem
+                || p.getMainHandItem().getItem() instanceof io.github.operagtx.hearthholm.item.samurai.SamuraiBladeItem   // W7: same as the shard sword
+                || p.getOffhandItem().getItem() instanceof io.github.operagtx.hearthholm.item.samurai.SamuraiBladeItem;
         if (shard && !p.isShiftKeyDown()) return false;
         if (parryCooldown > 0) return true;   // swallowed: no use action while the parry recovers
         parryCooldown = io.github.operagtx.hearthholm.core.Balance.PARRY_COOLDOWN_TICKS;

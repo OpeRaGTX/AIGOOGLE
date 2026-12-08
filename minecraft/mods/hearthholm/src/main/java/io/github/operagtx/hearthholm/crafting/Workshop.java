@@ -63,7 +63,7 @@ public enum Workshop {
                     Items.NETHERITE_PICKAXE, Items.NETHERITE_AXE, Items.NETHERITE_SHOVEL, Items.NETHERITE_HOE, Items.NETHERITE_SWORD, Items.NETHERITE_SPEAR,
                     Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE, Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS,
                     // Special weapons, tools & metal gear
-                    io.github.operagtx.hearthholm.registry.ModItems.OBSIDIAN_PICKAXE, io.github.operagtx.hearthholm.registry.ModItems.STEEL_ROD, Items.MACE, Items.SHIELD, Items.CROSSBOW,
+                    io.github.operagtx.hearthholm.registry.ModItems.OBSIDIAN_PICKAXE, io.github.operagtx.hearthholm.registry.ModItems.STEEL_ROD, io.github.operagtx.hearthholm.registry.ModItems.SAMURAI_BLADE, Items.MACE, Items.SHIELD, Items.CROSSBOW,
                     Items.SHEARS, Items.FLINT_AND_STEEL, Items.BUCKET, Items.BRUSH, Items.SPYGLASS,
                     Items.COMPASS, Items.RECOVERY_COMPASS, Items.CLOCK, Items.LODESTONE, Items.GOLDEN_APPLE, Items.GOLDEN_CARROT,
                     // Stations, iron/copper architecture, mechanisms, rails & lighting

@@ -36,6 +36,7 @@ public final class ModTab {
                     output.accept(ModItems.SHARD_SHOVEL);
                     output.accept(ModItems.SHARD_HOE);
                     output.accept(ModItems.SHARD_SWORD);
+                    output.accept(ModItems.SAMURAI_BLADE);
                     output.accept(ModItems.SHARD_HELMET);
                     output.accept(ModItems.SHARD_CHESTPLATE);
                     output.accept(ModItems.SHARD_LEGGINGS);

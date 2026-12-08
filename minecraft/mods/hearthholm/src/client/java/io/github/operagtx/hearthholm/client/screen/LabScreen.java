@@ -74,11 +74,16 @@ public final class LabScreen extends HhScreen {
             case BALLISTA_TOWER -> ModBlocks.BALLISTA_MOUNT.asItem();
             case PARRY -> Items.GOLDEN_SWORD;
             case WHIRLWIND -> Items.NETHERITE_SWORD;
+            case SAMURAI_BLADE -> io.github.operagtx.hearthholm.registry.ModItems.SAMURAI_BLADE;
         });
     }
 
     private int nodeX(LabTech.Tech t) { return left + TREE_X + t.col * COL_STEP; }
     private int nodeY(LabTech.Tech t) { return top + TREE_Y + t.row * ROW_STEP; }
+    /** W7: the queue under the tree's fifth row: two columns of three. */
+    private static final int QUEUE_Y = 194, QUEUE_COL = 136;
+    private int queueX(int i) { return left + 8 + (i / 3) * QUEUE_COL; }
+    private int queueY(int i) { return top + QUEUE_Y + 11 + (i % 3) * 12; }
 
     private void send(int action, String arg, int index) {
         ClientPlayNetworking.send(new Payloads.LabAction(view.table(), action, arg, index));
@@ -98,10 +103,9 @@ public final class LabScreen extends HhScreen {
                     x -> send(Payloads.LabAction.ASSEMBLE, craft.id, 0));
             b.active = view.queue().size() < io.github.operagtx.hearthholm.town.lab.LabState.MAX_QUEUE;
         }
-        int qy = top + 168;
-        for (int i = 0; i < view.queue().size(); i++) {
+        for (int i = 0; i < view.queue().size(); i++) {   // W7: the queue sits in two columns of three under the tree's fifth row
             final int idx = i;
-            button(Component.literal("✕"), left + 226, qy + i * 12 - 1, 12, 11, x -> send(Payloads.LabAction.CANCEL, "", idx));
+            button(Component.literal("✕"), queueX(i) + QUEUE_COL - 14, queueY(i) - 1, 12, 11, x -> send(Payloads.LabAction.CANCEL, "", idx));
         }
         button(Component.translatable("gui.hearthholm.golem.close"), bx, top + panelH - 26, SIDE_W, 18, x -> onClose());
     }
@@ -190,20 +194,22 @@ public final class LabScreen extends HhScreen {
             }
         }
 
-        // queue
-        int qx = left + 8, qy = top + 158;
-        text(g, Component.translatable("gui.hearthholm.lab.queue"), qx, qy, TITLE);
-        qy += 10;
-        if (view.queue().isEmpty()) text(g, Component.translatable("gui.hearthholm.lab.queue_empty"), qx, qy, DIM);
+        // queue (W7: title and progress on one line, then two columns)
+        int qx = left + 8, qy = top + QUEUE_Y;
+        Component qt = Component.translatable("gui.hearthholm.lab.queue");
+        text(g, qt, qx, qy, TITLE);
+        if (view.queue().isEmpty()) text(g, Component.translatable("gui.hearthholm.lab.queue_empty"), qx + font.width(qt) + 8, qy, DIM);
+        else {
+            int bx0 = qx + font.width(qt) + 8;
+            bar(g, bx0, qy + 1, 2 * QUEUE_COL - 8 - (bx0 - qx), 7, view.progress(), view.paid() ? GOOD : WARN);
+            if (!view.paid() && inside(mx, my, bx0, qy, 2 * QUEUE_COL - 8 - (bx0 - qx), 9)) hover = Component.translatable("gui.hearthholm.lab.not_paid");
+        }
         for (int i = 0; i < view.queue().size(); i++) {
             String entry = view.queue().get(i);
-            int y = qy + i * 12;
-            String label = (i + 1) + ". " + LabTech.labelOf(entry).getString();
-            if (i == 0) {
-                text(g, fit(label, 118), qx, y, TEXT);
-                bar(g, qx + 122, y + 1, 96, 7, view.progress(), view.paid() ? GOOD : WARN);
-                if (!view.paid() && inside(mx, my, qx + 122, y, 96, 9)) hover = Component.translatable("gui.hearthholm.lab.not_paid");
-            } else text(g, fit(label, 214), qx, y, DIM);
+            String full = (i + 1) + ". " + LabTech.labelOf(entry).getString();
+            String label = fit(full, QUEUE_COL - 18);
+            text(g, label, queueX(i), queueY(i), i == 0 ? TEXT : DIM);
+            if (!label.equals(full) && inside(mx, my, queueX(i), queueY(i), QUEUE_COL - 18, 9)) hover = Component.literal(full);
         }
         if (hover != null) g.setTooltipForNextFrame(font, hover, mx, my);
     }

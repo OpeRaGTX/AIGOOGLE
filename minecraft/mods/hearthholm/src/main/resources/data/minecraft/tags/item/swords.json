@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "hearthholm:shard_sword"
+    "hearthholm:shard_sword",
+    "hearthholm:samurai_blade"
   ]
 }

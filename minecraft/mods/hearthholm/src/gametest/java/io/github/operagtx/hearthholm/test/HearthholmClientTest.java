@@ -64,6 +64,7 @@ public final class HearthholmClientTest implements FabricClientGameTest {
             if (System.getenv("HH_FAST_W1") != null) { sp.getConnection().waitForChunksRender(); WaveW1Test.run(ctx, sp); log("DONE"); return; }   // W1: engineer, lab, ballista, crop duster
             if (System.getenv("HH_FAST_W2") != null) { sp.getConnection().waitForChunksRender(); WaveW2Test.run(ctx, sp); log("DONE"); return; }   // W2: dual wielding
             if (System.getenv("HH_FAST_W3") != null) { sp.getConnection().waitForChunksRender(); WaveW3Test.run(ctx, sp); log("DONE"); return; }   // W3: bolts, ballista tower, parry, whirlwind
+            if (System.getenv("HH_FAST_W7") != null) { sp.getConnection().waitForChunksRender(); WaveW7Test.run(ctx, sp); log("DONE"); return; }   // W7: the samurai blade
             if (System.getenv("HH_FAST_W6") != null) { sp.getConnection().waitForChunksRender(); WaveW6Test.run(ctx, sp); log("DONE"); return; }   // W6: feasts by choice, helping dishes, hungry neighbours
             if (System.getenv("HH_FAST_W5") != null) { sp.getConnection().waitForChunksRender(); WaveW5Test.run(ctx, sp); log("DONE"); return; }   // W5: heavy labour, double shift, rations, broth
             if (System.getenv("HH_FAST_W4") != null) { sp.getConnection().waitForChunksRender(); WaveW4Test.run(ctx, sp); log("DONE"); return; }   // W4: town land, quarters, hunting grounds

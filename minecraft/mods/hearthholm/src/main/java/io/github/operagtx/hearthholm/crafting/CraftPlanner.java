@@ -149,6 +149,11 @@ public final class CraftPlanner {
                 Component.translatable("order.hearthholm.no_crafter", Component.translatable("profession.hearthholm." + kind.profession().getPath())), BAD);
         boolean heat = heat(kind, shop);
         List<Option> opts = Recipes.usable(level, item, kind, heat, stonecutter);
+        if (kind == Workshop.SMITHY && item == io.github.operagtx.hearthholm.registry.ModItems.SAMURAI_BLADE) {   // wave W7: smith only, after the research
+            if (!io.github.operagtx.hearthholm.item.samurai.SamuraiBlade.researched(st)) return new Verdict(item, order.amount(), have, null,
+                    Component.translatable("order.hearthholm.needs_research", Component.translatable("lab.hearthholm.tech.samurai_blade")), BAD);
+            io.github.operagtx.hearthholm.item.samurai.SamuraiBlade.forgeOptions(st, item, opts);
+        }
         if (opts.isEmpty()) {
             boolean needsFurnace = !Recipes.usable(level, item, kind, true).isEmpty();
             return new Verdict(item, order.amount(), have, null,

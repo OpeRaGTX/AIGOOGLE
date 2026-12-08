@@ -65,6 +65,8 @@ public final class ModItems {
     public static Item SHARD_SHOVEL;
     public static Item SHARD_HOE;
     public static Item SHARD_SWORD;
+    /** Wave W7: the samurai blade (forged by the smith only, after the research). */
+    public static Item SAMURAI_BLADE;
     public static Item SHARD_HELMET;
     public static Item SHARD_CHESTPLATE;
     public static Item SHARD_LEGGINGS;
@@ -188,6 +190,10 @@ public final class ModItems {
                 new Item.Properties().hoe(ShardGear.SHARD_TOOL_MATERIAL, -3.0f, 0.0f).rarity(Rarity.RARE));
         SHARD_SWORD = reg("shard_sword", ShardSwordItem::new,
                 new Item.Properties().sword(ShardGear.SHARD_TOOL_MATERIAL, 3.0f, -2.4f).rarity(Rarity.RARE));
+        SAMURAI_BLADE = reg("samurai_blade", io.github.operagtx.hearthholm.item.samurai.SamuraiBladeItem::new,
+                new Item.Properties().sword(new net.minecraft.world.item.ToolMaterial(net.minecraft.tags.BlockTags.INCORRECT_FOR_IRON_TOOL,
+                        io.github.operagtx.hearthholm.core.Balance.SAMURAI_BLADE_DURABILITY, 6.0f, 2.5f, 16, net.minecraft.tags.ItemTags.IRON_TOOL_MATERIALS),
+                        io.github.operagtx.hearthholm.core.Balance.SAMURAI_BLADE_DAMAGE, io.github.operagtx.hearthholm.core.Balance.SAMURAI_BLADE_SPEED).rarity(Rarity.RARE));
         SHARD_HELMET = reg("shard_helmet", p -> new ShardGearItem(p, "item.hearthholm.shard_helmet.desc"),
                 new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.HELMET).rarity(Rarity.RARE));
         SHARD_CHESTPLATE = reg("shard_chestplate", p -> new ShardGearItem(p, "item.hearthholm.shard_chestplate.desc"),
