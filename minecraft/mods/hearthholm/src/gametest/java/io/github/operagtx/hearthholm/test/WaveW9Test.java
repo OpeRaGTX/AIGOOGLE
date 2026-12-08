@@ -59,7 +59,7 @@ import static io.github.operagtx.hearthholm.test.HearthholmClientTest.*;
  *   <li>the camp is raised, its chest takes the dojo loot, its garrison of samurai and ninjas spawns when a player comes
  *   close and drops the rare materials more often; screenshot of the camp;</li>
  *   <li>when the garrison falls the camp is cleared and a new one is planned ten days later;</li>
- *   <li>the shadow-arts branch needs the samurai trophy; the engineer assembles the mask; screenshot of the tree;</li>
+ *   <li>the tree runs down from parry: blade, mask, suit; the shadow arts also need the samurai trophy; the engineer assembles the mask; screenshot of the tree;</li>
  *   <li>a settler in the mask steps behind its foe.</li>
  * </ol>
  */
@@ -222,12 +222,18 @@ final class WaveW9Test {
             ServerLevel l = s.overworld();
             Settlement st = town(s);
             LabTech.Tech mask = LabTech.Tech.NINJA_MASK, suit = LabTech.Tech.NINJA_SUIT;
-            check(mask.branch == LabTech.Branch.SHADOW && suit.branch == LabTech.Branch.SHADOW && mask.requires.equals(List.of(SamuraiWar.TROPHY))
+            check(LabTech.Tech.SAMURAI_BLADE.requires.equals(List.of("parry")) && LabTech.Tech.SAMURAI_BLADE.col == LabTech.Tech.PARRY.col
+                    && mask.col == LabTech.Tech.PARRY.col && suit.col == mask.col && LabTech.Tech.SAMURAI_BLADE.row == LabTech.Tech.PARRY.row + 1
+                    && mask.row == LabTech.Tech.SAMURAI_BLADE.row + 1 && suit.row == mask.row + 1, "the branch runs straight down from parry");
+            java.util.Set<String> cells = new java.util.HashSet<>();
+            for (LabTech.Tech t : LabTech.Tech.values()) check(cells.add(t.col + ":" + t.row), "no two research nodes share a cell: " + t);
+            check(mask.branch == LabTech.Branch.SHADOW && suit.branch == LabTech.Branch.SHADOW && mask.requires.equals(List.of("samurai_blade", SamuraiWar.TROPHY))
                     && suit.requires.equals(List.of("ninja_mask")), "the shadow branch: the mask after the trophy, the suit after the mask");
             st.lab.done.remove(SamuraiWar.TROPHY);
             st.lab.done.remove("ninja_mask");
             st.lab.done.remove("ninja_suit");
             st.lab.queue.clear();
+            st.lab.done.add("samurai_blade");
             check(!st.lab.queueable(mask), "without the samurai trophy the shadow arts stay closed");
             st.lab.done.add(SamuraiWar.TROPHY);
             check(st.lab.queueable(mask) && !st.lab.queueable(suit), "the trophy opens the mask research");
@@ -248,7 +254,7 @@ final class WaveW9Test {
             for (ItemEntity it : l.getEntitiesOfClass(ItemEntity.class, new AABB(O).inflate(3))) if (it.getItem().is(ModItems.NINJA_MASK)) { dropped++; it.discard(); }
             check(st.lab.built == built + 1 && (after > before || dropped > 0), "the engineer assembles a ninja mask");
             if (after > before) Storage.take(Storage.resolve(l, st.storagePositions()), st0 -> st0.is(ModItems.NINJA_MASK), after - before);
-            for (String k : List.of("drafting", "fencing", "dual_wield", "samurai_blade")) st.lab.done.add(k);
+            for (String k : List.of("drafting", "fencing", "dual_wield", "parry", "samurai_blade")) st.lab.done.add(k);
             st.lab.queue.clear();
             st.lab.queue.addAll(List.of("t:ninja_suit", "c:ninja_mask"));
             Lab.open(player(s), st, O);
@@ -300,7 +306,7 @@ final class WaveW9Test {
             Settlement st = town(s);
             for (String k : List.of(SamuraiWar.WAR, SamuraiWar.NEXT, SamuraiWar.DOJO_PLAN, SamuraiWar.DOJO_X, SamuraiWar.DOJO_Z,
                     SamuraiWar.DOJO_LIVE, SamuraiWar.DOJO_NEXT, SamuraiWar.DOJO_TRIES)) st.stats.remove(k);
-            for (String k : List.of(SamuraiWar.TROPHY, "ninja_mask", "fencing", "dual_wield", "samurai_blade")) st.lab.done.remove(k);
+            for (String k : List.of(SamuraiWar.TROPHY, "ninja_mask", "fencing", "dual_wield", "parry", "samurai_blade")) st.lab.done.remove(k);
             st.lab.queue.clear();
         });
         sp.getServer().runCommand("gamerule spawn_mobs true");

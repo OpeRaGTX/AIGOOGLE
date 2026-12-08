@@ -55,7 +55,7 @@ public final class LabTech {
     public enum Tech {
         DRAFTING("drafting", Branch.MECHANICS, 0, 1, List.of(), () -> List.of(
                 item(Items.PAPER, 32), item(Items.BOOK, 4), item(Items.IRON_INGOT, 16), item(Items.REDSTONE, 8))),
-        BALLISTA("ballista", Branch.MECHANICS, 1, 0, List.of("drafting"), () -> List.of(
+        BALLISTA("ballista", Branch.MECHANICS, 1, 4, List.of("drafting"), () -> List.of(
                 item(Items.IRON_INGOT, 32), tag("planks", ItemTags.PLANKS, Items.OAK_PLANKS, 32), item(Items.STRING, 16),
                 item(Items.GOLD_INGOT, 4), item(Items.PAPER, 16))),
         LENSES("lenses", Branch.OPTICS, 1, 1, List.of("drafting"), () -> List.of(
@@ -70,37 +70,37 @@ public final class LabTech {
                 item(Items.IRON_INGOT, 64), item(Items.DIAMOND, 8), item(Items.COPPER_INGOT, 16), item(Items.REDSTONE, 16),
                 item(Items.PAPER, 32))),
         /** W2: combat settlers strike 10% more often. */
-        FENCING("fencing", Branch.MARTIAL, 1, 3, List.of("drafting"), () -> List.of(
+        FENCING("fencing", Branch.MARTIAL, 1, 0, List.of("drafting"), () -> List.of(
                 item(Items.IRON_INGOT, 32), item(Items.LEATHER, 16), item(Items.BOOK, 4), item(Items.PAPER, 24))),
         /** W2: a sword or an axe in each hand, each hand with its own swing cooldown (player and settlers). */
-        DUAL_WIELD("dual_wield", Branch.MARTIAL, 2, 3, List.of("fencing"), () -> List.of(
+        DUAL_WIELD("dual_wield", Branch.MARTIAL, 2, 0, List.of("fencing"), () -> List.of(
                 item(Items.IRON_INGOT, 48), item(Items.DIAMOND, 6), item(Items.GOLD_INGOT, 12), item(Items.BOOK, 8),
                 item(Items.PAPER, 32))),
         /** W3: incendiary, explosive and piercing bolts for the ballista (crafted at a workbench, fletched by archers). */
-        SPECIAL_BOLTS("special_bolts", Branch.MECHANICS, 2, 0, List.of("ballista"), () -> List.of(
+        SPECIAL_BOLTS("special_bolts", Branch.MECHANICS, 2, 4, List.of("ballista"), () -> List.of(
                 item(Items.GUNPOWDER, 24), tag("coals", ItemTags.COALS, Items.COAL, 24), item(Items.IRON_INGOT, 24),
                 item(Items.FLINT, 16), item(Items.PAPER, 24))),
         /** W3: the ballista tower blueprint (a low stone tower with a ballista mount on top). */
-        BALLISTA_TOWER("ballista_tower", Branch.MECHANICS, 3, 0, List.of("special_bolts"), () -> List.of(
+        BALLISTA_TOWER("ballista_tower", Branch.MECHANICS, 3, 4, List.of("special_bolts"), () -> List.of(
                 item(Items.STONE_BRICKS, 48), tag("logs", ItemTags.LOGS, Items.OAK_LOG, 16), item(Items.IRON_INGOT, 16),
                 item(Items.PAPER, 24), item(Items.BOOK, 2))),
         /** W3: a well-timed use-click with two blades parries a melee blow; the next strike is a critical one. */
-        PARRY("parry", Branch.MARTIAL, 3, 3, List.of("dual_wield"), () -> List.of(
+        PARRY("parry", Branch.MARTIAL, 3, 0, List.of("dual_wield"), () -> List.of(
                 item(Items.IRON_INGOT, 40), item(Items.GOLD_INGOT, 16), item(Items.LEATHER, 24), item(Items.BOOK, 8),
                 item(Items.PAPER, 32))),
         /** W3: Shift + attack with both blades charged cuts every foe around. */
-        WHIRLWIND("whirlwind", Branch.MARTIAL, 4, 3, List.of("parry"), () -> List.of(
+        WHIRLWIND("whirlwind", Branch.MARTIAL, 4, 0, List.of("parry"), () -> List.of(
                 item(Items.DIAMOND, 8), item(Items.IRON_INGOT, 48), item(Items.GOLD_INGOT, 16), item(Items.BOOK, 10),
                 item(Items.PAPER, 40))),
         /** W7: the smith learns to forge the samurai blade (smithy only, never a crafting table). */
-        SAMURAI_BLADE("samurai_blade", Branch.MARTIAL, 3, 4, List.of("dual_wield"), () -> List.of(
+        SAMURAI_BLADE("samurai_blade", Branch.MARTIAL, 3, 1, List.of("parry"), () -> List.of(
                 item(Items.IRON_INGOT, 64), item(Items.DIAMOND, 10), item(Items.GOLD_INGOT, 16), item(Items.OBSIDIAN, 8),
                 item(Items.BOOK, 10), item(Items.PAPER, 40))),
         // wave W9: the shadow arts, learnt from the samurai trophy
-        NINJA_MASK("ninja_mask", Branch.SHADOW, 1, 4, List.of("samurai_trophy"), () -> List.of(
+        NINJA_MASK("ninja_mask", Branch.SHADOW, 3, 2, List.of("samurai_blade", "samurai_trophy"), () -> List.of(
                 item(ModItems.SHADOW_SILK, 2), item(ModItems.TAMAHAGANE, 1), item(Items.ENDER_PEARL, 4), item(Items.BOOK, 8),
                 item(Items.PAPER, 32))),
-        NINJA_SUIT("ninja_suit", Branch.SHADOW, 2, 4, List.of("ninja_mask"), () -> List.of(
+        NINJA_SUIT("ninja_suit", Branch.SHADOW, 3, 3, List.of("ninja_mask"), () -> List.of(
                 item(ModItems.SHADOW_SILK, 3), item(ModItems.TAMAHAGANE, 2), item(Items.ENDER_PEARL, 6), item(Items.BOOK, 10),
                 item(Items.PAPER, 40)));
 

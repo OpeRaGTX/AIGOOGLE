@@ -133,8 +133,8 @@ final class WaveW7Test {
             ServerLevel l = s.overworld();
             Settlement st = town(s);
             LabTech.Tech t = LabTech.Tech.SAMURAI_BLADE;
-            check(t.branch == LabTech.Branch.MARTIAL && t.requires.equals(List.of("dual_wield")) && !t.costs().isEmpty(),
-                    "the samurai blade is a priced martial research after dual wielding");
+            check(t.branch == LabTech.Branch.MARTIAL && t.requires.equals(List.of("parry")) && !t.costs().isEmpty(),
+                    "the samurai blade is a priced martial research after parry");
             check(Workshop.SMITHY.catalog().contains(blade), "the smithy can take orders for the blade");
             for (Workshop w : Workshop.values()) {
                 check(Recipes.usable(l, blade, w, true).isEmpty(), "no recipe file makes the blade (" + w + ")");

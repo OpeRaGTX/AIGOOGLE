@@ -150,8 +150,13 @@ public final class LabScreen extends HhScreen {
             for (String r : t.requires) {
                 LabTech.Tech p = LabTech.Tech.byId(r);
                 if (p == null) continue;
-                int x1 = nodeX(p) + NODE_W, y1 = nodeY(p) + NODE_H / 2, x2 = nodeX(t), y2 = nodeY(t) + NODE_H / 2;
                 int col = done(p) ? 0xFF6FA35A : TRIM_DARK;
+                if (p.col == t.col) {   // wave W9: a branch that runs straight down (parry -> blade -> mask -> suit)
+                    int cx = nodeX(p) + NODE_W / 2;
+                    g.fill(cx, nodeY(p) + NODE_H + 1, cx + 1, nodeY(t) - 1, col);
+                    continue;
+                }
+                int x1 = nodeX(p) + NODE_W, y1 = nodeY(p) + NODE_H / 2, x2 = nodeX(t), y2 = nodeY(t) + NODE_H / 2;
                 int mid = (x1 + x2) / 2;
                 g.fill(x1, y1, mid + 1, y1 + 1, col);
                 g.fill(mid, Math.min(y1, y2), mid + 1, Math.max(y1, y2) + 1, col);
