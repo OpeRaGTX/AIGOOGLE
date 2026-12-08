@@ -348,7 +348,11 @@ public final class SettlementService {
             case Payloads.TownHallAction.TAKE_BALLAD -> io.github.operagtx.hearthholm.town.bard.Songbook.handleTakeBook(player, s, a.arg());
             case Payloads.TownHallAction.FESTIVAL -> {
                 if (Festival.active(level, s)) say(player, "festival_running");
-                else if (!Festival.start(level, s, true)) say(player, "festival_denied", Festival.cost(s));
+                else {   // wave W6: arg = the feast kind chosen at the town hall
+                    var kind = io.github.operagtx.hearthholm.town.Feasts.Kind.of(a.arg());
+                    if (!io.github.operagtx.hearthholm.town.Feasts.start(level, s, kind, player))
+                        say(player, "festival_denied", io.github.operagtx.hearthholm.town.Feasts.cost(s, kind));
+                }
             }
             case Payloads.TownHallAction.RENAME -> {
                 String name = a.text().strip();

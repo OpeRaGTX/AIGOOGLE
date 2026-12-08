@@ -624,4 +624,19 @@ public final class Balance {
     public static int WOUNDED_HUNGER_PERCENT = 150;
     /** Broth at the healer: heal speed percent for broth / other soups and how long it lasts; the mood lift. */
     public static int BROTH_HEAL_PERCENT = 200, SOUP_HEAL_PERCENT = 150, BROTH_TICKS = 1200, BROTH_MOOD = 4;
+
+    // ---- wave W6: feasts by choice, dishes that help, hungry neighbours ----
+    /** Feast kinds started at the town hall cost this many regular feasts and last this many days. */
+    public static int FEAST_COST_MULT = 3, FEAST_DAYS = 3;
+    /** "A feast for all": mood; "Wedding feast": romance and births x WEDDING_MULT; "Labour feast": work speed percent. */
+    public static int FEAST_MOOD = 20, FEAST_WEDDING_MOOD = 6, FEAST_WEDDING_MULT = 3, FEAST_WORK_PERCENT = 115;
+    /** Hearty stew: heavy trades work faster for a day; field bread: absorption for fighters (amplifier, ticks). */
+    public static int HEARTY_WORK_PERCENT = 125, HEARTY_TICKS = 24000, HEARTY_MOOD = 3;
+    public static int FIELD_BREAD_ABSORPTION = 1, FIELD_BREAD_TICKS = 12000;
+    /** The cook keeps this many of each helping dish per worker who wants it (capped). */
+    public static int HELPING_DISH_PER_WORKER = 1, HELPING_DISH_MAX = 8;
+    /** Neighbour villages in famine: chance of a famine request (winter / otherwise), its marks and relation. */
+    public static int VILLAGE_FAMINE_CHANCE_WINTER = 35, VILLAGE_FAMINE_CHANCE = 15, VILLAGE_FAMINE_MARKS = 24, VILLAGE_FAMINE_RELATION = 25;
+    /** A player's town starves below this much food per resident: towns linked by road (or within the radius) hear of it daily. */
+    public static int TOWN_FAMINE_FOOD_PER_RESIDENT = 3, TOWN_FAMINE_NEWS_RADIUS = 600;
 }

@@ -2116,6 +2116,8 @@ import w4_texts   # W4 (Claude): town land, boundary-stake quarters, hunting gro
 T.update(w4_texts.TEXTS)
 import w5_texts   # W5 (Claude): heavy labour, double shift, rations, healing broth
 T.update(w5_texts.TEXTS)
+import w6_texts   # W6 (Claude): feasts by choice, helping dishes, hungry neighbours
+T.update(w6_texts.TEXTS)
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

@@ -152,6 +152,8 @@ public final class ModItems {
         food("cider", 3, 0.3f, bottle, net.minecraft.world.effect.MobEffects.SPEED, 400, true);
         food("herbal_tea", 2, 0.4f, bottle, net.minecraft.world.effect.MobEffects.REGENERATION, 100, true);
         food("broth", 6, 0.6f, bowl, net.minecraft.world.effect.MobEffects.REGENERATION, 100, false);   // wave W5: the healer's broth
+        food("hearty_stew", 12, 1.0f, bowl, net.minecraft.world.effect.MobEffects.HASTE, 3600, false);   // wave W6: heavy trades work faster
+        food("field_bread", 8, 0.9f, null, net.minecraft.world.effect.MobEffects.ABSORPTION, 2400, false);   // wave W6: fighters' bread
         // cooked meals count as "tasty meals" for settlers
         io.github.operagtx.hearthholm.crafting.Workshop.MEALS.addAll(FOODS.values());
     }

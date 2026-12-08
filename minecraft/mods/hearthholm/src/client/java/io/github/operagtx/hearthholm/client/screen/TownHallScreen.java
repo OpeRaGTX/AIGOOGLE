@@ -35,6 +35,8 @@ public final class TownHallScreen extends HhScreen {
     private int chronicleSub;
     /** Wave W5: the People tab shows the residents (0) or the double shifts per profession (1). */
     private static int peopleSub;
+    /** Wave W6: the feast kind picked on the Overview (index of {@code Feasts.Kind}). */
+    private static int feastKind;
     /** Wave N6: the quests tab shows the main story (0) or the side quests (1); -1 = pick by whether the story has begun. */
     private static int questSub = -1;
     private EditBox nameBox;
@@ -141,10 +143,20 @@ public final class TownHallScreen extends HhScreen {
                         b -> ClientPlayNetworking.send(new Payloads.EmbassyRequest(view.desk())));
                 embassyBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                         Component.translatable("gui.hearthholm.embassy_open.tip")));
-                Button fest = button(Component.translatable("gui.hearthholm.festival_start", view.festivalCost()),
-                        left + 178, top + 181, panelW - 188, 14, b -> send(Payloads.TownHallAction.FESTIVAL, 0, ""));
+                // wave W6: the feast kind (cycled) and the start button with its cost
+                String kindKey = io.github.operagtx.hearthholm.town.Feasts.Kind.of(feastKind).key();
+                Button kindBtn = button(fitLabel(Component.translatable("gui.hearthholm.feast_kind." + kindKey), 96),
+                        left + 178, top + 181, 100, 14, b -> {
+                            feastKind = (feastKind + 1) % io.github.operagtx.hearthholm.town.Feasts.Kind.values().length;
+                            rebuildWidgets();
+                        });
+                kindBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable(
+                        "gui.hearthholm.feast_kind." + kindKey + ".tip", io.github.operagtx.hearthholm.core.Balance.FEAST_DAYS)));
+                int feastCost = view.festivalCost() * io.github.operagtx.hearthholm.town.Feasts.Kind.of(feastKind).costMult();
+                Button fest = button(fitLabel(Component.translatable("gui.hearthholm.feast_start", feastCost), panelW - 296),
+                        left + 282, top + 181, panelW - 292, 14, b -> send(Payloads.TownHallAction.FESTIVAL, feastKind, ""));
                 fest.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.festival_tip")));
-                fest.active = view.festivalDays() >= 0 && view.food() >= view.festivalCost() && view.residents() > 0;
+                fest.active = view.festivalDays() >= 0 && view.food() >= feastCost && view.residents() > 0;
                 if (contest) {   // the Harvest fair contest is open: hand the crops in
                     bx += mintW + btnGap;
                     int handW = Math.max(60, left + panelW - 8 - bx);
@@ -739,7 +751,11 @@ public final class TownHallScreen extends HhScreen {
                 : view.festivalDays() == 0 ? Component.translatable("gui.hearthholm.festival_due", view.festivalCost())
                 : view.festivalDays() == 1 ? Component.translatable("gui.hearthholm.festival_day1")
                 : Component.translatable("gui.hearthholm.festival_days", view.festivalDays());
-        g.text(font, fs, hx, top + 168, view.festivalDays() < 0 ? GOOD : TEXT, false);
+        int feast = view.stats().getOrDefault("feast.kind", 0), feastLeft = view.stats().getOrDefault("feast.left", 0);
+        if (feast > 0 && view.festivalDays() >= 0) {   // wave W6: a big feast still works
+            fs = Component.translatable("gui.hearthholm.feast_active." + io.github.operagtx.hearthholm.town.Feasts.Kind.of(feast).key(), feastLeft);
+        }
+        g.text(font, fit(fs, hw), hx, top + 168, view.festivalDays() < 0 || feast > 0 ? GOOD : TEXT, false);
     }
 
     private int stat(String k) {

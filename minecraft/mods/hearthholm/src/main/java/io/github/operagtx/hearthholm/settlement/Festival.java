@@ -41,9 +41,14 @@ public final class Festival {
 
     /** Pays the feast and opens the festival. Returns false (nothing changes) when the warehouse lacks the food. */
     public static boolean start(ServerLevel level, Settlement s, boolean early) {
+        return start(level, s, early, 1);
+    }
+
+    /** Wave W6: a big feast costs {@code costMult} times the food (see {@code town.Feasts}). */
+    public static boolean start(ServerLevel level, Settlement s, boolean early, int costMult) {
         if (active(level, s) || s.residents.isEmpty()) return false;
         List<Container> storage = Storage.resolve(level, s.storagePositions());
-        int cost = cost(s);
+        int cost = cost(s) * Math.max(1, costMult);
         if (Storage.totalNutrition(storage) < cost) return false;
         Storage.consumeNutrition(storage, cost);
         long now = level.getGameTime();

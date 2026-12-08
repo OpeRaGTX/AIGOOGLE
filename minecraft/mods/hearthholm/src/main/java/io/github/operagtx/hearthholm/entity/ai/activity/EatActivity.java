@@ -26,6 +26,11 @@ public final class EatActivity implements Activity {
 
     public EatActivity(SettlerEntity s) { this.s = s; }
 
+    /** Wave W6: hearty stew is for heavy trades, field bread for fighters; everything else for everybody. */
+    private boolean edible(ItemStack st) {
+        return Storage.isFood(st) && io.github.operagtx.hearthholm.town.Feasts.suits(s, st);
+    }
+
     @Override
     public boolean wants() {
         if (s.isLeaving() || !s.hasArrived()) return false;
@@ -60,8 +65,9 @@ public final class EatActivity implements Activity {
     public boolean tick() {
         if (s.food() >= 18) return false;
         ItemStack food = ItemStack.EMPTY;
-        for (ItemStack st : s.inventory().getItems()) if (Storage.isFood(st) && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)) { food = st; break; }
-        for (ItemStack st : s.inventory().getItems()) if (MEAL.test(st) && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)) { food = st; break; }
+        for (ItemStack st : s.inventory().getItems()) if (edible(st) && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)) { food = st; break; }
+        for (ItemStack st : s.inventory().getItems()) if (MEAL.test(st) && edible(st) && !io.github.operagtx.hearthholm.crafting.Masterpieces.is(st)) { food = st; break; }
+        for (ItemStack st : s.inventory().getItems()) if (io.github.operagtx.hearthholm.town.Feasts.isHelpingDish(st) && edible(st)) { food = st; break; }   // wave W6: the dish made for this trade first
         if (!food.isEmpty()) {
             s.setStatus("eating");
             s.getNavigation().stop();
@@ -83,8 +89,8 @@ public final class EatActivity implements Activity {
             s.setStatus("fetching_food");
             trip = new ContainerTrip(p, (st, c) -> {
                 ItemStack meal = Storage.take(st.settlement() == null ? List.of(c) : Storage.resolve((ServerLevel) st.level(),
-                        st.settlement().storagePositions()), MEAL, 4);
-                st.store(meal.isEmpty() ? Storage.take(List.of(c), Storage::isFood, 4) : meal);
+                        st.settlement().storagePositions()), x -> MEAL.test(x) && edible(x), 4);
+                st.store(meal.isEmpty() ? Storage.take(List.of(c), x -> Storage.isFood(x) && edible(x), 4) : meal);
             });
         }
         Task.Status r = trip.tick(s);

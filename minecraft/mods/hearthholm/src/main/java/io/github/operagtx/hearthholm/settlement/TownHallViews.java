@@ -151,6 +151,9 @@ public final class TownHallViews {
         out.put("fest.contest", io.github.operagtx.hearthholm.town.Festivals.contestOpen(level, s) ? 1 : 0);
         out.put("f.children", children);
         for (String p : s.doubleShift) out.put("shift." + p, 1);   // wave W5: professions on a double shift
+        var feast = io.github.operagtx.hearthholm.town.Feasts.active(s, today);   // wave W6: the big feast that still works
+        out.put("feast.kind", feast == null ? 0 : feast.ordinal());
+        out.put("feast.left", feast == null ? 0 : (int) (s.stats.getOrDefault("feast_until", 0) - today + 1));
         out.put("shift.min", Math.max(1, s.residents.size()) * io.github.operagtx.hearthholm.core.Balance.DOUBLE_SHIFT_MIN_FOOD_PER_RESIDENT);
         return out;
     }

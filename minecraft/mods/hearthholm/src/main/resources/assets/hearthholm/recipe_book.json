@@ -580,6 +580,24 @@
     ]
   },
   {
+    "id": "field_bread",
+    "count": 2,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:bread",
+      "#hearthholm:cooked_meat",
+      "hearthholm:cheese_wedge",
+      "minecraft:apple",
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
     "id": "firewood_pile",
     "count": 2,
     "kind": "shaped",
@@ -875,6 +893,24 @@
       "minecraft:sweet_berries",
       null,
       null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "id": "hearty_stew",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:bowl",
+      "#hearthholm:cooked_meat",
+      "minecraft:potato",
+      "minecraft:carrot",
+      "minecraft:brown_mushroom",
       null,
       null,
       null,

@@ -94,7 +94,9 @@ public final class Provisions {
     /** Work speed multiplier of the double shift (only in work hours). */
     public static float shiftSpeed(SettlerEntity e) {
         if (!e.isWorkTime()) return 1f;
-        return onDoubleShift(e, e.settlement()) ? Balance.DOUBLE_SHIFT_SPEED_PERCENT / 100f : 1f;
+        Settlement st = e.settlement();
+        float f = onDoubleShift(e, st) ? Balance.DOUBLE_SHIFT_SPEED_PERCENT / 100f : 1f;
+        return f * Feasts.workBoost(e, st);   // wave W6: labour feast, hearty stew
     }
 
     /** Professions that can be put on a double shift: everybody with a trade (not the unemployed). */

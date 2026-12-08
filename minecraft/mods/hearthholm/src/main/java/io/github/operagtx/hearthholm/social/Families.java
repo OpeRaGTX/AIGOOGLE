@@ -77,7 +77,8 @@ public final class Families {
     public static void tickRomanceAndWeddings(ServerLevel level, Settlement s) {
         long day = SettlementService.day(level);
         boolean festival = Festival.active(level, s);
-        boolean sowing = io.github.operagtx.hearthholm.town.Festivals.sowingBoost(level, s);   // wave F1: on Sowing day couples come together sooner
+        boolean sowing = io.github.operagtx.hearthholm.town.Festivals.sowingBoost(level, s)   // wave F1: on Sowing day couples come together sooner
+                || io.github.operagtx.hearthholm.town.Feasts.weddingBoost(level, s);   // wave W6: and during a wedding feast
         int romanceAffinity = Balance.FAMILY_ROMANCE_AFFINITY - (sowing ? Balance.FESTIVAL_ROMANCE_DISCOUNT : 0);
         long engageDays = sowing ? Math.max(1, Balance.FAMILY_ENGAGE_DAYS / Math.max(1, Balance.FESTIVAL_WEDDING_CHANCE_MULT)) : Balance.FAMILY_ENGAGE_DAYS;
         List<SettlerEntity> adults = new ArrayList<>();
@@ -264,7 +265,8 @@ public final class Families {
         }
         for (SettlerEntity[] pair : couples) {
             if (!canHaveChild(level, s, pair[0], pair[1]).isEmpty()) continue;
-            int chance = Balance.FAMILY_BIRTH_CHANCE_PERCENT * (io.github.operagtx.hearthholm.town.Festivals.sowingBoost(level, s) ? Math.max(1, Balance.FESTIVAL_WEDDING_CHANCE_MULT) : 1);   // wave F1
+            int chance = Balance.FAMILY_BIRTH_CHANCE_PERCENT * (io.github.operagtx.hearthholm.town.Festivals.sowingBoost(level, s) ? Math.max(1, Balance.FESTIVAL_WEDDING_CHANCE_MULT) : 1)   // wave F1
+                    * (io.github.operagtx.hearthholm.town.Feasts.weddingBoost(level, s) ? Math.max(1, Balance.FEAST_WEDDING_MULT) : 1);   // wave W6
             if (level.getRandom().nextInt(100) < chance) {
                 BlockPos spot = findChildSleepSpot(s, pair[0], pair[1]);
                 if (spot != null) spawnChild(level, s, pair[0], pair[1], spot, day);

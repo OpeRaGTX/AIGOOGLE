@@ -1233,6 +1233,7 @@ public class SettlerEntity extends PathfinderMob {
         int n = Storage.nutrition(stack);
         if (n <= 0) return;
         food = Math.min(MAX_FOOD, food + n);
+        io.github.operagtx.hearthholm.town.Feasts.onEat(this, stack);   // wave W6: helping dishes
         if (io.github.operagtx.hearthholm.crafting.Workshop.MEALS.contains(stack.getItem())) {
             addThought("tasty_meal", io.github.operagtx.hearthholm.core.Balance.MOOD_TASTY_MEAL, 24000);
             Social.say(this, "tasty", 4);

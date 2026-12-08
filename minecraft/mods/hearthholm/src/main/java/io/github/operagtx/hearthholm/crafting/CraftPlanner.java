@@ -195,6 +195,10 @@ public final class CraftPlanner {
         Map<Item, Integer> stock = stock(storage);
         List<Settlement.Order> orders = ordersFor(st, kind);
         if (orders.isEmpty() && kind == Workshop.KITCHEN) {
+            for (Settlement.Order d : io.github.operagtx.hearthholm.town.Feasts.dishOrders(st, stock)) {   // wave W6: helping dishes first, when they can be made
+                Verdict v = evaluate(level, st, kind, d, stock, shop, true, stonecutter);
+                if (v.plan() != null) return v;
+            }
             int meals = 0;
             for (Item it : kind.catalog()) meals += stock.getOrDefault(it, 0);
             int targetMeals = io.github.operagtx.hearthholm.town.council.Council.mealTarget(st);

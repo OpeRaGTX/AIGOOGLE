@@ -59,6 +59,12 @@ public final class VillageRequests {
         Random rnd = new Random(level.getSeed() ^ v.id.getMostSignificantBits() ^ day * 31L);
         List<ReqTemplate> candidates = pool(v.kind);
         ReqTemplate pick = candidates.get(rnd.nextInt(candidates.size()));
+        boolean winter = io.github.operagtx.hearthholm.world.Seasons.season(level) == io.github.operagtx.hearthholm.world.Seasons.Season.WINTER;
+        boolean famine = rnd.nextInt(100) < (winter ? Balance.VILLAGE_FAMINE_CHANCE_WINTER : Balance.VILLAGE_FAMINE_CHANCE);   // wave W6
+        if (famine) {
+            List<ReqTemplate> hunger = famine(v.kind);
+            pick = hunger.get(rnd.nextInt(hunger.size()));
+        }
 
         v.extra.reqItemId = BuiltInRegistries.ITEM.getKey(pick.item).toString();
         v.extra.reqCount = pick.count;
@@ -66,6 +72,35 @@ public final class VillageRequests {
         v.extra.reqScroll = rnd.nextInt(100) < 35;
         v.extra.reqDeadlineDay = day + Balance.VILLAGE_REQUEST_DAYS;
         state.setDirty();
+        if (famine) announceFamine(level, v, pick);
+    }
+
+    /** Wave W6: a famine asks for a lot of one food and pays well (marks >= {@code VILLAGE_FAMINE_MARKS} mark it as one). */
+    private static List<ReqTemplate> famine(VillageKind kind) {
+        int m = Balance.VILLAGE_FAMINE_MARKS;
+        return switch (kind) {
+            case FOREST -> List.of(new ReqTemplate(Items.BREAD, 40, m + 6), new ReqTemplate(Items.BAKED_POTATO, 48, m + 4));
+            case FISHING -> List.of(new ReqTemplate(Items.BREAD, 40, m + 6), new ReqTemplate(Items.COOKED_BEEF, 24, m + 8));
+            case MINING -> List.of(new ReqTemplate(Items.BREAD, 48, m + 8), new ReqTemplate(Items.COOKED_COD, 32, m + 6),
+                    new ReqTemplate(Items.BAKED_POTATO, 48, m + 4));
+        };
+    }
+
+    public static boolean isFamine(VillageData v) {
+        return v.extra.reqCount > 0 && v.extra.reqMarks >= Balance.VILLAGE_FAMINE_MARKS;
+    }
+
+    /** Test counter. */
+    public static int faminesAnnounced;
+
+    private static void announceFamine(ServerLevel level, VillageData v, ReqTemplate pick) {
+        Component msg = Component.translatable("message.hearthholm.village_famine", v.displayName(), pick.count,
+                new ItemStack(pick.item).getHoverName(), pick.marks).withStyle(ChatFormatting.GOLD);
+        for (Settlement s : SettlementManager.get(level.getServer()).all()) {
+            if (!s.dimension.equals(level.dimension())) continue;
+            if (NeighbourState.horizDist(s.center, v.center) <= Balance.VILLAGE_NEIGHBOUR_RADIUS) SettlementService.notify(level, s, msg);
+        }
+        faminesAnnounced++;
     }
 
     public static void tickRequestExpiry(ServerLevel level, VillageData v, NeighbourState state) {
@@ -107,7 +142,7 @@ public final class VillageRequests {
         }
         VillageTrade.takePlainItem(player.getInventory(), need.getItem(), need.getCount());
 
-        int relGain = 12;
+        int relGain = isFamine(v) ? Balance.VILLAGE_FAMINE_RELATION : 12;   // wave W6: help in a famine is remembered
         if (s != null) {
             v.addRelation(s.id, relGain);
             v.extra.helpedSettlements.add(s.id);
