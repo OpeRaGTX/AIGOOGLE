@@ -76,6 +76,14 @@ public class SamuraiEntity extends AshbornEntity {
         dashReady = 0;
     }
 
+    /** Wave W9: the dojo garrison guards the rare materials and drops them more often. */
+    public int materialChance(int base) {
+        for (String t : entityTags()) {
+            if (t.startsWith(io.github.operagtx.hearthholm.world.fort.FortGarrison.TAG_FORT)) return Math.max(base, Balance.DOJO_MATERIAL_DROP_PERCENT);
+        }
+        return base;
+    }
+
     @Override
     protected boolean ashLoot() {
         return false;
@@ -83,7 +91,7 @@ public class SamuraiEntity extends AshbornEntity {
 
     @Override
     protected void extraLoot(ServerLevel level, RandomSource r) {
-        if (r.nextInt(100) < Balance.TAMAHAGANE_DROP_PERCENT) spawnAtLocation(level, new ItemStack(ModItems.TAMAHAGANE));
+        if (r.nextInt(100) < materialChance(Balance.TAMAHAGANE_DROP_PERCENT)) spawnAtLocation(level, new ItemStack(ModItems.TAMAHAGANE));
         if (r.nextInt(100) < 15) spawnAtLocation(level, new ItemStack(ModItems.HEARTH_MARK));
     }
 }

@@ -45,7 +45,9 @@ public final class LabTech {
     }
 
     public enum Branch {
-        MECHANICS, OPTICS, AVIATION, MARTIAL;
+        MECHANICS, OPTICS, AVIATION, MARTIAL,
+        /** Wave W9: hidden until the first samurai raid is beaten back (lab marker {@code samurai_trophy}). */
+        SHADOW;
         public Component label() { return Component.translatable("lab.hearthholm.branch." + name().toLowerCase(java.util.Locale.ROOT)); }
     }
 
@@ -93,7 +95,14 @@ public final class LabTech {
         /** W7: the smith learns to forge the samurai blade (smithy only, never a crafting table). */
         SAMURAI_BLADE("samurai_blade", Branch.MARTIAL, 3, 4, List.of("dual_wield"), () -> List.of(
                 item(Items.IRON_INGOT, 64), item(Items.DIAMOND, 10), item(Items.GOLD_INGOT, 16), item(Items.OBSIDIAN, 8),
-                item(Items.BOOK, 10), item(Items.PAPER, 40)));
+                item(Items.BOOK, 10), item(Items.PAPER, 40))),
+        // wave W9: the shadow arts, learnt from the samurai trophy
+        NINJA_MASK("ninja_mask", Branch.SHADOW, 1, 4, List.of("samurai_trophy"), () -> List.of(
+                item(ModItems.SHADOW_SILK, 2), item(ModItems.TAMAHAGANE, 1), item(Items.ENDER_PEARL, 4), item(Items.BOOK, 8),
+                item(Items.PAPER, 32))),
+        NINJA_SUIT("ninja_suit", Branch.SHADOW, 2, 4, List.of("ninja_mask"), () -> List.of(
+                item(ModItems.SHADOW_SILK, 3), item(ModItems.TAMAHAGANE, 2), item(Items.ENDER_PEARL, 6), item(Items.BOOK, 10),
+                item(Items.PAPER, 40)));
 
         public final String id;
         public final Branch branch;
@@ -135,7 +144,14 @@ public final class LabTech {
                 item(Items.COPPER_INGOT, 8))),
         PLANE("plane", Tech.PLANE, () -> ModItems.CROP_DUSTER, () -> List.of(
                 item(Items.IRON_BLOCK, 4), item(Items.DIAMOND, 6), item(Items.COPPER_INGOT, 24), item(Items.REDSTONE_BLOCK, 2),
-                fabric(16), tag("planks", ItemTags.PLANKS, Items.OAK_PLANKS, 32), item(Items.BLAST_FURNACE, 1), item(Items.GLASS_PANE, 4)));
+                fabric(16), tag("planks", ItemTags.PLANKS, Items.OAK_PLANKS, 32), item(Items.BLAST_FURNACE, 1), item(Items.GLASS_PANE, 4))),
+        // wave W9: the ninja gear, hard to make
+        NINJA_MASK("ninja_mask", Tech.NINJA_MASK, () -> ModItems.NINJA_MASK, () -> List.of(
+                item(ModItems.SHADOW_SILK, 3), item(ModItems.TAMAHAGANE, 1), item(Items.WOOL.black(), 4), item(Items.LEATHER, 4),
+                item(Items.ENDER_PEARL, 2))),
+        NINJA_SUIT("ninja_suit", Tech.NINJA_SUIT, () -> ModItems.NINJA_SUIT, () -> List.of(
+                item(ModItems.SHADOW_SILK, 6), item(ModItems.TAMAHAGANE, 3), item(Items.WOOL.black(), 8), item(Items.LEATHER, 8),
+                item(Items.ENDER_PEARL, 4), item(Items.IRON_INGOT, 8)));
 
         public final String id;
         public final Tech needs;

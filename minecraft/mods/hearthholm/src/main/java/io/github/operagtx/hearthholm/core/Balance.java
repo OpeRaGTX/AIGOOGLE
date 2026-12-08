@@ -659,4 +659,8 @@ public final class Balance {
     public static int SHADOW_CLONE_HEALTH = 10, SHADOW_CLONE_DAMAGE = 2, SHADOW_CLONE_LIFE_TICKS = 400;
     /** Drop chances in percent: the worn ninja gear, the blade, and the rare materials. */
     public static int NINJA_GEAR_DROP_PERCENT = 5, SAMURAI_BLADE_DROP_PERCENT = 4, TAMAHAGANE_DROP_PERCENT = 6, SHADOW_SILK_DROP_PERCENT = 6;
+
+    // ---- wave W9: the samurai camp and the shadow arts ----
+    /** The dojo appears 220..360 blocks from a town at war; its garrison drops the rare materials more often. */
+    public static int DOJO_MIN_DIST = 220, DOJO_MAX_DIST = 360, DOJO_GARRISON = 6, DOJO_MATERIAL_DROP_PERCENT = 15;
 }

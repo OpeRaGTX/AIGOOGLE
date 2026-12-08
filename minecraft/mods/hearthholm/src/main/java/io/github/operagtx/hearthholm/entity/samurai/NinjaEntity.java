@@ -37,7 +37,7 @@ public class NinjaEntity extends SamuraiEntity {
 
     @Override
     protected void extraLoot(ServerLevel level, RandomSource r) {
-        if (r.nextInt(100) < Balance.SHADOW_SILK_DROP_PERCENT) spawnAtLocation(level, new ItemStack(ModItems.SHADOW_SILK));
+        if (r.nextInt(100) < materialChance(Balance.SHADOW_SILK_DROP_PERCENT)) spawnAtLocation(level, new ItemStack(ModItems.SHADOW_SILK));
         if (r.nextInt(100) < 15) spawnAtLocation(level, new ItemStack(ModItems.HEARTH_MARK));
     }
 }

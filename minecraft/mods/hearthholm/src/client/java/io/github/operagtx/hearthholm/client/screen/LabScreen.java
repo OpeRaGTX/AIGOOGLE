@@ -31,7 +31,7 @@ public final class LabScreen extends HhScreen {
     private LabScreen(Views.LabView view) {
         super(Component.translatable("gui.hearthholm.lab.title"), 412, 246);
         this.view = view;
-        for (LabTech.Tech t : LabTech.Tech.values()) if (!done(t)) { selected = t; break; }
+        for (LabTech.Tech t : LabTech.Tech.values()) if (!done(t) && !hidden(t)) { selected = t; break; }
     }
 
     public static void show(Views.LabView view) {
@@ -46,7 +46,18 @@ public final class LabScreen extends HhScreen {
 
     public Views.LabView view() { return view; }
 
+    /** Selects a node (tests and screenshots). */
+    public void select(LabTech.Tech t) {
+        if (hidden(t)) return;
+        selected = t;
+        rebuildWidgets();
+    }
+
     private boolean done(LabTech.Tech t) { return view.done().contains(t.id); }
+    /** Wave W9: the shadow arts stay hidden until the first samurai raid is beaten back. */
+    private boolean hidden(LabTech.Tech t) {
+        return t.branch == LabTech.Branch.SHADOW && !view.done().contains(io.github.operagtx.hearthholm.threat.SamuraiWar.TROPHY);
+    }
     private boolean queued(LabTech.Tech t) { return view.queue().contains("t:" + t.id); }
 
     private boolean queueable(LabTech.Tech t) {
@@ -75,6 +86,8 @@ public final class LabScreen extends HhScreen {
             case PARRY -> Items.GOLDEN_SWORD;
             case WHIRLWIND -> Items.NETHERITE_SWORD;
             case SAMURAI_BLADE -> io.github.operagtx.hearthholm.registry.ModItems.SAMURAI_BLADE;
+            case NINJA_MASK -> io.github.operagtx.hearthholm.registry.ModItems.NINJA_MASK;
+            case NINJA_SUIT -> io.github.operagtx.hearthholm.registry.ModItems.NINJA_SUIT;
         });
     }
 
@@ -113,7 +126,7 @@ public final class LabScreen extends HhScreen {
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
         for (LabTech.Tech t : LabTech.Tech.values()) {
-            if (inside(e.x(), e.y(), nodeX(t), nodeY(t), NODE_W, NODE_H)) {
+            if (!hidden(t) && inside(e.x(), e.y(), nodeX(t), nodeY(t), NODE_W, NODE_H)) {
                 selected = t;
                 rebuildWidgets();
                 return true;
@@ -133,6 +146,7 @@ public final class LabScreen extends HhScreen {
 
         // links
         for (LabTech.Tech t : LabTech.Tech.values()) {
+            if (hidden(t)) continue;
             for (String r : t.requires) {
                 LabTech.Tech p = LabTech.Tech.byId(r);
                 if (p == null) continue;
@@ -147,10 +161,11 @@ public final class LabScreen extends HhScreen {
         // nodes
         Component hover = null;
         for (LabTech.Tech t : LabTech.Tech.values()) {
+            if (hidden(t)) continue;
             int x = nodeX(t), y = nodeY(t);
             int border = done(t) ? GOOD : queued(t) ? WARN : queueable(t) ? TEXT : 0xFF5A5045;
             g.fill(x - 1, y - 1, x + NODE_W + 1, y + NODE_H + 1, t == selected ? TITLE : border);
-            g.fill(x, y, x + NODE_W, y + NODE_H, done(t) ? 0xFF22301C : BG2);
+            g.fill(x, y, x + NODE_W, y + NODE_H, done(t) ? 0xFF22301C : t.branch == LabTech.Branch.SHADOW ? 0xFF221A2C : BG2);
             g.item(icon(t), x + (NODE_W - 16) / 2, y + 2);
             String name = fit(t.label(), NODE_W - 4);
             text(g, name, x + (NODE_W - font.width(name)) / 2, y + 20, done(t) ? GOOD : queueable(t) || queued(t) ? TEXT : DIM);

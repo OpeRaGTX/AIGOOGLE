@@ -37,6 +37,7 @@ import java.util.List;
 public final class FortLoot {
     public static final ResourceKey<LootTable> LT_CAMP = table("fort/camp");
     public static final ResourceKey<LootTable> LT_FORT = table("fort/fort");
+    public static final ResourceKey<LootTable> LT_DOJO = table("fort/dojo");   // wave W9
     public static final ResourceKey<LootTable> LT_CAPTAIN = table("fort/captain");
     public static final ResourceKey<LootTable> LT_WARCAMP = table("fort/warcamp");
     public static final String SCROLL_KEY = "hh_blueprint_scroll";
@@ -52,6 +53,7 @@ public final class FortLoot {
             case "captain" -> LT_CAPTAIN;
             case "warcamp" -> LT_WARCAMP;
             case "fort" -> LT_FORT;
+            case "dojo" -> LT_DOJO;
             default -> LT_CAMP;
         };
     }

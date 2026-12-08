@@ -197,6 +197,7 @@ public final class Threats {
         long day = SettlementService.day(level);
         long tod = Math.floorMod(level.getOverworldClockTime(), 24000L);
         RaidState r = s.raid;
+        SamuraiWar.tickDojo(level, s, day);   // wave W9: the samurai camp
         switch (r.phase) {
             case RaidState.WARNING -> tickWarning(level, s);
             case RaidState.ACTIVE -> tickRaid(level, s);

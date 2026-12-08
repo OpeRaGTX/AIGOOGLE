@@ -6,7 +6,9 @@ import net.minecraft.network.chat.Component;
 public enum FortKind {
     CAMP("ash_camp"),
     FORT("ash_fort"),
-    WARCAMP("ash_warcamp");
+    WARCAMP("ash_warcamp"),
+    /** Wave W9: the samurai camp, raised when the samurai declare war; never a world fort, no captain or prisoners. */
+    SAMURAI_DOJO("samurai_dojo");
 
     private final String id;
 
@@ -23,11 +25,11 @@ public enum FortKind {
     }
 
     public boolean hasCaptain() {
-        return this != CAMP;
+        return this == FORT || this == WARCAMP;
     }
 
     public boolean hasPrisoners() {
-        return this != CAMP;
+        return this == FORT || this == WARCAMP;
     }
 
     public boolean hasRift() {
@@ -36,7 +38,11 @@ public enum FortKind {
 
     /** Uncleared forts and warcamps strengthen and aim raids on nearby settlements. */
     public boolean affectsRaids() {
-        return this != CAMP;
+        return this == FORT || this == WARCAMP;
+    }
+
+    public boolean samurai() {
+        return this == SAMURAI_DOJO;
     }
 
     public static FortKind byId(String id) {

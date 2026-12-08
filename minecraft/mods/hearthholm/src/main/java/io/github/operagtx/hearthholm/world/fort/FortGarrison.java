@@ -66,6 +66,7 @@ public final class FortGarrison {
             case CAMP -> 1;
             case FORT -> 4;
             case WARCAMP -> 6;
+            case SAMURAI_DOJO -> 0;
         };
         return Math.min(available, want);
     }
@@ -75,6 +76,7 @@ public final class FortGarrison {
             case CAMP -> 3;
             case FORT -> 5;
             case WARCAMP -> 8;
+            case SAMURAI_DOJO -> Balance.DOJO_GARRISON;
         };
         return Math.min(available, want);
     }
@@ -98,7 +100,7 @@ public final class FortGarrison {
         int meleeCount = targetMelee(fort.kind, meleeSpots.size());
         for (int i = 0; i < meleeCount; i++) {
             BlockPos p = meleeSpots.get(i % meleeSpots.size());
-            EntityType<? extends AshbornEntity> type = switch (i % 5) {
+            EntityType<? extends AshbornEntity> type = fort.kind.samurai() ? dojoMember(i) : switch (i % 5) {
                 case 3 -> ModEntities.ASH_ARSONIST;
                 case 4 -> fort.kind == FortKind.CAMP ? ModEntities.ASH_RAIDER : ModEntities.ASH_BRUTE;
                 default -> ModEntities.ASH_RAIDER;
@@ -122,6 +124,11 @@ public final class FortGarrison {
         fort.setGarrisonSpawned(true);
         fort.lastRespawnDay = SettlementService.day(level);
         storage.setDirty();
+    }
+
+    /** Wave W9: the dojo keeps samurai, every third a ninja. */
+    private static EntityType<? extends AshbornEntity> dojoMember(int i) {
+        return i % 3 == 2 ? ModEntities.NINJA : ModEntities.SAMURAI;
     }
 
     private static List<BlockPos> archerSpots(FortData fort, Blueprint bp, JsonObject meta) {
@@ -358,7 +365,8 @@ public final class FortGarrison {
         int wantMelee = targetMelee(fort.kind, meleeSpots.size());
         for (int i = aliveMelee; i < wantMelee; i++) {
             BlockPos p = meleeSpots.get(i % meleeSpots.size());
-            AshbornEntity e = spawnMember(level, fort, i % 3 == 2 ? ModEntities.ASH_ARSONIST : ModEntities.ASH_RAIDER, p, 16);
+            AshbornEntity e = spawnMember(level, fort, fort.kind.samurai() ? dojoMember(i)
+                    : i % 3 == 2 ? ModEntities.ASH_ARSONIST : ModEntities.ASH_RAIDER, p, 16);
             if (e != null) fort.garrisonIds.add(e.getUUID());
         }
 
