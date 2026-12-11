@@ -48,6 +48,11 @@ public final class HearthholmClientTest implements ClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext ctx) {
+        if (System.getenv("HH_OLDSAVE") != null) {   // save compatibility: open a copy of a world from another build
+            try { OldSaveProbe.run(ctx, System.getenv("HH_OLDSAVE")); } catch (Exception e) { log("OLDSAVE ERROR " + e); throw new AssertionError(e); }
+            log("DONE");
+            return;
+        }
         if (System.getenv("HH_PERF") != null) {   // diagnostics: profile a copy of a real save
             try { PerfProbe.run(ctx, System.getenv("HH_PERF")); } catch (Exception e) { log("PERF ERROR " + e); }
             log("DONE");
