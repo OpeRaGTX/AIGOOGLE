@@ -48,7 +48,18 @@ public final class TestInput {
     public void holdKeyFor(KeyMapping m, int ticks) { holdKey(m); ctx.waitTicks(ticks); releaseKey(m); }
     public void holdKeyFor(int keyCode, int ticks) { holdKey(keyCode); ctx.waitTicks(ticks); releaseKey(keyCode); }
 
+    private static final java.util.Set<Integer> KEYS_DOWN = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** What {@code InputConstants.isKeyDown} answers in tests: only keys held through this class. */
+    public static boolean isKeyDown(int keyCode) {
+        return KEYS_DOWN.contains(keyCode);
+    }
+
     private void send(InputConstants.Key key, int action) {
+        if (key.getType() == InputConstants.Type.KEYBOARD) {
+            if (action == PRESS) KEYS_DOWN.add(key.getValue());
+            else if (action == RELEASE) KEYS_DOWN.remove(key.getValue());
+        }
         ctx.runOnClient(mc -> {
             long handle = mc.getWindow().handle();
             switch (key.getType()) {
