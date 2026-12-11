@@ -9,7 +9,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
@@ -18,7 +17,6 @@ import org.slf4j.LoggerFactory;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Consumer;
 
 /**
  * Starts the client test once the title screen shows, when the environment variable {@code HH_CLIENT_TEST} is set
@@ -30,22 +28,11 @@ public final class HarnessRunner {
     private static final Logger LOG = LoggerFactory.getLogger("hearthholm-test");
     static volatile long clientTicks;
     private static volatile boolean started;
-    private static volatile Consumer<Minecraft> frameRequest;
-    private static volatile boolean frameArmed;
 
     public HarnessRunner(IEventBus modBus) {
         if (System.getenv("HH_CLIENT_TEST") == null) return;
         IEventBus game = NeoForge.EVENT_BUS;
         game.addListener((ClientTickEvent.Post e) -> clientTicks++);
-        game.addListener((RenderFrameEvent.Pre e) -> frameArmed = frameRequest != null);
-        game.addListener((RenderFrameEvent.Post e) -> {
-            Consumer<Minecraft> r = frameRequest;
-            if (r != null && frameArmed) {
-                frameRequest = null;
-                frameArmed = false;
-                r.accept(Minecraft.getInstance());
-            }
-        });
         LOG.info("HHTEST harness armed");
         game.addListener((ScreenEvent.Init.Post e) -> {
             if (!started && e.getScreen() instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen) {
@@ -86,10 +73,6 @@ public final class HarnessRunner {
         o.pauseOnLostFocus = false;
         o.renderDistance().set(5);
         o.getSoundSourceOptionInstance(SoundSource.MUSIC).set(0.0);
-    }
-
-    static void requestFrame(Consumer<Minecraft> action) {
-        frameRequest = action;
     }
 
     static void checkAlive() {

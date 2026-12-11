@@ -503,7 +503,7 @@ final class WaveW1Test {
             check(poi > 0, "the searchlight is a point of interest");
             var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(l, EntitySpawnReason.NATURAL);
             z.snapTo(lamp.getX() + 10.5, lamp.getY(), lamp.getZ() + 0.5, 0f, 0f);
-            check(!z.checkSpawnRules(l, EntitySpawnReason.NATURAL), "no natural monster spawns near a searchlight");
+            check(!net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(z, l, EntitySpawnReason.NATURAL), "no natural monster spawns near a searchlight");
             z.discard();
             log("W1 searchlight glowing=" + glowing + " poi=" + poi);
             player(s).teleportTo(l, lamp.getX() + 3.5, lamp.getY() + 0.8, lamp.getZ() + 3.5, java.util.Set.of(), 120f, 8f, false);

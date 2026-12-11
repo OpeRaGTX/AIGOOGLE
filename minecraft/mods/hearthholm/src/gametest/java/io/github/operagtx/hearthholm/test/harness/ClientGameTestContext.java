@@ -165,15 +165,23 @@ public final class ClientGameTestContext {
         Path dir = Minecraft.getInstance().gameDirectory.toPath().resolve("screenshots");
         Path file = dir.resolve(String.format(Locale.ROOT, "%04d_", screenshotCounter++) + name + ".png");
         CompletableFuture<Path> done = new CompletableFuture<>();
-        HarnessRunner.requestFrame(mc -> Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), (NativeImage image) -> {
-            try (image) {
-                Files.createDirectories(dir);
-                image.writeToFile(file);
-                done.complete(file);
-            } catch (Throwable t) {
-                done.completeExceptionally(t);
-            }
-        }));
+        // As Fabric's harness: render one frame with a fixed partial tick of 1, read it back, keep ticking until it is saved.
+        runOnClient(mc -> {
+            mc.gameRenderer.update(net.minecraft.client.DeltaTracker.ONE);
+            mc.gameRenderer.extract(net.minecraft.client.DeltaTracker.ONE, true);
+            mc.gameRenderer.render();
+            com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder().submit();
+            Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), (NativeImage image) -> {
+                try (image) {
+                    Files.createDirectories(dir);
+                    image.writeToFile(file);
+                    done.complete(file);
+                } catch (Throwable t) {
+                    done.completeExceptionally(t);
+                }
+            });
+        });
+        do waitTick(); while (!done.isDone());   // the readback lands a tick later, as on Fabric
         return HarnessRunner.await(done, RuntimeException.class);
     }
 

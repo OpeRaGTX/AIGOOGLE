@@ -14,6 +14,6 @@ fi
 timeout "${HH_TIMEOUT:-3000}" ./gradlew runClientGameTest --no-daemon -q >"$LOG" 2>&1
 code=$?
 grep -E 'HHTEST|TEST |Caused by|FAILED|AssertionError' "$LOG" | tail -80
-grep -q 'HHTEST RESULT PASS' "$LOG" && code=0 || code=${code/#0/1}
+grep -q 'HHTEST RESULT PASS' "$LOG" && ! grep -qE 'RESULT: fails=[1-9]' "$LOG" && code=0 || code=${code/#0/1}
 echo "exit=$code"
 exit $code

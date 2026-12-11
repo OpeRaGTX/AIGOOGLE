@@ -751,8 +751,8 @@ public final class HearthholmClientTest implements ClientGameTest {
             // the lantern keeps natural spawns away
             var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(l, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
             z.setPos(O.getX() - 5 + 0.5, O.getY(), O.getZ() + 9.5);
-            log("lantern spawn check near=" + z.checkSpawnRules(l, net.minecraft.world.entity.EntitySpawnReason.NATURAL));
-            if (z.checkSpawnRules(l, net.minecraft.world.entity.EntitySpawnReason.NATURAL)) throw new AssertionError("rift lantern did not block a spawn");
+            log("lantern spawn check near=" + net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(z, l, net.minecraft.world.entity.EntitySpawnReason.NATURAL));
+            if (net.neoforged.neoforge.event.EventHooks.checkSpawnPosition(z, l, net.minecraft.world.entity.EntitySpawnReason.NATURAL)) throw new AssertionError("rift lantern did not block a spawn");
             z.discard();
         });
         sp.getConnection().waitForChunksRender();
