@@ -10,6 +10,7 @@
 - Hearthholm (NeoForge, ModDevGradle) from `minecraft/mods/hearthholm`, with `JAVA_HOME=/opt/jdk-25`:
   build `./gradlew build`; server boot check `bash ../../tools/run-neoforge-server.sh .`;
   one test wave `HH_FAST_W9=1 bash ../../tools/run-client-test.sh . /tmp/ct.log` (exit 0 = PASS, never the whole suite at once);
+  server GameTests (navigation) `./gradlew runGameTestServer`;
   package `bash ../../tools/package-mod.sh .` → `minecraft/dist/*-neoforge.zip` (player installs NeoForge from neoforged.net).
 - Other projects moved out: video studio → `OpeRaGTX/video-studio`, Roblox game → `OpeRaGTX/roblox-game`.
 
