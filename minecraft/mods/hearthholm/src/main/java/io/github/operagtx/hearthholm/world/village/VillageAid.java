@@ -21,7 +21,6 @@ import io.github.operagtx.hearthholm.social.BubbleLines;
 import io.github.operagtx.hearthholm.threat.Threats;
 import io.github.operagtx.hearthholm.town.Fx;
 import io.github.operagtx.hearthholm.town.Memorials;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -112,7 +111,7 @@ public final class VillageAid {
                 sp.connection.send(new ClientboundSetTitlesAnimationPacket(10, 60, 15));
                 sp.connection.send(new ClientboundSetTitleTextPacket(title));
                 sp.connection.send(new ClientboundSetSubtitleTextPacket(sub));
-                ServerPlayNetworking.send(sp, wp);
+                io.github.operagtx.hearthholm.network.Net.send(sp, wp);
                 level.playSound(null, sp.blockPosition(), ModSounds.RAID_HORN, SoundSource.NEUTRAL, 0.9f, 1.15f);
             }
         }
@@ -197,7 +196,7 @@ public final class VillageAid {
         Views.VillageMessenger view = new Views.VillageMessenger(
                 messenger.getId(), messenger.getName(), messenger.lookBits(), v.displayName(), v.kind.label(),
                 dist, hoursLeft, v.isRaidAccepted());
-        ServerPlayNetworking.send(player, new Payloads.OpenVillageMessenger(view));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenVillageMessenger(view));
     }
 
     public static void handleMessengerAction(ServerPlayer player, int entityId, int action) {
@@ -216,7 +215,7 @@ public final class VillageAid {
             v.setRaidAccepted(true);
             state.setDirty();
             Payloads.QuestWaypointSync wp = new Payloads.QuestWaypointSync(WAYPOINT_PREFIX + v.id, v.center.above(5), v.displayName());
-            ServerPlayNetworking.send(player, wp);
+            io.github.operagtx.hearthholm.network.Net.send(player, wp);
             player.sendSystemMessage(Component.translatable("message.hearthholm.village_help_accepted", v.displayName()).withStyle(ChatFormatting.GREEN));
             sayMessengerBubble(m, "village_messenger_thanks", v.displayName().getString());
             m.setRequestBadge(0);
@@ -473,7 +472,7 @@ public final class VillageAid {
     public static void clearWaypoints(ServerLevel level, VillageData v) {
         Payloads.QuestWaypointSync clear = new Payloads.QuestWaypointSync(WAYPOINT_PREFIX + v.id, null, Component.empty());
         for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
-            ServerPlayNetworking.send(sp, clear);
+            io.github.operagtx.hearthholm.network.Net.send(sp, clear);
         }
     }
 
@@ -486,7 +485,7 @@ public final class VillageAid {
                     ? SettlementService.manager(sl).byId(v.raid.raidTargetSettlement)
                     : null;
             if (s == null || SettlementService.canManage(sp, s)) {
-                ServerPlayNetworking.send(sp, new Payloads.QuestWaypointSync(WAYPOINT_PREFIX + v.id, v.center.above(5), v.displayName()));
+                io.github.operagtx.hearthholm.network.Net.send(sp, new Payloads.QuestWaypointSync(WAYPOINT_PREFIX + v.id, v.center.above(5), v.displayName()));
                 return;
             }
         }

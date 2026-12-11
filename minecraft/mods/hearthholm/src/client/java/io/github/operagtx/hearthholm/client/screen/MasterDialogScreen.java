@@ -4,7 +4,6 @@ import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.settlement.MasterVisit;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -49,7 +48,7 @@ public final class MasterDialogScreen extends HhScreen {
     }
 
     private void send(int action, @Nullable UUID settlerId) {
-        ClientPlayNetworking.send(new Payloads.MasterAction(view.entityId(), action, settlerId));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.MasterAction(view.entityId(), action, settlerId));
     }
 
     @Override

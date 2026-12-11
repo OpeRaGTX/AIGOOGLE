@@ -6,7 +6,6 @@ import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.settlement.FallenHero;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -54,7 +53,7 @@ public final class MemorialScreen extends HhScreen {
                     ? "gui.hearthholm.memorial.chosen_btn"
                     : "gui.hearthholm.memorial.dedicate_btn");
             Button b = button(fitLabel(btnLbl, 82), left + panelW - 96, rowY + 11, 84, 16, btn ->
-                    ClientPlayNetworking.send(new Payloads.DedicateMemorial(view.pos(), hero.id())));
+                    io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.DedicateMemorial(view.pos(), hero.id())));
             b.active = !selectedHere;
             if (hero.defender()) {
                 b.setTooltip(Tooltip.create(Component.translatable("gui.hearthholm.memorial.defender_tip",

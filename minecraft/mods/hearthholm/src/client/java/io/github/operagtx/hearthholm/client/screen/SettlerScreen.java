@@ -7,7 +7,6 @@ import io.github.operagtx.hearthholm.core.Trait;
 import io.github.operagtx.hearthholm.entity.MoodEntry;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -51,7 +50,7 @@ public final class SettlerScreen extends HhScreen {
     }
 
     private void send(int action, String arg) {
-        ClientPlayNetworking.send(new Payloads.SettlerAction(view.entityId(), action, arg));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.SettlerAction(view.entityId(), action, arg));
     }
 
     @Override

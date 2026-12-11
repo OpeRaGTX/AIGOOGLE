@@ -7,8 +7,6 @@ import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.settlement.*;
 import io.github.operagtx.hearthholm.settlement.Civic.Quest;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -49,7 +47,7 @@ public final class Quests {
     private Quests() {}
 
     public static void init() {
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.AFTER_DEATH.register((entity, source) -> {
             if (entity.level() instanceof ServerLevel sl) onKill(sl, entity);
         });
     }
@@ -178,7 +176,7 @@ public final class Quests {
         if (s == null) { SettlementService.say(player, "outside"); return; }
         if (!SettlementService.canManage(player, s)) { SettlementService.say(player, "not_owner", s.ownerName); return; }
         refresh(level, s, false);
-        ServerPlayNetworking.send(player, new Payloads.OpenBoard(view(level, s, player, pos)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenBoard(view(level, s, player, pos)));
     }
 
     public static void handle(ServerPlayer player, Payloads.BoardAction a) {
@@ -188,7 +186,7 @@ public final class Quests {
         if (s == null || !SettlementService.canManage(player, s)) return;
         if (a.action() == Payloads.BoardAction.DELIVER) deliver(player, level, s, a.quest());
         else if (a.action() == Payloads.BoardAction.CLAIM) claim(player, level, s, a.quest());
-        ServerPlayNetworking.send(player, new Payloads.OpenBoard(view(level, s, player, a.pos())));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenBoard(view(level, s, player, a.pos())));
     }
 
     private static int indexOf(Settlement s, int id) {

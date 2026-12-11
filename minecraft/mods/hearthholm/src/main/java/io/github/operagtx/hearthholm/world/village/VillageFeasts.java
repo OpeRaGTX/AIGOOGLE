@@ -15,7 +15,6 @@ import io.github.operagtx.hearthholm.town.road.Convoys;
 import io.github.operagtx.hearthholm.town.road.Migration;
 import io.github.operagtx.hearthholm.town.road.Roads;
 import io.github.operagtx.hearthholm.world.fort.FortLoot;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -227,7 +226,7 @@ public final class VillageFeasts {
         for (ServerPlayer sp : overworld.getServer().getPlayerList().getPlayers()) {
             if (owners.contains(sp.getUUID()) || isCoOwnerOfAnyAlly(sp, v, mgr)) {
                 sp.sendSystemMessage(msg);
-                ServerPlayNetworking.send(sp, wp);
+                io.github.operagtx.hearthholm.network.Net.send(sp, wp);
             }
         }
     }
@@ -282,7 +281,7 @@ public final class VillageFeasts {
     private static void clearFeastWaypoints(ServerLevel level, VillageData v) {
         Payloads.QuestWaypointSync clear = new Payloads.QuestWaypointSync(FEAST_WAYPOINT_PREFIX + v.id, null, Component.empty());
         for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
-            ServerPlayNetworking.send(sp, clear);
+            io.github.operagtx.hearthholm.network.Net.send(sp, clear);
         }
     }
 
@@ -294,7 +293,7 @@ public final class VillageFeasts {
         for (VillageData v : state.all()) {
             if (v.isRuins() || v.allies.isEmpty()) continue;
             if (daysUntilNextFeast(day, v) == 0 && v.extra.feastVisitedDay != day && isCoOwnerOfAnyAlly(sp, v, mgr)) {
-                ServerPlayNetworking.send(sp, new Payloads.QuestWaypointSync(
+                io.github.operagtx.hearthholm.network.Net.send(sp, new Payloads.QuestWaypointSync(
                         FEAST_WAYPOINT_PREFIX + v.id, v.center.above(5), v.displayName()));
             }
         }

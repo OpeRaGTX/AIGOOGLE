@@ -15,7 +15,6 @@ import io.github.operagtx.hearthholm.settlement.SettlementManager;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.SettlerProfile;
 import io.github.operagtx.hearthholm.town.Fx;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -97,7 +96,7 @@ public final class WolfMadnessQuest {
         SettlementService.manager(level).setDirty();
 
         // Sync waypoint to player
-        ServerPlayNetworking.send(player, new Payloads.QuestWaypointSync(
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.QuestWaypointSync(
                 StoryQuests.WOLF_MADNESS_ID,
                 perchPos,
                 Component.translatable("quest.hearthholm.wolf_madness.title")
@@ -233,7 +232,7 @@ public final class WolfMadnessQuest {
 
     public static void clearWaypoint(ServerLevel level) {
         for (ServerPlayer p : level.getServer().getPlayerList().getPlayers()) {
-            ServerPlayNetworking.send(p, new Payloads.QuestWaypointSync(
+            io.github.operagtx.hearthholm.network.Net.send(p, new Payloads.QuestWaypointSync(
                     StoryQuests.WOLF_MADNESS_ID, null, Component.empty()
             ));
         }

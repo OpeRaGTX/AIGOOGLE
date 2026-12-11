@@ -11,7 +11,6 @@ import io.github.operagtx.hearthholm.settlement.SettlerProfile;
 import io.github.operagtx.hearthholm.settlement.TierGoals;
 import io.github.operagtx.hearthholm.town.MerchantArchetype;
 import io.github.operagtx.hearthholm.world.Seasons;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -66,7 +65,7 @@ public final class TownHallScreen extends HhScreen {
     }
 
     private void send(int action, int arg, String text) {
-        ClientPlayNetworking.send(new Payloads.TownHallAction(view.desk(), action, arg, text));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.TownHallAction(view.desk(), action, arg, text));
     }
 
     @Override
@@ -126,7 +125,7 @@ public final class TownHallScreen extends HhScreen {
                         b -> send(Payloads.TownHallAction.RESCAN, 0, ""));
                 bx += rescanW + btnGap;
                 Button mapBtn = button(fitLabel(Component.translatable("gui.hearthholm.territory_map"), mapW - 4), bx, bottom, mapW, 18,
-                        b -> ClientPlayNetworking.send(new Payloads.TerritoryMapRequest(view.desk())));
+                        b -> io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.TerritoryMapRequest(view.desk())));
                 mapBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.territory_map.tip")));
                 bx += mapW + btnGap;
                 Button mint = button(fitLabel(Component.translatable("gui.hearthholm.mint"), mintW - 4), bx, bottom, mintW, 18,
@@ -135,12 +134,12 @@ public final class TownHallScreen extends HhScreen {
                 mint.active = view.warehouse();
                 Button roadsBtn = button(fitLabel(Component.translatable("gui.hearthholm.roads_open"), 130),
                         left + 176, top + 105, 134, 12,
-                        b -> ClientPlayNetworking.send(new Payloads.RoadsRequest(view.desk())));
+                        b -> io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.RoadsRequest(view.desk())));
                 roadsBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                         Component.translatable("gui.hearthholm.roads_open.tip")));
                 Button embassyBtn = button(fitLabel(Component.translatable("gui.hearthholm.embassy_open"), 94),
                         left + 312, top + 105, 98, 12,
-                        b -> ClientPlayNetworking.send(new Payloads.EmbassyRequest(view.desk())));
+                        b -> io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.EmbassyRequest(view.desk())));
                 embassyBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                         Component.translatable("gui.hearthholm.embassy_open.tip")));
                 // wave W6: the feast kind (cycled) and the start button with its cost
@@ -338,7 +337,7 @@ public final class TownHallScreen extends HhScreen {
                 songBtn.active = chronicleSub != 2;
                 Button masterBtn = button(fitLabel(Component.translatable("gui.hearthholm.masterpieces"), 92),
                         left + 316, top + 74, 96, 15, b ->
-                                ClientPlayNetworking.send(new Payloads.MasterpiecesRequest(view.desk())));
+                                io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.MasterpiecesRequest(view.desk())));
                 masterBtn.setTooltip(net.minecraft.client.gui.components.Tooltip.create(
                         Component.translatable("gui.hearthholm.masterpieces.tip")));
                 if (chronicleSub == 2) {

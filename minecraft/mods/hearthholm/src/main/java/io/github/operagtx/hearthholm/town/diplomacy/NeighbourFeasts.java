@@ -10,7 +10,6 @@ import io.github.operagtx.hearthholm.settlement.*;
 import io.github.operagtx.hearthholm.town.Fx;
 import io.github.operagtx.hearthholm.world.village.ForeignVillageActivity;
 import io.github.operagtx.hearthholm.world.village.VillageFeasts;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -94,7 +93,7 @@ public final class NeighbourFeasts {
             for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
                 if (SettlementService.canManage(sp, a)) {
                     sp.sendSystemMessage(inviteMsg);
-                    ServerPlayNetworking.send(sp, wp);
+                    io.github.operagtx.hearthholm.network.Net.send(sp, wp);
                 }
             }
         }
@@ -164,7 +163,7 @@ public final class NeighbourFeasts {
                 Fx.festival(bLevel, sq, 10);
                 sp.sendSystemMessage(Component.translatable("message.hearthholm.feast_gift",
                         b.displayName(), Balance.V1_FEAST_GIFT_MARKS).withStyle(ChatFormatting.GOLD));
-                ServerPlayNetworking.send(sp, new Payloads.QuestWaypointSync(
+                io.github.operagtx.hearthholm.network.Net.send(sp, new Payloads.QuestWaypointSync(
                         WAYPOINT_PREFIX + b.id, null, Component.empty()));
             }
         }
@@ -190,7 +189,7 @@ public final class NeighbourFeasts {
                 Settlement a = mgr.byId(p.other(b.id));
                 if (a == null || a.owner.equals(b.owner) || !SettlementService.canManage(sp, a)) continue;
                 if (state.feastVisited.contains(b.id + ":" + a.id + ":" + stamp)) continue;
-                ServerPlayNetworking.send(sp, new Payloads.QuestWaypointSync(
+                io.github.operagtx.hearthholm.network.Net.send(sp, new Payloads.QuestWaypointSync(
                         WAYPOINT_PREFIX + b.id, sq.above(5), b.displayName()));
                 break;
             }
@@ -201,7 +200,7 @@ public final class NeighbourFeasts {
         String key = WAYPOINT_PREFIX + b.id;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
             // Waypoint renderer safely ignores clearing missing IDs
-            ServerPlayNetworking.send(sp, new Payloads.QuestWaypointSync(key, null, Component.empty()));
+            io.github.operagtx.hearthholm.network.Net.send(sp, new Payloads.QuestWaypointSync(key, null, Component.empty()));
         }
     }
 

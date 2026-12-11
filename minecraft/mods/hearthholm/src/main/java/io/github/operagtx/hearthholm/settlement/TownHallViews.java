@@ -23,7 +23,6 @@ import io.github.operagtx.hearthholm.registry.ModBlocks;
 import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;

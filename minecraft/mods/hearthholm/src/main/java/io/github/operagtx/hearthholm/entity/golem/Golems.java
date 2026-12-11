@@ -4,9 +4,6 @@ import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
@@ -33,9 +30,9 @@ public final class Golems {
     private static final Map<UUID, Long> HURLED = new HashMap<>();
 
     public static void init() {
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register((victim, source, amount) ->
+        io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DAMAGE.register((victim, source, amount) ->
                 !(victim instanceof ServerPlayer p && HURLED.containsKey(p.getUUID()) && (source.is(DamageTypeTags.IS_FALL) || source.is(net.minecraft.world.damagesource.DamageTypes.FLY_INTO_WALL))));
-        ServerTickEvents.END_SERVER_TICK.register(Golems::tick);
+        io.github.operagtx.hearthholm.platform.HhEvents.SERVER_TICK_END.register(Golems::tick);
     }
 
     /** The last rider hurl (tests and the log): who, from where, the planned distance and launch speed. */
@@ -131,7 +128,7 @@ public final class Golems {
     // ---- screen ------------------------------------------------------------------------------------------------------
 
     public static void openScreen(ServerPlayer player, TownGolemEntity golem) {
-        ServerPlayNetworking.send(player, new Payloads.OpenGolem(golem.getId()));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenGolem(golem.getId()));
     }
 
     public static void handleAction(ServerPlayer player, Payloads.GolemAction a) {

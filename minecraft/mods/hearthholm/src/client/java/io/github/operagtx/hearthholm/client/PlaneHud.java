@@ -3,8 +3,6 @@ package io.github.operagtx.hearthholm.client;
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity;
 import io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -17,7 +15,7 @@ public final class PlaneHud {
     private PlaneHud() {}
 
     public static void register() {
-        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Hearthholm.id("plane_gauges"), (g, tick) -> draw(g));
+        HudLayers.attachAfter(net.neoforged.neoforge.client.gui.VanillaGuiLayers.HOTBAR, Hearthholm.id("plane_gauges"), (g, tick) -> draw(g));
     }
 
     private static void draw(GuiGraphicsExtractor g) {

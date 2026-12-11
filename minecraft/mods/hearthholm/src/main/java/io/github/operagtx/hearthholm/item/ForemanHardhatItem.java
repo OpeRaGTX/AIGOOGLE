@@ -3,7 +3,6 @@ package io.github.operagtx.hearthholm.item;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -51,7 +50,7 @@ public class ForemanHardhatItem extends Item {
     public static void sync(ServerPlayer player, @Nullable Settlement settlement) {
         PlayerState state = getState(player);
         List<BlockPos> tasks = settlement != null ? List.copyOf(settlement.foremanTasks()) : List.of();
-        ServerPlayNetworking.send(player, new Payloads.ForemanSync(state.mode, state.firstCorner, tasks));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.ForemanSync(state.mode, state.firstCorner, tasks));
     }
 
     @Override

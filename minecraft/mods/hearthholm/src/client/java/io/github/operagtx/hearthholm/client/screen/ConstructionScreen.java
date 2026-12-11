@@ -7,7 +7,6 @@ import io.github.operagtx.hearthholm.client.HammerPlacement;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.settlement.SettlementTier;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -92,7 +91,7 @@ public final class ConstructionScreen extends HhScreen {
     }
 
     private void sendQueueAction(UUID projectId, int action) {
-        ClientPlayNetworking.send(new Payloads.BuildQueueAction(projectId, action, view.stakePos()));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.BuildQueueAction(projectId, action, view.stakePos()));
     }
 
     @Override

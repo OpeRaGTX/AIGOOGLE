@@ -1,6 +1,6 @@
 package io.github.operagtx.hearthholm.client.render;
 
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gizmos.GizmoStyle;
@@ -36,7 +36,7 @@ public final class QuestWaypointRenderer {
         return waypointLabel;
     }
 
-    public static void render(LevelRenderContext context) {
+    public static void render(SubmitCustomGeometryEvent context) {
         if (waypointPos == null) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null) return;

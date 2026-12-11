@@ -6,7 +6,6 @@ import io.github.operagtx.hearthholm.network.Payloads.EmbassyAction;
 import io.github.operagtx.hearthholm.network.Payloads.EmbassyData;
 import io.github.operagtx.hearthholm.town.diplomacy.Diplomacy;
 import io.github.operagtx.hearthholm.town.diplomacy.GuestRights;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -75,7 +74,7 @@ public final class EmbassyScreen extends HhScreen {
     public void setTab(int t) { this.tab = t; this.confirmLower = false; rebuildWidgets(); }
 
     private void sendAction(int kind, UUID target, int arg, int arg2) {
-        ClientPlayNetworking.send(new EmbassyAction(data.desk(), kind, target, arg, arg2));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new EmbassyAction(data.desk(), kind, target, arg, arg2));
     }
 
     private static int incomingCount(EmbassyData d) {

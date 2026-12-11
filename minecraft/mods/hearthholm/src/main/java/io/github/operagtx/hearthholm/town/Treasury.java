@@ -13,7 +13,6 @@ import io.github.operagtx.hearthholm.settlement.ResidentRecord;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.Storage;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -135,7 +134,7 @@ public final class Treasury {
             return false;
         }
         LAST_REQUEST.put(player.getUUID(), now);
-        ServerPlayNetworking.send(player, snapshot(level, s));
+        io.github.operagtx.hearthholm.network.Net.send(player, snapshot(level, s));
         served++;
         return true;
     }
@@ -182,7 +181,7 @@ public final class Treasury {
         SettlementService.manager(level).setDirty();
         applied++;
         LAST_REQUEST.remove(player.getUUID());
-        ServerPlayNetworking.send(player, snapshot(level, s));
+        io.github.operagtx.hearthholm.network.Net.send(player, snapshot(level, s));
         return true;
     }
 

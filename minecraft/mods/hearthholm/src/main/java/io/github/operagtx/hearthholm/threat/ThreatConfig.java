@@ -4,7 +4,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import io.github.operagtx.hearthholm.Hearthholm;
-import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -26,7 +25,7 @@ public final class ThreatConfig {
     private ThreatConfig() {}
 
     public static void load() {
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("hearthholm-threats.json");
+        Path file = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("hearthholm-threats.json");
         try {
             if (Files.exists(file)) {
                 JsonObject o = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();

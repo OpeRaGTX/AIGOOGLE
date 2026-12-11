@@ -9,7 +9,6 @@ import io.github.operagtx.hearthholm.town.Memorials;
 import io.github.operagtx.hearthholm.world.village.VillageData;
 import io.github.operagtx.hearthholm.world.village.VillageFeasts;
 import io.github.operagtx.hearthholm.world.village.VillageManager;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -422,7 +421,7 @@ public final class Roads {
         }
 
         List<Payloads.RoadsData.ConvoyLine> convoys = Convoys.clientConvoyLines(s, now);
-        ServerPlayNetworking.send(player, new Payloads.RoadsData(
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.RoadsData(
                 s.center, s.displayName(), s.roads.size(), Balance.ROAD_MAX_PER_TOWN, towns, villages, convoys));
     }
 }

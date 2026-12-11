@@ -5,7 +5,6 @@ import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.crafting.Workshop;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -51,7 +50,7 @@ public final class OrdersScreen extends HhScreen {
     }
 
     private void send(Item item, int amount) {
-        ClientPlayNetworking.send(new Payloads.OrderAction(view.board(), BuiltInRegistries.ITEM.getKey(item).toString(), amount));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.OrderAction(view.board(), BuiltInRegistries.ITEM.getKey(item).toString(), amount));
     }
 
     private int px() { return left + LIST_W + 16; }

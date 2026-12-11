@@ -4,7 +4,6 @@ import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -64,7 +63,7 @@ public final class ZoneMapService {
         if (!spec.layered()) layerY = WorkZone.SURFACE;
         else if (layerY == WorkZone.SURFACE) layerY = w.getBlockPos().getY();   // the miner's map opens at the marker's level
         else layerY = Math.max(level.getMinY(), Math.min(level.getMaxY(), layerY));
-        ServerPlayNetworking.send(player, snapshot(level, w, s, layerY));
+        io.github.operagtx.hearthholm.network.Net.send(player, snapshot(level, w, s, layerY));
         served++;
         return true;
     }

@@ -3,8 +3,6 @@ package io.github.operagtx.hearthholm.item.shard;
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.registry.ModItems;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -50,8 +48,8 @@ public final class ShardArmorAbilities {
     private static final Map<UUID, Long> ASH_WAVE_COOLDOWN = new HashMap<>();
 
     public static void init() {
-        ServerTickEvents.END_SERVER_TICK.register(ShardArmorAbilities::tickPlayers);
-        ServerLivingEntityEvents.AFTER_DAMAGE.register(ShardArmorAbilities::onAfterDamage);
+        io.github.operagtx.hearthholm.platform.HhEvents.SERVER_TICK_END.register(ShardArmorAbilities::tickPlayers);
+        io.github.operagtx.hearthholm.platform.HhEvents.AFTER_DAMAGE.register(ShardArmorAbilities::onAfterDamage);
     }
 
     public static void reset() {

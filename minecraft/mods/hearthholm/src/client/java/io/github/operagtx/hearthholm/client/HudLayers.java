@@ -1,0 +1,25 @@
+package io.github.operagtx.hearthholm.client;
+
+import net.minecraft.resources.Identifier;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.GuiLayer;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** HUD layers of the mod, collected at start-up and handed to NeoForge in {@link RegisterGuiLayersEvent}. */
+public final class HudLayers {
+    private record Pending(Identifier after, Identifier id, GuiLayer layer) {}
+    private static final List<Pending> PENDING = new ArrayList<>();
+
+    private HudLayers() {}
+
+    /** Draws {@code layer} right above the vanilla layer {@code after} (see {@code VanillaGuiLayers}). */
+    public static void attachAfter(Identifier after, Identifier id, GuiLayer layer) {
+        PENDING.add(new Pending(after, id, layer));
+    }
+
+    static void onRegisterLayers(RegisterGuiLayersEvent event) {
+        for (Pending p : PENDING) event.registerAbove(p.after(), p.id(), p.layer());
+    }
+}

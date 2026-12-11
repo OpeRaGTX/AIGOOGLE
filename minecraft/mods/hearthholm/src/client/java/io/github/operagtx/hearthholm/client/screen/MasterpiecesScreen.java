@@ -11,7 +11,6 @@ import io.github.operagtx.hearthholm.network.Payloads.MasterpiecesData;
 import io.github.operagtx.hearthholm.network.Payloads.MasterpiecesData.Entry;
 import io.github.operagtx.hearthholm.network.Payloads.MasterpiecesData.GiftTarget;
 import io.github.operagtx.hearthholm.world.Seasons;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -95,7 +94,7 @@ public final class MasterpiecesScreen extends HhScreen {
     }
 
     private void sendAction(int action, java.util.UUID residentId) {
-        ClientPlayNetworking.send(new MasterpiecesAction(data.desk(), action, selected, residentId));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new MasterpiecesAction(data.desk(), action, selected, residentId));
     }
 
     @Override

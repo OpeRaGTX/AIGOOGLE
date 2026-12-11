@@ -1,7 +1,6 @@
 package io.github.operagtx.hearthholm.client.screen;
 
 import io.github.operagtx.hearthholm.network.Payloads;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -84,7 +83,7 @@ public final class QuestDialogScreen extends HhScreen {
     }
 
     private void sendAction(int action) {
-        ClientPlayNetworking.send(new Payloads.QuestAction(data.entityId(), data.questId(), action));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.QuestAction(data.entityId(), data.questId(), action));
     }
 
     @Override

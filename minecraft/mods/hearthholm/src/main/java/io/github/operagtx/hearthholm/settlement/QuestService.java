@@ -23,7 +23,6 @@ import io.github.operagtx.hearthholm.registry.ModBlocks;
 import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -84,7 +83,7 @@ public final class QuestService {
         } else {
             Component title = Component.translatable("quest.hearthholm." + questId + ".title");
             Component speaker = Component.translatable("quest.hearthholm.speaker.foreman");
-            ServerPlayNetworking.send(player, new Payloads.OpenQuestDialog(0, questId, 0, title, speaker, 0, Professions.MINER.id()));
+            io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenQuestDialog(0, questId, 0, title, speaker, 0, Professions.MINER.id()));
         }
     }
 
@@ -128,7 +127,7 @@ public final class QuestService {
                 Component speaker = "wolf_madness".equals(a.questId())
                         ? Component.translatableWithFallback("quest.hearthholm.speaker.wanderer", "Путник (" + settler.getName().getString() + ")", settler.getName())
                         : Component.translatableWithFallback("quest.hearthholm.speaker.miner", settler.getName().getString() + " (Шахтёр)", settler.getName());
-                ServerPlayNetworking.send(player, new Payloads.OpenQuestDialog(
+                io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenQuestDialog(
                         settler.getId(), a.questId(), 1, title, speaker, settler.profile().appearance(), settler.professionId()
                 ));
             }

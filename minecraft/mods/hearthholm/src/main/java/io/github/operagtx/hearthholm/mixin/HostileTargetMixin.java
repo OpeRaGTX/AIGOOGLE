@@ -6,11 +6,9 @@ import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Enemy;
-import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -26,16 +24,6 @@ public abstract class HostileTargetMixin {
                 && CombatTargeting.isStealthed(target)) {
             cir.setReturnValue(false);
         }
-    }
-
-    @ModifyVariable(method = "setTarget(Lnet/minecraft/world/entity/LivingEntity;)V", at = @At("HEAD"), argsOnly = true)
-    private @Nullable LivingEntity hearthholm$redirectFromArcher(@Nullable LivingEntity target) {
-        if (!(((Object) this) instanceof Enemy) || ((Object) this) instanceof SettlerEntity || target == null) {
-            return target;
-        }
-        if (CombatTargeting.isStealthed(target)) return null;
-        SettlerEntity frontline = CombatTargeting.findPriorityDefender((Mob) (Object) this, target);
-        return frontline != null ? frontline : target;
     }
 
     @Inject(method = "serverAiStep()V", at = @At("HEAD"))

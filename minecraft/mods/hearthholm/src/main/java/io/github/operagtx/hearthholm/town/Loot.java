@@ -4,7 +4,6 @@ import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ashborn.AshbornEntity;
 import io.github.operagtx.hearthholm.entity.ashborn.RiftWispEntity;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -29,7 +28,7 @@ public final class Loot {
     private Loot() {}
 
     public static void init() {
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.AFTER_DEATH.register((entity, source) -> {
             if (!(entity.level() instanceof ServerLevel sl)) return;
             boolean hostile = entity instanceof Enemy
                     || (entity instanceof NeutralMob nm && nm.isAngry())

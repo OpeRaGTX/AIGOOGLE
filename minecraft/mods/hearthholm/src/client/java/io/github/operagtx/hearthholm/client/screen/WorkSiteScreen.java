@@ -8,7 +8,6 @@ import io.github.operagtx.hearthholm.settlement.SettlementTier;
 import io.github.operagtx.hearthholm.worksite.SiteOption;
 import io.github.operagtx.hearthholm.worksite.WorkSiteType;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -40,7 +39,7 @@ public final class WorkSiteScreen extends HhScreen {
     }
 
     private void send(String key, int value) {
-        ClientPlayNetworking.send(new Payloads.WorkSiteAction(view.pos(), key, value));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.WorkSiteAction(view.pos(), key, value));
     }
 
     /** Tier index that unlocks blueprint {@code index} when the settlement has not reached it (and it is not bought), else -1. */
@@ -101,7 +100,7 @@ public final class WorkSiteScreen extends HhScreen {
         }
         if (type.id().equals(WorkSiteTypes.CONSTRUCTION_ID)) {
             button(Component.translatable("gui.hearthholm.open_queue_btn"), left + panelW - 96, top + 6, 88, 14,
-                    b -> ClientPlayNetworking.send(new Payloads.OpenConstructionRequest(true, view.pos())));
+                    b -> io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.OpenConstructionRequest(true, view.pos())));
         }
         if (type.id().equals(WorkSiteTypes.CONSTRUCTION_ID) && missingCount() > 0) {   // wave M2: the missing materials go to the workshops' orders
             button(fitLabel(Component.translatable("gui.hearthholm.order_missing"), 164), left + 162, top + panelH - 22, 170, 16,

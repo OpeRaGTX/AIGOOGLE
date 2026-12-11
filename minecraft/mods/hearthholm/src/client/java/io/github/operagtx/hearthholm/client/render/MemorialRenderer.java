@@ -4,7 +4,7 @@ import io.github.operagtx.hearthholm.core.Profession;
 import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.registry.ModBlocks;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;

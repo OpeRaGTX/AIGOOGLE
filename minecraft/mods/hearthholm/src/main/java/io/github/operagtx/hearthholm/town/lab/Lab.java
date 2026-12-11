@@ -11,7 +11,6 @@ import io.github.operagtx.hearthholm.settlement.ResidentRecord;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.settlement.Storage;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -113,7 +112,7 @@ public final class Lab {
     // ---- screen ----
 
     public static void open(ServerPlayer player, Settlement s, BlockPos table) {
-        ServerPlayNetworking.send(player, new Payloads.OpenLab(view(player.level(), s, table)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenLab(view(player.level(), s, table)));
     }
 
     public static Views.LabView view(ServerLevel level, Settlement s, BlockPos table) {

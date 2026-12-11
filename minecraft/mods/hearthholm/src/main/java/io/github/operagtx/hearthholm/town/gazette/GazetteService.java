@@ -15,7 +15,6 @@ import io.github.operagtx.hearthholm.town.bard.Ballad;
 import io.github.operagtx.hearthholm.town.bard.Songbook;
 import io.github.operagtx.hearthholm.town.gazette.GazetteIssue.*;
 import io.github.operagtx.hearthholm.world.Seasons;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -359,6 +358,6 @@ public final class GazetteService {
         if (!(player.level() instanceof ServerLevel sl)) return;
         Settlement s = SettlementService.manager(sl).at(sl.dimension(), pos);
         if (s == null) return;
-        ServerPlayNetworking.send(player, new Payloads.OpenGazette(pos.immutable(), s.displayName(), List.copyOf(s.gazetteIssues)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenGazette(pos.immutable(), s.displayName(), List.copyOf(s.gazetteIssues)));
     }
 }

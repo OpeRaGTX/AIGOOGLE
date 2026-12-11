@@ -4,7 +4,6 @@ import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.entity.samurai.ShadowCloneEntity;
 import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.registry.ModItems;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,7 +50,7 @@ public final class ShadowArts {
     public static int steps, cloneCalls;
 
     public static void register() {
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, dealt, blocked) -> onHit(victim, source, dealt, blocked));
+        io.github.operagtx.hearthholm.platform.HhEvents.AFTER_DAMAGE.register((victim, source, base, dealt, blocked) -> onHit(victim, source, dealt, blocked));
     }
 
     public static void reset() {

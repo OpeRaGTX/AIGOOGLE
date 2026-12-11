@@ -14,7 +14,6 @@ import io.github.operagtx.hearthholm.settlement.*;
 import io.github.operagtx.hearthholm.social.Families;
 import io.github.operagtx.hearthholm.town.Fx;
 import io.github.operagtx.hearthholm.town.Memorials;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,7 +85,7 @@ public final class Expeditions {
         }
         ensureBoard(level, s);
         io.github.operagtx.hearthholm.quest.StoryChain.onTableSeen(level, s, pos);   // wave N6
-        ServerPlayNetworking.send(player, new Payloads.OpenExpedition(buildBoardView(level, s, pos.immutable())));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenExpedition(buildBoardView(level, s, pos.immutable())));
     }
 
     public static Views.ExpeditionBoard buildBoardView(ServerLevel level, Settlement s, BlockPos tablePos) {
@@ -192,7 +191,7 @@ public final class Expeditions {
         }
 
         dispatch(level, s, dest, party, tablePos);
-        ServerPlayNetworking.send(player, new Payloads.OpenExpedition(buildBoardView(level, s, tablePos.immutable())));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenExpedition(buildBoardView(level, s, tablePos.immutable())));
     }
 
     /** Wave S4: dispatches a pre-validated expedition party (shared between player UI and town council). */

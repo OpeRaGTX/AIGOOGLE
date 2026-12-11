@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.zone.WorkZone;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -88,7 +87,7 @@ public final class TerritoryMapScreen extends HhScreen {
         editDirty = true;
         int mapped = op == Payloads.ZoneEdit.CLEAR_ALL ? Payloads.TerritoryEdit.CLEAR_ALL
                 : op == Payloads.ZoneEdit.CLEAR ? Payloads.TerritoryEdit.CLEAR : Payloads.TerritoryEdit.SET;
-        ClientPlayNetworking.send(new Payloads.TerritoryEdit(data.desk(), mapped, List.copyOf(rects),
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.TerritoryEdit(data.desk(), mapped, List.copyOf(rects),
                 landMode ? Payloads.TerritoryEdit.LAYER_LAND : Payloads.TerritoryEdit.LAYER_CLOSED));
     }
 
@@ -170,7 +169,7 @@ public final class TerritoryMapScreen extends HhScreen {
         if (map != null && !map.busy() && (now - lastRefresh >= 200 || soon)) {
             lastRefresh = now;
             editDirty = false;
-            ClientPlayNetworking.send(new Payloads.TerritoryMapRequest(data.desk()));
+            io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.TerritoryMapRequest(data.desk()));
         }
     }
 

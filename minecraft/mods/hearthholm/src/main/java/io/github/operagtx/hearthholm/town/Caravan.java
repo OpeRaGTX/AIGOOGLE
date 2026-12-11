@@ -8,7 +8,6 @@ import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.settlement.*;
 import io.github.operagtx.hearthholm.world.Seasons;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -371,7 +370,7 @@ public final class Caravan {
             SettlementService.say(player, "caravan_none", days);
             return;
         }
-        ServerPlayNetworking.send(player, new Payloads.OpenTrade(view(level, s, pos, player, vendorIndex)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenTrade(view(level, s, pos, player, vendorIndex)));
     }
 
     public static void handle(ServerPlayer player, Payloads.TradeAction a) {
@@ -416,7 +415,7 @@ public final class Caravan {
         } else if (a.action() == Payloads.TradeAction.SELL) {
             sell(player, level, s, a.index());
         }
-        ServerPlayNetworking.send(player, new Payloads.OpenTrade(view(level, s, a.pos(), player, vendorIdx)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenTrade(view(level, s, a.pos(), player, vendorIdx)));
     }
 
     private static void drop(ServerLevel level, Settlement s, ItemStack rest) {

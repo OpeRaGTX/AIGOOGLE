@@ -8,7 +8,6 @@ import io.github.operagtx.hearthholm.entity.golem.TownGolemEntity;
 import io.github.operagtx.hearthholm.entity.golem.WoodGolemEntity;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.social.BubbleLines;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -44,7 +43,7 @@ public final class GolemScreen extends HhScreen {
     }
 
     private void send(int action) {
-        ClientPlayNetworking.send(new Payloads.GolemAction(entityId, action));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.GolemAction(entityId, action));
     }
 
     @Override

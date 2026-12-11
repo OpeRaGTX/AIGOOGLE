@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All-Rights-Reserved"
+
+[[mods]]
+modId = "hearthholm_test"
+version = "0.0.0"
+displayName = "Hearthholm GameTests"
+
+[[dependencies.hearthholm_test]]
+modId = "hearthholm"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

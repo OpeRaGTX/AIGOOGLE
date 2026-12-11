@@ -2,9 +2,6 @@ package io.github.operagtx.hearthholm.item.shard;
 
 import io.github.operagtx.hearthholm.core.Balance;
 import io.github.operagtx.hearthholm.registry.ModItems;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -61,9 +58,9 @@ public final class ShardToolAbilities {
     private static final Map<UUID, Long> SWORD_HEAL_COOLDOWN = new HashMap<>();
 
     public static void init() {
-        AttackBlockCallback.EVENT.register(ShardToolAbilities::onAttackBlock);
-        PlayerBlockBreakEvents.AFTER.register(ShardToolAbilities::onBlockBroken);
-        ServerTickEvents.END_SERVER_TICK.register(ShardToolAbilities::tickServer);
+        io.github.operagtx.hearthholm.platform.HhEvents.ATTACK_BLOCK.register(ShardToolAbilities::onAttackBlock);
+        io.github.operagtx.hearthholm.platform.HhEvents.BREAK_AFTER.register(ShardToolAbilities::onBlockBroken);
+        io.github.operagtx.hearthholm.platform.HhEvents.SERVER_TICK_END.register(ShardToolAbilities::tickServer);
     }
 
     public static void reset() {

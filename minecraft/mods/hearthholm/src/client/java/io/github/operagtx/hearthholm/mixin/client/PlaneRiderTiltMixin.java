@@ -2,7 +2,7 @@ package io.github.operagtx.hearthholm.mixin.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity;
-import net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey;
+import net.minecraft.util.context.ContextKey;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.util.Mth;
@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlaneRiderTiltMixin {
     /** pitch, roll (degrees), pivot height above the rider's feet, pivot distance ahead of the rider. */
     @Unique
-    private static final RenderStateDataKey<float[]> HEARTHHOLM_PLANE_TILT = RenderStateDataKey.create(() -> "hearthholm:plane_tilt");
+    private static final ContextKey<float[]> HEARTHHOLM_PLANE_TILT = new ContextKey<>(net.minecraft.resources.Identifier.fromNamespaceAndPath("hearthholm", "plane_tilt"));
     @Unique
     private static final float HEARTHHOLM_PIVOT = 0.75f;
 
@@ -32,24 +32,24 @@ public abstract class PlaneRiderTiltMixin {
             at = @At("TAIL"))
     private void hearthholm$planeTilt(LivingEntity entity, LivingEntityRenderState state, float partialTicks, CallbackInfo ci) {
         if (!(entity.getVehicle() instanceof CropDusterEntity plane)) {
-            state.setData(HEARTHHOLM_PLANE_TILT, null);
+            state.setRenderData(HEARTHHOLM_PLANE_TILT, null);
             return;
         }
         float pitch = plane.getXRot(partialTicks);
         float roll = Mth.lerp(partialTicks, plane.rollO, plane.roll);
         if (Math.abs(pitch) < 0.01f && Math.abs(roll) < 0.01f) {
-            state.setData(HEARTHHOLM_PLANE_TILT, null);
+            state.setRenderData(HEARTHHOLM_PLANE_TILT, null);
             return;
         }
         Vec3 d = entity.getPosition(partialTicks).subtract(plane.getPosition(partialTicks));
         float yaw = plane.getYRot(partialTicks) * Mth.DEG_TO_RAD;
         double ahead = d.x * -Mth.sin(yaw) + d.z * Mth.cos(yaw);   // rider's distance ahead of the plane's origin
-        state.setData(HEARTHHOLM_PLANE_TILT, new float[]{pitch, roll, HEARTHHOLM_PIVOT - (float) d.y, (float) -ahead});
+        state.setRenderData(HEARTHHOLM_PLANE_TILT, new float[]{pitch, roll, HEARTHHOLM_PIVOT - (float) d.y, (float) -ahead});
     }
 
     @Inject(method = "setupRotations", at = @At("TAIL"))
     private void hearthholm$applyPlaneTilt(LivingEntityRenderState state, PoseStack poseStack, float bodyRot, float entityScale, CallbackInfo ci) {
-        float[] t = state.getData(HEARTHHOLM_PLANE_TILT);
+        float[] t = state.getRenderData(HEARTHHOLM_PLANE_TILT);
         if (t == null) return;
         // in the model's flipped frame (as the plane's own model part): forward is -z, up is -y
         poseStack.scale(-1f, -1f, 1f);

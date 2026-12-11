@@ -5,7 +5,6 @@ import io.github.operagtx.hearthholm.core.Professions;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.world.village.VillageResidents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -48,7 +47,7 @@ public final class VillageElderScreen extends HhScreen {
     }
 
     private void send(int action, int arg, @Nullable UUID rid) {
-        ClientPlayNetworking.send(new Payloads.VillageElderAction(view.entityId(), action, arg, rid));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.VillageElderAction(view.entityId(), action, arg, rid));
     }
 
     @Override

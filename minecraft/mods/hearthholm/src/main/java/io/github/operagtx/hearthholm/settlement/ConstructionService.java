@@ -23,7 +23,6 @@ import io.github.operagtx.hearthholm.registry.ModBlocks;
 import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -70,7 +69,7 @@ public final class ConstructionService {
         Settlement s = findManagedSettlement(player, stakePos);
         if (s == null) { say(player, "outside"); return; }
         syncBuildQueue(level, s);
-        ServerPlayNetworking.send(player, new Payloads.OpenConstructionMenu(constructionMenuView(level, s, openQueueTab, stakePos)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenConstructionMenu(constructionMenuView(level, s, openQueueTab, stakePos)));
     }
 
     public static Views.ConstructionMenu constructionMenuView(ServerLevel level, Settlement s, boolean openQueueTab, @Nullable BlockPos stakePos) {
@@ -184,7 +183,7 @@ public final class ConstructionService {
                 default -> {}
             }
         }
-        ServerPlayNetworking.send(player, new Payloads.OpenConstructionMenu(constructionMenuView(level, s, true, a.stakePos())));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenConstructionMenu(constructionMenuView(level, s, true, a.stakePos())));
     }
 
     public static void finishQueuedConstruction(ServerLevel level, Settlement s, io.github.operagtx.hearthholm.blueprint.BuildProject proj,
@@ -215,7 +214,7 @@ public final class ConstructionService {
         Payloads.BuildQueueSync pkt = new Payloads.BuildQueueSync(ghosts);
         for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
             if (sp.level().dimension().equals(level.dimension())) {
-                ServerPlayNetworking.send(sp, pkt);
+                io.github.operagtx.hearthholm.network.Net.send(sp, pkt);
             }
         }
     }

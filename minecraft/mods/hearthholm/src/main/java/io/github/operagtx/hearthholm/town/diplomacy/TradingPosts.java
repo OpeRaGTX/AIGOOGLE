@@ -11,7 +11,6 @@ import io.github.operagtx.hearthholm.town.Memorials;
 import io.github.operagtx.hearthholm.town.diplomacy.DiplomacyState.*;
 import io.github.operagtx.hearthholm.town.road.Convoys;
 import io.github.operagtx.hearthholm.town.road.Roads;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -419,7 +418,7 @@ public final class TradingPosts {
         for (int i = 0; i < 9; i++) {
             hotbar.add(player.getInventory().getItem(i).copy());
         }
-        ServerPlayNetworking.send(player, new Payloads.TradingPostData(
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.TradingPostData(
                 tp.getBlockPos().immutable(), s.displayName(), slots, tp.pricesCopy(), hotbar));
     }
 

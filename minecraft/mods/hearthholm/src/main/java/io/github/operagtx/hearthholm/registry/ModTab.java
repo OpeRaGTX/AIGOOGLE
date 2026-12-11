@@ -1,7 +1,6 @@
 package io.github.operagtx.hearthholm.registry;
 
 import io.github.operagtx.hearthholm.Hearthholm;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -13,7 +12,7 @@ public final class ModTab {
     private ModTab() {}
 
     public static void init() {
-        CreativeModeTab tab = FabricCreativeModeTab.builder()
+        CreativeModeTab tab = CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.hearthholm"))
                 .icon(() -> new ItemStack(ModBlocks.TOWN_HALL_DESK))
                 .displayItems((params, output) -> {

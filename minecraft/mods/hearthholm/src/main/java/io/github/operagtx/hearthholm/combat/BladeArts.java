@@ -7,7 +7,6 @@ import io.github.operagtx.hearthholm.mixin.LivingEntityAccessor;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.town.lab.Lab;
 import io.github.operagtx.hearthholm.town.lab.LabTech;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -54,7 +53,7 @@ public final class BladeArts {
     private static final Map<UUID, Long> RIPOSTE = new HashMap<>();
 
     public static void register() {
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(BladeArts::allowDamage);
+        io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DAMAGE.register(BladeArts::allowDamage);
     }
 
     public static void reset() {

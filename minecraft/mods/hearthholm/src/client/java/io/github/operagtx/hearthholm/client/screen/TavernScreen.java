@@ -3,7 +3,6 @@ package io.github.operagtx.hearthholm.client.screen;
 import io.github.operagtx.hearthholm.crafting.Workshop;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -52,7 +51,7 @@ public final class TavernScreen extends HhScreen {
     }
 
     private void send(Item item, int target) {
-        ClientPlayNetworking.send(new Payloads.TavernOrderAction(
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.TavernOrderAction(
                 view.board(), BuiltInRegistries.ITEM.getKey(item).toString(), target));
     }
 

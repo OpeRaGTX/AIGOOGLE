@@ -12,7 +12,6 @@ import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.registry.ModSounds;
 import io.github.operagtx.hearthholm.settlement.*;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -329,7 +328,7 @@ public final class TavernMasters {
                 master.lookBits(), arch.outfitProfession(), mv.stage,
                 speech, treat, new ItemStack(err.item(), err.count()), err.count(), have, errandDesc,
                 gifts, giftSummary, trainSummary, cands);
-        ServerPlayNetworking.send(player, new Payloads.OpenMasterDialog(view));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenMasterDialog(view));
     }
 
     public static void handleAction(ServerPlayer player, Payloads.MasterAction action) {

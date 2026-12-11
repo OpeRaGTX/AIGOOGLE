@@ -7,7 +7,6 @@ import io.github.operagtx.hearthholm.worksite.SiteOption;
 import io.github.operagtx.hearthholm.worksite.WorkSiteType;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
 import io.github.operagtx.hearthholm.zone.WorkZone;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -87,12 +86,12 @@ public final class ZoneMapScreen extends HhScreen {
     private void sendEdit(int op, List<Payloads.Rect> rects) {
         lastEdit = minecraft != null && minecraft.level != null ? minecraft.level.getGameTime() : 0;
         editDirty = true;
-        ClientPlayNetworking.send(new Payloads.ZoneEdit(view.pos(), map.layer(), op, List.copyOf(rects), spec.layered() ? map.height() : 0));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.ZoneEdit(view.pos(), map.layer(), op, List.copyOf(rects), spec.layered() ? map.height() : 0));
     }
 
     private void sendOption(String key, int value) {
         editDirty = true;
-        ClientPlayNetworking.send(new Payloads.WorkSiteAction(view.pos(), key, value));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.WorkSiteAction(view.pos(), key, value));
     }
 
     private int opt(String key, int def) { return view.values().getOrDefault(key, def); }
@@ -270,7 +269,7 @@ public final class ZoneMapScreen extends HhScreen {
     private void setLayer(int y) {
         Payloads.MineInfo info = map.data().info();
         layerY = Math.max(info.minY(), Math.min(info.maxY(), y));
-        ClientPlayNetworking.send(new Payloads.ZoneMapRequest(view.pos(), layerY));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.ZoneMapRequest(view.pos(), layerY));
         lastRefresh = minecraft != null && minecraft.level != null ? minecraft.level.getGameTime() : 0;
     }
 
@@ -359,13 +358,13 @@ public final class ZoneMapScreen extends HhScreen {
         if (confirmEverything && now > confirmUntil) { confirmEverything = false; rebuildWidgets(); }
         if (spec.layered() && map != null && layerY != map.layer() && now - lastRefresh >= 11) {   // a throttled slider request is repeated
             lastRefresh = now;
-            ClientPlayNetworking.send(new Payloads.ZoneMapRequest(view.pos(), layerY));
+            io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.ZoneMapRequest(view.pos(), layerY));
         }
         boolean soon = editDirty && now - lastEdit >= 12 && now - lastRefresh >= 10;
         if (map != null && !map.busy() && (now - lastRefresh >= 200 || soon)) {
             lastRefresh = now;
             editDirty = false;
-            ClientPlayNetworking.send(new Payloads.ZoneMapRequest(view.pos(), layerY));
+            io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.ZoneMapRequest(view.pos(), layerY));
         }
     }
 

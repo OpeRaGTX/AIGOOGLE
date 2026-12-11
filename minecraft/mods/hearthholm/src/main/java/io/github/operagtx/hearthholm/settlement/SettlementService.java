@@ -27,7 +27,6 @@ import io.github.operagtx.hearthholm.registry.ModBlocks;
 import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -112,7 +111,7 @@ public final class SettlementService {
                 if (tp != null) say(tp, "owner_you_removed", s.displayName());
             }
         }
-        ServerPlayNetworking.send(player, ownersView(player, s, a.desk()));
+        io.github.operagtx.hearthholm.network.Net.send(player, ownersView(player, s, a.desk()));
     }
 
     public static void markDirty(SettlerEntity s) {
@@ -131,7 +130,7 @@ public final class SettlementService {
             if (player.distanceToSqr(s.center.getX() + 0.5, s.center.getY(), s.center.getZ() + 0.5) <= 160 * 160
                     || player.getMainHandItem().is(ModItems.FOREMAN_HARDHAT) || player.getOffhandItem().is(ModItems.FOREMAN_HARDHAT)) {
                 var state = io.github.operagtx.hearthholm.item.ForemanHardhatItem.getState(player);
-                ServerPlayNetworking.send(player, new Payloads.ForemanSync(state.mode, state.firstCorner, tasks));
+                io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.ForemanSync(state.mode, state.firstCorner, tasks));
             }
         }
     }
@@ -294,7 +293,7 @@ public final class SettlementService {
             manager(level).setDirty();
         }
         s.ensureCandidates(day(level), level.getRandom());
-        ServerPlayNetworking.send(player, new Payloads.OpenTownHall(view(level, s)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenTownHall(view(level, s)));
     }
 
     public static long day(ServerLevel level) {
@@ -307,7 +306,7 @@ public final class SettlementService {
         Settlement s = deskSettlement(level, a.desk());
         if (s != null && a.action() == Payloads.TownHallAction.FEST_HANDIN) {   // wave F1: anybody near the desk may hand crops in; validated inside
             io.github.operagtx.hearthholm.town.Festivals.handIn(player, level, s, a.desk());
-            if (canManage(player, s)) ServerPlayNetworking.send(player, new Payloads.OpenTownHall(view(level, s)));   // refresh the open screen; a visitor gets only the chat line
+            if (canManage(player, s)) io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenTownHall(view(level, s)));   // refresh the open screen; a visitor gets only the chat line
             return;
         }
         if (s == null || !canManage(player, s)) return;
@@ -318,7 +317,7 @@ public final class SettlementService {
         }
         if (a.action() == Payloads.TownHallAction.STORY) {   // wave N6: validated inside (desk within 8 blocks, canManage)
             io.github.operagtx.hearthholm.quest.StoryUi.handleAction(player, level, s, a.desk(), a.arg());
-            ServerPlayNetworking.send(player, new Payloads.OpenTownHall(view(level, s)));
+            io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenTownHall(view(level, s)));
             return;
         }
         switch (a.action()) {
@@ -376,7 +375,7 @@ public final class SettlementService {
             default -> {}
         }
         manager(level).setDirty();
-        ServerPlayNetworking.send(player, new Payloads.OpenTownHall(view(level, s)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenTownHall(view(level, s)));
     }
 
     private static int playerNutrition(ServerPlayer p) {
@@ -563,7 +562,7 @@ public final class SettlementService {
 
     /** The generic work-site option screen (the default {@code SiteScreenOpener}). */
     public static void sendWorkSiteScreen(ServerPlayer player, WorkSiteBlockEntity w, @Nullable Settlement s) {
-        ServerPlayNetworking.send(player, new Payloads.OpenWorkSite(siteView(player.level(), w, s)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenWorkSite(siteView(player.level(), w, s)));
     }
 
     public static Views.WorkSite siteView(ServerLevel level, WorkSiteBlockEntity w, @Nullable Settlement s) {
@@ -635,7 +634,7 @@ public final class SettlementService {
             // wave M2: a new tunnel direction restarts the plan from the top; the finished staircase is recognised as dug and skipped, never dug again
             if ("direction".equals(a.key()) && w.type().id().equals(WorkSiteTypes.MINE_ID) && w.option("direction") != before) w.setProgress(0);
         }
-        ServerPlayNetworking.send(player, new Payloads.OpenWorkSite(siteView(level, w, s)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenWorkSite(siteView(level, w, s)));
     }
 
     /** Wave M2: the stake's "add the missing to the orders" button; tells the player what was ordered and what no workshop can make. */
@@ -718,7 +717,7 @@ public final class SettlementService {
         if ("dialog_pending".equals(s.questState("masters_pickaxe")) && e.professionId().equals(Professions.MINER.id())) {
             Component title = Component.translatable("quest.hearthholm.masters_pickaxe.title");
             Component speaker = Component.translatable("quest.hearthholm.speaker.miner", e.getName());
-            ServerPlayNetworking.send(player, new Payloads.OpenQuestDialog(
+            io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenQuestDialog(
                     e.getId(), "masters_pickaxe", 0, title, speaker, e.profile().appearance(), e.professionId()
             ));
             return;
@@ -742,7 +741,7 @@ public final class SettlementService {
         if (s == null || !e.isAlive() || e.isLeaving()) return false;
         if (!canManage(player, s)) { say(player, "not_owner", s.ownerName); return false; }
         if (player.distanceToSqr(e) > io.github.operagtx.hearthholm.menu.SettlerMenu.REACH * io.github.operagtx.hearthholm.menu.SettlerMenu.REACH) return false;
-        return player.openMenu(new io.github.operagtx.hearthholm.menu.SettlerMenuProvider(e)).isPresent();
+        return new io.github.operagtx.hearthholm.menu.SettlerMenuProvider(e).open(player);
     }
 
     private static Component relationName(@Nullable Settlement s, @Nullable java.util.Map.Entry<UUID, Integer> rel) {
@@ -799,7 +798,7 @@ public final class SettlementService {
                 io.github.operagtx.hearthholm.town.council.People.apprenticeLabel(s, e),
                 player.getUUID().equals(e.partyOwner()) ? 2 : io.github.operagtx.hearthholm.party.Party.canCompanion(e) && !e.inParty() ? 1 : 0,
                 List.copyOf(e.perks), e.effectiveLevel(prof));
-        ServerPlayNetworking.send(player, new Payloads.OpenSettler(v));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenSettler(v));
     }
 
     public static void handleSettler(ServerPlayer player, Payloads.SettlerAction a) {
@@ -939,7 +938,7 @@ public final class SettlementService {
         Payloads.ChestRolesSync sync = new Payloads.ChestRolesSync(Map.copyOf(s.chestRoles));
         for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
             if (sp.level().dimension().equals(level.dimension())) {
-                ServerPlayNetworking.send(sp, sync);
+                io.github.operagtx.hearthholm.network.Net.send(sp, sync);
             }
         }
     }

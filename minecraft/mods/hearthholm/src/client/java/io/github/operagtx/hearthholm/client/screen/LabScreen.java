@@ -5,7 +5,6 @@ import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.registry.ModBlocks;
 import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.town.lab.LabTech;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -99,7 +98,7 @@ public final class LabScreen extends HhScreen {
     private int queueY(int i) { return top + QUEUE_Y + 11 + (i % 3) * 12; }
 
     private void send(int action, String arg, int index) {
-        ClientPlayNetworking.send(new Payloads.LabAction(view.table(), action, arg, index));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.LabAction(view.table(), action, arg, index));
     }
 
     @Override

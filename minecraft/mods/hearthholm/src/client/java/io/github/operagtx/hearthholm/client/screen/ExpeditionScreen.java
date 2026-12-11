@@ -9,7 +9,6 @@ import io.github.operagtx.hearthholm.expedition.ExpeditionResolver;
 import io.github.operagtx.hearthholm.expedition.Expeditions;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -76,7 +75,7 @@ public final class ExpeditionScreen extends HhScreen {
             Button send = button(fitLabel(Component.translatable("gui.hearthholm.expedition.dispatch_btn"), 126),
                     left + 192, top + panelH - 24, 130, 16, b -> {
                         if (dest == null || selectedMembers.isEmpty()) return;
-                        ClientPlayNetworking.send(new Payloads.DispatchExpedition(
+                        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.DispatchExpedition(
                                 view.tablePos(), dest.id(), List.copyOf(selectedMembers)));
                         selectedMembers.clear();
                     });

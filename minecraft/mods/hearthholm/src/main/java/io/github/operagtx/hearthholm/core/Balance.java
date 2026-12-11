@@ -25,7 +25,7 @@ public final class Balance {
     /** Optional override file {@code config/hearthholm.json}: every field below by name; missing keys keep the defaults. */
     public static void load() {
         if (defaults == null) defaults = toJson();   // the code's own defaults, before any file is applied
-        java.nio.file.Path file = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("hearthholm.json");
+        java.nio.file.Path file = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("hearthholm.json");
         try {
             if (java.nio.file.Files.exists(file)) {
                 var parsed = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file, java.nio.charset.StandardCharsets.UTF_8));

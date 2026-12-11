@@ -4,7 +4,6 @@ import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementManager;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -29,7 +28,7 @@ public final class NamedMobs {
     private NamedMobs() {}
 
     public static void init() {
-        ServerLivingEntityEvents.ALLOW_DAMAGE.register(NamedMobs::allowDamage);
+        io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DAMAGE.register(NamedMobs::allowDamage);
     }
 
     /** True when {@code entity} is a named non-mod mob that has not attacked any settler and is not part of a raid or rift. */

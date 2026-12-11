@@ -1,7 +1,7 @@
 package io.github.operagtx.hearthholm.client.render;
 
 import io.github.operagtx.hearthholm.settlement.ChestRole;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -39,7 +39,7 @@ public final class ChestBadgeRenderer {
         return ROLES.size();
     }
 
-    public static void render(LevelRenderContext context) {
+    public static void render(SubmitCustomGeometryEvent context) {
         if (ROLES.isEmpty()) return;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;

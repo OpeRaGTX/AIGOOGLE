@@ -3,10 +3,6 @@ package io.github.operagtx.hearthholm.client;
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.combat.DualWield;
 import io.github.operagtx.hearthholm.network.Payloads;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -32,12 +28,12 @@ public final class ClientDualWield {
     private static int parryCooldown;
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(Payloads.DualWieldSync.TYPE, (p, ctx) -> ctx.client().execute(() -> { flags = p.flags(); allowed = p.allowed(); DualWield.clientAllowed = allowed; }));
-        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+        io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.DualWieldSync.TYPE, (p, ctx) -> ctx.client().execute(() -> { flags = p.flags(); allowed = p.allowed(); DualWield.clientAllowed = allowed; }));
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.ClientTickEvent.Post ev) -> {
             if (offTicks < 1000) offTicks++;
             if (parryCooldown > 0) parryCooldown--;
         });
-        HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Hearthholm.id("offhand_charge"), (g, tick) -> draw(g));
+        HudLayers.attachAfter(net.neoforged.neoforge.client.gui.VanillaGuiLayers.CROSSHAIR, Hearthholm.id("offhand_charge"), (g, tick) -> draw(g));
     }
 
     public static boolean allowed() { return allowed; }
@@ -62,7 +58,7 @@ public final class ClientDualWield {
         if (shard && !p.isShiftKeyDown()) return false;
         if (parryCooldown > 0) return true;   // swallowed: no use action while the parry recovers
         parryCooldown = io.github.operagtx.hearthholm.core.Balance.PARRY_COOLDOWN_TICKS;
-        ClientPlayNetworking.send(new Payloads.BladeArt(Payloads.BladeArt.PARRY));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.BladeArt(Payloads.BladeArt.PARRY));
         p.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
         return true;
     }
@@ -74,7 +70,7 @@ public final class ClientDualWield {
                 || !p.isShiftKeyDown() || !DualWield.armed(p)) return false;
         if (mc.hitResult != null && mc.hitResult.getType() == HitResult.Type.BLOCK) return false;   // sneak-mining stays mining
         if (p.getAttackStrengthScale(0.5f) < 0.9f || offCharge(p) < 0.9f) return false;
-        ClientPlayNetworking.send(new Payloads.BladeArt(Payloads.BladeArt.WHIRLWIND));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.BladeArt(Payloads.BladeArt.WHIRLWIND));
         p.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
         p.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
         p.resetAttackStrengthTicker();
@@ -95,7 +91,7 @@ public final class ClientDualWield {
         if (!(hit instanceof EntityHitResult eh) || hit.getType() != HitResult.Type.ENTITY || !DualWield.armed(p)) return false;
         if (p.getAttackStrengthScale(0.5f) >= 0.9f || offCharge(p) < 0.9f) return false;
         Entity target = eh.getEntity();
-        ClientPlayNetworking.send(new Payloads.OffhandAttack(target.getId()));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.OffhandAttack(target.getId()));
         p.swing(InteractionHand.OFF_HAND, SwingAnimation.DEFAULT, false);
         offTicks = 0;
         return true;

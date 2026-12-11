@@ -18,7 +18,6 @@ import io.github.operagtx.hearthholm.town.diplomacy.DiplomacyState.*;
 import io.github.operagtx.hearthholm.town.road.Convoys;
 import io.github.operagtx.hearthholm.town.road.Migration;
 import io.github.operagtx.hearthholm.town.road.Roads;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -1020,7 +1019,7 @@ public final class Diplomacy {
         int parcelItems = Treaty.countParcelItems(level, a);
         int warehouseMarks = Storage.count(Storage.resolve(level, a.storagePositions()), st -> st.is(ModItems.HEARTH_MARK));
 
-        ServerPlayNetworking.send(player, new Payloads.EmbassyData(
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.EmbassyData(
                 a.center, a.displayName(), a.tier().index(), parcelItems, warehouseMarks,
                 a.roads.size() >= Balance.ROAD_MAX_PER_TOWN, Roads.isRelocating(a, now),
                 neighbours, inbox, board.active(), Contest.categoryLabel(board.category()), board.daysLeft(), cRows, cPast,

@@ -11,7 +11,6 @@ import io.github.operagtx.hearthholm.registry.ModSounds;
 import io.github.operagtx.hearthholm.settlement.*;
 import io.github.operagtx.hearthholm.social.Social;
 import io.github.operagtx.hearthholm.threat.RaidState;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -172,7 +171,7 @@ public final class Memorials {
     private static void openScreen(ServerPlayer player, Settlement s, BlockPos pos, MemorialStoneBlockEntity be) {
         FallenHero current = be.heroId() != null ? s.fallenById(be.heroId()) : null;
         Views.Memorial view = new Views.Memorial(pos, current != null, current, recentFallen(s, 3), s.hasHeroMemorial());
-        ServerPlayNetworking.send(player, new Payloads.OpenMemorial(view));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenMemorial(view));
     }
 
     public static void dedicate(ServerPlayer player, BlockPos pos, UUID heroId) {
@@ -499,11 +498,11 @@ public final class Memorials {
     public static void syncAll(ServerLevel level) {
         Payloads.MemorialsSync pkt = buildSyncPacket(level);
         for (ServerPlayer sp : level.players()) {
-            ServerPlayNetworking.send(sp, pkt);
+            io.github.operagtx.hearthholm.network.Net.send(sp, pkt);
         }
     }
 
     public static void syncPlayer(ServerPlayer player) {
-        ServerPlayNetworking.send(player, buildSyncPacket(player.level()));
+        io.github.operagtx.hearthholm.network.Net.send(player, buildSyncPacket(player.level()));
     }
 }

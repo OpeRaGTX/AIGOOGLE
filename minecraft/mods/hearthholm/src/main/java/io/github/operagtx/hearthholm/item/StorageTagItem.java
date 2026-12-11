@@ -3,7 +3,6 @@ package io.github.operagtx.hearthholm.item;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -35,7 +34,7 @@ public class StorageTagItem extends Item {
             Settlement s = SettlementService.manager((ServerLevel) level).at(level.dimension(), pos);
             if (s != null) {
                 String role = s.chestRole(pos);
-                ServerPlayNetworking.send(sp, new Payloads.OpenChestRole(pos, role));
+                io.github.operagtx.hearthholm.network.Net.send(sp, new Payloads.OpenChestRole(pos, role));
                 return InteractionResult.SUCCESS;
             }
         }

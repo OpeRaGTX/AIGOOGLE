@@ -3,7 +3,6 @@ package io.github.operagtx.hearthholm.client.screen;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.network.Views;
 import io.github.operagtx.hearthholm.world.village.VillageResidents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -34,14 +33,14 @@ public final class VillageMessengerScreen extends HhScreen {
         int x = left + 12;
         Button accept = button(fitLabel(Component.translatable("gui.hearthholm.messenger.accept"), 136),
                 x, top + panelH - 30, 140, 20, b -> {
-                    ClientPlayNetworking.send(new Payloads.VillageMessengerAction(view.entityId(), Payloads.VillageMessengerAction.ACCEPT));
+                    io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.VillageMessengerAction(view.entityId(), Payloads.VillageMessengerAction.ACCEPT));
                     onClose();
                 });
         accept.active = !view.alreadyAccepted();
 
         button(fitLabel(Component.translatable("gui.hearthholm.messenger.refuse"), 136),
                 left + panelW - 152, top + panelH - 30, 140, 20, b -> {
-                    ClientPlayNetworking.send(new Payloads.VillageMessengerAction(view.entityId(), Payloads.VillageMessengerAction.REFUSE));
+                    io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.VillageMessengerAction(view.entityId(), Payloads.VillageMessengerAction.REFUSE));
                     onClose();
                 });
     }

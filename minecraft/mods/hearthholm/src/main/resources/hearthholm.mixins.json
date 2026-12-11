@@ -7,17 +7,15 @@
     "MobAccessor",
     "LivingEntityAccessor",
     "AbstractArrowInvoker",
-    "MobSpawnMixin",
     "WalkNodeEvaluatorMixin",
     "HostileTargetMixin",
     "CropGrowthMixin",
     "BiomeWinterMixin",
-    "ShardArmorMixin",
-    "ServerExplosionMixin",
     "FireBlockMixin",
     "EndermanTakeBlockMixin",
     "BreakDoorGoalMixin",
-    "WitherBossMixin"
+    "WitherBossMixin",
+    "ServerPlayerGameModeMixin"
   ],
   "client": [
     "client.PlaneRiderTiltMixin",

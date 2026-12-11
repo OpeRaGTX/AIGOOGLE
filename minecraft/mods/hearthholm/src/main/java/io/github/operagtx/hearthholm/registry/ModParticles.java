@@ -1,7 +1,6 @@
 package io.github.operagtx.hearthholm.registry;
 
 import io.github.operagtx.hearthholm.Hearthholm;
-import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleType;
@@ -25,10 +24,13 @@ public final class ModParticles {
     private ModParticles() {}
 
     public static void init() {
-        HEARTH_SPARK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("hearth_spark"), FabricParticleTypes.simple());
-        ASH_EMBER = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("ash_ember"), FabricParticleTypes.simple());
-        BUILD_DUST = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("build_dust"), FabricParticleTypes.simple());
+        HEARTH_SPARK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("hearth_spark"), new SimpleParticleType(false));
+        ASH_EMBER = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("ash_ember"), new SimpleParticleType(false));
+        BUILD_DUST = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("build_dust"), new SimpleParticleType(false));
         GHOST_BLOCK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("ghost_block"),
-                FabricParticleTypes.complex(BlockParticleOption::codec, BlockParticleOption::streamCodec));
+                new ParticleType<BlockParticleOption>(false) {
+                    @Override public com.mojang.serialization.MapCodec<BlockParticleOption> codec() { return BlockParticleOption.codec(this); }
+                    @Override public net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, BlockParticleOption> streamCodec() { return BlockParticleOption.streamCodec(this); }
+                });
     }
 }

@@ -7,7 +7,15 @@ import io.github.operagtx.hearthholm.network.HhNetwork;
 import io.github.operagtx.hearthholm.registry.*;
 import io.github.operagtx.hearthholm.settlement.SettlementEvents;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
-import net.fabricmc.api.ModInitializer;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,8 +23,12 @@ import org.slf4j.LoggerFactory;
 /**
  * Hearthholm entry point. Order matters: content registries (traits, professions, work sites)
  * are filled before vanilla registries so blocks and entities can reference them.
+ * <p>NeoForge unfreezes every vanilla registry while {@link RegisterEvent} runs, so the mod's {@code ModXxx.init()}
+ * classes keep calling {@code Registry.register} directly (ids and order unchanged since the Fabric version);
+ * they run once, on the block registry's event.
  */
-public final class Hearthholm implements ModInitializer {
+@Mod(Hearthholm.MOD_ID)
+public final class Hearthholm {
     public static final String MOD_ID = "hearthholm";
     public static final Logger LOG = LoggerFactory.getLogger(MOD_ID);
 
@@ -29,8 +41,17 @@ public final class Hearthholm implements ModInitializer {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }
 
-    @Override
-    public void onInitialize() {
+    public Hearthholm(IEventBus modBus, ModContainer container) {
+        modBus.addListener(RegisterEvent.class, e -> { if (e.getRegistryKey().equals(Registries.BLOCK)) onInitialize(); });
+        modBus.addListener(EntityAttributeCreationEvent.class,
+                e -> ModEntities.ATTRIBUTES.forEach((type, builder) -> e.put(type, builder.build())));
+        modBus.addListener(HhNetwork::onRegisterPayloads);
+        io.github.operagtx.hearthholm.platform.HhEvents.init(NeoForge.EVENT_BUS);
+        io.github.operagtx.hearthholm.platform.VanillaHooks.init(NeoForge.EVENT_BUS);
+        HhNetwork.init();
+    }
+
+    private void onInitialize() {
         Traits.bootstrap();
         Professions.bootstrap();
         WorkSiteTypes.bootstrap();
@@ -49,12 +70,11 @@ public final class Hearthholm implements ModInitializer {
         ModItems.init();
         ModTab.init();
         BlueprintLibrary.bootstrap();
-        HhNetwork.init();
         io.github.operagtx.hearthholm.crafting.Mint.load();
         io.github.operagtx.hearthholm.core.Balance.load();
         io.github.operagtx.hearthholm.threat.ThreatConfig.load();
-        RIFT_LANTERN_POI = net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper.register(id("rift_lantern"), 0, 1, ModBlocks.RIFT_LANTERN);
-        SEARCHLIGHT_POI = net.fabricmc.fabric.api.object.builder.v1.world.poi.PoiHelper.register(id("searchlight"), 0, 1, ModBlocks.SEARCHLIGHT);
+        RIFT_LANTERN_POI = poi("rift_lantern", ModBlocks.RIFT_LANTERN);
+        SEARCHLIGHT_POI = poi("searchlight", ModBlocks.SEARCHLIGHT);
         SettlementEvents.init();
         io.github.operagtx.hearthholm.combat.NamedMobs.init();
         io.github.operagtx.hearthholm.entity.golem.Golems.init();   // Q1: golems, soft landing of hurled riders
@@ -70,5 +90,11 @@ public final class Hearthholm implements ModInitializer {
         io.github.operagtx.hearthholm.town.Loot.init();
         LOG.info("Hearthholm ready: {} professions, {} work sites, {} blueprints",
                 Professions.REGISTRY.size(), WorkSiteTypes.REGISTRY.size(), BlueprintLibrary.all().size());
+    }
+
+    /** A point of interest made of every state of one block (no tickets, search distance 1). */
+    private static net.minecraft.world.entity.ai.village.poi.PoiType poi(String name, net.minecraft.world.level.block.Block block) {
+        return Registry.register(BuiltInRegistries.POINT_OF_INTEREST_TYPE, id(name), new net.minecraft.world.entity.ai.village.poi.PoiType(
+                java.util.Set.copyOf(block.getStateDefinition().getPossibleStates()), 0, 1));
     }
 }

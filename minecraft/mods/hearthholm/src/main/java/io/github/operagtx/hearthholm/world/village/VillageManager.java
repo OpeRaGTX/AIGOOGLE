@@ -9,9 +9,6 @@ import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.settlement.*;
 import io.github.operagtx.hearthholm.social.BubbleLines;
 import io.github.operagtx.hearthholm.world.fort.FortStorage;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -35,8 +32,8 @@ public final class VillageManager {
     private VillageManager() {}
 
     public static void init() {
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> VillagePlacer.onChunkLoad(level, chunk, PENDING_QUEUE));
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> registerCommands(dispatcher));
+        io.github.operagtx.hearthholm.platform.HhEvents.CHUNK_LOAD.register((level, chunk, generated) -> VillagePlacer.onChunkLoad(level, chunk, PENDING_QUEUE));
+        io.github.operagtx.hearthholm.platform.HhEvents.COMMANDS.register((dispatcher, registryAccess, env) -> registerCommands(dispatcher));
     }
 
     public static void reset() {
@@ -156,7 +153,7 @@ public final class VillageManager {
         }
         if (VillageResidents.isElder(e) || e.getUUID().equals(v.elderId)) {
             Settlement s = managedSettlementNear(level, player, v.center);
-            ServerPlayNetworking.send(player, new Payloads.OpenVillageElder(buildElderView(player, level, v, e, s, state)));
+            io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenVillageElder(buildElderView(player, level, v, e, s, state)));
             return;
         }
         Settlement s = managedSettlementNear(level, player, v.center);
@@ -188,7 +185,7 @@ public final class VillageManager {
         }
 
         // Refresh elder UI after every action
-        ServerPlayNetworking.send(player, new Payloads.OpenVillageElder(buildElderView(player, level, v, elder, s, state)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenVillageElder(buildElderView(player, level, v, elder, s, state)));
     }
 
     public static Views.VillageElder buildElderView(ServerPlayer player, ServerLevel level, VillageData v,

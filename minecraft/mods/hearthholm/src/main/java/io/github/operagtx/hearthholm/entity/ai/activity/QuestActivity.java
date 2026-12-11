@@ -3,7 +3,6 @@ package io.github.operagtx.hearthholm.entity.ai.activity;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Activity;
 import io.github.operagtx.hearthholm.network.Payloads;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,7 +50,7 @@ public final class QuestActivity implements Activity {
             Component speaker = "wolf_madness".equals(questId)
                     ? Component.translatableWithFallback("quest.hearthholm.speaker.wanderer", "Путник (" + s.getName().getString() + ")", s.getName())
                     : Component.translatableWithFallback("quest.hearthholm.speaker.miner", s.getName().getString() + " (Шахтёр)", s.getName());
-            ServerPlayNetworking.send(target, new Payloads.OpenQuestDialog(
+            io.github.operagtx.hearthholm.network.Net.send(target, new Payloads.OpenQuestDialog(
                     s.getId(), questId, 0, title, speaker, s.profile().appearance(), s.professionId()
             ));
             s.clearQuestApproach();

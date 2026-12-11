@@ -1,7 +1,7 @@
 package io.github.operagtx.hearthholm.client;
 
 import io.github.operagtx.hearthholm.registry.ModItems;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -46,7 +46,7 @@ public final class ForemanPreview {
         clientTasks.addAll(tasks);
     }
 
-    public static void render(LevelRenderContext context) {
+    public static void render(SubmitCustomGeometryEvent context) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         LocalPlayer player = mc.player;

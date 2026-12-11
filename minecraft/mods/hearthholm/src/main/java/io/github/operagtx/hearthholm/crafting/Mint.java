@@ -4,7 +4,6 @@ import com.google.gson.*;
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.settlement.Storage;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -84,7 +83,7 @@ public final class Mint {
     public static void load() {
         List<Rate> defs = defaults();
         rates = defs;
-        Path file = FabricLoader.getInstance().getConfigDir().resolve("hearthholm-mint.json");
+        Path file = net.neoforged.fml.loading.FMLPaths.CONFIGDIR.get().resolve("hearthholm-mint.json");
         try {
             if (!Files.exists(file)) {
                 writeFile(file, defs);

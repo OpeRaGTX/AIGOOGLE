@@ -2,7 +2,6 @@ package io.github.operagtx.hearthholm.client.screen;
 
 import io.github.operagtx.hearthholm.network.Payloads.TradingPostAction;
 import io.github.operagtx.hearthholm.network.Payloads.TradingPostData;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -38,7 +37,7 @@ public final class TradingPostScreen extends HhScreen {
     }
 
     private void sendAction(int action, int arg) {
-        ClientPlayNetworking.send(new TradingPostAction(data.pos(), selected, action, arg));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new TradingPostAction(data.pos(), selected, action, arg));
     }
 
     @Override

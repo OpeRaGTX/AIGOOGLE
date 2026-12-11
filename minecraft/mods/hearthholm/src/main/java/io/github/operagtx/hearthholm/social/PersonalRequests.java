@@ -10,7 +10,6 @@ import io.github.operagtx.hearthholm.settlement.ResidentRecord;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.town.Fx;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -323,7 +322,7 @@ public final class PersonalRequests {
                 spec.bonusXp(),
                 spec.bonusRenown()
         );
-        ServerPlayNetworking.send(player, new Payloads.OpenPersonalRequest(view));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenPersonalRequest(view));
     }
 
     public static void handleAction(ServerPlayer player, Payloads.PersonalRequestAction action) {

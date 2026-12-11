@@ -7,8 +7,6 @@ import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.town.lab.Lab;
 import io.github.operagtx.hearthholm.town.lab.LabTech;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Holder;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -52,9 +50,9 @@ public final class DualWield {
     private static final Map<ServerPlayer, Integer> SENT = new java.util.WeakHashMap<>();   // a new player object after a reconnect gets the flag again
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(DualWield::tick);
+        io.github.operagtx.hearthholm.platform.HhEvents.SERVER_TICK_END.register(DualWield::tick);
         // a charged main-hand blow of a dual-wielding player lands even right after their own off-hand blow
-        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.ATTACK_ENTITY.register((player, level, hand, entity, hit) -> {
             if (!level.isClientSide() && player instanceof ServerPlayer sp && armed(sp)
                     && sp.getAttackStrengthScale(0.5f) >= 0.9f && allowed(sp)) openGuard(entity);
             return net.minecraft.world.InteractionResult.PASS;
@@ -215,7 +213,7 @@ public final class DualWield {
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
             int now = flags(p);
             Integer was = SENT.put(p, now);
-            if (was == null || was != now) ServerPlayNetworking.send(p, new Payloads.DualWieldSync(now));
+            if (was == null || was != now) io.github.operagtx.hearthholm.network.Net.send(p, new Payloads.DualWieldSync(now));
         }
     }
 }

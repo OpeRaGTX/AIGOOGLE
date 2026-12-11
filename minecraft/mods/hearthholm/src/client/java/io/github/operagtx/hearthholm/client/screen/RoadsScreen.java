@@ -2,7 +2,6 @@ package io.github.operagtx.hearthholm.client.screen;
 
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.settlement.RoadLink;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -59,7 +58,7 @@ public final class RoadsScreen extends HhScreen {
     }
 
     private void sendAction(java.util.UUID other, int action, int arg) {
-        ClientPlayNetworking.send(new Payloads.RoadsAction(data.desk(), other, action, arg));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.RoadsAction(data.desk(), other, action, arg));
     }
 
     private List<ListRow> buildRows() {

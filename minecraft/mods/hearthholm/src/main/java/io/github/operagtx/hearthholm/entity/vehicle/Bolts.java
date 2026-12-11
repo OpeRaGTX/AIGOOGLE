@@ -7,7 +7,6 @@ import io.github.operagtx.hearthholm.registry.ModItems;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.town.lab.Lab;
 import io.github.operagtx.hearthholm.town.lab.LabTech;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -123,7 +122,7 @@ public final class Bolts {
     private static final List<FirePatch> PATCHES = new ArrayList<>();
 
     public static void register() {
-        ServerTickEvents.END_SERVER_TICK.register(Bolts::tick);
+        io.github.operagtx.hearthholm.platform.HhEvents.SERVER_TICK_END.register(Bolts::tick);
     }
 
     public static void reset() {

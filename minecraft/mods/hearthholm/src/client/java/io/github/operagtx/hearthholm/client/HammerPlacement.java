@@ -5,8 +5,7 @@ import io.github.operagtx.hearthholm.blueprint.Blueprint;
 import io.github.operagtx.hearthholm.blueprint.BlueprintLibrary;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.registry.ModItems;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -131,7 +130,7 @@ public final class HammerPlacement {
     /** Confirms the locked ghost and sends {@link Payloads.EnqueueBuild} to the server. */
     public static boolean confirm() {
         if (state != State.NUDGING || selectedBlueprint == null || anchorPos == null) return false;
-        ClientPlayNetworking.send(new Payloads.EnqueueBuild(selectedBlueprint, anchorPos, facing.get2DDataValue()));
+        io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.EnqueueBuild(selectedBlueprint, anchorPos, facing.get2DDataValue()));
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null) {
             mc.player.playSound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.7f, 1.2f);
@@ -148,7 +147,7 @@ public final class HammerPlacement {
         if (player == null) return;
         if (state == State.IDLE || selectedBlueprint == null) {
             // No blueprint chosen yet: open the Construction Menu on the Blueprints tab!
-            ClientPlayNetworking.send(new Payloads.OpenConstructionRequest(false, null));
+            io.github.operagtx.hearthholm.client.ClientNet.send(new Payloads.OpenConstructionRequest(false, null));
             return;
         }
         if (state == State.PREVIEWING) {
@@ -260,7 +259,7 @@ public final class HammerPlacement {
     }
 
     /** Crisp glowing GPU wireframe bounding boxes rendered via LevelRenderEvents.BEFORE_GIZMOS. */
-    public static void render(LevelRenderContext ctx) {
+    public static void render(SubmitCustomGeometryEvent ctx) {
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
         LocalPlayer player = mc.player;

@@ -4,8 +4,6 @@ import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.mixin.MobAccessor;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.social.Social;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -22,8 +20,8 @@ public final class SettlementEvents {
     private SettlementEvents() {}
 
     public static void init() {
-        ServerTickEvents.END_SERVER_TICK.register(SettlementEvents::tick);
-        net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.SERVER_TICK_END.register(SettlementEvents::tick);
+        io.github.operagtx.hearthholm.platform.HhEvents.SERVER_STOPPED.register(server -> {
             io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.clear();   // wave N3
             io.github.operagtx.hearthholm.town.BuildingBonuses.clear();   // wave N5
             io.github.operagtx.hearthholm.world.Seasons.reset();
@@ -56,9 +54,8 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.reset();
         });
         // wave K1: every mod recipe is in the recipe book from the first login
-        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            unlockRecipes(handler.getPlayer());
-            net.minecraft.server.level.ServerPlayer sp = handler.getPlayer();
+        io.github.operagtx.hearthholm.platform.HhEvents.PLAYER_JOIN.register(sp -> {
+            unlockRecipes(sp);
             ServerLevel sl = (ServerLevel) sp.level();
             Settlement s = SettlementService.manager(sl).at(sl.dimension(), sp.blockPosition());
             if (s != null) {
@@ -76,7 +73,7 @@ public final class SettlementEvents {
                         && "ambush".equals(set.quests.get("wolf_madness:phase"))) {
                     BlockPos p = io.github.operagtx.hearthholm.quest.WolfMadnessQuest.getAmbushPos(set);
                     if (p != null) {
-                        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(sp, new Payloads.QuestWaypointSync(
+                        io.github.operagtx.hearthholm.network.Net.send(sp, new Payloads.QuestWaypointSync(
                                 io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID, p.above(5),
                                 net.minecraft.network.chat.Component.translatableWithFallback("quest.hearthholm.wolf_madness.title", "Волчье безумие")
                         ));
@@ -86,7 +83,7 @@ public final class SettlementEvents {
                 }
             }
             if (!wolfAmbush) {
-                net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(sp, new Payloads.QuestWaypointSync(
+                io.github.operagtx.hearthholm.network.Net.send(sp, new Payloads.QuestWaypointSync(
                         io.github.operagtx.hearthholm.quest.StoryQuests.WOLF_MADNESS_ID, null, net.minecraft.network.chat.Component.empty()
                 ));
             }
@@ -94,20 +91,20 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.onPlayerJoin(sp);
         });
         // Wave V1: per-settlement guest permissions (checked before interaction / breaking)
-        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(
+        io.github.operagtx.hearthholm.platform.HhEvents.USE_BLOCK.register(
                 io.github.operagtx.hearthholm.town.diplomacy.GuestRights::onUseBlock);
-        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register(
+        io.github.operagtx.hearthholm.platform.HhEvents.ATTACK_ENTITY.register(
                 io.github.operagtx.hearthholm.town.diplomacy.GuestRights::onAttackEntity);
-        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(
+        io.github.operagtx.hearthholm.platform.HhEvents.USE_ENTITY.register(
                 io.github.operagtx.hearthholm.town.diplomacy.GuestRights::onUseEntity);
         // Wave U1: family pets - info on right-click, residents never hurt them, the family grieves a lost pet
-        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(io.github.operagtx.hearthholm.town.cosy.Pets::onUseEntity);
-        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DEATH.register(io.github.operagtx.hearthholm.skills.PerkHooks::allowDeath);
-        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(Dormancy::allowDamage);   // a sleeping town takes no damage
-        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(io.github.operagtx.hearthholm.town.cosy.Pets::allowDamage);
-        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register(io.github.operagtx.hearthholm.town.cosy.Pets::onDeath);
+        io.github.operagtx.hearthholm.platform.HhEvents.USE_ENTITY.register(io.github.operagtx.hearthholm.town.cosy.Pets::onUseEntity);
+        io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DEATH.register(io.github.operagtx.hearthholm.skills.PerkHooks::allowDeath);
+        io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DAMAGE.register(Dormancy::allowDamage);   // a sleeping town takes no damage
+        io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DAMAGE.register(io.github.operagtx.hearthholm.town.cosy.Pets::allowDamage);
+        io.github.operagtx.hearthholm.platform.HhEvents.AFTER_DEATH.register(io.github.operagtx.hearthholm.town.cosy.Pets::onDeath);
         // Shift+Right-click with empty hand on container to configure chest role
-        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.USE_BLOCK.register((player, level, hand, hitResult) -> {
             if (hand != net.minecraft.world.InteractionHand.MAIN_HAND || level.isClientSide()) return net.minecraft.world.InteractionResult.PASS;
             if (player.isCrouching() && player.getItemInHand(hand).isEmpty()) {
                 BlockPos pos = hitResult.getBlockPos();
@@ -115,7 +112,7 @@ public final class SettlementEvents {
                     Settlement s = SettlementService.manager((ServerLevel) level).at(level.dimension(), pos);
                     if (s != null) {
                         String role = s.chestRole(pos);
-                        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(sp, new io.github.operagtx.hearthholm.network.Payloads.OpenChestRole(pos, role));
+                        io.github.operagtx.hearthholm.network.Net.send(sp, new io.github.operagtx.hearthholm.network.Payloads.OpenChestRole(pos, role));
                         return net.minecraft.world.InteractionResult.SUCCESS;
                     }
                 }
@@ -123,7 +120,7 @@ public final class SettlementEvents {
             return net.minecraft.world.InteractionResult.PASS;
         });
         // wave F1: touching the festival bell of the Midsummer race (the vanilla bell still rings)
-        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hitResult) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.USE_BLOCK.register((player, level, hand, hitResult) -> {
             if (hand == net.minecraft.world.InteractionHand.MAIN_HAND && !level.isClientSide() && level instanceof ServerLevel sl
                     && player instanceof net.minecraft.server.level.ServerPlayer sp && sl.getBlockState(hitResult.getBlockPos()).is(net.minecraft.world.level.block.Blocks.BELL)) {
                 io.github.operagtx.hearthholm.town.Festivals.onBellTouched(sl, sp, hitResult.getBlockPos());
@@ -131,7 +128,7 @@ public final class SettlementEvents {
             return net.minecraft.world.InteractionResult.PASS;
         });
         // wave N2: the rift core is closed by sword hits (a pickaxe only scratches it, mining it is impossible in survival)
-        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register((player, level, hand, pos, direction) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.ATTACK_BLOCK.register((player, level, hand, pos, direction) -> {
             if (level.isClientSide() || hand != net.minecraft.world.InteractionHand.MAIN_HAND || player.isSpectator() || !(level instanceof ServerLevel sl)
                     || !(sl.getBlockState(pos).getBlock() instanceof io.github.operagtx.hearthholm.block.RiftCoreBlock)) return net.minecraft.world.InteractionResult.PASS;
             if (player.isCreative() && !player.getMainHandItem().is(net.minecraft.tags.ItemTags.SWORDS)) return net.minecraft.world.InteractionResult.PASS;   // creative insta-break keeps closing it through playerWillDestroy
@@ -142,7 +139,7 @@ public final class SettlementEvents {
             return net.minecraft.world.InteractionResult.PASS;
         });
         // Clear chest role when chest block is broken; track player-broken blocks inside finished blueprints (P1)
-        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, be) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.BREAK_AFTER.register((level, player, pos, state, be) -> {
             if (!(level instanceof ServerLevel sl)) return;
             if (player != null) io.github.operagtx.hearthholm.entity.ai.spare.RepairBuildings.onPlayerBreak(sl, pos);
             if (be instanceof net.minecraft.world.Container) {
@@ -155,7 +152,7 @@ public final class SettlementEvents {
             }
         });
         // wave K1: only the founder breaks the town hall; wave V1: guest build right check inside settlements
-        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, be) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.BREAK_BEFORE.register((level, player, pos, state, be) -> {
             if (!io.github.operagtx.hearthholm.town.diplomacy.GuestRights.onBreakBlock(level, player, pos)) return false;
             if (!(state.getBlock() instanceof io.github.operagtx.hearthholm.block.TownHallDeskBlock) || !(level instanceof ServerLevel sl)
                     || !(player instanceof net.minecraft.server.level.ServerPlayer sp)) return true;
@@ -164,12 +161,12 @@ public final class SettlementEvents {
             SettlementService.say(sp, "hall_founder_only", st.ownerName);
             return false;
         });
-        ServerEntityEvents.ENTITY_UNLOAD.register((entity, level) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.ENTITY_UNLOAD.register((entity, level) -> {
             // wave G: a party member whose chunk unloads leaves its last position on the roster
             if (entity instanceof SettlerEntity se && se.partyOwner() != null && se.getRemovalReason() != null && se.getRemovalReason().shouldSave())
                 io.github.operagtx.hearthholm.party.Party.remember(se);
         });
-        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.ENTITY_LOAD.register((entity, level) -> {
             io.github.operagtx.hearthholm.quest.StoryChain.onEntityLoad(entity);   // wave N6: lair leftovers vanish
             io.github.operagtx.hearthholm.world.village.VillageAid.onEntityLoad(entity, level);   // wave G3: stale village raiders vanish
             io.github.operagtx.hearthholm.town.diplomacy.Aid.onEntityLoad(entity, level);

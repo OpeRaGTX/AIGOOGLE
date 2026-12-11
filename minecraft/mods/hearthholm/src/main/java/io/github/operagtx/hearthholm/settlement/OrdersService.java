@@ -23,7 +23,6 @@ import io.github.operagtx.hearthholm.registry.ModBlocks;
 import io.github.operagtx.hearthholm.registry.ModEntities;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -124,7 +123,7 @@ public final class OrdersService {
             for (Component c : s.rescan(level)) SettlementService.notify(level, s, c);
             manager(level).setDirty();
         }
-        ServerPlayNetworking.send(player, new Payloads.OpenOrders(ordersView(level, s, pos)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenOrders(ordersView(level, s, pos)));
     }
 
     public static Views.Orders ordersView(ServerLevel level, Settlement s, BlockPos board) {
@@ -158,7 +157,7 @@ public final class OrdersService {
             if (Workshop.forItem(item) != null) setOrder(s, item, a.amount());
             manager(level).setDirty();
         }
-        ServerPlayNetworking.send(player, new Payloads.OpenOrders(ordersView(level, s, a.board())));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenOrders(ordersView(level, s, a.board())));
     }
 
     /** Sets (amount &gt; 0) or removes (0) the order for an item, keeping the list order. */
@@ -183,7 +182,7 @@ public final class OrdersService {
             for (Component c : s.rescan(level)) SettlementService.notify(level, s, c);
             manager(level).setDirty();
         }
-        ServerPlayNetworking.send(player, new Payloads.OpenTavern(tavernView(level, s, pos)));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenTavern(tavernView(level, s, pos)));
     }
 
     public static Views.Orders tavernView(ServerLevel level, Settlement s, BlockPos keg) {
@@ -223,7 +222,7 @@ public final class OrdersService {
                 manager(level).setDirty();
             }
         }
-        ServerPlayNetworking.send(player, new Payloads.OpenTavern(tavernView(level, s, a.keg())));
+        io.github.operagtx.hearthholm.network.Net.send(player, new Payloads.OpenTavern(tavernView(level, s, a.keg())));
     }
 
     public static void setTavernOrder(Settlement s, Item item, int amount) {

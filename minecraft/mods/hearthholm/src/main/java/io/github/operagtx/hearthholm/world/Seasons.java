@@ -8,7 +8,6 @@ import io.github.operagtx.hearthholm.settlement.Heating;
 import io.github.operagtx.hearthholm.settlement.ResidentRecord;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -193,13 +192,13 @@ public final class Seasons {
 
     public static void syncPlayer(ServerPlayer sp) {
         ServerLevel ow = sp.level().getServer().overworld();
-        ServerPlayNetworking.send(sp, packet(ow));
+        io.github.operagtx.hearthholm.network.Net.send(sp, packet(ow));
     }
 
     public static void syncAll(MinecraftServer server) {
         Payloads.SeasonSync pkt = packet(server.overworld());
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            ServerPlayNetworking.send(sp, pkt);
+            io.github.operagtx.hearthholm.network.Net.send(sp, pkt);
         }
     }
 

@@ -7,10 +7,6 @@ import io.github.operagtx.hearthholm.registry.ModBlocks;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementService;
 import io.github.operagtx.hearthholm.threat.Threats;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -40,8 +36,8 @@ public final class FortManager {
     private FortManager() {}
 
     public static void init() {
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> FortPlacer.onChunkLoad(level, chunk, PENDING_QUEUE));
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.CHUNK_LOAD.register((level, chunk, generated) -> FortPlacer.onChunkLoad(level, chunk, PENDING_QUEUE));
+        io.github.operagtx.hearthholm.platform.HhEvents.USE_BLOCK.register((player, level, hand, hit) -> {
             if (hand != InteractionHand.MAIN_HAND || level.isClientSide()
                     || !(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) {
                 return InteractionResult.PASS;
@@ -51,7 +47,7 @@ public final class FortManager {
             }
             return InteractionResult.PASS;
         });
-        UseItemCallback.EVENT.register((player, level, hand) -> {
+        io.github.operagtx.hearthholm.platform.HhEvents.USE_ITEM.register((player, level, hand) -> {
             if (hand != InteractionHand.MAIN_HAND || level.isClientSide()
                     || !(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) {
                 return InteractionResult.PASS;
@@ -60,7 +56,7 @@ public final class FortManager {
             if (stack.isEmpty() || stack.getItem() instanceof FortMapItem) return InteractionResult.PASS;
             return FortLoot.tryUseScroll(sp, sl, stack);
         });
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> registerCommands(dispatcher));
+        io.github.operagtx.hearthholm.platform.HhEvents.COMMANDS.register((dispatcher, registryAccess, env) -> registerCommands(dispatcher));
     }
 
     public static void reset() {

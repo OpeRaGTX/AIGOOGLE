@@ -7,7 +7,6 @@ import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.network.Payloads;
 import io.github.operagtx.hearthholm.town.BuildingBonuses;
 import io.github.operagtx.hearthholm.town.council.PlotFinder;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -276,7 +275,7 @@ public final class TerritoryMask {
             return false;
         }
         LAST_REQUEST.put(player.getUUID(), now);
-        ServerPlayNetworking.send(player, snapshot(level, s));
+        io.github.operagtx.hearthholm.network.Net.send(player, snapshot(level, s));
         served++;
         return true;
     }
@@ -439,7 +438,7 @@ public final class TerritoryMask {
 
         LAST_REQUEST.remove(player.getUUID());
         Payloads.TerritoryMapData data = snapshot(level, s);
-        ServerPlayNetworking.send(player, data);
+        io.github.operagtx.hearthholm.network.Net.send(player, data);
         player.sendOverlayMessage(Component.translatable("message.hearthholm.territory_saved", data.bedsOpen(), data.bedsClosed())
                 .withStyle(ChatFormatting.GOLD));
         return true;
@@ -486,7 +485,7 @@ public final class TerritoryMask {
                 player.sendOverlayMessage(Component.translatable("message.hearthholm.land_budget", have, budget).withStyle(ChatFormatting.RED));
                 rejected++;
                 LAST_REQUEST.remove(player.getUUID());
-                ServerPlayNetworking.send(player, snapshot(level, s));
+                io.github.operagtx.hearthholm.network.Net.send(player, snapshot(level, s));
                 return false;
             }
             for (long[] c : cells) land.cells.setCellWorld(s, (int) c[0], (int) c[1], on);
@@ -499,7 +498,7 @@ public final class TerritoryMask {
         PlotFinder.clear(s.id);
         applied++;
         LAST_REQUEST.remove(player.getUUID());
-        ServerPlayNetworking.send(player, snapshot(level, s));
+        io.github.operagtx.hearthholm.network.Net.send(player, snapshot(level, s));
         player.sendOverlayMessage(Component.translatable("message.hearthholm.land_saved", land.cellCount(), Land.budget(s)).withStyle(ChatFormatting.GOLD));
         return true;
     }

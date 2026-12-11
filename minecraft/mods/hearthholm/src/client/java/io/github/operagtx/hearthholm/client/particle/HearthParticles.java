@@ -1,7 +1,7 @@
 package io.github.operagtx.hearthholm.client.particle;
 
 import io.github.operagtx.hearthholm.registry.ModParticles;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
@@ -21,15 +21,14 @@ import org.jetbrains.annotations.Nullable;
 public final class HearthParticles {
     private HearthParticles() {}
 
-    public static void register() {
-        ParticleProviderRegistry r = ParticleProviderRegistry.getInstance();
-        r.register(ModParticles.HEARTH_SPARK, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
+    public static void register(RegisterParticleProvidersEvent r) {
+        r.registerSpriteSet(ModParticles.HEARTH_SPARK, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
                 new Rising(level, x, y, z, dx, dy, dz, sprites, 18, 0.045f, 0.14f, 1f, 0.82f, 0.4f, true));
-        r.register(ModParticles.ASH_EMBER, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
+        r.registerSpriteSet(ModParticles.ASH_EMBER, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
                 new Rising(level, x, y, z, dx, dy, dz, sprites, 26, 0.02f, 0.10f, 1f, 0.55f, 0.25f, true));
-        r.register(ModParticles.BUILD_DUST, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
+        r.registerSpriteSet(ModParticles.BUILD_DUST, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
                 new Rising(level, x, y, z, dx, dy, dz, sprites, 16, -0.002f, 0.16f, 0.92f, 0.86f, 0.74f, false));
-        r.register(ModParticles.GHOST_BLOCK, new GhostBlockParticle.Provider());
+        r.registerSpecial(ModParticles.GHOST_BLOCK, new GhostBlockParticle.Provider());
     }
 
     /**
