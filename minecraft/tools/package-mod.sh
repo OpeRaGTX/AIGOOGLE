@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Packs a built Fabric mod into a player-ready zip for the official Minecraft Launcher:
-#   <mod>.jar + the matching Fabric API jar (from Modrinth, SHA-512 checked) + УСТАНОВКА.txt
+# Packs a built mod into a player-ready zip for the official Minecraft Launcher.
+#   Fabric project:   <mod>.jar + the matching Fabric API jar (from Modrinth, SHA-512 checked) + УСТАНОВКА.txt
+#   NeoForge project (gradle.properties has neo_version): <mod>.jar + УСТАНОВКА.txt (the player runs the NeoForge
+#   installer from neoforged.net; it is not bundled)
 # Usage: bash minecraft/tools/package-mod.sh minecraft/mods/<modid>   (run ./gradlew build first)
 # Output: minecraft/dist/<archives_name>-<version>-mc<mc_version>.zip
 set -euo pipefail
 PROJ=$(cd "${1:?project dir}" && pwd)
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 prop() { grep -E "^$1=" "$PROJ/gradle.properties" | head -1 | cut -d= -f2- | tr -d '[:space:]'; }
-MC=$(prop minecraft_version); FAPI=$(prop fabric_api_version); LOADER=$(prop loader_version)
+MC=$(prop minecraft_version); FAPI=$(prop fabric_api_version); LOADER=$(prop loader_version); NEO=$(prop neo_version)
 VER=$(prop mod_version); [ -n "$VER" ] || VER=$(prop version)
 NAME=$(prop archives_base_name); [ -n "$NAME" ] || NAME=$(basename "$PROJ")
 JAR=$(ls "$PROJ"/build/libs/*.jar 2>/dev/null | grep -vE -- '-(sources|dev|javadoc)\.jar$' | head -1 || true)
@@ -30,6 +32,26 @@ print(f['url'], f['hashes']['sha512'], f['filename']) if f else print('')")
   echo "$SHA  $STAGE/mods/$FILE" | sha512sum -c --quiet
 fi
 
+if [ -n "$NEO" ]; then
+cat >"$STAGE/УСТАНОВКА.txt" <<EOF
+Мод: $NAME $VER — Minecraft Java $MC, NeoForge $NEO
+
+1. Установи NeoForge: https://neoforged.net → «Downloads» → NeoForge $NEO (Installer, .jar).
+   Нужна Java (подойдёт та, что идёт с лаунчером; или установи Java 25).
+   Запусти установщик → «Install client» → OK. (Официальный лаунчер должен быть закрыт.)
+   В лаунчере появится установка "neoforge-$NEO".
+2. Открой папку модов:
+   Windows: Win+R → %appdata%\\.minecraft → папка mods (создай, если её нет)
+   macOS:   ~/Library/Application Support/minecraft/mods
+   Linux:   ~/.minecraft/mods
+3. Скопируй туда .jar из папки mods этого архива. Старый Fabric-jar Hearthholm и Fabric API из этой папки убери.
+4. Официальный лаунчер → «Установки» → neoforge-$NEO → «Играть».
+
+Старые миры Hearthholm открываются: id блоков, предметов и формат сохранений не изменились.
+Перед первым запуском сделай копию папки мира (saves/<мир>).
+Совет: в лаунчере «Установки» → neoforge-$NEO → «Изменить» → «Папка игры» — отдельная папка для модов.
+EOF
+else
 cat >"$STAGE/УСТАНОВКА.txt" <<EOF
 Мод: $NAME $VER — Minecraft Java $MC, Fabric Loader $LOADER+
 
@@ -46,7 +68,9 @@ cat >"$STAGE/УСТАНОВКА.txt" <<EOF
 Совет: чтобы моды не мешали обычной игре, в лаунчере открой «Установки» → fabric-loader-$MC →
 «Изменить» → «Папка игры» и укажи отдельную папку; тогда mods кладутся в неё.
 EOF
+fi
 
-ZIP="$OUT/$NAME-$VER-mc$MC.zip"; rm -f "$ZIP"
+LTAG=$([ -n "$NEO" ] && echo "-neoforge" || true)
+ZIP="$OUT/$NAME-$VER-mc$MC$LTAG.zip"; rm -f "$ZIP"
 (cd "$STAGE" && python3 -m zipfile -c "$ZIP" mods УСТАНОВКА.txt)
 echo "ready: $ZIP"; python3 -m zipfile -l "$ZIP"

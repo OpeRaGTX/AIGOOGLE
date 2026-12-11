@@ -29,6 +29,7 @@ sourceSets {
 
 neoForge {
     version = project.neo_version
+    addModdingDependenciesTo(sourceSets.gametest)
 
     mods {
         hearthholm { sourceSet sourceSets.main }
@@ -39,9 +40,20 @@ neoForge {
         client {
             client()
             gameDirectory = project.file('run')
+            loadedMods = [mods.hearthholm]
+        }
+        // the client tests (src/gametest, harness in test/harness): HH_ONLY_* / HH_FAST_* env vars pick the waves
+        clientGameTest {
+            client()
+            sourceSet = sourceSets.gametest
+            loadedMods = [mods.hearthholm, mods.hearthholm_test]
+            gameDirectory = project.file('build/run/clientGameTest')
+            environment 'HH_CLIENT_TEST', '1'
+            programArguments.addAll '--username', 'Tester'
         }
         server {
             server()
+            loadedMods = [mods.hearthholm]
             programArgument '--nogui'
             gameDirectory = project.file('run/server')
         }

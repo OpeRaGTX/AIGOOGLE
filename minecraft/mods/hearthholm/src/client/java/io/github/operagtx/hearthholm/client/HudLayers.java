@@ -19,6 +19,11 @@ public final class HudLayers {
         PENDING.add(new Pending(after, id, layer));
     }
 
+    /** Whether the mod declares a HUD layer with this id. */
+    public static boolean has(Identifier id) {
+        return PENDING.stream().anyMatch(p -> p.id().equals(id));
+    }
+
     static void onRegisterLayers(RegisterGuiLayersEvent event) {
         for (Pending p : PENDING) event.registerAbove(p.after(), p.id(), p.layer());
     }

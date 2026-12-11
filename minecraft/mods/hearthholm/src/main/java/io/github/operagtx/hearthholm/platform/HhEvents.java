@@ -187,6 +187,21 @@ public final class HhEvents {
         for (var l : BREAK_AFTER.all()) l.afterBreak(level, player, pos, state, be);
     }
 
+    /** Runs the attack-block handlers like a real left click would (first non-PASS result wins); for tests. */
+    public static InteractionResult invokeAttackBlock(Player player, Level level, InteractionHand hand, BlockPos pos, Direction direction) {
+        for (var l : ATTACK_BLOCK.all()) {
+            InteractionResult r = l.interact(player, level, hand, pos, direction);
+            if (r != InteractionResult.PASS) return r;
+        }
+        return InteractionResult.PASS;
+    }
+
+    /** Runs the before-break handlers; {@code false} = the break would be cancelled. For tests. */
+    public static boolean invokeBreakBefore(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity be) {
+        for (var l : BREAK_BEFORE.all()) if (!l.beforeBreak(level, player, pos, state, be)) return false;
+        return true;
+    }
+
     private static void drainJoined() {
         Entity e;
         while ((e = JOINED.poll()) != null) {

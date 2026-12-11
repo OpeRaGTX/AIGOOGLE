@@ -13,3 +13,6 @@ type = "required"
 versionRange = "[0,)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[mixins]]
+config = "hearthholm_test.mixins.json"

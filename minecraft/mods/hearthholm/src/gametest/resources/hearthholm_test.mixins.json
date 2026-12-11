@@ -1,0 +1,8 @@
+{
+  "required": true,
+  "package": "io.github.operagtx.hearthholm.test.harness.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["MinecraftServerHurryMixin"],
+  "client": ["IntegratedServerGateMixin", "MinecraftClientGateMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
