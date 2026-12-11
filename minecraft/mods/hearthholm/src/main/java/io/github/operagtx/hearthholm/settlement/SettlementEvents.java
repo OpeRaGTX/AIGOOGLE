@@ -52,6 +52,7 @@ public final class SettlementEvents {
             io.github.operagtx.hearthholm.town.road.Roads.reset();
             io.github.operagtx.hearthholm.world.village.VillageFeasts.reset();
             io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.reset();
+            io.github.operagtx.hearthholm.entity.ai.navigation.RouteCache.reset();   // wave NAV1
         });
         // wave K1: every mod recipe is in the recipe book from the first login
         io.github.operagtx.hearthholm.platform.HhEvents.PLAYER_JOIN.register(sp -> {

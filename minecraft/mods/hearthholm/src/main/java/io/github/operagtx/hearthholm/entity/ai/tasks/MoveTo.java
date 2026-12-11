@@ -2,6 +2,8 @@ package io.github.operagtx.hearthholm.entity.ai.tasks;
 
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.entity.ai.Task;
+import io.github.operagtx.hearthholm.entity.ai.navigation.RouteCache;
+import io.github.operagtx.hearthholm.entity.ai.navigation.RoutePlanner;
 import io.github.operagtx.hearthholm.entity.ai.navigation.SmartRouting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.pathfinder.Node;
@@ -44,6 +46,13 @@ public final class MoveTo implements Task {
     private int wallStage;
     private boolean flippedSide;
     private final List<BlockPos> visitedWaypoints = new ArrayList<>(6);
+
+    /** Wave NAV1: coarse route of a long walk (legs walked with vanilla A*), see {@link io.github.operagtx.hearthholm.entity.ai.navigation.RoutePlanner}. */
+    private @Nullable List<BlockPos> route;
+    private int routeIdx;
+    private boolean routeTried;
+    private boolean legActive;
+    private @Nullable BlockPos routeFrom;
 
     public MoveTo(Vec3 target, double range, double speed) {
         this.target = target;
@@ -97,6 +106,16 @@ public final class MoveTo implements Task {
             totalStuckTicks = 0;
         }
 
+        if (route != null && waypoint == null) {
+            // NAV1: next leg once this waypoint is reached (or the leg's path ended)
+            BlockPos wp = route.get(routeIdx);
+            double wx = wp.getX() + 0.5 - curPos.x, wz = wp.getZ() + 0.5 - curPos.z;
+            boolean near = wx * wx + wz * wz <= 6.25;
+            if (near || s.getNavigation().isDone()) {
+                if (near || legActive) routeIdx++;
+                if (!startDirectOrApproach(s, moveSpeed)) recoverFromStall(s, moveSpeed);
+            }
+        } else
         // If following a temporary doorway / wall-follow waypoint, wait until reached or timed out
         if (waypoint != null) {
             waypointTicks++;
@@ -139,6 +158,7 @@ public final class MoveTo implements Task {
 
             // Escalate ONLY when genuinely stuck for 2 full seconds
             if (stallTicks >= 40) {
+                dropRoute(s, true);   // NAV1: a blocked leg: forget the route, recover as before
                 if (waypoint != null) {
                     waypoint = null;
                     waypointTicks = 0;
@@ -183,6 +203,7 @@ public final class MoveTo implements Task {
      * approach path around a solid target block. Returns true if a valid advancing path was started.
      */
     private boolean startDirectOrApproach(SettlerEntity s, double moveSpeed) {
+        if (followRoute(s, moveSpeed)) return true;
         BlockPos goalBlock = BlockPos.containing(target);
         int acceptDist = Math.max(1, (int) Math.floor(range));
         Path direct = s.getNavigation().createPath(goalBlock, acceptDist);
@@ -202,6 +223,53 @@ public final class MoveTo implements Task {
             return true;
         }
         return false;
+    }
+
+    /**
+     * NAV1: on a long walk, plans (or takes from the cache) a coarse route once and walks its next leg with vanilla A*.
+     * Returns false when there is no route (short walk, none found, last leg reached): the caller walks directly.
+     */
+    private boolean followRoute(SettlerEntity s, double moveSpeed) {
+        if (!(s.level() instanceof net.minecraft.server.level.ServerLevel sl)) return false;
+        Vec3 pos = s.position();
+        double hx = target.x - pos.x, hz = target.z - pos.z, flat = Math.sqrt(hx * hx + hz * hz);
+        if (route == null) {
+            if (routeTried || flat <= RoutePlanner.MIN_DIST) return false;
+            routeTried = true;
+            routeFrom = s.blockPosition();
+            route = RoutePlanner.plan(sl, routeFrom, BlockPos.containing(target), s.settlement());
+            routeIdx = 0;
+            if (route == null) return false;
+        }
+        // skip waypoints already behind; hand over to the direct walk for the last metres
+        while (routeIdx < route.size() && Vec3.atBottomCenterOf(route.get(routeIdx)).distanceToSqr(pos) <= 6.25) routeIdx++;
+        if (routeIdx >= route.size() || flat <= RoutePlanner.MIN_DIST * 0.75) {
+            route = null;
+            return false;
+        }
+        BlockPos wp = route.get(routeIdx);
+        legActive = false;
+        // not on the ground yet (just spawned, falling, jumping): vanilla cannot plan now, keep the route and retry next tick
+        if (!s.onGround() && !s.isInLiquid() && !s.isPassenger()) return true;
+        Path leg = s.getNavigation().createPath(wp, 1);
+        if (leg != null && leg.getNodeCount() > 1) {
+            s.getNavigation().moveTo(leg, moveSpeed);
+            legActive = true;
+            return true;
+        }
+        dropRoute(s, true);
+        return false;
+    }
+
+    private void dropRoute(SettlerEntity s, boolean blocked) {
+        if (route == null) return;
+        if (blocked && routeFrom != null && s.level() instanceof net.minecraft.server.level.ServerLevel sl) RouteCache.invalidate(sl, routeFrom, BlockPos.containing(target));
+        route = null;
+    }
+
+    /** NAV1: the coarse route of this walk (null when walking directly), for tests and debug. */
+    public @Nullable List<BlockPos> route() {
+        return route;
     }
 
     /**

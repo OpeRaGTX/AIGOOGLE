@@ -153,6 +153,12 @@ public class SettlerEntity extends PathfinderMob {
         setCanPickUpLoot(false);
     }
 
+    /** Wave NAV1: road-preferring A* and crowd avoidance (see {@link io.github.operagtx.hearthholm.entity.ai.navigation.SettlerPathNavigation}). */
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new io.github.operagtx.hearthholm.entity.ai.navigation.SettlerPathNavigation(this, level);
+    }
+
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
                 .add(Attributes.MAX_HEALTH, 20)
