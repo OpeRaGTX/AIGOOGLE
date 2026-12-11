@@ -1,6 +1,6 @@
 # Hearthholm — своё поселение с живыми жителями
 
-Minecraft Java **26.3**, Fabric. Дизайн и архитектура: [DESIGN.md](DESIGN.md). Подсказки есть и в самой игре: при основании поселения вы получаете книгу **«Летопись основателя»** (ПКМ, 9 глав, RU и EN).
+Minecraft Java **26.3**, NeoForge. Дизайн и архитектура: [DESIGN.md](DESIGN.md). Подсказки есть и в самой игре: при основании поселения вы получаете книгу **«Летопись основателя»** (ПКМ, 9 глав, RU и EN).
 
 ## Содержание
 
@@ -15,13 +15,17 @@ Minecraft Java **26.3**, Fabric. Дизайн и архитектура: [DESIGN
 
 ## Установка
 
-1. Скачайте архив `minecraft/dist/hearthholm-<версия>-mc26.3.zip` и распакуйте его.
-2. Поставьте Fabric: <https://fabricmc.net/use/installer/> → Client → Minecraft 26.3 → Install.
-3. Скопируйте оба .jar из папки `mods` архива в `%appdata%\.minecraft\mods`.
-4. В официальном лаунчере выберите `fabric-loader-26.3` и нажмите «Играть».
+1. Скачайте архив `minecraft/dist/hearthholm-<версия>-mc26.3-neoforge.zip` и распакуйте его.
+2. Поставьте NeoForge: <https://neoforged.net/> → установщик для Minecraft 26.3 → Install client.
+3. Скопируйте .jar из папки `mods` архива в `%appdata%\.minecraft\mods`. Старые Fabric-файлы (Hearthholm для Fabric
+   и Fabric API) из этой папки уберите.
+4. В официальном лаунчере выберите профиль `neoforge-26.3...` и нажмите «Играть».
+
+Миры, созданные с Fabric-версией, открываются и в NeoForge-версии (те же id и формат сохранений). Перед первым
+запуском сделайте копию папки мира из `%appdata%\.minecraft\saves`.
 
 **Память.** По умолчанию лаунчер даёт Minecraft только 2 ГБ. Если вы открываете мир для друга, в этих 2 ГБ работают
-и клиент, и сервер, а при большой деревне игра начинает дёргаться. Лаунчер → «Установки» → `fabric-loader-26.3` →
+и клиент, и сервер, а при большой деревне игра начинает дёргаться. Лаунчер → «Установки» → профиль NeoForge →
 «Ещё параметры» → «Аргументы JVM»: замените в начале `-Xmx2G` на `-Xmx6G`. Это при 16 ГБ оперативной памяти; при 8 ГБ
 поставьте `-Xmx4G`. Другу тоже стоит дать своему клиенту 4 ГБ.
 
@@ -164,7 +168,8 @@ Minecraft Java **26.3**, Fabric. Дизайн и архитектура: [DESIGN
 bash ../../tools/setup-jdk.sh                       # JDK 25
 export JAVA_HOME=/opt/jdk-25 PATH=/opt/jdk-25/bin:$PATH
 ./gradlew build                                     # build/libs/hearthholm-*.jar
-bash ../../tools/run-client-test.sh .               # автотест со скриншотами (build/run/clientGameTest/screenshots), HH_ONLY_F=1 — только волна F, HH_ONLY_I2=1 — только волна I2
+HH_FAST_W9=1 bash ../../tools/run-client-test.sh . /tmp/ct.log   # одна волна автотеста со скриншотами (build/run/clientGameTest/screenshots); HH_ONLY_F=1 — волна F и дальше
+bash ../../tools/run-neoforge-server.sh .           # проверка: выделенный сервер стартует
 bash ../../tools/package-mod.sh .                   # архив для лаунчера в minecraft/dist/
 python3 tools/gen_textures.py && python3 tools/gen_assets.py && python3 tools/gen_lang.py && python3 tools/gen_sounds.py   # ресурсы
 ```

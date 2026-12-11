@@ -1,4 +1,4 @@
-# AIGOOGLE — Minecraft Java mods (Fabric, MC 26.x)
+# AIGOOGLE — Minecraft Java mods (NeoForge, MC 26.x; Hearthholm moved from Fabric on branch `neoforge-port`)
 
 - Project skills live in `.claude/skills/` (sources: `.claude/skills/SOURCES.md`).
 - For any non-trivial task, follow the `plan-first` skill: understand → ask key questions → plan → build.
@@ -7,6 +7,10 @@
 - Mods live in `minecraft/mods/<modid>/`; start any mod task with the `minecraft-launcher-run` skill (toolchain, which
   skill for what, packaging for the official launcher). Hearthholm: read `minecraft/mods/hearthholm/HANDOFF.md` first.
 - Gradle and test runs: write output to a file and show only errors (`> /tmp/b.log 2>&1; grep -iE 'error|FAIL' /tmp/b.log | head`).
+- Hearthholm (NeoForge, ModDevGradle) from `minecraft/mods/hearthholm`, with `JAVA_HOME=/opt/jdk-25`:
+  build `./gradlew build`; server boot check `bash ../../tools/run-neoforge-server.sh .`;
+  one test wave `HH_FAST_W9=1 bash ../../tools/run-client-test.sh . /tmp/ct.log` (exit 0 = PASS, never the whole suite at once);
+  package `bash ../../tools/package-mod.sh .` → `minecraft/dist/*-neoforge.zip` (player installs NeoForge from neoforged.net).
 - Other projects moved out: video studio → `OpeRaGTX/video-studio`, Roblox game → `OpeRaGTX/roblox-game`.
 
 ## Hearthholm Engineering & Design Rules (Mandatory)

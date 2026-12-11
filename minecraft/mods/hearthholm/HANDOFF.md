@@ -1,6 +1,6 @@
 # HANDOFF — read this first after /clear
 
-Orchestrator notes for continuing **Hearthholm** (Fabric, MC 26.3). Owner writes Russian → answer in Russian,
+Orchestrator notes for continuing **Hearthholm** (**NeoForge** 26.3.0.119, MC 26.3; the Fabric version is frozen on branch `claude/lucid-hypatia-ri79og`, local tag `fabric-final`). Owner writes Russian → answer in Russian,
 briefly. Owner wants autonomy: ask only truly key questions (the owner allows them), be creative, focus on city-building (Stonehearth / Craft the World
 mechanics, no copied names/art). The orchestrator does **not** write code: it plans a wave, delegates it to ONE
 background Sonnet agent (`Agent`, model sonnet, `run_in_background`), verifies, then starts the next wave.
@@ -18,7 +18,7 @@ background Sonnet agent (`Agent`, model sonnet, `run_in_background`), verifies, 
   - Test `src/gametest/...` (`HearthholmClientTest` + per-wave classes such as `WaveDTest`). `HH_ONLY_D/E/F=1` = run only that wave (plus the base).
   - Resource generators `tools/gen_textures.py, gen_assets.py, gen_lang.py (EN+RU), gen_sounds.py, bubbles.py`.
   - Blueprints `src/main/resources/data/hearthholm/blueprints/index.json` (append only).
-- Tools: `minecraft/tools/{setup-jdk.sh, run-client-test.sh, package-mod.sh}`; zip → `minecraft/dist/hearthholm-0.1.0-mc26.3.zip`.
+- Tools: `minecraft/tools/{setup-jdk.sh, run-client-test.sh, run-neoforge-server.sh, package-mod.sh}`; zip → `minecraft/dist/hearthholm-<ver>-mc26.3-neoforge.zip`.
 - Skill router: `.claude/skills/minecraft-launcher-run/SKILL.md` (Gotchas = real 26.3 API traps).
 - Token rules: `.claude/settings.json` denies reading build caches; Gradle output → file, grep errors only.
 
@@ -26,12 +26,34 @@ background Sonnet agent (`Agent`, model sonnet, `run_in_background`), verifies, 
 ```bash
 export JAVA_HOME=/opt/jdk-25 PATH=/opt/jdk-25/bin:$PATH   # bash minecraft/tools/setup-jdk.sh if missing
 cd minecraft/mods/hearthholm && ./gradlew build --no-daemon -q > /tmp/b.log 2>&1; grep -iE 'error|FAIL' /tmp/b.log | head
-bash minecraft/tools/run-client-test.sh minecraft/mods/hearthholm | tail -40   # ~10 min, needs HHTEST DONE / exit=0
+bash minecraft/tools/run-neoforge-server.sh minecraft/mods/hearthholm      # dedicated server boots, prints "Done", stops
+HH_FAST_W9=1 bash minecraft/tools/run-client-test.sh minecraft/mods/hearthholm /tmp/ct.log   # one wave; exit 0 = PASS
 bash minecraft/tools/package-mod.sh minecraft/mods/hearthholm
 ```
-Git: branch `claude/lucid-hypatia-ri79og`, commit trailers
-`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` + `Claude-Session: https://claude.ai/code/session_01BohTuQyGzzPGhLp7A8XBtr`.
+Git: branch `neoforge-port`, commit trailers
+`Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` + `Claude-Session: <this session's link>`.
 No PR unless asked. Stop hook demands commit+push before ending a turn.
+
+## NeoForge port (2026-12-11)
+- Build: ModDevGradle 2.0.150 (`build.gradle`), `src/main/templates/META-INF/neoforge.mods.toml`, Gradle 9.8.2, Java 25.
+  Host `maven.neoforged.net` must be allowed. `src/client` is a second source dir of `main` (NeoForge has no split
+  source sets); client classes are loaded only from `@Mod(dist = Dist.CLIENT)` (`HearthholmClient`).
+- Same mod id, registry ids, save codecs, data/assets paths: Fabric worlds open unchanged.
+- Fabric API → NeoForge: registration runs inside `RegisterEvent` (vanilla registries are unfrozen there, so the old
+  `ModXxx.init()` calls keep ids and order); networking `network/Net` + `client/ClientNet` (payload registrar);
+  game events through `platform/HhEvents` (same handler shapes as the Fabric callbacks); vanilla changes that were
+  mixins and now are events live in `platform/VanillaHooks` (spawn check, explosions, damage scaling, target change);
+  HUD `client/HudLayers` (`RegisterGuiLayersEvent`); world gizmos on `SubmitCustomGeometryEvent`.
+- Remaining mixins: pathfinding (`WalkNodeEvaluatorMixin`), AI/targeting, crops, winter biome, fire, enderman,
+  door breaking, wither, `ServerPlayerGameModeMixin` (block-break "after" hook), client plane tilt/roll, dual wield.
+- Tests: Fabric's client game test API is re-implemented in `src/gametest/.../test/harness` (lockstep 1 server +
+  1 client tick per `waitTick`, screenshots with partial tick 1, real input and window focus ignored), so all
+  wave classes run unchanged. Select a wave with `HH_FAST_<W>=1` / `HH_ONLY_<W>=1` as before; screenshots land in
+  `build/run/clientGameTest/screenshots/`. Headless needs Mesa EGL (`run-client-test.sh` installs it).
+- Test edits for NeoForge: flight in tests also sets `mayfly` (NeoForge drops `flying` without it); spawn-rule checks
+  go through `EventHooks.checkSpawnPosition`.
+- Compared with the Fabric build in this container (same waves, same seed): W9, W1, C1, D give the same pictures
+  except settler wander/RNG; toasts last 5 s of real time, so they may show on one loader and not the other.
 
 ## Status (waves A-F built, tested headless, pushed)
 - **Base v0.1**: town hall desk, hiring (food + bed + renown), rooms/houses auto-detect, warehouse, stats/traits,

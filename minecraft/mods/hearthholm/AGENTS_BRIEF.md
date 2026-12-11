@@ -7,11 +7,11 @@
 - Client test (opens a window, ~3-7 min): FIRST `if (Get-Process javaw -EA SilentlyContinue) { 'JAVAW_RUNNING'; exit 2 }` (owner is playing → do NOT run, report it);
   then `$env:HH_FAST_<WAVE>='1'; .\gradlew.bat runClientGameTest --no-daemon *> "$env:TEMP\t.log"` and grep `HHTEST|FAIL|Exception`. Fast-wave pattern: see `HH_FAST_WAVE8` in
   `src/gametest/.../HearthholmClientTest.java` (add your own `HH_FAST_<WAVE>` branch + `<Wave>Test.run(ctx, sp)` class). Screenshots land in `build/run/clientGameTest/screenshots/`.
-- javap: `D:\local mode\.jdk\jdk-25.0.5+8\bin\javap.exe`; Minecraft/Fabric jars are under `D:\local mode\.gradle\caches\` (find with Glob).
+- javap: `D:\local mode\.jdk\jdk-25.0.5+8\bin\javap.exe`; patched Minecraft (NeoForge) jars are in `build\moddev\artifacts\` (`minecraft-patched-<neo>-merged.jar`, `-sources.jar`); the NeoForge jar is under `D:\local mode\.gradle\caches\modules-2\files-2.1\net.neoforged\neoforge\`.
 - Mandatory project rules: `D:\local mode\CLAUDE.md` (wood tags in recipes, regenerate `assets/hearthholm/recipe_book.json` when recipes change, survival-friendly blueprints, doors rule, pathfinding rules).
 - All player-facing strings EN+RU through `tools/gen_lang.py`.
 
-You are extending **Hearthholm**, a Fabric mod for **Minecraft Java 26.3** (unobfuscated, Mojang names)
+You are extending **Hearthholm**, a NeoForge mod (26.3.0.x, ModDevGradle) for **Minecraft Java 26.3** (unobfuscated, Mojang names)
 in `/home/user/AIGOOGLE/minecraft/mods/hearthholm`. The owner is asleep: never ask questions, decide
 yourself, keep going until your wave is done, built, tested and committed.
 
@@ -46,10 +46,11 @@ bash /home/user/AIGOOGLE/minecraft/tools/run-client-test.sh /home/user/AIGOOGLE/
   takes screenshots into `build/run/clientGameTest/screenshots/`. **Extend it** for your features (log lines start with
   `HHTEST`), then **look at the screenshots** (Read tool) to verify GUIs and rendering. Fix what looks wrong.
   Keep the test passing (`HHTEST DONE`, exit=0). Don't make it much slower than ~10 minutes.
-- **API lookup**: your memory of the MC API is wrong for 26.3. Check signatures with `javap` against the Loom jars:
-  `L=.gradle/loom-cache/minecraftMaven/net/minecraft; CP="$(ls $L/minecraft-common-*/26.3/*.jar):$(ls $L/minecraft-clientOnly-*/26.3/*.jar)"`
-  then `/opt/jdk-25/bin/javap -cp "$CP" net.minecraft.world.entity.Mob | grep ...`. Fabric API jars are in
-  `~/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/`. Vanilla JSON formats: read them from the jars with python zipfile.
+- **API lookup**: your memory of the MC API is wrong for 26.3. Read the patched sources
+  (`build/moddev/artifacts/minecraft-patched-*-sources.jar`, unzip into a scratch dir) or use
+  `/opt/jdk-25/bin/javap -cp build/moddev/artifacts/minecraft-patched-*-merged.jar net.minecraft.world.entity.Mob | grep ...`.
+  NeoForge API: `~/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/<ver>/*-sources.jar`. Prefer a NeoForge
+  event over a mixin; game events go through `platform/HhEvents`. Vanilla JSON formats: read them from the jars with python zipfile.
 - Do NOT run third-party scripts from cloned repos or the vendored skills' scripts (blocked by policy). Write your own.
 
 ## Conventions
