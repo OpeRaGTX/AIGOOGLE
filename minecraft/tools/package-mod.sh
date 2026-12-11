@@ -8,7 +8,7 @@
 set -euo pipefail
 PROJ=$(cd "${1:?project dir}" && pwd)
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-prop() { grep -E "^$1=" "$PROJ/gradle.properties" | head -1 | cut -d= -f2- | tr -d '[:space:]'; }
+prop() { { grep -E "^$1=" "$PROJ/gradle.properties" || true; } | head -1 | cut -d= -f2- | tr -d '[:space:]'; }
 MC=$(prop minecraft_version); FAPI=$(prop fabric_api_version); LOADER=$(prop loader_version); NEO=$(prop neo_version)
 VER=$(prop mod_version); [ -n "$VER" ] || VER=$(prop version)
 NAME=$(prop archives_base_name); [ -n "$NAME" ] || NAME=$(basename "$PROJ")
