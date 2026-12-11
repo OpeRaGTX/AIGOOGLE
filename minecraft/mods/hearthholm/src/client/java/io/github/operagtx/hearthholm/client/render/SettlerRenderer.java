@@ -49,6 +49,8 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         state.requestBadge = entity.requestBadge();
         state.mentorState = entity.mentorState();
         state.stealthed = entity.isStealthed();
+        var work = entity.workPose();
+        state.workPose = work == null ? io.github.operagtx.hearthholm.entity.WorkPoses.NONE : io.github.operagtx.hearthholm.entity.WorkPoses.of(work);
         if (entity.isUsingItem() && entity.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
             // archers drawing the bow
             if (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) state.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;

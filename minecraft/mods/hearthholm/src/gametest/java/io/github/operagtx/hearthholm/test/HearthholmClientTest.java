@@ -70,6 +70,7 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_W2") != null) { sp.getConnection().waitForChunksRender(); WaveW2Test.run(ctx, sp); log("DONE"); return; }   // W2: dual wielding
             if (System.getenv("HH_FAST_W3") != null) { sp.getConnection().waitForChunksRender(); WaveW3Test.run(ctx, sp); log("DONE"); return; }   // W3: bolts, ballista tower, parry, whirlwind
             if (System.getenv("HH_FAST_W9") != null) { sp.getConnection().waitForChunksRender(); WaveW9Test.run(ctx, sp); log("DONE"); return; }   // W9: the samurai camp and the shadow arts
+            if (System.getenv("HH_FAST_VIS1") != null) { sp.getConnection().waitForChunksRender(); WaveVIS1Test.run(ctx, sp); log("DONE"); return; }   // VIS1: work poses
             if (System.getenv("HH_FAST_W8") != null) { sp.getConnection().waitForChunksRender(); WaveW8Test.run(ctx, sp); log("DONE"); return; }   // W8: the Samurai nation
             if (System.getenv("HH_FAST_W7") != null) { sp.getConnection().waitForChunksRender(); WaveW7Test.run(ctx, sp); log("DONE"); return; }   // W7: the samurai blade
             if (System.getenv("HH_FAST_W6") != null) { sp.getConnection().waitForChunksRender(); WaveW6Test.run(ctx, sp); log("DONE"); return; }   // W6: feasts by choice, helping dishes, hungry neighbours

@@ -50,6 +50,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import io.github.operagtx.hearthholm.crafting.Workshop;
 
 import java.util.*;
 import java.util.function.Predicate;
@@ -75,6 +76,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Byte> DATA_STAGE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
     /** Wave C1: warm winter clothing bitmask synced to client (bit 1 = coat, bit 2 = hat). */
     private static final EntityDataAccessor<Byte> DATA_WARM_CLOTHING = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
+    /** Wave VIS1: work pose at a workshop station, 0 = none, else {@code Workshop.ordinal() + 1} (client animation only, not saved). */
+    private static final EntityDataAccessor<Byte> DATA_WORK_POSE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
     private static final Codec<Map<String, Integer>> AFFINITY_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     private static final Codec<Map<String, Integer>> XP_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     public static final int[] LEVEL_XP = io.github.operagtx.hearthholm.core.Balance.LEVEL_XP;   // wave I1: one curve for all professions, tunable
@@ -200,6 +203,7 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(DATA_STEALTH, false);
         builder.define(DATA_STAGE, (byte) io.github.operagtx.hearthholm.social.FamilyData.STAGE_ADULT);
         builder.define(DATA_WARM_CLOTHING, (byte) 0);
+        builder.define(DATA_WORK_POSE, (byte) 0);
     }
 
     // ---- identity -------------------------------------------------------------------------
@@ -227,6 +231,18 @@ public class SettlerEntity extends PathfinderMob {
     public boolean hasWarmCoat() { return warmCoatDur > 0; }
     public boolean hasWoolHat() { return woolHatDur > 0; }
     public boolean isWarmlyDressed() { return warmCoatDur > 0 && woolHatDur > 0; }
+    /** Wave VIS1: the workshop this settler is crafting at (its arms animate), or null. */
+    public @Nullable Workshop workPose() {
+        int v = entityData.get(DATA_WORK_POSE);
+        var all = Workshop.values();
+        return v <= 0 || v > all.length ? null : all[v - 1];
+    }
+
+    public void setWorkPose(@Nullable Workshop kind) {
+        byte v = (byte) (kind == null ? 0 : kind.ordinal() + 1);
+        if (entityData.get(DATA_WORK_POSE) != v) entityData.set(DATA_WORK_POSE, v);
+    }
+
     public int warmClothingMask() { return entityData.get(DATA_WARM_CLOTHING) & 0xFF; }
 
     /** Wave B2: stage costume (1..7, 0 = none) in bits 2-4 of the synced clothing byte; not saved, a show puts it on and takes it off. */
@@ -1240,7 +1256,7 @@ public class SettlerEntity extends PathfinderMob {
         if (n <= 0) return;
         food = Math.min(MAX_FOOD, food + n);
         io.github.operagtx.hearthholm.town.Feasts.onEat(this, stack);   // wave W6: helping dishes
-        if (io.github.operagtx.hearthholm.crafting.Workshop.MEALS.contains(stack.getItem())) {
+        if (Workshop.MEALS.contains(stack.getItem())) {
             addThought("tasty_meal", io.github.operagtx.hearthholm.core.Balance.MOOD_TASTY_MEAL, 24000);
             Social.say(this, "tasty", 4);
         }

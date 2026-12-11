@@ -64,6 +64,8 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   node costs (`#hearthholm:settler_road`), coarse 4x4-cell route planner + cache for walks > 28 blocks, crowd
   avoidance. Design `docs/design/NAV1.md`. Server GameTests: `./gradlew runGameTestServer` (4 nav tests on plates
   from `tools/gen_test_structures.py`); `-Dhearthholm.debugRoutes=true` prints route lines.
+- Wave VIS1 (work poses): settlers crafting at a station hammer / stir / pass a shuttle (`entity/WorkPoses`,
+  synced `DATA_WORK_POSE`, `SettlerModel.work`). Design `docs/design/VIS1.md`, test `HH_FAST_VIS1=1`.
 
 ## Status (waves A-F built, tested headless, pushed)
 - **Base v0.1**: town hall desk, hiring (food + bed + renown), rooms/houses auto-detect, warehouse, stats/traits,

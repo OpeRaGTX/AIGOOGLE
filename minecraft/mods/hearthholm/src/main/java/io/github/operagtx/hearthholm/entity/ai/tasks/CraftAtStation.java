@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import io.github.operagtx.hearthholm.entity.WorkPoses;
 
 import java.util.Map;
 
@@ -48,13 +49,17 @@ public final class CraftAtStation implements Task {
         Status st = approach.tick(s);
         if (st != Status.DONE) return st;
         ServerLevel level = (ServerLevel) s.level();
-        if (!(level.getBlockState(station).getBlock() instanceof io.github.operagtx.hearthholm.block.WorkshopBlock)) return Status.FAILED;
+        if (!(level.getBlockState(station).getBlock() instanceof io.github.operagtx.hearthholm.block.WorkshopBlock)) {
+            s.setWorkPose(null);
+            return Status.FAILED;
+        }
+        s.setWorkPose(kind);
         s.getNavigation().stop();
         Vec3 top = Vec3.atCenterOf(station).add(0, 0.55, 0);
         s.getLookControl().setLookAt(top);
         int need = Mth.clamp(Math.round(40 / s.workSpeed()), 16, 120);
         ticks++;
-        if (ticks % 6 == 1) s.swingArm(InteractionHand.MAIN_HAND);
+        if (ticks % 6 == 1 && WorkPoses.none(kind)) s.swingArm(InteractionHand.MAIN_HAND);   // VIS1: posed trades animate on the client
         if (ticks % 12 == 1) level.playSound(null, station, kind.sound(), SoundSource.BLOCKS, 0.7f, 0.9f + level.getRandom().nextFloat() * 0.2f);
         if (ticks % 8 == 4) {
             ItemStack shown = option.inputs().getFirst().items().findFirst().map(h -> new ItemStack(h.value())).orElse(option.output());
@@ -72,10 +77,17 @@ public final class CraftAtStation implements Task {
         }
         if (ticks < need) return Status.RUNNING;
         ticks = 0;
-        if (!finishBatch(s)) return done > 0 ? Status.DONE : Status.FAILED;
+        if (!finishBatch(s)) {
+            s.setWorkPose(null);
+            return done > 0 ? Status.DONE : Status.FAILED;
+        }
         done++;
         s.setStatus("crafting", option.output().getHoverName(), done, batches);
-        return done >= batches ? Status.DONE : Status.RUNNING;
+        if (done >= batches) {
+            s.setWorkPose(null);
+            return Status.DONE;
+        }
+        return Status.RUNNING;
     }
 
     private boolean finishBatch(SettlerEntity s) {
@@ -114,6 +126,7 @@ public final class CraftAtStation implements Task {
 
     @Override
     public void stop(SettlerEntity s) {
+        s.setWorkPose(null);
         approach.stop(s);
     }
 }
