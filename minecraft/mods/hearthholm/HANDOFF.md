@@ -56,6 +56,10 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   except settler wander/RNG; toasts last 5 s of real time, so they may show on one loader and not the other.
   Same result for WAVE4, G1, S1, T3, V1, R1, U1, Q1, W2, W3, W8 (all PASS on both). N1 (3 "max tier" checks) and
   ONLY_D ("archer did not fetch arrows") fail the same way on Fabric: stale tests, not port bugs.
+- Old saves: `HH_OLDSAVE="<world dir>" bash ../../tools/run-client-test.sh . /tmp/old.log` opens a copy
+  (`saves/HH_OLD_COPY`) and logs towns/entities. A Fabric W1 world opened on NeoForge: town, 4 residents, settlers
+  in loaded chunks, no codec errors (2026-12-11).
+- Package: `minecraft/dist/hearthholm-0.2.0-mc26.3-neoforge.zip` (jar + УСТАНОВКА.txt, NeoForge installer not bundled).
 - Wave NAV1 (smarter routes, NeoForge only): `entity/ai/navigation/*` — own `SettlerPathNavigation`, road-aware
   node costs (`#hearthholm:settler_road`), coarse 4x4-cell route planner + cache for walks > 28 blocks, crowd
   avoidance. Design `docs/design/NAV1.md`. Server GameTests: `./gradlew runGameTestServer` (4 nav tests on plates
