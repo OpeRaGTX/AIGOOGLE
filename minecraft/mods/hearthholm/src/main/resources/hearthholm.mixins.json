@@ -15,7 +15,8 @@
     "EndermanTakeBlockMixin",
     "BreakDoorGoalMixin",
     "WitherBossMixin",
-    "ServerPlayerGameModeMixin"
+    "ServerPlayerGameModeMixin",
+    "LivingEntityDeathMixin"
   ],
   "client": [
     "client.PlaneRiderTiltMixin",

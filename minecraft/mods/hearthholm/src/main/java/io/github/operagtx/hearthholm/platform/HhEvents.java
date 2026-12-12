@@ -158,9 +158,11 @@ public final class HhEvents {
                 if (!l.allowDeath(e.getEntity(), e.getSource(), amount)) { e.setCanceled(true); return; }
             }
         });
+        // AFTER_DEATH fires after the drops are in the world, as Fabric's did: LivingEntityDeathMixin calls fireAfterDeath from
+        // LivingEntity.die; a player (whose die() is its own) still goes through the death event.
         game.addListener(EventPriority.LOWEST, (LivingDeathEvent e) -> {
-            if (e.isCanceled() || e.getEntity().level().isClientSide()) return;
-            for (var l : AFTER_DEATH.all()) l.afterDeath(e.getEntity(), e.getSource());
+            if (e.isCanceled() || e.getEntity().level().isClientSide() || !(e.getEntity() instanceof net.minecraft.server.level.ServerPlayer)) return;
+            fireAfterDeath(e.getEntity(), e.getSource());
         });
         game.addListener((LivingDamageEvent.Post e) -> {
             if (e.getEntity().level().isClientSide()) return;
@@ -180,6 +182,11 @@ public final class HhEvents {
         game.addListener((RegisterCommandsEvent e) -> {
             for (var l : COMMANDS.all()) l.register(e.getDispatcher(), e.getBuildContext(), e.getCommandSelection());
         });
+    }
+
+    /** Called by {@code LivingEntityDeathMixin} once a mob died and its loot dropped (and for players by the death event). */
+    public static void fireAfterDeath(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+        for (var l : AFTER_DEATH.all()) l.afterDeath(entity, source);
     }
 
     /** Called by {@code ServerPlayerGameModeMixin} once a player really broke a block. */
