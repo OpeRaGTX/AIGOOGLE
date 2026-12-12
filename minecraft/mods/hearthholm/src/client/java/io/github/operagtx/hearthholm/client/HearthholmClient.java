@@ -118,6 +118,7 @@ public final class HearthholmClient {
         });
         game.addListener(ForemanPreview::render);
         game.addListener(HammerPlacement::render);
+        game.addListener(io.github.operagtx.hearthholm.client.render.GhostRenderer::render);   // VIS2
         game.addListener(io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer::render);
         game.addListener(io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer::render);
     }

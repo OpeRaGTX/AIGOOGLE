@@ -72,7 +72,7 @@ public final class GhostPreview {
         int n = 0;
         for (Blueprint.BuildOp op : pendingForBlueprint(level, player, bp, anchor, facing)) {
             BlockPos p = op.pos();
-            level.addParticle(new BlockParticleOption(ModParticles.GHOST_BLOCK, op.state()), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, alpha, 0, 0);
+            io.github.operagtx.hearthholm.client.render.GhostRenderer.put(level.getGameTime(), p, op.state(), alpha);   // VIS2: real translucent block models
             n++;
         }
         return n;
