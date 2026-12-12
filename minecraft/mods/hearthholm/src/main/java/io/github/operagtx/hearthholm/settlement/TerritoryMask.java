@@ -382,7 +382,19 @@ public final class TerritoryMask {
                 s.center, s.displayName(), n, cell, originX, originZ,
                 s.center.getX(), s.center.getZ(), s.radius(),
                 colors, flags, m.copyBits(), markers, bedsOpen, bedsClosed,
-                landBits, quarterBits, foreignBits, s.land.cellCount(), Land.budget(s), s.land.quarters.size());
+                landBits, quarterBits, foreignBits, s.land.cellCount(), Land.budget(s), s.land.quarters.size(),
+                io.github.operagtx.hearthholm.zone.MapSampler.surface(level, originX, originZ, n * cell), townLabels(s, others, originX, originZ, n * cell));
+    }
+
+    /** Wave VIS6: this town and the neighbours whose hall lies on the map, for the name labels. */
+    private static List<Payloads.TerritoryMapData.TownLabel> townLabels(Settlement s, List<Settlement> others, int ox, int oz, int blocks) {
+        List<Payloads.TerritoryMapData.TownLabel> out = new ArrayList<>();
+        out.add(new Payloads.TerritoryMapData.TownLabel(s.displayName(), s.center.getX(), s.center.getZ(), true));
+        for (Settlement t : others) {
+            int x = t.center.getX(), z = t.center.getZ();
+            if (x >= ox && z >= oz && x < ox + blocks && z < oz + blocks) out.add(new Payloads.TerritoryMapData.TownLabel(t.displayName(), x, z, false));
+        }
+        return out;
     }
 
     public static boolean handleEdit(ServerPlayer player, Payloads.TerritoryEdit e) {

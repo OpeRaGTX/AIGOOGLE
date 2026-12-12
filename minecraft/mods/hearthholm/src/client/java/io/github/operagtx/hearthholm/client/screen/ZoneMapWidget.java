@@ -38,7 +38,10 @@ public final class ZoneMapWidget {
     private final Sink sink;
     private Payloads.ZoneMapData data;
     private WorkZone zone;
-    private final DynamicTexture mapTex, zoneTex, ghostTex;
+    private DynamicTexture mapTex;
+    private final DynamicTexture zoneTex, ghostTex;
+    /** VIS6: map texture side (n, or n * cell with the block-resolution detail) and its pixels per cell. */
+    private int res, sub = 1;
     private final Identifier mapId, zoneId, ghostId;
     private final int n;
 
@@ -71,14 +74,12 @@ public final class ZoneMapWidget {
         this.sink = sink;
         this.n = data.size();
         int id = IDS.incrementAndGet();
-        this.mapTex = new DynamicTexture(() -> "hearthholm zone map", n, n, false);
         this.zoneTex = new DynamicTexture(() -> "hearthholm zone overlay", n, n, false);
         this.ghostTex = new DynamicTexture(() -> "hearthholm zone ghost", n, n, false);
         this.ghostId = Hearthholm.id("zone_map/ghost" + id);
         Minecraft.getInstance().getTextureManager().register(ghostId, ghostTex);
         this.mapId = Hearthholm.id("zone_map/map" + id);
         this.zoneId = Hearthholm.id("zone_map/zone" + id);
-        Minecraft.getInstance().getTextureManager().register(mapId, mapTex);
         Minecraft.getInstance().getTextureManager().register(zoneId, zoneTex);
         setData(data, true);
         centreView();
@@ -101,6 +102,7 @@ public final class ZoneMapWidget {
             zone.setBits(d.layerY(), d.zoneBits());
         }
         layerShown = d.layerY();
+        ensureMapTexture();
         paintMap();
         paintZone();
         paintGhost();
@@ -150,18 +152,38 @@ public final class ZoneMapWidget {
 
     public boolean landAt(int ix, int iz) { return inTerritoryRadius(ix, iz); }
 
+    /** VIS6: (re)creates the map texture when the snapshot's resolution changes (surface detail vs. a mine layer). */
+    private void ensureMapTexture() {
+        boolean detail = !layered() && data.hasDetail();
+        int want = detail ? n * data.cell() : n;
+        if (mapTex != null && want == res) return;
+        res = want;
+        sub = res / n;
+        mapTex = new DynamicTexture(() -> "hearthholm zone map", res, res, false);
+        Minecraft.getInstance().getTextureManager().register(mapId, mapTex);   // replaces (and closes) the old one
+    }
+
     private void paintMap() {
         NativeImage img = mapTex.getPixels();
         int unknown = abgr(0xFF12161C);
-        for (int i = 0; i < n * n; i++) {
-            int ix = i % n, iz = i / n;
-            int b = data.colors()[i] & 0xFF;
+        boolean detail = sub > 1;
+        for (int p = 0; p < res * res; p++) {
+            int px = p % res, pz = p / res;
+            int ix = px / sub, iz = pz / sub, i = iz * n + ix;
+            int b = (detail ? data.detail()[p] : data.colors()[i]) & 0xFF;
             int c = b == 0 ? unknown : abgr(MapColor.getColorFromPackedId(b));   // the vanilla helper returns ARGB
+            if (b == 0 && ((px + pz) & 3) == 0) c = abgr(0xFF161B22);   // unknown land: a faint dotted texture
+            else if (detail && b != 0) {   // stronger relief than vanilla: lit slopes brighter, shaded ones darker
+                int lvl = b & 3;
+                if (lvl == 2) c = lighten(c, 0.12f);
+                else if (lvl == 0) c = darken(c, 0.86f);
+                else if (lvl == 3) c = darken(c, 0.74f);
+            }
             int flag = data.flag(i);
             if (layered()) {
                 if (flag == Payloads.ZoneMapData.ORE) c = lighten(c, 0.45f);
-            } else if (flag == Payloads.ZoneMapData.LEAF) c = darken(c, 0.82f);
-            else if (flag == Payloads.ZoneMapData.LOG) c = abgr(0xFF000000 | TREE_TRUNK);
+            } else if (!detail && flag == Payloads.ZoneMapData.LEAF) c = darken(c, 0.82f);
+            else if (!detail && flag == Payloads.ZoneMapData.LOG) c = abgr(0xFF000000 | TREE_TRUNK);
             if (territoryMode && landMode) {
                 if (bit(terrForeign, i)) c = blend(darken(c, 0.7f), abgr(0xFFC02424), 0.62f);
                 else if (bit(terrQuarters, i)) c = blend(c, abgr(0xFF4A8CF0), 0.62f);
@@ -170,10 +192,10 @@ public final class ZoneMapWidget {
                     c = bit(terrForeign, i) ? blend(darken(c, 0.45f), abgr(0xFF9A2020), 0.35f) : darken(c, 0.45f);
                 } else if (!inTerritoryRadius(ix - 1, iz) || !inTerritoryRadius(ix + 1, iz)
                         || !inTerritoryRadius(ix, iz - 1) || !inTerritoryRadius(ix, iz + 1)) {
-                    c = blend(c, abgr(0xFFE0B85A), 0.72f);
+                    c = blend(c, abgr(0xFFE0B85A), detail ? 0.35f : 0.72f);
                 }
             }
-            img.setPixelABGR(ix, iz, c);
+            img.setPixelABGR(px, pz, c);
         }
         mapTex.upload();
     }
@@ -227,15 +249,15 @@ public final class ZoneMapWidget {
         int layer = data.layerY();
         boolean edge = !zone.get(layer, ix - 1, iz) || !zone.get(layer, ix + 1, iz) || !zone.get(layer, ix, iz - 1) || !zone.get(layer, ix, iz + 1);
         if (territoryMode && landMode) {
-            if (edge) return abgr(0xE858C848);
-            return abgr(((ix + iz) & 1) == 0 ? 0x7048B838 : 0x34307828);
+            if (edge) return abgr(0x7058C848);
+            return abgr(sub > 1 ? 0x2E48C838 : ((ix + iz) & 1) == 0 ? 0x4C48B838 : 0x24307828);   // over the detail: an even tint, the border outlines it
         }
         if (territoryMode) {
-            if (edge) return abgr(0xE8E03030);
-            return abgr(((ix + iz) & 1) == 0 ? 0xC4D82828 : 0x58981818);
+            if (edge) return abgr(0xA8E03030);
+            return abgr(sub > 1 ? 0x58D82828 : ((ix + iz) & 1) == 0 ? 0x80D82828 : 0x40981818);
         }
         if (layered() && data.flag(iz * n + ix) == Payloads.ZoneMapData.BLOCKED) return abgr((edge ? 0xD0000000 : 0xA0000000) | BLOCKED_RGB);   // red: the miner will not dig here
-        return abgr((edge ? 0xB0000000 : 0x6A000000) | ZONE_RGB);
+        return abgr((edge ? 0x80000000 : sub > 1 ? 0x3C000000 : ((ix + iz) & 1) == 0 ? 0x4C000000 : 0x30000000) | ZONE_RGB);
     }
 
     private void paintCell(int ix, int iz) {
@@ -437,18 +459,19 @@ public final class ZoneMapWidget {
         hover(mx, my);
         int ppc = ppc(), vis = visible(), size = vis * ppc;
         g.fill(x - 1, y - 1, x + viewSize + 1, y + viewSize + 1, 0xFF0A0D11);
-        g.blit(RenderPipelines.GUI_TEXTURED, mapId, x, y, viewX, viewZ, size, size, vis, vis, n, n);
+        g.blit(RenderPipelines.GUI_TEXTURED, mapId, x, y, viewX * sub, viewZ * sub, size, size, vis * sub, vis * sub, res, res);
         g.blit(RenderPipelines.GUI_TEXTURED, ghostId, x, y, viewX, viewZ, size, size, vis, vis, n, n);
         g.blit(RenderPipelines.GUI_TEXTURED, zoneId, x, y, viewX, viewZ, size, size, vis, vis, n, n);
         g.enableScissor(x, y, x + size, y + size);
         if (ppc >= 4) {
             for (int i = 0; i <= vis; i++) {
                 boolean major = (viewX + i) % 10 == 0, majorZ = (viewZ + i) % 10 == 0;
-                g.fill(x + i * ppc, y, x + i * ppc + 1, y + size, major ? 0x66000000 : 0x2A000000);
-                g.fill(x, y + i * ppc, x + size, y + i * ppc + 1, majorZ ? 0x66000000 : 0x2A000000);
+                int minor = sub > 1 ? 0x16000000 : 0x2A000000, maj = sub > 1 ? 0x40000000 : 0x66000000;   // lighter over the detailed terrain
+                g.fill(x + i * ppc, y, x + i * ppc + 1, y + size, major ? maj : minor);
+                g.fill(x, y + i * ppc, x + size, y + i * ppc + 1, majorZ ? maj : minor);
             }
             int t = Math.max(2, ppc / 2), off = (ppc - t) / 2;
-            for (int cz = viewZ; cz < viewZ + vis && !layered(); cz++) {
+            for (int cz = viewZ; cz < viewZ + vis && !layered() && sub == 1; cz++) {   // the detail shows the trees itself
                 for (int cx = viewX; cx < viewX + vis; cx++) {
                     if (data.flag(cz * n + cx) != Payloads.ZoneMapData.LOG) continue;
                     int px = x + (cx - viewX) * ppc + off, pz = y + (cz - viewZ) * ppc + off;
@@ -483,9 +506,19 @@ public final class ZoneMapWidget {
             int ix = zone.cellX(m.x()), iz = zone.cellZ(m.z());
             if (ix < viewX - 1 || iz < viewZ - 1 || ix > viewX + vis || iz > viewZ + vis) continue;
             int cx = x + (ix - viewX) * ppc + ppc / 2, cz = y + (iz - viewZ) * ppc + ppc / 2;
+            boolean small = m.kind() == Payloads.MapMarker.BED_OPEN || m.kind() == Payloads.MapMarker.BED_CLOSED || m.kind() == Payloads.MapMarker.CHEST;
+            if (small && sub > 1 && ppc < 8) {   // VIS6: on the detailed overview beds and chests are pins, so the houses stay visible
+                int rgb = m.kind() == Payloads.MapMarker.BED_OPEN ? 0xFFFFFFFF : m.kind() == Payloads.MapMarker.BED_CLOSED ? 0xFFFF5A4E : CHEST;
+                g.fill(cx - 2, cz - 2, cx + 2, cz + 2, 0xE00A0D11);
+                g.fill(cx - 1, cz - 1, cx + 1, cz + 1, rgb);
+                continue;
+            }
             marker(g, m.kind(), cx, cz, m.kind() == Payloads.MapMarker.HALL ? 1.0f : Math.max(0.5f, Math.min(0.8f, ppc / 8f)));
         }
+        townLabels(g, vis, ppc);
+        settlers(g, vis, ppc, mx, my);
         player(g, vis, ppc);
+        vignette(g, size);
         hoverCell = null;
         if (hoverX >= 0 && contains(mx, my)) hoverCell = new int[]{hoverX, hoverZ};
         g.disableScissor();
@@ -571,6 +604,86 @@ public final class ZoneMapWidget {
         }
     }
 
+    // ---- VIS6: residents, town names, vignette ------------------------------------------------------
+
+    private List<Payloads.TerritoryMapData.TownLabel> towns = List.of();
+    private @Nullable io.github.operagtx.hearthholm.entity.SettlerEntity hoverSettler;
+    private String highlight = "";
+
+    /** VIS6: town names written at their halls (territory map). */
+    public void setTowns(List<Payloads.TerritoryMapData.TownLabel> towns) { this.towns = towns; }
+
+    /** VIS6: the name of the settler drawn with a white ring (the site's worker). */
+    public void setHighlight(String name) { this.highlight = name == null ? "" : name; }
+
+    private float screenX(double worldX) { return x + (float) (((worldX - data.originX()) / data.cell() - viewX) * ppc()); }
+    private float screenZ(double worldZ) { return y + (float) (((worldZ - data.originZ()) / data.cell() - viewZ) * ppc()); }
+
+    private void townLabels(GuiGraphicsExtractor g, int vis, int ppc) {
+        var font = Minecraft.getInstance().font;
+        int size = vis * ppc;
+        List<int[]> placed = new ArrayList<>();
+        for (Payloads.TerritoryMapData.TownLabel t : towns) {
+            int cx = Math.round(screenX(t.x() + 0.5)), hz = Math.round(screenZ(t.z() + 0.5));
+            if (cx < x - 40 || cx > x + size + 40 || hz < y - 10 || hz > y + size + 10) continue;
+            net.minecraft.network.chat.Component name = t.name();
+            int w = font.width(name);
+            int lx = Math.max(x + 2, Math.min(x + size - w - 2, cx - w / 2));
+            // above the hall's bell; a label that would cover another one goes below the hall, then further down
+            int[] tries = {hz - 24, hz + 12, hz + 26, hz - 38, hz + 40};
+            int lz = tries[0];
+            for (int tz : tries) {
+                int cz = Math.max(y + 2, Math.min(y + size - 11, tz));
+                boolean free = true;
+                for (int[] r : placed) if (lx - 3 < r[2] && lx + w + 3 > r[0] && cz - 2 < r[3] && cz + 11 > r[1]) { free = false; break; }
+                lz = cz;
+                if (free) break;
+            }
+            placed.add(new int[]{lx - 3, lz - 2, lx + w + 3, lz + 11});
+            int frame = t.own() ? HALL : 0xFFFF7A6E;
+            g.fill(lx - 3, lz - 2, lx + w + 3, lz + 10, 0xD00A0D11);
+            g.fill(lx - 3, lz + 10, lx + w + 3, lz + 11, frame);
+            g.text(font, name, lx, lz, t.own() ? 0xFFFFE7A0 : 0xFFFFB0A8, true);
+        }
+    }
+
+    /** VIS6: residents standing on the map as profession-coloured dots; hover one for its name and trade. */
+    private void settlers(GuiGraphicsExtractor g, int vis, int ppc, int mx, int my) {
+        hoverSettler = null;
+        var level = Minecraft.getInstance().level;
+        if (level == null || layered()) return;
+        double x0 = data.originX() + viewX * (double) data.cell(), z0 = data.originZ() + viewZ * (double) data.cell();
+        double span = vis * (double) data.cell();
+        var box = new net.minecraft.world.phys.AABB(x0, level.getMinY(), z0, x0 + span, level.getMaxY(), z0 + span);
+        double best = 25;
+        for (var s : level.getEntitiesOfClass(io.github.operagtx.hearthholm.entity.SettlerEntity.class, box)) {
+            int sx = Math.round(screenX(s.getX())), sz = Math.round(screenZ(s.getZ()));
+            int rgb = 0xFF000000 | s.profession().color();
+            double ppb = ppc / (double) data.cell();   // pixels per block: the dot stays about two blocks wide
+            int r = ppb >= 4 ? 3 : ppb >= 2 ? 2 : 1;
+            if (!highlight.isEmpty() && highlight.equals(s.getName().getString())) {
+                g.fill(sx - r - 2, sz - r - 2, sx + r + 3, sz + r + 3, 0xFFFFFFFF);
+            }
+            g.fill(sx - r - 1, sz - r, sx + r + 2, sz + r + 1, 0xFF0A0D11);
+            g.fill(sx - r, sz - r - 1, sx + r + 1, sz + r + 2, 0xFF0A0D11);
+            g.fill(sx - r, sz - r, sx + r + 1, sz + r + 1, rgb);
+            g.fill(sx - r, sz - r, sx - r + 1, sz - r + 1, 0x80FFFFFF);   // a tiny highlight so the dot reads as a bead
+            double d = (mx - sx) * (double) (mx - sx) + (my - sz) * (double) (my - sz);
+            if (d < best) { best = d; hoverSettler = s; }
+        }
+    }
+
+    /** VIS6: a soft dark edge so the map sits inside its frame. */
+    private void vignette(GuiGraphicsExtractor g, int size) {
+        for (int i = 0; i < 6; i++) {
+            int a = (0x48 - i * 0x0C) << 24;
+            g.fill(x + i, y + i, x + size - i, y + i + 1, a);
+            g.fill(x + i, y + size - i - 1, x + size - i, y + size - i, a);
+            g.fill(x + i, y + i + 1, x + i + 1, y + size - i - 1, a);
+            g.fill(x + size - i - 1, y + i + 1, x + size - i, y + size - i - 1, a);
+        }
+    }
+
     private void compassAndScale(GuiGraphicsExtractor g, int size, int ppc) {
         var font = net.minecraft.client.Minecraft.getInstance().font;
         // compass rose in the top-right corner: north is up
@@ -603,6 +716,10 @@ public final class ZoneMapWidget {
         if (hoverCell == null || painting) return;
         int ix = hoverCell[0], iz = hoverCell[1];
         List<net.minecraft.network.chat.Component> lines = new ArrayList<>();
+        if (hoverSettler != null) {   // VIS6: a resident under the cursor comes first
+            lines.add(hoverSettler.getName().copy().withStyle(s -> s.withColor(0xFFFFFFFF)));
+            lines.add(hoverSettler.profession().label().copy().withStyle(s -> s.withColor(0xFF000000 | hoverSettler.profession().color())));
+        }
         lines.add(net.minecraft.network.chat.Component.translatable("gui.hearthholm.map.coords", zone.blockX(ix) + data.cell() / 2, zone.blockZ(iz) + data.cell() / 2).withStyle(s -> s.withColor(0xFFD5DCE6)));
         String land = null;
         if (territoryMode && foreignAt(ix, iz)) land = "foreign";

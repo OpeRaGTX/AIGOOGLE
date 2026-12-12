@@ -484,9 +484,13 @@ public final class ZoneMapScreen extends HhScreen {
             legend(g, x0, ly + 10, ZoneMapWidget.legendColor(0), "gui.hearthholm.zone.legend.site");
             legend(g, x0 + 90, ly + 10, ZoneMapWidget.legendColor(1), "gui.hearthholm.zone.legend.chest");
         }
-        if (ly + 28 <= top + panelH - 22) legend(g, x0, ly + 20, ZoneMapWidget.legendColor(2), "gui.hearthholm.zone.legend.warehouse");
+        if (ly + 28 <= top + panelH - 22) {
+            legend(g, x0, ly + 20, ZoneMapWidget.legendColor(2), "gui.hearthholm.zone.legend.warehouse");
+            legend(g, x0 + 90, ly + 20, 0xFFE8E8E8, "gui.hearthholm.map.legend.residents");   // VIS6: the dots (white ring = this site's worker)
+        }
 
         // worker and cursor
+        if (map != null) map.setHighlight(view.worker().getString());   // VIS6: ring around the worker's dot
         fitText(g, Component.translatable("gui.hearthholm.worker").append(": ").append(view.worker()), x0, top + panelH - 21, RW, TEXT, mx, my);
         String info;
         if (map.hoverX() >= 0 && map.hoverX() < zone.size() && map.hoverZ() >= 0 && map.hoverZ() < zone.size()) {

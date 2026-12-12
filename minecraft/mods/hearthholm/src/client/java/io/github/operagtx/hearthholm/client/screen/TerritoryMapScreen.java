@@ -71,7 +71,7 @@ public final class TerritoryMapScreen extends HhScreen {
         return new Payloads.ZoneMapData(
                 stub, WorkZone.SURFACE, d.size(), d.cell(), d.originX(), d.originZ(),
                 d.colors(), d.flags(), land ? d.landBits() : d.closedBits(), d.markers(),
-                new long[0], new long[0], Payloads.MineInfo.NONE);
+                new long[0], new long[0], Payloads.MineInfo.NONE, d.detail());
     }
 
     private void update(Payloads.TerritoryMapData d) {
@@ -80,6 +80,7 @@ public final class TerritoryMapScreen extends HhScreen {
         boolean fresh = minecraft == null || minecraft.level == null || minecraft.level.getGameTime() - lastEdit > 30;
         map.setData(asZoneData(d), fresh && !map.busy());
         map.setTerritoryMode(d.landBits(), d.quarterBits(), d.foreignBits(), landMode);
+        map.setTowns(d.towns());
     }
 
     private void sendEdit(int op, List<Payloads.Rect> rects) {
@@ -99,6 +100,7 @@ public final class TerritoryMapScreen extends HhScreen {
         confirmClear = false;
         map.setData(asZoneData(data), true);
         map.setTerritoryMode(data.landBits(), data.quarterBits(), data.foreignBits(), landMode);
+        map.setTowns(data.towns());
         if (clearBtn != null) {
             clearBtn.setMessage(fitLabel(Component.translatable(landMode ? "gui.hearthholm.land_reset" : "gui.hearthholm.territory_clear"), RW - 8));
             clearBtn.setTooltip(Tooltip.create(Component.translatable(landMode ? "gui.hearthholm.land_reset_confirm" : "gui.hearthholm.territory_clear_confirm")));
@@ -111,6 +113,7 @@ public final class TerritoryMapScreen extends HhScreen {
         if (map == null) {
             map = new ZoneMapWidget(left + 10, top + 18, MAP_VIEW, asZoneData(data), this::sendEdit);
             map.setTerritoryMode(data.landBits(), data.quarterBits(), data.foreignBits(), landMode);
+            map.setTowns(data.towns());
         }
         toolButtons.clear();
         int x0 = left + RX, y = top + 36;

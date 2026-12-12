@@ -3877,6 +3877,7 @@
  "gui.hearthholm.map.scale": "%s blocks",
  "gui.hearthholm.map.coords": "X %s · Z %s",
  "gui.hearthholm.map.you": "You are here",
+ "gui.hearthholm.map.legend.residents": "Residents",
  "gui.hearthholm.map.marker.site": "Work site",
  "gui.hearthholm.map.marker.chest": "Chest",
  "gui.hearthholm.map.marker.warehouse": "Warehouse",

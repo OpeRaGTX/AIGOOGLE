@@ -6,6 +6,7 @@ TEXTS = {
     "gui.hearthholm.map.scale": ("%s blocks", "%s бл."),
     "gui.hearthholm.map.coords": ("X %s · Z %s", "X %s · Z %s"),
     "gui.hearthholm.map.you": ("You are here", "Вы здесь"),
+    "gui.hearthholm.map.legend.residents": ("Residents", "Жители"),
     "gui.hearthholm.map.marker.site": ("Work site", "Рабочее место"),
     "gui.hearthholm.map.marker.chest": ("Chest", "Сундук"),
     "gui.hearthholm.map.marker.warehouse": ("Warehouse", "Склад"),

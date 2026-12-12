@@ -2,10 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "W": "#minecraft:wool"
+    "W": "#minecraft:wool",
+    "S": "minecraft:string"
   },
   "pattern": [
-    "WWW"
+    "WSW"
   ],
   "result": {
     "count": 2,

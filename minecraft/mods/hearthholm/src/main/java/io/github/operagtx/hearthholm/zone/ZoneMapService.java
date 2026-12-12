@@ -162,7 +162,8 @@ public final class ZoneMapService {
             down = zone.bits(layerY - 1);
         }
         return new Payloads.ZoneMapData(SettlementService.siteView(level, w, s), layerY, n, zone.cell(), zone.originX(), zone.originZ(),
-                colors, flags, zone.bits(layerY), markers, up, down, info);
+                colors, flags, zone.bits(layerY), markers, up, down, info,
+                surface ? MapSampler.surface(level, zone.originX(), zone.originZ(), n * zone.cell()) : new byte[0]);
     }
 
     /** The container next to the block (same rule as {@code BaseJob.chestsNear}), or null. */

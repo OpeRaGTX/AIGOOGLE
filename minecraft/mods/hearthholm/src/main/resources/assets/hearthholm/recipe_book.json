@@ -164,8 +164,8 @@
     "grid": [
       "minecraft:stick",
       "minecraft:stick",
+      "minecraft:stick",
       "#minecraft:wool",
-      null,
       null,
       null,
       null,
@@ -398,7 +398,7 @@
     "h": 1,
     "grid": [
       "#minecraft:wool",
-      "#minecraft:wool",
+      "minecraft:string",
       "#minecraft:wool"
     ]
   },

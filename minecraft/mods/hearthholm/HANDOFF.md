@@ -68,6 +68,9 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   screens and buttons (`client/screen/HhTheme`, `mixin/client/HhButtonStyleMixin`), detailed maps (`ZoneMapWidget`:
   region borders, icons, player arrow, compass, scale, hover info), HD 32x32 textures: **gen_*_tex.py still draw 16x16;
   run `python3 tools/hd_tex.py` after any of them** (16x16 sources kept in `tools/tex16/`).
+- Wave VIS6 (detailed maps): zone and territory maps show the surface at one pixel per block (`zone/MapSampler`,
+  `detail` in `ZoneMapData`/`TerritoryMapData`, plus `towns` labels), residents as profession dots, town names, pins
+  for beds/chests on the overview. Design `docs/design/VIS6.md`, test `HH_FAST_VIS6=1`.
 - Wave VIS1 (work poses): settlers crafting at a station hammer / stir / pass a shuttle (`entity/WorkPoses`,
   synced `DATA_WORK_POSE`, `SettlerModel.work`). Design `docs/design/VIS1.md`, test `HH_FAST_VIS1=1`.
 - Wave VIS5 (sound and body language):

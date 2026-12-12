@@ -197,7 +197,7 @@ public final class Payloads {
      */
     public record ZoneMapData(Views.WorkSite view, int layerY, int size, int cell, int originX, int originZ,
                               byte[] colors, byte[] flags, long[] zoneBits, List<MapMarker> markers,
-                              long[] ghostUp, long[] ghostDown, MineInfo info) implements CustomPacketPayload {
+                              long[] ghostUp, long[] ghostDown, MineInfo info, byte[] detail) implements CustomPacketPayload {
         public static final int LOG = 1, LEAF = 2;
         /** Layer-mode flags (wave J3), same two bits: an ore block at the layer; a painted cell the miner may not dig (red). */
         public static final int ORE = 1, BLOCKED = 2;
@@ -220,6 +220,7 @@ public final class Payloads {
             b.writeLongArray(d.ghostDown);
             b.writeInt(d.info.markerY); b.writeInt(d.info.minY); b.writeInt(d.info.maxY);
             b.writeVarInt(d.info.cells); b.writeVarInt(d.info.blocks); b.writeVarInt(d.info.seconds);
+            b.writeByteArray(d.detail);
         }
 
         static ZoneMapData read(RegistryFriendlyByteBuf b) {
@@ -231,8 +232,12 @@ public final class Payloads {
             for (int i = b.readVarInt(); i > 0; i--) markers.add(new MapMarker(b.readVarInt(), b.readInt(), b.readInt()));
             long[] up = b.readLongArray(), down = b.readLongArray();
             MineInfo info = new MineInfo(b.readInt(), b.readInt(), b.readInt(), b.readVarInt(), b.readVarInt(), b.readVarInt());
-            return new ZoneMapData(view, layer, size, cell, ox, oz, colors, flags, bits, markers, up, down, info);
+            byte[] detail = b.readByteArray();
+            return new ZoneMapData(view, layer, size, cell, ox, oz, colors, flags, bits, markers, up, down, info, detail);
         }
+
+        /** Wave VIS6: the block-resolution surface is there (side = size * cell, one pixel per block). */
+        public boolean hasDetail() { return detail.length > 0 && detail.length == size * cell * size * cell; }
 
         /** The flag bits of cell {@code i}. */
         public int flag(int i) { return (flags[i >> 2] >> ((i & 3) * 2)) & 3; }
@@ -753,8 +758,12 @@ public final class Payloads {
     public record TerritoryMapData(BlockPos desk, Component name, int size, int cell, int originX, int originZ,
                                    int centerX, int centerZ, int radius, byte[] colors, byte[] flags,
                                    long[] closedBits, List<MapMarker> markers, int bedsOpen, int bedsClosed,
-                                   long[] landBits, long[] quarterBits, long[] foreignBits, int landCells, int landBudget, int quarters)
+                                   long[] landBits, long[] quarterBits, long[] foreignBits, int landCells, int landBudget, int quarters,
+                                   byte[] detail, List<TownLabel> towns)
             implements CustomPacketPayload {
+        /** Wave VIS6: a town's name written on the map at its hall ({@code own}: the town whose map it is). */
+        public record TownLabel(Component name, int x, int z, boolean own) {}
+
         public static final Type<TerritoryMapData> TYPE = new Type<>(Hearthholm.id("territory_map_data"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TerritoryMapData> CODEC =
                 StreamCodec.of(TerritoryMapData::write, TerritoryMapData::read);
@@ -786,6 +795,14 @@ public final class Payloads {
             b.writeVarInt(d.landCells);
             b.writeVarInt(d.landBudget);
             b.writeVarInt(d.quarters);
+            b.writeByteArray(d.detail);
+            b.writeVarInt(d.towns.size());
+            for (TownLabel t : d.towns) {
+                ComponentSerialization.TRUSTED_STREAM_CODEC.encode(b, t.name());
+                b.writeInt(t.x());
+                b.writeInt(t.z());
+                b.writeBoolean(t.own());
+            }
         }
 
         static TerritoryMapData read(RegistryFriendlyByteBuf b) {
@@ -802,8 +819,13 @@ public final class Payloads {
             int open = b.readVarInt(), cl = b.readVarInt();
             long[] land = b.readLongArray(), quarter = b.readLongArray(), foreign = b.readLongArray();
             int landCells = b.readVarInt(), landBudget = b.readVarInt(), quarters = b.readVarInt();
+            byte[] detail = b.readByteArray();
+            List<TownLabel> towns = new java.util.ArrayList<>();
+            for (int i = b.readVarInt(); i > 0; i--) {
+                towns.add(new TownLabel(ComponentSerialization.TRUSTED_STREAM_CODEC.decode(b), b.readInt(), b.readInt(), b.readBoolean()));
+            }
             return new TerritoryMapData(desk, name, size, cell, ox, oz, cx, cz, radius, colors, flags, closed, markers, open, cl,
-                    land, quarter, foreign, landCells, landBudget, quarters);
+                    land, quarter, foreign, landCells, landBudget, quarters, detail, towns);
         }
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }

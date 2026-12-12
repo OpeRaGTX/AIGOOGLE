@@ -3877,6 +3877,7 @@
  "gui.hearthholm.map.scale": "%s бл.",
  "gui.hearthholm.map.coords": "X %s · Z %s",
  "gui.hearthholm.map.you": "Вы здесь",
+ "gui.hearthholm.map.legend.residents": "Жители",
  "gui.hearthholm.map.marker.site": "Рабочее место",
  "gui.hearthholm.map.marker.chest": "Сундук",
  "gui.hearthholm.map.marker.warehouse": "Склад",
