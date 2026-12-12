@@ -71,6 +71,7 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_W3") != null) { sp.getConnection().waitForChunksRender(); WaveW3Test.run(ctx, sp); log("DONE"); return; }   // W3: bolts, ballista tower, parry, whirlwind
             if (System.getenv("HH_FAST_W9") != null) { sp.getConnection().waitForChunksRender(); WaveW9Test.run(ctx, sp); log("DONE"); return; }   // W9: the samurai camp and the shadow arts
             if (System.getenv("HH_FAST_VIS1") != null) { sp.getConnection().waitForChunksRender(); WaveVIS1Test.run(ctx, sp); log("DONE"); return; }   // VIS1: work poses
+            if (System.getenv("HH_FAST_LOAD") != null) { sp.getConnection().waitForChunksRender(); WaveLoadTest.run(ctx, sp); log("DONE"); return; }   // load test: many towns
             if (System.getenv("HH_FAST_VIS8") != null) { sp.getConnection().waitForChunksRender(); WaveVIS8Test.run(ctx, sp); log("DONE"); return; }   // VIS8: daytime ambience
             if (System.getenv("HH_FAST_VIS7") != null) { sp.getConnection().waitForChunksRender(); WaveVIS7Test.run(ctx, sp); log("DONE"); return; }   // VIS7: carried loads
             if (System.getenv("HH_FAST_VIS6") != null) { sp.getConnection().waitForChunksRender(); WaveVIS6Test.run(ctx, sp); log("DONE"); return; }   // VIS6: detailed maps
@@ -1083,7 +1084,13 @@ public final class HearthholmClientTest implements ClientGameTest {
         ServerLevel l = s.overworld();
         ServerPlayer p = player(s);
         int x = p.getBlockX() + 3, z = p.getBlockZ() + 3;
-        O = new BlockPos(x, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
+        buildAt(l, p, new BlockPos(x, l.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z));
+        p.teleportTo(l, DESK.getX() + 0.5, DESK.getY(), DESK.getZ() - 1.5, java.util.Set.of(), 0f, 10f, false);
+    }
+
+    /** The test town (hall, warehouse, carpentry, kitchen, field, mine, forest, stake) founded by {@code p} at {@code origin}; sets O, DESK, MINE... */
+    static void buildAt(ServerLevel l, ServerPlayer p, BlockPos origin) {
+        O = origin;
         log("origin " + O);
         // flatten a work area
         for (int dx = -16; dx <= 24; dx++)
@@ -1162,7 +1169,6 @@ public final class HearthholmClientTest implements ClientGameTest {
         SettlementService.onWorkSitePlaced(l, STAKE, p);
         fillChest(l, STAKE.north(), new ItemStack(Items.DIRT, 20));
         if (l.getBlockEntity(STAKE) instanceof WorkSiteBlockEntity w) w.setOption("build", 1);
-        p.teleportTo(l, DESK.getX() + 0.5, DESK.getY(), DESK.getZ() - 1.5, java.util.Set.of(), 0f, 10f, false);
     }
 
     /** Test robustness: raid casualties and random hiring leave a varying number of settlers, so later waves top the town up first. */
