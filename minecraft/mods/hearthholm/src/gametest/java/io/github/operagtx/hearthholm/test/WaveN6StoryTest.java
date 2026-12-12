@@ -661,6 +661,8 @@ final class WaveN6StoryTest {
 
         sp.getConnection().waitForChunksRender();
         ctx.waitTicks(35);
+        // a far lair (it is placed per world) needs a few more seconds for the party to gather: wait up to 10 s more
+        for (int i = 0; i < 10 && !sp.getServer().computeOnServer(server -> town(server).story.stage == StoryChain.S_ENCOUNTER); i++) ctx.waitTicks(20);
 
         sp.getServer().runOnServer(server -> {
             ServerLevel sl = server.overworld();
