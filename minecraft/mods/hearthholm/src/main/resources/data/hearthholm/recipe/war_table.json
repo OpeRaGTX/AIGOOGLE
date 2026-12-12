@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": "minecraft:map",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:planks",
+    "S": "#minecraft:wooden_slabs"
+  },
+  "pattern": [
+    "IMI",
+    "SSS",
+    "P P"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:war_table"
+  }
+}

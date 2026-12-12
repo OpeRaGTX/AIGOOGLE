@@ -91,6 +91,7 @@ public final class SettlementEvents {
             }
             io.github.operagtx.hearthholm.world.village.VillageManager.syncJoinWaypoint(sp);
             io.github.operagtx.hearthholm.town.diplomacy.Diplomacy.onPlayerJoin(sp);
+            io.github.operagtx.hearthholm.town.war.War.onPlayerJoin(sp);   // WAR1: armies on the way to your town
         });
         // Wave V1: per-settlement guest permissions (checked before interaction / breaking)
         io.github.operagtx.hearthholm.platform.HhEvents.USE_BLOCK.register(
@@ -195,6 +196,7 @@ public final class SettlementEvents {
         io.github.operagtx.hearthholm.party.Party.tick(server);
         io.github.operagtx.hearthholm.quest.WolfMadnessQuest.tick(server);
         Quarters.tick(server);   // wave W4: glowing quarter borders while a stake is in hand
+        io.github.operagtx.hearthholm.town.war.War.tick(server);   // WAR1
         if (server.getTickCount() % 20 != 0) return;
         Land.refresh(SettlementManager.get(server));   // wave W4: automatic lands (first tick, tier growth, new neighbours)
         Dormancy.tick(server);   // towns whose managers are all offline sleep (before any other town system)

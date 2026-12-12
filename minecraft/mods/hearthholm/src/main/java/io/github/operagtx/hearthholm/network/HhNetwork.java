@@ -54,6 +54,8 @@ public final class HhNetwork {
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.SeasonSync.TYPE, Payloads.SeasonSync.CODEC);
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.MusicMood.TYPE, Payloads.MusicMood.CODEC);   // VIS5
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.OpenExpedition.TYPE, Payloads.OpenExpedition.CODEC);
+        io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.WarView.TYPE, Payloads.WarView.CODEC);   // WAR1
+        io.github.operagtx.hearthholm.network.Net.serverbound(Payloads.WarAction.TYPE, Payloads.WarAction.CODEC);
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.OpenVillageElder.TYPE, Payloads.OpenVillageElder.CODEC);
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.OpenVillageMessenger.TYPE, Payloads.OpenVillageMessenger.CODEC);
         io.github.operagtx.hearthholm.network.Net.serverbound(Payloads.ZoneMapRequest.TYPE, Payloads.ZoneMapRequest.CODEC);
@@ -145,5 +147,7 @@ public final class HhNetwork {
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.Caravan.handle(ctx.player(), p)));
         io.github.operagtx.hearthholm.network.Net.receive(Payloads.BoardAction.TYPE,
                 (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.Quests.handle(ctx.player(), p)));
+        io.github.operagtx.hearthholm.network.Net.receive(Payloads.WarAction.TYPE,   // WAR1
+                (p, ctx) -> ctx.server().execute(() -> io.github.operagtx.hearthholm.town.war.WarTable.handle(ctx.player(), p.tag())));
     }
 }

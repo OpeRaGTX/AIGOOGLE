@@ -71,6 +71,11 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
 - Load test `HH_FAST_LOAD=1` (`WaveLoadTest`, `HH_LOAD_TOWNS`, default 8 towns x 12 residents, chunks force-loaded,
   dormancy off): mean tick 8.5 ms / p95 15.6 ms at 96 settlers (4-core container); JFR in `build/run/clientGameTest/load.jfr`.
   Fixed: guard dark-spot scan (column tops only, no rescan loop) was 24% of server time. Ideas: `docs/design/MP_ideas.md`.
+- Wave WAR1 (player raids, rules): `town/war/{WarState,War,WarTable}` — war table block + screen (targets, army limited by
+  barracks I/II/III = 4/8/12 beds, provisions, tribute 0..640 + truce 15-20 days), defender warning with `[Pay tribute]`
+  (`/hhwar pay`), newcomer protection 20 days, shield 3 days, pair relations -100..100, honor 0..100, Traitor mark 30 days,
+  "Chronicle of Towns" item (`town_ledger`). Decisions of the 16-question interview: `docs/design/WAR1.md` (WAR2 march,
+  WAR3 assault planned there). Test `HH_FAST_WAR1=1`. Art: `tools/gen_war_tex.py` (hand-drawn 32x32 masters).
 - Wave VIS9 (speech bubbles): one parchment panel with a coloured rounded border and a tail (`SettlerRenderer.submitBubble`).
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
 - Wave VIS8 (daytime ambience): butterflies over flowers on spring/summer days and autumn leaves falling from

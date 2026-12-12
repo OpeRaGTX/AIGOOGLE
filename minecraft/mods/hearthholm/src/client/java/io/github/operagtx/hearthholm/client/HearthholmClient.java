@@ -85,6 +85,8 @@ public final class HearthholmClient {
                 }));
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.OpenLab.TYPE,   // W1
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.LabScreen.show(p.view())));
+        io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.WarView.TYPE,   // WAR1
+                (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.WarTableScreen.show(p.tag())));
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.OpenExpedition.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.ExpeditionScreen.show(p.view())));
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.OpenVillageElder.TYPE,

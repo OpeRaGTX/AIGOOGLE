@@ -86,6 +86,7 @@ public final class Hearthholm {
         io.github.operagtx.hearthholm.entity.vehicle.Bolts.register();
         io.github.operagtx.hearthholm.world.fort.FortManager.init();
         io.github.operagtx.hearthholm.world.village.VillageManager.init();
+        io.github.operagtx.hearthholm.platform.HhEvents.COMMANDS.register((d, ra, env) -> io.github.operagtx.hearthholm.town.war.WarTable.registerCommands(d));   // WAR1
         io.github.operagtx.hearthholm.town.Quests.init();
         io.github.operagtx.hearthholm.town.Loot.init();
         LOG.info("Hearthholm ready: {} professions, {} work sites, {} blueprints",

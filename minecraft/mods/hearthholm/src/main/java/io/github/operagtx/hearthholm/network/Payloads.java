@@ -1401,4 +1401,20 @@ public final class Payloads {
 
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    /** Wave WAR1: the war table / town ledger view (a compound tag: the shape grows with WAR2/WAR3). */
+    public record WarView(net.minecraft.nbt.CompoundTag tag) implements CustomPacketPayload {
+        public static final Type<WarView> TYPE = new Type<>(Hearthholm.id("war_view"));
+        public static final StreamCodec<io.netty.buffer.ByteBuf, WarView> CODEC = ByteBufCodecs.TRUSTED_COMPOUND_TAG.map(WarView::new, WarView::tag);
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
+    /** Wave WAR1: a war table action (dispatch, pay tribute, refresh). */
+    public record WarAction(net.minecraft.nbt.CompoundTag tag) implements CustomPacketPayload {
+        public static final Type<WarAction> TYPE = new Type<>(Hearthholm.id("war_action"));
+        public static final StreamCodec<io.netty.buffer.ByteBuf, WarAction> CODEC = ByteBufCodecs.COMPOUND_TAG.map(WarAction::new, WarAction::tag);
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

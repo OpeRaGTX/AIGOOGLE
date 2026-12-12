@@ -73,7 +73,7 @@ public final class ModBlocks {
     public static WorkshopBlock RESEARCH_TABLE;
     public static Block SEARCHLIGHT;
     public static Block BALLISTA_MOUNT;   // W3
-    public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE, HARBOR_POST;
+    public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE, HARBOR_POST, WAR_TABLE;
     /** Wave V1: peaceful multiplayer trading post and shared union stone monument heart. */
     public static Block TRADING_POST, UNION_STONE;
 
@@ -269,6 +269,8 @@ public final class ModBlocks {
                 .strength(1.0f).sound(SoundType.WOOD).noOcclusion());
         EXPEDITION_TABLE = register("expedition_table", ExpeditionTableBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
                 .strength(2.0f).sound(SoundType.WOOD).noOcclusion());
+        WAR_TABLE = register("war_table", io.github.operagtx.hearthholm.block.WarTableBlock::new,   // WAR1
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
         HARBOR_POST = register("harbor_post", io.github.operagtx.hearthholm.block.HarborPostBlock::new,   // wave T4
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
         TRADING_POST = register("trading_post", io.github.operagtx.hearthholm.block.TradingPostBlock::new,   // wave V1

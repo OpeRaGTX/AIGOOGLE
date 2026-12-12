@@ -620,8 +620,8 @@ GUIDE = [
  (("Tiers", "Уровни"),
   ("Renown grows with work, new buildings, won raids and festivals. Tiers: camp 0, hamlet 60, village 300, town 1000, city 3000. A tier above camp also needs a valid town hall and warehouse. Higher tiers raise the population cap and the settlement radius.",
    "Слава растёт от работы, новых построек, отбитых налётов и праздников. Уровни: лагерь 0, хутор 60, посёлок 300, городок 1000, город 3000. Выше лагеря нужны исправные ратуша и склад. Высокий уровень даёт больше жителей и радиус."),
-  ("Tiers unlock blueprints for the construction stake. Hamlet: workshop, farmhouse, bakery, smithy, carpenter's shop, herbalist's hut. Village: tavern, market stall, watchtower, greenhouse, mason's yard, stable, chapel, school. Town: barracks, wall, bathhouse, library, manor (rare: expedition scrolls open them early). Locked plans are greyed out. The caravan trader sells plans early.",
-   "Уровни открывают чертежи для колышка стройки. Хутор: мастерская, фермерский дом, пекарня, кузница, столярная, хижина травницы. Посёлок: таверна, лавка, башня, теплица, двор каменщика, конюшня, часовня, школа. Городок: казарма, стена, баня, библиотека, усадьба (редкие: свитки из походов открывают их раньше). Закрытые чертежи серые. Торговец продаёт чертежи раньше срока.")),
+  ("Tiers unlock blueprints for the construction stake. Hamlet: workshop, farmhouse, bakery, smithy, carpenter's shop, herbalist's hut. Village: tavern, market stall, watchtower, barracks, greenhouse, mason's yard, stable, chapel, school. Town: barracks II and III, wall, bathhouse, library, manor (rare: expedition scrolls open them early). Locked plans are greyed out. The caravan trader sells plans early.",
+   "Уровни открывают чертежи для колышка стройки. Хутор: мастерская, фермерский дом, пекарня, кузница, столярная, хижина травницы. Посёлок: таверна, лавка, башня, казарма, теплица, двор каменщика, конюшня, часовня, школа. Городок: казарма II и III, стена, баня, библиотека, усадьба (редкие: свитки из походов открывают их раньше). Закрытые чертежи серые. Торговец продаёт чертежи раньше срока.")),
  (("Town life", "Жизнь города"),
   ("A tavern is a room with a Tavern Keg and an innkeeper. In the evening off-duty settlers gather there and a hot supper lifts their mood. Every 7 days a trader with a llama comes to the market for a day: sell surplus for marks, buy seeds, saplings, plans and rare hires.",
    "Таверна - комната с Бочонком таверны и трактирщиком. Вечером свободные жители собираются там, горячий ужин поднимает настроение. Раз в 7 дней на рынок приходит торговец с ламой на сутки: продавайте излишки за марки, покупайте семена, саженцы, чертежи и редких работников."),
@@ -2126,6 +2126,8 @@ import w9_texts   # W9 (Claude): the samurai camp and the shadow arts
 T.update(w9_texts.TEXTS)
 import vis_texts   # VIS (Claude): the visual waves (maps, HUD)
 T.update(vis_texts.TEXTS)
+import war1_texts   # WAR1 (Claude): player raids - war table, tribute, truce, honor, Chronicle of Towns
+T.update(war1_texts.TEXTS)
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

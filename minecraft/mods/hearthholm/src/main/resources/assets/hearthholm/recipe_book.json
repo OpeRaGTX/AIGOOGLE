@@ -2030,6 +2030,24 @@
     ]
   },
   {
+    "id": "town_ledger",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:book",
+      "minecraft:compass",
+      "minecraft:ink_sac",
+      "#minecraft:wool",
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
     "id": "trading_post",
     "count": 1,
     "kind": "shaped",
@@ -2096,6 +2114,24 @@
       null,
       "minecraft:iron_ingot",
       "minecraft:leather"
+    ]
+  },
+  {
+    "id": "war_table",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:iron_ingot",
+      "minecraft:map",
+      "minecraft:iron_ingot",
+      "#minecraft:wooden_slabs",
+      "#minecraft:wooden_slabs",
+      "#minecraft:wooden_slabs",
+      "#minecraft:planks",
+      null,
+      "#minecraft:planks"
     ]
   },
   {

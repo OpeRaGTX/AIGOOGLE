@@ -93,7 +93,7 @@ public final class BlueprintLibrary {
     /** Wave E: settlement tier index (camp 0, hamlet 1, village 2, town 3) that unlocks a blueprint; unlisted ones are free. The watchtower needs a village (wave F; already built towers are unaffected). */
     private static final Map<String, Integer> TIER = Map.ofEntries(
             Map.entry("workshop", 1), Map.entry("farmhouse", 1), Map.entry("tavern", 2), Map.entry("market_stall", 2),
-            Map.entry("barracks", 3), Map.entry("wall_section", 3), Map.entry("watchtower", 2),
+            Map.entry("barracks", 2), Map.entry("barracks_2", 3), Map.entry("barracks_3", 3), Map.entry("wall_section", 3), Map.entry("watchtower", 2),
             // wave N5: the village buildings. Camp: woodshed (listed as 0 for the docs); hamlet: the four workshops; village: greenhouse, mason's yard, stable, chapel, school;
             // wave S1: bathhouse, library, manor are scroll-only (see SCROLL_ONLY): no tier opens them, only an expedition scroll, the chapter II reward or the story finale; the 3 stays as the display tier
             Map.entry("woodshed", 0), Map.entry("bakery", 1), Map.entry("smithy", 1), Map.entry("carpenter_shop", 1), Map.entry("herbalist_hut", 1),

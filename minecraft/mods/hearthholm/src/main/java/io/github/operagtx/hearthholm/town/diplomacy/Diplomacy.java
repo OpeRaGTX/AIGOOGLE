@@ -108,6 +108,7 @@ public final class Diplomacy {
     public static void addPoints(MinecraftServer server, UUID a, UUID b, int delta, @Nullable String dailyKey, long day) {
         if (delta <= 0 || a.equals(b)) return;
         DiplomacyState state = DiplomacyState.get(server);
+        warRelation(server, a, b, delta, dailyKey, day, state);
         Pact p = state.pact(a, b);
         if (p == null || p.level() < ACQUAINTED) return;
         Map<String, Long> days = new HashMap<>(p.dailyPointDays());
@@ -120,6 +121,18 @@ public final class Diplomacy {
         state.replacePact(p.withPoints(next, days));
     }
 
+    /** WAR1: the -100..100 pair relation follows the same deeds: trade +1 a day, a feast +5, help +10 (and +3 honor). */
+    private static void warRelation(MinecraftServer server, UUID a, UUID b, int delta, @Nullable String dailyKey, long day, DiplomacyState state) {
+        if (dailyKey != null) {
+            Pact p = state.pact(a, b);
+            Long last = p == null ? null : p.dailyPointDays().get(dailyKey);
+            if (last != null && last >= day) return;
+        }
+        int rel = delta == Balance.V1_POINTS_AID ? 10 : delta == Balance.V1_POINTS_FEAST ? 5 : 1;
+        io.github.operagtx.hearthholm.town.war.War.addRelation(server, a, b, rel);
+        if (delta == Balance.V1_POINTS_AID) io.github.operagtx.hearthholm.town.war.War.addHonor(server, a, io.github.operagtx.hearthholm.town.war.War.HONOR_ALLY_AID);
+    }
+
     // ---- Proposals & Relations ---------------------------------------------------------------------------
 
     public static boolean proposeRelation(@Nullable ServerPlayer player, ServerLevel level, Settlement a, Settlement b, int targetLevel) {
@@ -130,6 +143,10 @@ public final class Diplomacy {
         Pact p = state.getOrCreatePact(a.id, b.id, day);
 
         if (targetLevel != p.level() + 1 || targetLevel < ACQUAINTED || targetLevel > UNION) return false;
+        if (targetLevel >= FRIENDS && (io.github.operagtx.hearthholm.town.war.War.isTraitor(server, a.id) || io.github.operagtx.hearthholm.town.war.War.isTraitor(server, b.id))) {
+            notifyErr(player, Component.translatable("message.hearthholm.war_traitor_no_pact"));   // WAR1: a traitor makes no friends for 30 days
+            return false;
+        }
         if (day < p.cooldownUntil()) {
             notifyErr(player, Component.translatable("gui.hearthholm.embassy_cooldown", p.cooldownUntil() - day));
             return false;
@@ -373,6 +390,7 @@ public final class Diplomacy {
                 state.setDirty();
                 return true;
             }
+            io.github.operagtx.hearthholm.town.war.War.addRelation(server, pr.from(), pr.to(), 15);   // WAR1: a wedding binds the towns
             Settlement a = mgr.byId(marked.from());
             Settlement b = mgr.byId(marked.to());
             state.proposals.remove(idx);

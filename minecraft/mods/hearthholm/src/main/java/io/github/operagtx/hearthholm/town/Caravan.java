@@ -63,6 +63,16 @@ public final class Caravan {
 
     /** Offers for either the main caravan ({@code vendorIndex == -1}) or a Fair street vendor. */
     public static List<CaravanCatalog.Offer> offersFor(@Nullable ServerLevel level, Settlement s, int vendorIndex) {
+        List<CaravanCatalog.Offer> raw = rawOffersFor(level, s, vendorIndex);
+        float f = level == null ? 1f : io.github.operagtx.hearthholm.town.war.War.priceFactor(level.getServer(), s.id);   // WAR1: low honor, dearer goods
+        if (f == 1f) return raw;
+        List<CaravanCatalog.Offer> out = new ArrayList<>(raw.size());
+        for (CaravanCatalog.Offer o : raw)
+            out.add(new CaravanCatalog.Offer(o.kind(), o.stack(), Math.max(1, Math.round(o.price() * f)), o.maxStock(), o.ref(), o.basePrice()));
+        return out;
+    }
+
+    private static List<CaravanCatalog.Offer> rawOffersFor(@Nullable ServerLevel level, Settlement s, int vendorIndex) {
         if (vendorIndex == io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR) return io.github.operagtx.hearthholm.town.port.Harbor.shipOffers(s);   // wave T4
         if (vendorIndex < 0) return offers(level, s);
         MerchantArchetype arch = Fair.vendorArchetype(s, vendorIndex);

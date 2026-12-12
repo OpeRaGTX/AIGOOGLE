@@ -49,7 +49,7 @@ public final class ModItems {
     /** Wave N6: delivered by the herbalist at the end of chapter II; shows the way to the nearest open rift. */
     public static Item ASH_SHARD_COMPASS;
     /** Wave G2: points toward the nearest uncleared Ashborn fort. */
-    public static Item FORT_MAP;
+    public static Item FORT_MAP, TOWN_LEDGER;
     /** Wave N6: brought by the expedition of chapter III; shows the direction and distance to the Ash Chieftain's lair. */
     public static Item LAIR_MAP;
     /** Wave N6: the keepsake for killing the Ash Chieftain (finale). */
@@ -211,6 +211,7 @@ public final class ModItems {
         SHARD_BOOTS = reg("shard_boots", p -> new ShardGearItem(p, "item.hearthholm.shard_boots.desc"),
                 new Item.Properties().humanoidArmor(ShardGear.SHARD_ARMOR_MATERIAL, ArmorType.BOOTS).rarity(Rarity.RARE));
         FORT_MAP = reg("fort_map", FortMapItem::new, new Item.Properties().stacksTo(1));
+        TOWN_LEDGER = reg("town_ledger", io.github.operagtx.hearthholm.item.TownLedgerItem::new, new Item.Properties().stacksTo(1));   // WAR1
         CARPENTRY_GOODS = reg("carpentry_goods", Item::new, new Item.Properties().stacksTo(64));
         MASONRY_GOODS = reg("masonry_goods", Item::new, new Item.Properties().stacksTo(64));
         SMITHY_GOODS = reg("smithy_goods", Item::new, new Item.Properties().stacksTo(64));

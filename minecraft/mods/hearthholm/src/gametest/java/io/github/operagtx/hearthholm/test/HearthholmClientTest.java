@@ -72,6 +72,7 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_W9") != null) { sp.getConnection().waitForChunksRender(); WaveW9Test.run(ctx, sp); log("DONE"); return; }   // W9: the samurai camp and the shadow arts
             if (System.getenv("HH_FAST_VIS1") != null) { sp.getConnection().waitForChunksRender(); WaveVIS1Test.run(ctx, sp); log("DONE"); return; }   // VIS1: work poses
             if (System.getenv("HH_FAST_LOAD") != null) { sp.getConnection().waitForChunksRender(); WaveLoadTest.run(ctx, sp); log("DONE"); return; }   // load test: many towns
+            if (System.getenv("HH_FAST_WAR1") != null) { sp.getConnection().waitForChunksRender(); WaveWAR1Test.run(ctx, sp); log("DONE"); return; }   // WAR1: raid rules, war table, ledger
             if (System.getenv("HH_FAST_VIS8") != null) { sp.getConnection().waitForChunksRender(); WaveVIS8Test.run(ctx, sp); log("DONE"); return; }   // VIS8: daytime ambience
             if (System.getenv("HH_FAST_VIS7") != null) { sp.getConnection().waitForChunksRender(); WaveVIS7Test.run(ctx, sp); log("DONE"); return; }   // VIS7: carried loads
             if (System.getenv("HH_FAST_VIS6") != null) { sp.getConnection().waitForChunksRender(); WaveVIS6Test.run(ctx, sp); log("DONE"); return; }   // VIS6: detailed maps
