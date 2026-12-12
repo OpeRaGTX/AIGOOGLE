@@ -72,7 +72,7 @@ final class WaveM1Test {
     private static int inPockets(SettlerEntity e, Item item) { return e.count(st -> st.is(item)); }
 
     private static JsonObject lang(String code) {
-        try (var in = new InputStreamReader(WaveM1Test.class.getResourceAsStream("/assets/hearthholm/lang/" + code + ".json"), StandardCharsets.UTF_8)) {
+        try (var in = new InputStreamReader(Hearthholm.class.getResourceAsStream("/assets/hearthholm/lang/" + code + ".json"), StandardCharsets.UTF_8)) {
             return JsonParser.parseReader(in).getAsJsonObject();
         } catch (Exception e) {
             throw new AssertionError(e);
@@ -80,7 +80,7 @@ final class WaveM1Test {
     }
 
     private static List<String> blueprintIndex() {
-        try (var in = new InputStreamReader(WaveM1Test.class.getResourceAsStream("/data/hearthholm/blueprints/index.json"), StandardCharsets.UTF_8)) {
+        try (var in = new InputStreamReader(Hearthholm.class.getResourceAsStream("/data/hearthholm/blueprints/index.json"), StandardCharsets.UTF_8)) {
             List<String> out = new ArrayList<>();
             for (JsonElement e : JsonParser.parseReader(in).getAsJsonObject().getAsJsonArray("blueprints")) out.add(e.isJsonPrimitive() ? e.getAsString() : e.getAsJsonObject().get("id").getAsString());
             return out;
@@ -144,6 +144,9 @@ final class WaveM1Test {
             ServerPlayer owner = player(s);
             GameProfile pc = new GameProfile(UUID.nameUUIDFromBytes("m1-coowner".getBytes()), "CoOwnerM1"), ps = new GameProfile(UUID.nameUUIDFromBytes("m1-stranger".getBytes()), "StrangerM1");
             FakePlayer co = FakePlayerFactory.get(l, pc), stranger = FakePlayerFactory.get(l, ps);
+            // NeoForge fake players are created invulnerable (never an enemy); the test needs ordinary players
+            co.setPermanentlyInvulnerable(false);
+            stranger.setPermanentlyInvulnerable(false);
             st.civic.coOwners.add(new Civic.CoOwner(co.getUUID(), "CoOwnerM1"));
             try {
                 SettlerEntity guard = settlers(s).getFirst();
