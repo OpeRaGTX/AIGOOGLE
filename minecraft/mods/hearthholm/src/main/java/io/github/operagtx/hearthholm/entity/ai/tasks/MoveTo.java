@@ -251,7 +251,7 @@ public final class MoveTo implements Task {
         legActive = false;
         // not on the ground yet (just spawned, falling, jumping): vanilla cannot plan now, keep the route and retry next tick
         if (!s.onGround() && !s.isInLiquid() && !s.isPassenger()) return true;
-        Path leg = s.getNavigation().createPath(wp, 1);
+        Path leg = s.getNavigation().createPath(java.util.Set.of(wp), 1);   // waypoints are stands (or doorways): no surface lift
         if (leg != null && leg.getNodeCount() > 1) {
             s.getNavigation().moveTo(leg, moveSpeed);
             legActive = true;

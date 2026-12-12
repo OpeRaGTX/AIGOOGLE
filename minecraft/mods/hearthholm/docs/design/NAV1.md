@@ -14,10 +14,13 @@ Settlers walk long distances on a coarse route and use vanilla A* only for short
   - Road cells cost 0.7, trail cells 0.85, others 1.0; each block of climb adds 0.5.
   - A step between cells needs a clear line (≤ 1 block up or down; a door or palisade gate counts as a passage).
   - Smoothed into waypoints ≤ 14 blocks apart; the last one is the target.
+  - Door portals: when the line between two cell stands hits a wall, a wooden door or palisade gate in either cell
+    joins them (stand → door → stand) and the door becomes a waypoint. Before this, a doorway off the centre line read
+    as a solid wall and settlers walked around short walls (WAVE8 C2) or found no way through a gated palisade.
 - `RouteCache` — per-dimension LRU of 512 routes keyed by (from cell, to cell), 6000-tick TTL.
   - A→B is reused backwards for B→A. A blocked leg invalidates both directions. Cleared on server stop.
 - `MoveTo` — `followRoute` plans once per walk.
-  - Walks each leg with vanilla A* (reach 1), skips waypoints within 2.5 blocks, and switches to the old direct/approach logic for the last 21 blocks.
+  - Walks each leg with vanilla A* (reach 1, `createPath(Set, 1)`: no surface lift, so a doorway waypoint is not moved onto the wall top), skips waypoints within 2.5 blocks, and switches to the old direct/approach logic for the last 21 blocks.
   - While the settler is airborne it keeps the route and retries next tick. A failed leg or a 40-tick stall drops the route.
 
 ## Tests

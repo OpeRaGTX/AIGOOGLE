@@ -3,6 +3,7 @@ package io.github.operagtx.hearthholm.entity.ai.navigation;
 import io.github.operagtx.hearthholm.settlement.Settlement;
 import it.unimi.dsi.fastutil.longs.Long2DoubleOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -35,6 +36,7 @@ public final class RoutePlanner {
     private static final int MAX_EXPANSIONS = 9000;
     private static final double ROAD_FACTOR = 0.7, TRAIL_FACTOR = 0.85, HEURISTIC_FACTOR = ROAD_FACTOR;
     private static final int NO_STAND = Integer.MIN_VALUE;
+    private static final BlockPos NO_DOOR = new BlockPos(0, Integer.MIN_VALUE, 0);
     private static final int[] STAND_DY = {0, 1, -1, 2, -2, -3, 3, -4};
     private static final int[] COLUMN_DY = {0, 1, -1};
     public static boolean DEBUG = Boolean.getBoolean("hearthholm.debugRoutes");
@@ -61,6 +63,8 @@ public final class RoutePlanner {
         final int minCx, minCz, maxCx, maxCz;
         final Long2IntOpenHashMap standY = new Long2IntOpenHashMap();   // cell -> stand y (NO_STAND: unusable)
         final Long2IntOpenHashMap standXZ = new Long2IntOpenHashMap();  // cell -> packed column offset inside the cell
+        final Long2ObjectOpenHashMap<BlockPos> doorOf = new Long2ObjectOpenHashMap<>();   // cell -> its door/gate (NO_DOOR: none)
+        final Long2ObjectOpenHashMap<BlockPos> via = new Long2ObjectOpenHashMap<>();      // cell -> door passed on the way into it
         final BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
 
         Search(ServerLevel level, BlockPos from, BlockPos to, @Nullable Map<BlockPos, Integer> heat) {
@@ -115,13 +119,20 @@ public final class RoutePlanner {
                         if (nx < minCx || nx > maxCx || nz < minCz || nz > maxCz) continue;
                         if (stand(nx, nz, a.getY()) == NO_STAND) continue;
                         BlockPos b = standPos(nx, nz);
-                        if (!lineClear(a, b)) continue;
-                        double step = Math.sqrt(a.distSqr(b)) * factor(b) + Math.abs(b.getY() - a.getY()) * 0.5;
+                        BlockPos door = null;
+                        if (!lineClear(a, b)) {
+                            door = portal(a, b, cx, cz, nx, nz);   // a wall between the cells: pass it through its door
+                            if (door == null) continue;
+                        }
+                        double len = door == null ? Math.sqrt(a.distSqr(b)) : Math.sqrt(a.distSqr(door)) + Math.sqrt(door.distSqr(b));
+                        double step = len * factor(b) + Math.abs(b.getY() - a.getY()) * 0.5;
                         long nkey = cellKey(nx, nz);
                         double ng = gc + step;
                         if (ng < g.get(nkey)) {
                             g.put(nkey, ng);
                             came.put(nkey, key);
+                            if (door != null) via.put(nkey, door);
+                            else via.remove(nkey);
                             open.add(new double[]{ng + h(nx, nz, gcx, gcz), nx, nz});
                         }
                     }
@@ -131,7 +142,11 @@ public final class RoutePlanner {
                     + " cells=" + standY.size() + " usable=" + standY.values().intStream().filter(v -> v != NO_STAND).count());
             if (reached == Long.MIN_VALUE) return null;
             List<BlockPos> cells = new ArrayList<>();
-            for (long k = reached; k != start; k = came.get(k)) cells.add(standPos((int) (k >> 32), (int) k));
+            for (long k = reached; k != start; k = came.get(k)) {
+                cells.add(standPos((int) (k >> 32), (int) k));
+                BlockPos door = via.get(k);
+                if (door != null) cells.add(door);   // reversed below: the door comes before the cell behind it
+            }
             Collections.reverse(cells);
             cells.add(to.immutable());
             return smooth(cells);
@@ -197,6 +212,44 @@ public final class RoutePlanner {
             }
             standY.put(key, y);
             return y;
+        }
+
+        /**
+         * A wooden door or palisade gate in cell a or cell b that joins the two stands in straight lines, or null.
+         * Cell stands sit near the cell centre, so a one-block doorway is crossed only when the centre line happens to
+         * hit it; without this a wall with a door in it reads as a solid wall and the route walks around it.
+         */
+        @Nullable BlockPos portal(BlockPos a, BlockPos b, int acx, int acz, int bcx, int bcz) {
+            for (BlockPos d : new BlockPos[]{doorIn(bcx, bcz, a.getY()), doorIn(acx, acz, a.getY())}) {
+                if (d != null && Math.abs(d.getY() - a.getY()) <= 1 && Math.abs(d.getY() - b.getY()) <= 1
+                        && lineClear(a, d) && lineClear(d, b)) return d;
+            }
+            return null;
+        }
+
+        /** The lower block of a passable door or gate standing on firm ground in the cell near height refY (cached per cell). */
+        @Nullable BlockPos doorIn(int cx, int cz, int refY) {
+            long key = cellKey(cx, cz);
+            BlockPos known = doorOf.get(key);
+            if (known != null) return known == NO_DOOR ? null : known;
+            BlockPos found = NO_DOOR;
+            outer:
+            for (int ox = 0; ox < CELL; ox++) {
+                for (int oz = 0; oz < CELL; oz++) {
+                    int x = cx * CELL + ox, z = cz * CELL + oz;
+                    if (!level.hasChunkAt(m.set(x, 0, z))) continue;
+                    for (int dy : COLUMN_DY) {
+                        int y = refY + dy;
+                        if (SmartRouting.isPassableDoorOrGate(level.getBlockState(m.set(x, y, z)))
+                                && level.getBlockState(m.set(x, y - 1, z)).isFaceSturdy(level, m, net.minecraft.core.Direction.UP)) {
+                            found = new BlockPos(x, y, z);
+                            break outer;
+                        }
+                    }
+                }
+            }
+            doorOf.put(key, found);
+            return found == NO_DOOR ? null : found;
         }
 
         /** True if the ground from a to b has no step over one block, no wall, no water (doors and palisade gates pass). */
