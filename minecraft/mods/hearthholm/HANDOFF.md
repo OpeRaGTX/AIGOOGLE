@@ -68,6 +68,9 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   screens and buttons (`client/screen/HhTheme`, `mixin/client/HhButtonStyleMixin`), detailed maps (`ZoneMapWidget`:
   region borders, icons, player arrow, compass, scale, hover info), HD 32x32 textures: **gen_*_tex.py still draw 16x16;
   run `python3 tools/hd_tex.py` after any of them** (16x16 sources kept in `tools/tex16/`).
+- Wave VIS8 (daytime ambience): butterflies over flowers on spring/summer days and autumn leaves falling from
+  canopies in town (`HearthParticles.Butterfly`/`FallingLeaf`, spawner `ClientMusic.tickAmbience`, sprites
+  `tools/gen_ambience_tex.py`). Design `docs/design/VIS8.md`, test `HH_FAST_VIS8=1`.
 - Wave VIS7 (carried loads): walking settlers with 8+ goods carry the main item in both arms (`entity/CarryLoad`,
   synced `DATA_CARRY`, `client/render/CarryLayer`, carry pose in `SettlerModel`). Design `docs/design/VIS7.md`, test `HH_FAST_VIS7=1`.
 - Wave VIS6 (detailed maps): zone and territory maps show the surface at one pixel per block (`zone/MapSampler`,

@@ -46,13 +46,24 @@ public final class ClientMusic {
         return t >= 13000 && t < 23000 ? night : day;
     }
 
-    /** Fireflies drift around the player on spring, summer and autumn nights in a settlement (client-only ambience). */
+    /**
+     * Client-only ambience in a settlement: fireflies drift around the player on spring, summer and autumn nights (VIS5);
+     * by day butterflies flutter over flowers in spring and summer, and autumn leaves fall from the trees (VIS8).
+     */
     public static void tickAmbience(Minecraft mc) {
         if (mc.level == null || mc.player == null || mc.isPaused() || mc.level.dimension() != Level.OVERWORLD) return;
         if (mood != TownMusic.TOWN && mood != TownMusic.FESTIVAL) return;
+        if (mc.level.isRaining()) return;
+        Seasons.Season season = ClientSeason.enabled() ? ClientSeason.season() : null;
+        if (season == Seasons.Season.WINTER) return;
         long t = mc.level.getOverworldClockTime() % 24000L;
-        if (t < 13000 || t >= 23000 || mc.level.isRaining()) return;
-        if (ClientSeason.enabled() && ClientSeason.season() == Seasons.Season.WINTER) return;
+        boolean night = t >= 13000 && t < 23000;
+        if (night) { fireflies(mc); return; }
+        if (t < 12000 && season != Seasons.Season.AUTUMN) butterflies(mc);
+        if (season == Seasons.Season.AUTUMN) leaves(mc);   // green leaves fall all year round in vanilla already
+    }
+
+    private static void fireflies(Minecraft mc) {
         var rnd = mc.level.getRandom();
         if (io.github.operagtx.hearthholm.client.particle.HearthParticles.Firefly.alive >= 40 || rnd.nextFloat() > 0.35f) return;
         double x = mc.player.getX() + (rnd.nextDouble() - 0.5) * 24, z = mc.player.getZ() + (rnd.nextDouble() - 0.5) * 24;
@@ -62,6 +73,42 @@ public final class ClientMusic {
         var pos = net.minecraft.core.BlockPos.containing(x, y, z);
         if (!mc.level.getBlockState(pos).isAir()) return;
         mc.level.addParticle(io.github.operagtx.hearthholm.registry.ModParticles.FIREFLY, x, y, z, 0, 0, 0);
+    }
+
+    /** A few random columns around the player each tick; a butterfly appears over a flower it finds (at most 14 at once). */
+    private static void butterflies(Minecraft mc) {
+        var rnd = mc.level.getRandom();
+        if (io.github.operagtx.hearthholm.client.particle.HearthParticles.Butterfly.alive >= 14 || rnd.nextFloat() > 0.3f) return;
+        for (int i = 0; i < 6; i++) {
+            int x = net.minecraft.util.Mth.floor(mc.player.getX()) + rnd.nextInt(33) - 16, z = net.minecraft.util.Mth.floor(mc.player.getZ()) + rnd.nextInt(33) - 16;
+            int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+            if (Math.abs(y - mc.player.getY()) > 12) continue;
+            var st = mc.level.getBlockState(new net.minecraft.core.BlockPos(x, y, z));
+            if (!st.is(net.minecraft.tags.BlockTags.FLOWERS) && !st.is(net.minecraft.tags.BlockTags.SMALL_FLOWERS)) continue;
+            mc.level.addParticle(io.github.operagtx.hearthholm.registry.ModParticles.BUTTERFLY,
+                    x + 0.5, y + 0.8 + rnd.nextDouble() * 0.6, z + 0.5, 0, 0, 0);
+            return;
+        }
+    }
+
+    /** Leaves drift down from the underside of the canopy around the player (at most 36 at once). */
+    private static void leaves(Minecraft mc) {
+        int tries = 4;
+        var rnd = mc.level.getRandom();
+        for (int i = 0; i < tries; i++) {
+            if (io.github.operagtx.hearthholm.client.particle.HearthParticles.FallingLeaf.alive >= 36) return;
+            int x = net.minecraft.util.Mth.floor(mc.player.getX()) + rnd.nextInt(41) - 20, z = net.minecraft.util.Mth.floor(mc.player.getZ()) + rnd.nextInt(41) - 20;
+            int top = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) - 1;
+            if (Math.abs(top - mc.player.getY()) > 20) continue;
+            var p = new net.minecraft.core.BlockPos(x, top, z);
+            if (!mc.level.getBlockState(p).is(net.minecraft.tags.BlockTags.LEAVES)) continue;
+            // walk down to the canopy's underside
+            int y = top;
+            while (y > top - 6 && mc.level.getBlockState(new net.minecraft.core.BlockPos(x, y - 1, z)).is(net.minecraft.tags.BlockTags.LEAVES)) y--;
+            if (!mc.level.getBlockState(new net.minecraft.core.BlockPos(x, y - 1, z)).isAir()) continue;
+            mc.level.addParticle(io.github.operagtx.hearthholm.registry.ModParticles.FALLING_LEAF,
+                    x + rnd.nextDouble(), y - 0.1, z + rnd.nextDouble(), 0, 0, 0);
+        }
     }
 
     public static void onSelect(SelectMusicEvent e) {

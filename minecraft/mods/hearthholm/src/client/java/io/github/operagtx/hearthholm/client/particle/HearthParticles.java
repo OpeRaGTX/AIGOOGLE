@@ -31,6 +31,10 @@ public final class HearthParticles {
         r.registerSpecial(ModParticles.GHOST_BLOCK, new GhostBlockParticle.Provider());
         r.registerSpriteSet(ModParticles.FIREFLY, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
                 new Firefly(level, x, y, z, sprites));   // VIS5
+        r.registerSpriteSet(ModParticles.BUTTERFLY, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
+                new Butterfly(level, x, y, z, sprites));   // VIS8
+        r.registerSpriteSet(ModParticles.FALLING_LEAF, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
+                new FallingLeaf(level, x, y, z, sprites));   // VIS8
     }
 
     /**
@@ -127,6 +131,113 @@ public final class HearthParticles {
     }
 
     /** A block's own picture at 30% opacity (or dimmer when {@code alpha > 0} is requested), still, for {@code lifetime} ticks: the ghost blueprint preview. */
+    /**
+     * Wave VIS8: a butterfly flutters around the flower it was spawned over: it beats its wings (two frames), wanders on a
+     * springy leash back to its home, bobs up and down and fades in and out. One of six wing colours, lit by the world.
+     */
+    public static final class Butterfly extends SingleQuadParticle {
+        public static int alive;
+        private static final float[][] WINGS = {
+                {1f, 0.62f, 0.18f}, {1f, 1f, 0.96f}, {1f, 0.9f, 0.3f}, {0.45f, 0.62f, 1f}, {0.95f, 0.5f, 0.8f}, {0.92f, 0.35f, 0.2f}};
+        private final SpriteSet sprites;
+        private final double homeX, homeY, homeZ;
+        private final int beat;
+
+        Butterfly(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
+            super(level, x, y, z, sprites.first());
+            this.sprites = sprites;
+            this.homeX = x; this.homeY = y; this.homeZ = z;
+            this.lifetime = 220 + random.nextInt(160);
+            this.gravity = 0f;
+            this.friction = 0.9f;
+            this.hasPhysics = true;
+            this.quadSize = 0.14f + random.nextFloat() * 0.04f;
+            this.beat = 2 + random.nextInt(2);
+            float[] c = WINGS[random.nextInt(WINGS.length)];
+            this.rCol = c[0]; this.gCol = c[1]; this.bCol = c[2];
+            this.alpha = 0f;
+            alive++;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (removed) return;
+            xd += (random.nextDouble() - 0.5) * 0.05 + (homeX - x) * 0.004;
+            zd += (random.nextDouble() - 0.5) * 0.05 + (homeZ - z) * 0.004;
+            yd += (random.nextDouble() - 0.5) * 0.03 + (homeY - y) * 0.006 + (age % 12 < 6 ? 0.006 : -0.004);
+            float t = age / (float) lifetime;
+            this.alpha = t < 0.06f ? t / 0.06f : t > 0.9f ? (1f - t) / 0.1f : 1f;
+            setSprite(sprites.get((age / beat) % 2, 1));
+            oRoll = roll;
+            roll = (float) net.minecraft.util.Mth.clamp(-xd * 4, -0.5, 0.5);
+        }
+
+        @Override
+        public void remove() {
+            if (!removed) alive = Math.max(0, alive - 1);
+            super.remove();
+        }
+
+        @Override public float getQuadSize(float partial) { return quadSize; }
+        @Override protected Layer getLayer() { return Layer.TRANSLUCENT; }
+    }
+
+    /**
+     * Wave VIS8: a leaf drifts down from the canopy in autumn: it sways from side to side, spins slowly, settles on the ground
+     * for a moment and fades. Tinted in one of five autumn colours.
+     */
+    public static final class FallingLeaf extends SingleQuadParticle {
+        public static int alive;
+        private static final float[][] AUTUMN = {
+                {0.95f, 0.55f, 0.15f}, {0.85f, 0.25f, 0.12f}, {0.95f, 0.78f, 0.2f}, {0.62f, 0.38f, 0.18f}, {0.75f, 0.6f, 0.2f}};
+        private final float swayPhase, swaySpeed, spin;
+        private int grounded;
+
+        FallingLeaf(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
+            super(level, x, y, z, sprites.get(level.getRandom()));
+            this.lifetime = 200 + random.nextInt(100);
+            this.gravity = 0f;
+            this.friction = 1f;
+            this.hasPhysics = true;
+            this.quadSize = 0.13f + random.nextFloat() * 0.05f;
+            this.swayPhase = random.nextFloat() * 6.28f;
+            this.swaySpeed = 0.08f + random.nextFloat() * 0.06f;
+            this.spin = (random.nextFloat() - 0.5f) * 0.12f;
+            this.roll = random.nextFloat() * 6.28f;
+            this.oRoll = roll;
+            float[] c = AUTUMN[random.nextInt(AUTUMN.length)];
+            this.rCol = c[0]; this.gCol = c[1]; this.bCol = c[2];
+            alive++;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (removed) return;
+            oRoll = roll;
+            if (onGround) {
+                xd = zd = 0;
+                if (++grounded > 40) { alpha -= 0.05f; if (alpha <= 0f) remove(); }
+                return;
+            }
+            float s = net.minecraft.util.Mth.sin(age * swaySpeed + swayPhase);
+            xd = s * 0.035;
+            zd = net.minecraft.util.Mth.cos(age * swaySpeed * 0.7f + swayPhase) * 0.02;
+            yd = -0.03 - 0.015 * (1 - Math.abs(s));
+            roll += spin + s * 0.04f;
+        }
+
+        @Override
+        public void remove() {
+            if (!removed) alive = Math.max(0, alive - 1);
+            super.remove();
+        }
+
+        @Override public float getQuadSize(float partial) { return quadSize; }
+        @Override protected Layer getLayer() { return Layer.TRANSLUCENT; }
+    }
+
     public static final class GhostBlockParticle extends SingleQuadParticle {
         public static final float ALPHA = 0.30f;
 
