@@ -4,3 +4,7 @@ build_mod.bat
 
 # local agent notes with secrets (Telegram token)
 GEMINI.md
+
+# Python bytecode (never commit)
+__pycache__/
+*.pyc
