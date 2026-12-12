@@ -5,7 +5,8 @@ description: Make Hearthholm look its best - item and block art (16x16 sources -
 
 # Hearthholm visuals
 
-Router and house style. The drawing itself is done with `pixel-art-studio` (2D sprites, palettes, animation) and
+Router and house style. The drawing itself is done with `pixel-art-studio` (2D sprites, palettes, animation),
+`pixel-art-expert` (craft rules: patterns, sharp edges, validations), `pixel-art-code` (icons/particles in code) and
 `3dixel` (Blockbench-style cube models); this skill says where the art goes in the mod and how it must look.
 
 ## House style
