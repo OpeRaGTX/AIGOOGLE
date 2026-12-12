@@ -14,7 +14,7 @@ public final class SettlerBrainGoal extends Goal {
         setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
     }
 
-    @Override public boolean canUse() { return settler.isAlive() && (!settler.isPassenger() || settler.isCavalryMounted()); }
+    @Override public boolean canUse() { return settler.isAlive() && (!settler.isPassenger() || settler.isCavalryMounted()) && !io.github.operagtx.hearthholm.town.war.Assault.isVillageGuard(settler); }
     @Override public boolean canContinueToUse() { return canUse(); }
     @Override public boolean requiresUpdateEveryTick() { return true; }
     @Override public void tick() { settler.brain().tick(); }

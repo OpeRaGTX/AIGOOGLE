@@ -42,6 +42,8 @@ public final class WarState extends SavedData {
     public final Map<String, Long> grudges = new HashMap<>();
     /** Village id -> the day its stores were looted (they refill over a week). */
     public final Map<UUID, Long> villageLooted = new HashMap<>();
+    /** WAR3: blocks broken in an assault, per town id: a list of {pos, state} the builders put back. */
+    public CompoundTag repairs = new CompoundTag();
 
     /** The last day the daily upkeep ran. */
     public long lastDay = -1;
@@ -97,6 +99,7 @@ public final class WarState extends SavedData {
                 if (cp != null) s.campaigns.add(cp);
             }
         }
+        s.repairs = t.getCompoundOrEmpty("repairs").copy();
         CompoundTag gr = t.getCompoundOrEmpty("grudges");
         for (String k : gr.keySet()) s.grudges.put(k, gr.getLongOr(k, 0));
         CompoundTag vl = t.getCompoundOrEmpty("looted");
@@ -139,13 +142,14 @@ public final class WarState extends SavedData {
         CompoundTag gr = new CompoundTag();
         grudges.forEach(gr::putLong);
         t.put("grudges", gr);
+        t.put("repairs", repairs.copy());
         CompoundTag vl = new CompoundTag();
         villageLooted.forEach((k, v) -> vl.putLong(k.toString(), v));
         t.put("looted", vl);
         return t;
     }
 
-    static @Nullable UUID uuid(String s) {
+    public static @Nullable UUID uuid(String s) {
         try { return s.isEmpty() ? null : UUID.fromString(s); } catch (IllegalArgumentException e) { return null; }
     }
 

@@ -62,6 +62,8 @@ public final class WarTable {
         t.putInt("food", War.foodAvailable(level, s));
         t.putInt("food_per", War.FOOD_PER_SOLDIER);
         t.putInt("marks", War.marksAvailable(level, s));
+        t.putInt("carts", io.github.operagtx.hearthholm.settlement.Storage.count(io.github.operagtx.hearthholm.settlement.Storage.resolve(level, s.storagePositions()),
+                x -> x.is(io.github.operagtx.hearthholm.registry.ModItems.WAR_CART)));   // WAR3
         ListTag sol = new ListTag();
         for (SettlerEntity e : War.soldiers(level, s)) {
             CompoundTag c = new CompoundTag();
@@ -194,7 +196,7 @@ public final class WarTable {
             if (target == null) return;
             List<UUID> ids = new ArrayList<>();
             for (Tag e : a.getListOrEmpty("soldiers")) if (e instanceof CompoundTag c) { UUID u = WarState.uuid(c.getStringOr("u", "")); if (u != null) ids.add(u); }
-            War.dispatch(player, s, target, a.getBooleanOr("vil", false), ids, false, a.getIntOr("tribute", 0), a.getIntOr("truce", War.TRUCE_MIN));
+            War.dispatch(player, s, target, a.getBooleanOr("vil", false), ids, a.getBooleanOr("cart", false), a.getIntOr("tribute", 0), a.getIntOr("truce", War.TRUCE_MIN));
         }
         Net.send(player, new Payloads.WarView(tableView(level, s, pos)));
     }

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "PCP",
+    "LSL"
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "P": "#minecraft:planks",
+    "C": "minecraft:chest",
+    "S": "minecraft:lead",
+    "L": "#minecraft:logs"
+  },
+  "result": {
+    "count": 1,
+    "id": "hearthholm:war_cart"
+  }
+}

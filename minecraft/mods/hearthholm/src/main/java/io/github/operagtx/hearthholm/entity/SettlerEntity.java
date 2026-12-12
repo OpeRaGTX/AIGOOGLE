@@ -190,6 +190,7 @@ public class SettlerEntity extends PathfinderMob {
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
         targetSelector.addGoal(0, new PartyTargetGoal(this));
         targetSelector.addGoal(1, new SettlerDefendGoal(this));
+        targetSelector.addGoal(1, new io.github.operagtx.hearthholm.entity.ai.goals.WarTargetGoal(this));   // WAR3
         targetSelector.addGoal(2, new SettlerTargetGoal(this));
     }
 
@@ -1531,7 +1532,7 @@ public class SettlerEntity extends PathfinderMob {
                 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
         if (io.github.operagtx.hearthholm.world.village.VillageResidents.ignoresDamage(this, source)) return false;   // wave G3
         if (source.getEntity() instanceof io.github.operagtx.hearthholm.entity.golem.TownGolemEntity || source.getEntity() instanceof io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity) return false;   // Q1: golems and spirits never hurt settlers
-        if (source.getEntity() instanceof SettlerEntity) return false;   // no friendly fire (arrows, stray blows): it would start a brawl
+        if (source.getEntity() instanceof SettlerEntity by && !io.github.operagtx.hearthholm.town.war.Assault.enemies(by, this)) return false;   // no friendly fire (arrows, stray blows): it would start a brawl; WAR3: enemies at war do fight
         amount = io.github.operagtx.hearthholm.combat.Shields.reduce(this, level, source, amount);   // wave L1: any fighter with a shield in the off hand
         boolean hurt = super.hurtServer(level, source, PerkHooks.damage(this, amount));
         if (hurt && isProtectedOwner(source.getEntity())) {   // wave M1: an owner's stray blow hurts but never starts a fight
@@ -1624,9 +1625,21 @@ public class SettlerEntity extends PathfinderMob {
             if (partyOwner != null) {
                 io.github.operagtx.hearthholm.party.PartyRoster.get(sl.getServer()).remove(getUUID());
             }
+            java.util.UUID war = io.github.operagtx.hearthholm.town.war.WarRules.warOf(sl, this);   // WAR3: the fallen drop everything
             if (campaignId != null) io.github.operagtx.hearthholm.town.war.Armies.onSoldierDeath(sl.getServer(), campaignId, getUUID());   // WAR2
             brain.onProfessionChanged();
-            for (ItemStack st : inventory.removeAllItems()) spawnAtLocation(sl, st);
+            if (war != null) {
+                for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+                    ItemStack eq = getItemBySlot(slot);
+                    if (eq.isEmpty()) continue;
+                    io.github.operagtx.hearthholm.town.war.WarRules.markDrop(spawnAtLocation(sl, eq.copy()), war);
+                    setItemSlot(slot, ItemStack.EMPTY);
+                }
+            }
+            for (ItemStack st : inventory.removeAllItems()) {
+                net.minecraft.world.entity.item.ItemEntity it = spawnAtLocation(sl, io.github.operagtx.hearthholm.town.war.War.unmark(st));
+                if (war != null) io.github.operagtx.hearthholm.town.war.WarRules.markDrop(it, war);
+            }
         }
         super.die(source);
     }

@@ -30,6 +30,7 @@ public final class WarTableScreen extends HhScreen {
 
     private CompoundTag view;
     private int scroll, solScroll, selected = -1, tributeIdx = 3, truce = 15;
+    private boolean withCart;   // WAR3: the war cart goes along
     private final Set<String> chosen = new LinkedHashSet<>();
     private Button sendBtn;
 
@@ -94,7 +95,12 @@ public final class WarTableScreen extends HhScreen {
         button(Component.literal("+"), rx + 182, by, 14, 14, b -> { tributeIdx = Math.min(TRIBUTES.length - 1, tributeIdx + 1); rebuildWidgets(); });
         button(Component.literal("−"), rx + 70, by + 17, 14, 14, b -> { truce = Math.max(15, truce - 1); rebuildWidgets(); });
         button(Component.literal("+"), rx + 182, by + 17, 14, 14, b -> { truce = Math.min(20, truce + 1); rebuildWidgets(); });
-        sendBtn = button(fitLabel(Component.translatable("gui.hearthholm.war_send"), 190), rx, top + 196, 196, 20, b -> send());
+        sendBtn = button(fitLabel(Component.translatable("gui.hearthholm.war_send"), 132), rx, top + 196, 136, 20, b -> send());
+        int carts = view.getIntOr("carts", 0);   // WAR3: take the war cart along
+        if (carts <= 0) withCart = false;
+        var cartBtn = button(fitLabel(Component.translatable(withCart ? "gui.hearthholm.war_cart_on" : "gui.hearthholm.war_cart_off", carts), 54),
+                rx + 140, top + 196, 56, 20, b -> { withCart = !withCart; rebuildWidgets(); });
+        cartBtn.active = carts > 0;
         sendBtn.active = canSend();
         button(fitLabel(Component.translatable("gui.hearthholm.war_ledger"), 70), left + panelW - 80, top + 5, 72, 13, b -> {
             CompoundTag a = new CompoundTag();
@@ -148,6 +154,7 @@ public final class WarTableScreen extends HhScreen {
         a.putBoolean("vil", t.getBooleanOr("vil", false));
         a.putInt("tribute", TRIBUTES[tributeIdx]);
         a.putInt("truce", truce);
+        a.putBoolean("cart", withCart);
         ListTag l = new ListTag();
         for (String id : chosen) { CompoundTag c = new CompoundTag(); c.putString("u", id); l.add(c); }
         a.put("soldiers", l);

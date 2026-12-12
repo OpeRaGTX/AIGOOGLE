@@ -57,6 +57,14 @@ public final class Armies {
 
     public static void reset() { GOALS.clear(); }
 
+    /** WAR3: the assault places its soldiers itself. */
+    static void setGoal(net.minecraft.world.entity.Entity e, Vec3 pos, double speed, boolean hold) { GOALS.put(e.getUUID(), new Goal(pos, speed, hold)); }
+
+    static void forget(UUID id) { GOALS.remove(id); }
+
+    /** Tests: let an entity stand still for a screenshot (the next march step gives it a goal again). */
+    public static void forgetForTest(UUID id) { GOALS.remove(id); }
+
     // ---- campaign fields in Campaign.extra -----------------------------------------------------------------
 
     public static Vec3 pos(WarState.Campaign c) {
@@ -89,6 +97,7 @@ public final class Armies {
             p = p.add(e.position());
         }
         setPos(c, p.scale(1.0 / Math.max(1, army.size())));
+        if (c.cart) WarCarts.spawn(level, c, pos(c).add(0, 0, 2));   // WAR3
         c.extra.putDouble("speed", speed);
         c.extra.putBoolean("marched", true);
         c.extra.putBoolean("virtual", false);
@@ -125,7 +134,13 @@ public final class Armies {
         if (c.soldiers.isEmpty() || (!virt && alive.isEmpty() && !anyLoadedMissing(level, home, c))) {
             releaseChunks(server, c);
             if (c.state != WarState.Campaign.RETURNING) notifyBoth(server, c, "war_army_lost");
-            War.finish(server, c, c.state == WarState.Campaign.RETURNING && c.outcome != WarState.Campaign.OUT_NONE ? c.outcome : WarState.Campaign.OUT_LOST);
+            WarCarts.abandon(level, c);   // WAR3: no army left - the cart is smashed, its cargo spills
+            if (c.state == WarState.Campaign.ASSAULT || c.outcome == WarState.Campaign.OUT_WON) {   // WAR3: the loot never got home
+                ServerLevel tl = level;
+                Assault.collectDrops(tl, c, false);
+                Assault.removeGuards(tl, c);
+            }
+            War.finish(server, c, c.state == WarState.Campaign.RETURNING && c.outcome != WarState.Campaign.OUT_NONE && c.outcome != WarState.Campaign.OUT_WON ? c.outcome : WarState.Campaign.OUT_LOST);
             return;
         }
         Vec3 p = virt ? pos(c) : centre(alive);
@@ -152,6 +167,14 @@ public final class Armies {
             int calm = fighting ? 0 : c.extra.getIntOr("calm", 0) + 1;
             c.extra.putInt("calm", calm);
             if (calm >= 200 / STEP) { virtualize(level, home, c, alive, p); virt = true; }
+        }
+        if (assault && !virt) {   // WAR3: the assault runs its own goals (fight, break through, loot)
+            forceChunks(level, c, c.targetPos);
+            if (!alive.isEmpty()) Assault.step(server, level, c, alive, now);
+            if (!alive.isEmpty()) setPos(c, centre(alive));
+            c.etaTick = now;
+            st.setDirty();
+            return;
         }
         boolean hold = assault || (rally != null && dist <= 3);
         if (virt) {
@@ -239,6 +262,7 @@ public final class Armies {
                 io.github.operagtx.hearthholm.party.Party.teleportTo(e, level, ground(level, BlockPos.containing(slot)));
             GOALS.put(e.getUUID(), new Goal(slot, hold ? 0.8 : 1.15, hold));
         }
+        WarCarts.follow(level, c, anchor.add(dir.scale(-(2.5 + 1.8 * alive.size()))), hold ? 0.8 : 1.1, hold);   // WAR3: the cart at the tail
     }
 
     /** The k-th place of a formation around the anchor, facing {@code dir} (k = 0 is the anchor itself). */
@@ -295,6 +319,7 @@ public final class Armies {
             out.add(e);
         }
         c.extra.remove("stored");
+        WarCarts.materialize(level, c, p.add(dir.scale(-(2.5 + 1.8 * out.size()))));   // WAR3
         c.extra.putBoolean("virtual", false);
         c.extra.putLong("prog_t", level.getGameTime());
         c.extra.putDouble("prog_d", 1e9);
@@ -318,6 +343,7 @@ public final class Armies {
             e.discard();
         }
         c.extra.put("stored", stored);
+        WarCarts.virtualize(level, c);   // WAR3
         c.extra.putBoolean("virtual", true);
         c.extra.putLong("vt", level.getGameTime());
         setPos(c, p);
@@ -331,16 +357,19 @@ public final class Armies {
 
     private static void comeHome(MinecraftServer server, ServerLevel level, Settlement home, WarState.Campaign c, List<SettlerEntity> alive) {
         if (virtual(c)) alive = materialize(level, home, c, Vec3.atBottomCenterOf(c.origin), Vec3.atBottomCenterOf(c.origin));
+        int loot = WarCarts.unload(level, home, c);   // WAR3
         for (SettlerEntity e : alive) {
             e.joinCampaign(null);
             GOALS.remove(e.getUUID());
             ResidentRecord rr = home.resident(e.getUUID());
             if (rr != null) rr.awayUntil = 0L;
-            War.depositLoot(level, home, e);
+            loot += War.depositLoot(level, home, e);
         }
         releaseChunks(server, c);
         War.finish(server, c, c.outcome == WarState.Campaign.OUT_NONE ? WarState.Campaign.OUT_RECALLED : c.outcome);
         SettlementService.notify(level, home, Component.translatable("message.hearthholm.war_home", alive.size(), c.targetName).withStyle(ChatFormatting.GOLD));
+        if (c.outcome == WarState.Campaign.OUT_WON)
+            SettlementService.notify(level, home, Component.translatable("message.hearthholm.war_home_loot", loot).withStyle(ChatFormatting.GREEN));
     }
 
     /** Recall or retreat: the army turns home (the march engine walks it back). */

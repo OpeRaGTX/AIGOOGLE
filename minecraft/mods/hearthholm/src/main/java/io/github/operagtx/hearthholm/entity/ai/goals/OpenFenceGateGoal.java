@@ -66,6 +66,7 @@ public class OpenFenceGateGoal extends Goal {
     public boolean canUse() {
         if (!mob.isAlive()) return false;
         if (mob instanceof SettlerEntity se && io.github.operagtx.hearthholm.world.fort.FortPrisoners.isPrisoner(se)) return false;
+        if (mob instanceof SettlerEntity se && io.github.operagtx.hearthholm.town.war.Assault.storming(se)) return false;   // WAR3: raiders break doors, never open them
         if (!tracked.isEmpty()) return true;
         if (mob.isSleeping()) return false;
         return findClosedBarrier() != null || findPassingOpenBarrier() != null;

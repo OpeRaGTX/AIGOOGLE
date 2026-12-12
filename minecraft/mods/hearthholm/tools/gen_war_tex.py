@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Waves WAR1-WAR3: hand-drawn 32x32 masters for the player raids (pixel-art-studio library).
 war_table_top (campaign map on parchment in a brass frame), war_table_side (walnut with brass bands),
-war_tokens (army pawns and the flag, UV atlas for the table model), town_ledger (the Chronicle of Towns), campaign_banner (WAR2).
+war_tokens (army pawns and the flag, UV atlas for the table model), town_ledger (the Chronicle of Towns), campaign_banner (WAR2), war_cart item and entity (WAR3).
 Writes tools/tex32/<rel> (masters, hd_tex.py copies them) and the asset. Look at tools/tex32/_war_sheet.png.
     python3 tools/gen_war_tex.py"""
 import os, sys
@@ -187,11 +187,134 @@ def campaign_banner():
     return s
 
 
+WOOD = ["#3b2414", "#5a3a20", "#7a5230", "#96693e", "#b4844f"]
+CANVAS = ["#8c7d5e", "#b3a37d", "#d2c49c", "#e8dcb6", "#f6eed2"]
+FUR = ["#2e231c", "#4a3a2e", "#665040", "#806652", "#9c8068"]
+IRON = ["#26282c", "#43474e", "#6a7079", "#9aa1aa"]
+
+
+def _faces(u, v, w, h, d):
+    return {"top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d), "right": (u, v + d, d, h),
+            "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
+
+
+def _planks(s, x, y, w, h, vertical=False, seed=1):
+    if w <= 0 or h <= 0: return
+    s.rect(x, y, x + w - 1, y + h - 1, WOOD[2])
+    s.noise(x, y, x + w - 1, y + h - 1, WOOD[3], density=0.18, seed=seed)
+    s.noise(x, y, x + w - 1, y + h - 1, WOOD[1], density=0.08, seed=seed + 7)
+    step = 4
+    if vertical:
+        for i in range(x, x + w, step): s.line(i, y, i, y + h - 1, WOOD[0])
+    else:
+        for j in range(y, y + h, step): s.line(x, j, x + w - 1, j, WOOD[0])
+        for j in range(y + 1, y + h, step): s.line(x, j, x + w - 1, j, WOOD[4])
+
+
+def _canvas(s, x, y, w, h, seed=3):
+    s.rect(x, y, x + w - 1, y + h - 1, CANVAS[2])
+    s.dither(x, y, x + w - 1, y + h - 1, CANVAS[2], CANVAS[3], mix=0.25)
+    for i in range(x + 2, x + w, 5): s.line(i, y, i, y + h - 1, CANVAS[1])   # folds
+    s.noise(x, y, x + w - 1, y + h - 1, CANVAS[0], density=0.04, seed=seed)
+
+
+def _fur(s, x, y, w, h, seed=5):
+    s.rect(x, y, x + w - 1, y + h - 1, FUR[2])
+    s.noise(x, y, x + w - 1, y + h - 1, FUR[3], density=0.22, seed=seed)
+    s.noise(x, y, x + w - 1, y + h - 1, FUR[1], density=0.12, seed=seed + 3)
+
+
+def _box(s, u, v, w, h, d, paint):
+    for name, (x, y, fw, fh) in _faces(u, v, w, h, d).items():
+        paint(s, name, x, y, fw, fh)
+
+
+def war_cart_entity():
+    s = Sprite(128, 128)
+    wood = lambda s, n, x, y, w, h: _planks(s, x, y, w, h, vertical=n in ("top", "bottom"), seed=x + y)
+    _box(s, 0, 0, 20, 2, 26, wood)                    # bed
+    _box(s, 0, 28, 1, 5, 26, wood)                    # side boards
+    _box(s, 54, 28, 18, 5, 1, wood)                   # front/back boards
+    # iron straps on the side boards
+    for x0 in (4, 14, 24):
+        s.rect(x0, 29 + 26 - 26, x0, 28 + 26 + 4, IRON[1])
+    _box(s, 54, 34, 26, 2, 2, lambda s, n, x, y, w, h: s.rect(x, y, x + w - 1, y + h - 1, WOOD[1]))   # axle
+    _box(s, 86, 42, 1, 1, 20, lambda s, n, x, y, w, h: (s.rect(x, y, x + w - 1, y + h - 1, WOOD[3]), s.noise(x, y, x + w - 1, y + h - 1, WOOD[1], density=0.2, seed=x)))
+    canvas = lambda s, n, x, y, w, h: _canvas(s, x, y, w, h, seed=x * 3 + y)
+    _box(s, 0, 64, 20, 8, 22, canvas)                 # cover
+    _box(s, 0, 94, 16, 2, 22, canvas)                 # rounded top
+    # a red war stripe along the cover sides and a hoop shadow
+    for (x, y, w, h) in (_faces(0, 64, 20, 8, 22)["right"], _faces(0, 64, 20, 8, 22)["left"]):
+        s.rect(x, y + 3, x + w - 1, y + 4, CRIMSON[2]); s.line(x, y + 5, x + w - 1, y + 5, CRIMSON[1])
+        for i in (x + 1, x + w // 2, x + w - 2): s.line(i, y, i, y + h - 1, CANVAS[0])
+    # wheels: rim, spokes, hub on the two round faces, iron tread on the edges
+    f = _faces(92, 0, 2, 10, 10)
+    for k in ("right", "left"):
+        x, y, w, h = f[k]
+        s.rect(x, y, x + 9, y + 9, None)
+        s.circle(x + 4.5, y + 4.5, 4.5, IRON[1], fill=True) if False else None
+        s.rect(x + 2, y, x + 7, y + 9, IRON[1]); s.rect(x, y + 2, x + 9, y + 7, IRON[1]); s.rect(x + 1, y + 1, x + 8, y + 8, IRON[1])
+        s.rect(x + 2, y + 2, x + 7, y + 7, WOOD[1]); s.rect(x + 1, y + 3, x + 8, y + 6, WOOD[1]); s.rect(x + 3, y + 1, x + 6, y + 8, WOOD[1])
+        s.rect(x + 3, y + 3, x + 6, y + 6, None)
+        s.rect(x + 3, y + 3, x + 6, y + 6, WOOD[0])
+        s.line(x + 4, y + 1, x + 4, y + 8, WOOD[3]); s.line(x + 1, y + 4, x + 8, y + 4, WOOD[3])
+        s.line(x + 2, y + 2, x + 7, y + 7, WOOD[2]); s.line(x + 7, y + 2, x + 2, y + 7, WOOD[2])
+        s.rect(x + 4, y + 4, x + 5, y + 5, IRON[3])
+        s.px(x + 2, y + 1, IRON[2]); s.px(x + 1, y + 2, IRON[2])
+    for k in ("top", "bottom", "front", "back"):
+        x, y, w, h = f[k]
+        s.rect(x, y, x + w - 1, y + h - 1, IRON[1]); s.noise(x, y, x + w - 1, y + h - 1, IRON[2], density=0.3, seed=x)
+    # the mule
+    fur = lambda s, n, x, y, w, h: _fur(s, x, y, w, h, seed=x + 2 * y)
+    _box(s, 78, 94, 8, 8, 16, fur)                    # body
+    x, y, w, h = _faces(78, 94, 8, 8, 16)["bottom"]; s.dither(x, y, x + w - 1, y + h - 1, FUR[3], FUR[4], mix=0.5)   # pale belly
+    x, y, w, h = _faces(78, 94, 8, 8, 16)["top"]; s.rect(x + 3, y, x + 4, y + h - 1, FUR[0])   # dark dorsal stripe
+    _box(s, 86, 64, 3, 11, 3, fur)                    # legs
+    for k in ("right", "front", "left", "back"):
+        x, y, w, h = _faces(86, 64, 3, 11, 3)[k]; s.rect(x, y + h - 2, x + w - 1, y + h - 1, FUR[0])   # hooves
+    _box(s, 100, 64, 4, 8, 5, fur)                    # neck
+    x, y, w, h = _faces(100, 64, 4, 8, 5)["back"]; s.rect(x + 1, y, x + 2, y + h - 1, FUR[0])        # mane
+    x, y, w, h = _faces(100, 64, 4, 8, 5)["top"]; s.rect(x, y, x + w - 1, y + h - 1, FUR[0])
+    _box(s, 86, 78, 5, 5, 9, fur)                     # head
+    x, y, w, h = _faces(86, 78, 5, 5, 9)["front"]     # muzzle and eyes
+    s.rect(x, y + 2, x + w - 1, y + h - 1, FUR[4]); s.px(x + 1, y + 3, FUR[0]); s.px(x + 3, y + 3, FUR[0])
+    for k in ("right", "left"):
+        x, y, w, h = _faces(86, 78, 5, 5, 9)[k]; s.px(x + 2, y + 1, "#111111"); s.px(x + 2, y + 2, FUR[4])
+        s.rect(x + w - 3 if k == "right" else x, y + 3, (x + w - 1) if k == "right" else x + 2, y + 4, FUR[4])
+    _box(s, 116, 64, 2, 4, 1, fur)                    # ears
+    x, y, w, h = _faces(116, 64, 2, 4, 1)["front"]; s.px(x, y + 1, "#c08a80"); s.px(x + 1, y + 2, "#c08a80")
+    _box(s, 116, 72, 2, 7, 2, lambda s, n, x, y, w, h: (s.rect(x, y, x + w - 1, y + h - 1, FUR[1]), s.rect(x, y + h - 2, x + w - 1, y + h - 1, FUR[0])))   # tail
+    _box(s, 0, 120, 9, 3, 2, lambda s, n, x, y, w, h: (s.rect(x, y, x + w - 1, y + h - 1, CRIMSON[2]), s.line(x, y, x + w - 1, y, CRIMSON[3]), s.px(x + w // 2, y + h - 1, BRASS[3])))   # collar
+    return s
+
+
+def war_cart_item():
+    s = Sprite(32, 32)
+    # side view: canvas cover with a red stripe, plank bed, big spoked wheel, shafts to the left
+    s.polygon([(9, 7), (27, 7), (29, 10), (29, 18), (7, 18), (7, 10)], CANVAS[2])
+    s.dither(8, 8, 28, 17, CANVAS[2], CANVAS[3], mix=0.3, only=CANVAS[2])
+    for x in (12, 18, 24): s.line(x, 7, x, 18, CANVAS[1])
+    s.line(9, 7, 27, 7, CANVAS[4])
+    s.rect(7, 13, 29, 14, CRIMSON[2]); s.line(7, 15, 29, 15, CRIMSON[1])
+    s.rect(5, 19, 30, 21, WOOD[2]); s.line(5, 19, 30, 19, WOOD[4]); s.line(5, 21, 30, 21, WOOD[0])
+    for x in (10, 16, 22, 28): s.px(x, 20, WOOD[0])
+    s.line(1, 19, 6, 20, WOOD[3]); s.line(1, 20, 6, 21, WOOD[1])          # shaft
+    s.circle(20, 24, 6, IRON[1], fill=True)
+    s.circle(20, 24, 5, WOOD[1], fill=True)
+    s.line(20, 19, 20, 29, WOOD[3]); s.line(15, 24, 25, 24, WOOD[3]); s.line(16, 20, 24, 28, WOOD[2]); s.line(24, 20, 16, 28, WOOD[2])
+    s.rect(19, 23, 21, 25, IRON[2]); s.px(20, 24, IRON[3])
+    s.px(16, 19, IRON[3]); s.px(15, 20, IRON[2])
+    s.circle(9, 27, 3, IRON[1], fill=True); s.circle(9, 27, 2, WOOD[1], fill=True); s.px(9, 27, IRON[3])
+    s.outline(WOOD[0], where="outside")
+    return s
+
+
 if __name__ == "__main__":
     out = []
     for rel, fn in (("block/war_table_top.png", war_table_top), ("block/war_table_side.png", war_table_side),
                     ("block/war_tokens.png", war_tokens), ("item/town_ledger.png", town_ledger),
-                    ("item/campaign_banner.png", campaign_banner)):
+                    ("item/campaign_banner.png", campaign_banner), ("item/war_cart.png", war_cart_item),
+                    ("entity/war_cart.png", war_cart_entity)):
         s = fn()
         save(s, rel)
         out.append(Image.open(os.path.join(OUT32, rel)).convert("RGBA").resize((256, 256), Image.NEAREST))

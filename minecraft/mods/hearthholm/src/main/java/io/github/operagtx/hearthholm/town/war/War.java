@@ -39,6 +39,7 @@ import java.util.*;
  * on {@link WarState.Campaign}.
  */
 public final class War {
+    public static final int VILLAGE_GRUDGE_DAYS = 20;   // WAR3: a looted village refuses to trade
     public static final int HONOR_START = 50, HONOR_LOW = 30;
     public static final int NEWBIE_DAYS = 20, SHIELD_DAYS = 3, TRAITOR_DAYS = 30;
     public static final int FOOD_PER_SOLDIER = 3;
@@ -244,6 +245,7 @@ public final class War {
             ItemStack rest = e.inventory().addItem(food);
             if (!rest.isEmpty()) Storage.insert(store, rest);
         }
+        if (cart && !WarCarts.takeItem(level, s)) cart = false;   // WAR3: the carpenter's cart, if the warehouse has one
         tribute = Math.max(0, Math.min(TRIBUTE_MAX, tribute));
         truceDays = Math.max(TRUCE_MIN, Math.min(TRUCE_MAX, truceDays));
         long now = level.getGameTime();
@@ -392,6 +394,11 @@ public final class War {
     /** End of a campaign (WAR2/WAR3): records, shield for the target, the relation for a won raid. */
     public static void finish(MinecraftServer server, WarState.Campaign c, int outcome) {
         WarState st = WarState.get(server);
+        if (outcome == WarState.Campaign.OUT_LOST || outcome == WarState.Campaign.OUT_RECALLED) {   // WAR3: the defenders hold the field
+            Settlement home = SettlementManager.get(server).byId(c.attacker);
+            ServerLevel tl = home == null ? null : server.getLevel(home.dimension);
+            if (tl != null && c.extra.contains("a_t0")) { Assault.collectDrops(tl, c, false); Assault.removeGuards(tl, c); }
+        }
         disband(server, c);
         c.state = WarState.Campaign.DONE;
         if (c.outcome == WarState.Campaign.OUT_NONE || outcome != WarState.Campaign.OUT_RECALLED) c.outcome = outcome;
@@ -420,6 +427,7 @@ public final class War {
             Armies.materializeAtHome(level, home, c);
         }
         if (level != null) {
+            WarCarts.unload(level, home, c);   // WAR3: the cart (and what it carries) goes back to the warehouse
             for (UUID u : c.soldiers) {
                 if (level.getEntity(u) instanceof SettlerEntity e && e.onCampaign()) e.joinCampaign(null);
                 ResidentRecord rr = home.resident(u);
@@ -548,6 +556,7 @@ public final class War {
             if (d != null && d < 0) s.stats.put("founded_day", (int) day);
         }
         syncClients(server, st);
+        if (server.getTickCount() % 100 == 0) Repairs.tick(server);   // WAR3: builders put broken doors back
         if (st.lastDay != day) {
             st.lastDay = day;
             daily(server, st, day);

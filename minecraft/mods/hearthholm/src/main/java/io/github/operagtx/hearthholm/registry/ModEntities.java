@@ -42,6 +42,7 @@ public final class ModEntities {
     /** Wave W1: the engineer's machines. */
     public static EntityType<io.github.operagtx.hearthholm.entity.vehicle.CropDusterEntity> CROP_DUSTER;
     public static EntityType<io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity> BALLISTA;
+    public static EntityType<io.github.operagtx.hearthholm.entity.vehicle.WarCartEntity> WAR_CART;   // WAR3
 
     private ModEntities() {}
 
@@ -127,5 +128,8 @@ public final class ModEntities {
         BALLISTA = reg("ballista", EntityType.Builder.<io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity>of(io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity::new, MobCategory.MISC)
                 .sized(1.3f, 1.3f).eyeHeight(1.0f).clientTrackingRange(10));
         attr(BALLISTA, io.github.operagtx.hearthholm.entity.vehicle.BallistaEntity.createAttributes());
+        WAR_CART = reg("war_cart", EntityType.Builder.<io.github.operagtx.hearthholm.entity.vehicle.WarCartEntity>of(io.github.operagtx.hearthholm.entity.vehicle.WarCartEntity::new, MobCategory.MISC)
+                .sized(1.5f, 1.6f).eyeHeight(1.2f).clientTrackingRange(10));   // WAR3
+        attr(WAR_CART, io.github.operagtx.hearthholm.entity.vehicle.WarCartEntity.createAttributes());
     }
 }

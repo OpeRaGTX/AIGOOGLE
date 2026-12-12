@@ -80,6 +80,10 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   march far from them with soldiers stored as NBT, chunk loading, stuck hops, arrival -> ASSAULT, recall, loot marked
   `hearthholm_loot` deposited at home), `MarchActivity`, `campaign_banner` item (rally / attack / formation), client
   `ClientWar` HUD lines + map markers in `ZoneMapWidget`. Test `HH_FAST_WAR2=1`.
+- Wave WAR3 (the assault): `town/war/Assault` (fight -> loot phases, doors on the path smashed, retreat formula, 25%
+  loot cap dearest first, village raids), `WarRules` (civilians immune, hungry -25%, break/place limits), `LootValue`,
+  `Repairs` (builder restores broken doors from remembered chests, else orders), `WarCarts` + `WarCartEntity` (mule
+  cart, 27 slots, follows the army), `WarTargetGoal`. Test `HH_FAST_WAR3=1`. Design `docs/design/WAR1.md`.
 - Wave VIS9 (speech bubbles): one parchment panel with a coloured rounded border and a tail (`SettlerRenderer.submitBubble`).
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
 - Wave VIS8 (daytime ambience): butterflies over flowers on spring/summer days and autumn leaves falling from

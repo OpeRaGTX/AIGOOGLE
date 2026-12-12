@@ -152,6 +152,7 @@ public final class HearthholmClient {
         e.registerEntityRenderer(ModEntities.STONE_GOLEM, io.github.operagtx.hearthholm.client.render.StoneGolemRenderer::new);
         e.registerEntityRenderer(ModEntities.CROP_DUSTER, io.github.operagtx.hearthholm.client.render.CropDusterRenderer::new);
         e.registerEntityRenderer(ModEntities.BALLISTA, io.github.operagtx.hearthholm.client.render.BallistaRenderer::new);
+        e.registerEntityRenderer(ModEntities.WAR_CART, io.github.operagtx.hearthholm.client.render.WarCartRenderer::new);   // WAR3
         e.registerEntityRenderer(ModEntities.PET_GOLEM, ctx -> new io.github.operagtx.hearthholm.client.render.golem.TownGolemRenderer<>(ctx,
                 new io.github.operagtx.hearthholm.client.render.golem.PetGolemModel(ctx.bakeLayer(io.github.operagtx.hearthholm.client.render.StoneGolemModel.LAYER)), 0.6f,
                 io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/pet_golem.png"), io.github.operagtx.hearthholm.Hearthholm.id("textures/entity/stone_golem_eyes.png"), 1f));
@@ -180,6 +181,7 @@ public final class HearthholmClient {
         e.registerLayerDefinition(io.github.operagtx.hearthholm.client.render.ShepherdDogModel.LAYER, io.github.operagtx.hearthholm.client.render.ShepherdDogModel::createLayer);
         e.registerLayerDefinition(io.github.operagtx.hearthholm.client.render.CropDusterModel.LAYER, io.github.operagtx.hearthholm.client.render.CropDusterModel::createLayer);
         e.registerLayerDefinition(io.github.operagtx.hearthholm.client.render.BallistaModel.LAYER, io.github.operagtx.hearthholm.client.render.BallistaModel::createLayer);
+        e.registerLayerDefinition(io.github.operagtx.hearthholm.client.render.WarCartModel.LAYER, io.github.operagtx.hearthholm.client.render.WarCartModel::createLayer);   // WAR3
         // Q1: the pet golem and the town golems
         e.registerLayerDefinition(io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.FlowerGolemModel::createLayer);
         e.registerLayerDefinition(io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel.LAYER, io.github.operagtx.hearthholm.client.render.golem.GiantGolemModel::createLayer);

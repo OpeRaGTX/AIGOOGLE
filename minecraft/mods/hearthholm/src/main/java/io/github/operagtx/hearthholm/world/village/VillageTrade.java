@@ -76,6 +76,26 @@ public final class VillageTrade {
         }
     }
 
+    /** WAR3: what raiders carry off - the stock the village sells (logs, fish, ore by kind) still left this week;
+     *  {@code take} empties it until the weekly refill. */
+    public static List<ItemStack> raidStock(ServerLevel level, VillageData v, NeighbourState state, boolean take) {
+        ensureWeeklyStock(level, v, state);
+        List<ItemStack> out = new ArrayList<>();
+        for (CatalogEntry e : catalog(v.kind)) {
+            if (!e.buyFromVillage) continue;
+            int left = Math.max(0, e.maxStock - v.extra.stockBought.getOrDefault(e.id, 0));
+            int n = left * e.count;
+            while (n > 0) {
+                int k = Math.min(n, e.item.getDefaultMaxStackSize());
+                out.add(new ItemStack(e.item, k));
+                n -= k;
+            }
+            if (take) v.extra.stockBought.put(e.id, e.maxStock);
+        }
+        if (take) state.setDirty();
+        return out;
+    }
+
     public static boolean isTradeBlocked(VillageData v, @Nullable Settlement s) {
         if (v.isRuins()) return true;
         if (s == null) return false;
@@ -111,6 +131,10 @@ public final class VillageTrade {
                                        @Nullable Settlement s, int index, NeighbourState state) {
         if (v.isRuins()) {
             player.sendSystemMessage(Component.translatable("gui.hearthholm.village.ruins").withStyle(ChatFormatting.RED));
+            return false;
+        }
+        if (s != null && io.github.operagtx.hearthholm.town.war.War.villageRefusesTrade(level.getServer(), v.id, s.id)) {   // WAR3: a looted village remembers
+            player.sendSystemMessage(Component.translatable("message.hearthholm.war_village_grudge").withStyle(ChatFormatting.RED));
             return false;
         }
         if (isTradeBlocked(v, s)) {

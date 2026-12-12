@@ -2117,6 +2117,24 @@
     ]
   },
   {
+    "id": "war_cart",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:wool",
+      "#minecraft:wool",
+      "#minecraft:wool",
+      "#minecraft:planks",
+      "minecraft:chest",
+      "#minecraft:planks",
+      "#minecraft:logs",
+      "minecraft:lead",
+      "#minecraft:logs"
+    ]
+  },
+  {
     "id": "war_horn",
     "count": 1,
     "kind": "shaped",

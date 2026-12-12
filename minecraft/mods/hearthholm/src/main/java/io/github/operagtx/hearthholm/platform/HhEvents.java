@@ -145,8 +145,13 @@ public final class HhEvents {
                 if (!l.beforeBreak(level, e.getPlayer(), e.getPos(), e.getState(), be)) { e.setCanceled(true); return; }
             }
         });
+        game.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) -> {   // WAR3: only ladders in a town under assault
+            if (e.getLevel() instanceof Level level && !level.isClientSide()
+                    && !io.github.operagtx.hearthholm.town.war.WarRules.allowPlace(e.getEntity(), level, e.getPos(), e.getPlacedBlock())) e.setCanceled(true);
+        });
         game.addListener((LivingIncomingDamageEvent e) -> {
             if (e.getEntity().level().isClientSide()) return;
+            e.setAmount(io.github.operagtx.hearthholm.town.war.WarRules.scaleDamage(e.getEntity(), e.getSource(), e.getAmount()));   // WAR3: hungry soldiers
             for (var l : ALLOW_DAMAGE.all()) {
                 if (!l.allowDamage(e.getEntity(), e.getSource(), e.getAmount())) { e.setCanceled(true); return; }
             }
