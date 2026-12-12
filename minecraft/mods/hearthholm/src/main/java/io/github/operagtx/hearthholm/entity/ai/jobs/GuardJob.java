@@ -198,7 +198,7 @@ public class GuardJob extends SiteJob {
             if (f == null && s.count(GuardJob::coal) == 0) f = fetch(GuardJob::coal, 4, "fetching_torches");
             else if (f == null && s.count(x -> x.is(net.minecraft.world.item.Items.STICK)) == 0)
                 f = fetch(x -> x.is(net.minecraft.world.item.Items.STICK), 4, "fetching_torches");
-            if (f != null) { nextTorch = now; return f; }
+            if (f != null) { nextTorch = now + 100; return f; }   // perf: a failed trip must not rescan every tick
             nextTorch = now + Balance.GUARD_TORCH_COOLDOWN_TICKS * 3L;   // nothing to light the town with
             return null;
         }
@@ -255,12 +255,18 @@ public class GuardJob extends SiteJob {
         int r = Balance.GUARD_TORCH_SCAN;
         BlockPos c = s.blockPosition();
         List<BlockPos> found = new ArrayList<>();
-        for (BlockPos p : BlockPos.betweenClosed(c.offset(-r, -3, -r), c.offset(r, 3, r))) {
+        // perf (load test): a dark spot sees the sky and stands on a solid floor, so only the top of each column can be one
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
+        for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+            int x = c.getX() + dx, z = c.getZ() + dz;
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
+            if (Math.abs(y - c.getY()) > 3) continue;
+            BlockPos p = m.set(x, y, z);
             if (!st.contains(level.dimension(), p) || io.github.operagtx.hearthholm.settlement.TerritoryMask.closed(st, p)) continue;
             if (!darkSpot(level, p)) continue;
             Vec3 v = Vec3.atCenterOf(p);
             boolean inZone = false;
-            for (var z : zones) if (z.contains(v)) { inZone = true; break; }
+            for (var zb : zones) if (zb.contains(v)) { inZone = true; break; }
             if (!inZone) found.add(p.immutable());
         }
         found.sort(Comparator.comparingDouble(p -> p.distSqr(c)));

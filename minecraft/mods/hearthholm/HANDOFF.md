@@ -68,6 +68,9 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   screens and buttons (`client/screen/HhTheme`, `mixin/client/HhButtonStyleMixin`), detailed maps (`ZoneMapWidget`:
   region borders, icons, player arrow, compass, scale, hover info), HD 32x32 textures: **gen_*_tex.py still draw 16x16;
   run `python3 tools/hd_tex.py` after any of them** (16x16 sources kept in `tools/tex16/`).
+- Load test `HH_FAST_LOAD=1` (`WaveLoadTest`, `HH_LOAD_TOWNS`, default 8 towns x 12 residents, chunks force-loaded,
+  dormancy off): mean tick 8.5 ms / p95 15.6 ms at 96 settlers (4-core container); JFR in `build/run/clientGameTest/load.jfr`.
+  Fixed: guard dark-spot scan (column tops only, no rescan loop) was 24% of server time. Ideas: `docs/design/MP_ideas.md`.
 - Wave VIS9 (speech bubbles): one parchment panel with a coloured rounded border and a tail (`SettlerRenderer.submitBubble`).
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
 - Wave VIS8 (daytime ambience): butterflies over flowers on spring/summer days and autumn leaves falling from
