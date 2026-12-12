@@ -109,11 +109,12 @@ public class SettlerModel extends HumanoidModel<SettlerRenderState> {
                 head.xRot = -0.25f;
             }
             case ANGRY -> {
-                rightArm.xRot = leftArm.xRot = -0.15f;
-                rightArm.yRot = 0.55f;
-                leftArm.yRot = -0.55f;
-                rightArm.zRot = 0.75f;   // elbows out, fists on the hips
-                leftArm.zRot = -0.75f;
+                rightArm.xRot = leftArm.xRot = 0.45f;   // pulled back
+                rightArm.yRot = 0.9f;
+                leftArm.yRot = -0.9f;
+                rightArm.zRot = 1.05f;   // elbows out wide, fists on the hips
+                leftArm.zRot = -1.05f;
+                body.xRot = -0.08f;      // chest out
                 head.yRot += Mth.sin(t * 0.9f) * 0.22f;   // shaking the head
                 head.xRot = 0.1f;
             }

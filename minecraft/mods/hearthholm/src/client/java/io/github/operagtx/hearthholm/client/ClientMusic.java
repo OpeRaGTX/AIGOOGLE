@@ -55,7 +55,7 @@ public final class ClientMusic {
         if (ClientSeason.enabled() && ClientSeason.season() == Seasons.Season.WINTER) return;
         var rnd = mc.level.getRandom();
         if (io.github.operagtx.hearthholm.client.particle.HearthParticles.Firefly.alive >= 40 || rnd.nextFloat() > 0.35f) return;
-        double x = mc.player.getX() + (rnd.nextDouble() - 0.5) * 28, z = mc.player.getZ() + (rnd.nextDouble() - 0.5) * 28;
+        double x = mc.player.getX() + (rnd.nextDouble() - 0.5) * 24, z = mc.player.getZ() + (rnd.nextDouble() - 0.5) * 24;
         int ground = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, net.minecraft.util.Mth.floor(x), net.minecraft.util.Mth.floor(z));
         double y = ground + 0.4 + rnd.nextDouble() * 2.2;
         if (Math.abs(y - mc.player.getY()) > 10) return;

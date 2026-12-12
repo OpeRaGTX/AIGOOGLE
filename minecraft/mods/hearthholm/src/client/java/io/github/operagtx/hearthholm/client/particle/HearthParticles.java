@@ -92,7 +92,7 @@ public final class HearthParticles {
             this.gravity = 0f;
             this.friction = 0.96f;
             this.hasPhysics = true;
-            this.quadSize = 0.055f + random.nextFloat() * 0.03f;
+            this.quadSize = 0.09f + random.nextFloat() * 0.05f;
             this.phase = random.nextFloat() * 6.28f;
             this.speed = 0.10f + random.nextFloat() * 0.12f;
             this.rCol = 0.92f; this.gCol = 1f; this.bCol = 0.5f + random.nextFloat() * 0.15f;
