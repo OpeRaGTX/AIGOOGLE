@@ -98,15 +98,6 @@ final class WaveVIS5Test {
         int flies = ctx.computeOnClient(mc -> io.github.operagtx.hearthholm.client.particle.HearthParticles.Firefly.alive);
         log("VIS5 fireflies alive=" + flies + " winter=" + winter);
         if (!winter) check(flies > 0 && flies <= 40, "warm nights in town bring fireflies (1..40), got " + flies);
-        sp.getServer().runCommand("title @a clear");
-        ctx.runOnClient(mc -> {
-            mc.gui.hud.getChat().clearMessages(true);
-            mc.gui.hud.clearTitles();
-            mc.gui.toastManager().clear();
-        });
-        ctx.getInput().lookAt(0f, 15f);
-        ctx.waitTicks(2);
-        ctx.takeScreenshot("hh_vis5_fireflies");
 
         sp.getServer().runOnServer(s -> {
             Settlement t = town(s);
@@ -201,7 +192,7 @@ final class WaveVIS5Test {
             io.github.operagtx.hearthholm.social.Social.say(probe, "greet", 99);
             fromBubble[0] = probe.gesture() == io.github.operagtx.hearthholm.entity.Gestures.WAVE;
             probe.discard();
-            player(s).teleportTo(l, a.getX() + 0.5, a.getY(), a.getZ() + 0.6, java.util.Set.of(), 0f, 8f, false);
+            player(s).teleportTo(l, a.getX() + 0.5, a.getY(), a.getZ() - 1.6, java.util.Set.of(), 0f, 8f, false);
         });
         check(fromBubble[0], "a greeting bubble makes the settler wave");
         sp.getServer().runCommand("time set 6000");
@@ -234,6 +225,17 @@ final class WaveVIS5Test {
             return true;
         });
         check(cleared, "the gesture clears on the client");
+        sp.getServer().runCommand("time set 18000");   // the same yard at night: fireflies
+        ctx.waitTicks(100);
+        sp.getServer().runCommand("title @a clear");
+        ctx.runOnClient(mc -> {
+            mc.gui.hud.getChat().clearMessages(true);
+            mc.gui.hud.clearTitles();
+            mc.gui.toastManager().clear();
+        });
+        ctx.getInput().lookAt(0f, -5f);
+        ctx.waitTicks(2);
+        ctx.takeScreenshot("hh_vis5_fireflies");
         sp.getServer().runOnServer(s -> {
             for (int id : ids) if (s.overworld().getEntity(id) != null) s.overworld().getEntity(id).discard();
         });
