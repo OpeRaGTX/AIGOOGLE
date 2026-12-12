@@ -6,6 +6,8 @@ Vendored copies of third-party Agent Skills. Update by re-copying from upstream.
 |---|---|---|---|
 | survival-crafting, game-ai, ai-behavior-trees-utility-ai, audio-design, procedural-gen | gamedev-skills/awesome-gamedev-agent-skills (`skills/`) | d4b0e35 | Apache-2.0 (LICENSE + NOTICE in each folder) |
 | plan-first | written for this repo | — | — |
+| grill-me (+ "In this repo" section) | grp06/useful-codex-skills (`grill-me/`) | main 2026-12 | MIT (LICENSE in folder) |
+| hearthholm-visuals | written for this repo (router over pixel-art-studio and 3dixel) | — | — |
 
 ## Minecraft Java modding skills (Fabric, MC 26.x)
 
