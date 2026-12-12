@@ -7,6 +7,7 @@ The gen_*_tex.py scripts still draw every texture at 16x16 (vanilla style). This
      top-left -> bottom-right gradient and a crisp one-pixel dark outline;
   3. a fine deterministic grain (per texture) gives the doubled pixels material instead of flat 2x2 squares;
   blocks tile, so they get the grain (wrapping) and a gentle per-texel bevel only.
+Hand-drawn 32x32 masters in tools/tex32/ (gen_vis_tex.py) are copied as they are.
 The 16x16 originals are kept in tools/tex16/ (same relative paths): a texture that is still 16 wide in assets is a fresh
 gen_* output and becomes the new source; one that is already HD is rebuilt from tools/tex16. Run after any gen_*_tex.py:
     python3 tools/hd_tex.py            (all item/ and block/ textures)
@@ -148,9 +149,19 @@ def hd_block(src, name):
     return out
 
 
+MASTERS = os.path.join(HERE, "tex32")
+
+
 def process(rel):
     path = os.path.join(ASSETS, rel)
     keep = os.path.join(SRC, rel)
+    master = os.path.join(MASTERS, rel)
+    if os.path.exists(master):   # a hand-drawn 32x32 master (gen_vis_tex.py) wins over the upscale
+        if Image.open(path).size[0] == 16:
+            os.makedirs(os.path.dirname(keep), exist_ok=True)
+            shutil.copyfile(path, keep)
+        shutil.copyfile(master, path)
+        return True
     img = Image.open(path).convert("RGBA")
     if img.size[0] == 16:
         os.makedirs(os.path.dirname(keep), exist_ok=True)
