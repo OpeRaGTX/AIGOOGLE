@@ -518,6 +518,7 @@ public final class ZoneMapWidget {
         townLabels(g, vis, ppc);
         settlers(g, vis, ppc, mx, my);
         player(g, vis, ppc);
+        armies(g, size);   // WAR2
         vignette(g, size);
         hoverCell = null;
         if (hoverX >= 0 && contains(mx, my)) hoverCell = new int[]{hoverX, hoverZ};
@@ -577,6 +578,41 @@ public final class ZoneMapWidget {
         g.fakeItem(ICONS[kind], 0, 0);
         g.pose().popMatrix();
         if (kind == Payloads.MapMarker.BED_CLOSED) g.fill(cx + r - 4, cz - r, cx + r, cz - r + 4, 0xFFFF5A4E);   // red corner: a closed place
+    }
+
+    /** WAR2: marching armies - a sword (own, gold) or an axe (enemy, red) with a dotted route to the target; an army
+     *  off the map sits on its edge with an arrow pointing to it. */
+    private void armies(GuiGraphicsExtractor g, int size) {
+        var font = Minecraft.getInstance().font;
+        for (var a : io.github.operagtx.hearthholm.client.ClientWar.armies()) {
+            int col = a.enemy() ? 0xFFFF5A4E : HALL;
+            float ax = screenX(a.x()), az = screenZ(a.z()), tx = screenX(a.tx()), tz = screenZ(a.tz());
+            // dotted route
+            float dx = tx - ax, dz = tz - az, len = (float) Math.sqrt(dx * dx + dz * dz);
+            for (float t = 0; t < len; t += 5) {
+                int px = Math.round(ax + dx * t / len), pz = Math.round(az + dz * t / len);
+                if (px < x || pz < y || px >= x + size || pz >= y + size) continue;
+                g.fill(px, pz, px + 2, pz + 2, (col & 0xFFFFFF) | 0xB0000000);
+            }
+            boolean inside = ax >= x + 6 && az >= y + 6 && ax < x + size - 6 && az < y + size - 6;
+            int cx = Math.round(Math.max(x + 9, Math.min(x + size - 10, ax)));
+            int cz = Math.round(Math.max(y + 9, Math.min(y + size - 10, az)));
+            g.fill(cx - 8, cz - 7, cx + 8, cz + 7, 0xE00A0D11);
+            g.fill(cx - 7, cz - 8, cx + 7, cz + 8, 0xE00A0D11);
+            g.outline(cx - 8, cz - 8, 16, 16, col);
+            g.pose().pushMatrix();
+            g.pose().translate(cx - 6f, cz - 6f);
+            g.pose().scale(0.75f, 0.75f);
+            g.fakeItem(new net.minecraft.world.item.ItemStack(a.enemy() ? net.minecraft.world.item.Items.IRON_AXE : net.minecraft.world.item.Items.IRON_SWORD), 0, 0);
+            g.pose().popMatrix();
+            if (!inside) {   // a small arrow on the edge, pointing out to the army
+                float ox = ax - cx, oz = az - cz, ol = Math.max(1f, (float) Math.sqrt(ox * ox + oz * oz));
+                int hx = Math.round(cx + ox / ol * 11), hz = Math.round(cz + oz / ol * 11);
+                g.fill(hx - 1, hz - 1, hx + 2, hz + 2, col);
+            }
+            String n = String.valueOf(a.n());
+            g.text(font, n, cx + 9 - font.width(n), cz + 1, 0xFFFFFFFF, true);
+        }
     }
 
     /** The player as a white arrow pointing where they look (only when they stand on the map). */

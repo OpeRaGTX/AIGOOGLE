@@ -33,6 +33,7 @@ public final class HearthholmClient {
         // W1: the engineer's machines
         PlaneHud.register();
         TownBanner.register();   // VIS5
+        ClientWar.register();   // WAR2
         ClientDualWield.register();   // W2
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.OpenGolem.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.GolemScreen.show(p.entityId())));
@@ -126,6 +127,7 @@ public final class HearthholmClient {
             ClientSeason.reset();
             ClientMusic.reset();
             TownBanner.reset();
+            ClientWar.reset();
         });
         game.addListener(ForemanPreview::render);
         game.addListener(HammerPlacement::render);

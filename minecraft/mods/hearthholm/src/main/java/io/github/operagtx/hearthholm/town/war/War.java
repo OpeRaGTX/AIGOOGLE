@@ -256,7 +256,9 @@ public final class War {
         WarState.Campaign c = new WarState.Campaign(UUID.randomUUID(), s.id, player.getUUID(), t.id(), village, ids, cart,
                 tribute, truceDays, now, eta, s.center, t.pos(), s.displayName().getString(), t.name().getString());
         st.campaigns.add(c);
+        Armies.start(level, c, army, bps);   // WAR2: the soldiers march out
         st.setDirty();
+        giveBanner(player);
 
         long day = day(server);
         boolean betrayal = isBetrayal(server, s, t.id(), village);
@@ -390,6 +392,7 @@ public final class War {
     /** End of a campaign (WAR2/WAR3): records, shield for the target, the relation for a won raid. */
     public static void finish(MinecraftServer server, WarState.Campaign c, int outcome) {
         WarState st = WarState.get(server);
+        disband(server, c);
         c.state = WarState.Campaign.DONE;
         if (c.outcome == WarState.Campaign.OUT_NONE || outcome != WarState.Campaign.OUT_RECALLED) c.outcome = outcome;
         long day = day(server);
@@ -408,9 +411,134 @@ public final class War {
         st.setDirty();
     }
 
+    /** The soldiers of an ending campaign go back to town life (stored ones reappear at home). */
+    private static void disband(MinecraftServer server, WarState.Campaign c) {
+        Settlement home = SettlementManager.get(server).byId(c.attacker);
+        ServerLevel level = home == null ? null : server.getLevel(home.dimension);
+        if (level != null && Armies.virtual(c)) {
+            c.state = WarState.Campaign.RETURNING;
+            Armies.materializeAtHome(level, home, c);
+        }
+        if (level != null) {
+            for (UUID u : c.soldiers) {
+                if (level.getEntity(u) instanceof SettlerEntity e && e.onCampaign()) e.joinCampaign(null);
+                ResidentRecord rr = home.resident(u);
+                if (rr != null && rr.expeditionId == null) rr.awayUntil = 0L;
+            }
+        }
+        Armies.releaseChunks(server, c);
+    }
+
+    public static boolean atWar(MinecraftServer server, UUID town) {
+        for (WarState.Campaign c : WarState.get(server).campaigns) if (c.active() && (c.attacker.equals(town) || c.target.equals(town))) return true;
+        return false;
+    }
+
+    /** The campaign of a town the player manages, if any. */
+    public static @Nullable WarState.Campaign campaignOf(ServerPlayer player) {
+        MinecraftServer server = player.level().getServer();
+        for (Settlement s : SettlementManager.get(server).all()) {
+            if (!SettlementService.canManage(player, s) || player.isCreative() && !s.owner.equals(player.getUUID())) continue;
+            WarState.Campaign c = activeFrom(server, s.id);
+            if (c != null) return c;
+        }
+        return null;
+    }
+
+    public static boolean recall(ServerPlayer player, UUID campaignId) {
+        MinecraftServer server = player.level().getServer();
+        WarState.Campaign c = WarState.get(server).campaign(campaignId);
+        Settlement a = c == null ? null : SettlementManager.get(server).byId(c.attacker);
+        if (c == null || a == null || !SettlementService.canManage(player, a)) return false;
+        if (!Armies.recall(server, c)) return false;
+        player.sendSystemMessage(Component.translatable("message.hearthholm.war_recalled", c.targetName).withStyle(ChatFormatting.GOLD));
+        return true;
+    }
+
+    /** Loot carried by a soldier is marked (custom data), so its own kit (arrows, salves, rations) never goes to the warehouse. */
+    public static final String LOOT_KEY = "hearthholm_loot";
+
+    public static ItemStack markLoot(ItemStack st) {
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, st, t -> t.putBoolean(LOOT_KEY, true));
+        return st;
+    }
+
+    public static boolean isLoot(ItemStack st) {
+        var cd = st.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return cd != null && cd.copyTag().getBooleanOr(LOOT_KEY, false);
+    }
+
+    public static ItemStack unmark(ItemStack st) {
+        if (!isLoot(st)) return st;
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, st, t -> t.remove(LOOT_KEY));
+        var cd = st.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        if (cd != null && cd.copyTag().isEmpty()) st.remove(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return st;
+    }
+
+    /** Home again: the loot in a soldier's pockets goes to the warehouse (the rest is dropped at the hall). Returns items moved. */
+    public static int depositLoot(ServerLevel level, Settlement home, SettlerEntity e) {
+        int n = 0;
+        for (int i = 0; i < e.inventory().getContainerSize(); i++) {
+            ItemStack st = e.inventory().getItem(i);
+            if (st.isEmpty() || !isLoot(st)) continue;
+            n += st.getCount();
+            deliver(level.getServer(), home, unmark(st.copy()));
+            e.inventory().setItem(i, ItemStack.EMPTY);
+        }
+        e.inventory().setChanged();
+        return n;
+    }
+
+    public static void giveBanner(ServerPlayer p) {
+        for (ItemStack st : p.getInventory().getNonEquipmentItems()) if (st.is(ModItems.CAMPAIGN_BANNER)) return;
+        ItemStack b = new ItemStack(ModItems.CAMPAIGN_BANNER);
+        if (!p.getInventory().add(b)) p.spawnAtLocation(p.level(), b);
+    }
+
+    // ---- client sync (HUD line and map markers) -------------------------------------------------------------
+
+    private static final Map<UUID, Integer> SENT = new HashMap<>();
+
+    private static void syncClients(MinecraftServer server, WarState st) {
+        SettlementManager mgr = SettlementManager.get(server);
+        for (ServerPlayer p : server.getPlayerList().getPlayers()) {
+            net.minecraft.nbt.ListTag l = new net.minecraft.nbt.ListTag();
+            for (WarState.Campaign c : st.campaigns) {
+                if (!c.active()) continue;
+                Settlement a = mgr.byId(c.attacker), d = c.village ? null : mgr.byId(c.target);
+                boolean mine = a != null && (p.getUUID().equals(a.owner) || SettlementService.isCoOwner(a, p.getUUID()));
+                boolean theirs = d != null && (p.getUUID().equals(d.owner) || SettlementService.isCoOwner(d, p.getUUID()));
+                if (!mine && !theirs) continue;
+                net.minecraft.world.phys.Vec3 pos = Armies.pos(c);
+                net.minecraft.nbt.CompoundTag x = new net.minecraft.nbt.CompoundTag();
+                x.putInt("x", (int) pos.x);
+                x.putInt("z", (int) pos.z);
+                x.putInt("tx", c.targetPos.getX());
+                x.putInt("tz", c.targetPos.getZ());
+                x.putInt("n", c.soldiers.size());
+                x.putInt("eta", (int) Math.max(0, (c.etaTick - server.overworld().getGameTime()) / 20));
+                x.putInt("state", c.state);
+                x.putBoolean("enemy", !mine);
+                x.putString("name", mine ? c.targetName : c.attackerName);
+                l.add(x);
+            }
+            int h = l.isEmpty() ? 0 : l.hashCode();
+            Integer was = SENT.get(p.getUUID());
+            if (was != null && was == h) continue;
+            if (was == null && h == 0) { SENT.put(p.getUUID(), 0); continue; }
+            SENT.put(p.getUUID(), h);
+            net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
+            t.putString("mode", "hud");
+            t.put("armies", l);
+            io.github.operagtx.hearthholm.network.Net.send(p, new io.github.operagtx.hearthholm.network.Payloads.WarView(t));
+        }
+    }
+
     // ---- ticking -----------------------------------------------------------------------------------------------
 
     public static void tick(MinecraftServer server) {
+        Armies.tick(server);   // WAR2: the march (every 10 ticks)
         if (server.getTickCount() % 20 != 0) return;
         WarState st = WarState.get(server);
         long day = day(server);
@@ -419,10 +547,7 @@ public final class War {
             Integer d = s.stats.get("founded_day");
             if (d != null && d < 0) s.stats.put("founded_day", (int) day);
         }
-        // a paid campaign with no soldier away ends (WAR2 marches them home first)
-        for (WarState.Campaign c : st.campaigns) {
-            if (c.state == WarState.Campaign.RETURNING && !c.extra.getBooleanOr("marched", false)) finish(server, c, c.outcome);
-        }
+        syncClients(server, st);
         if (st.lastDay != day) {
             st.lastDay = day;
             daily(server, st, day);
@@ -440,6 +565,7 @@ public final class War {
 
     public static void onPlayerJoin(ServerPlayer sp) {
         MinecraftServer server = sp.level().getServer();
+        SENT.remove(sp.getUUID());   // WAR2: a fresh client gets the army list again
         SettlementManager mgr = SettlementManager.get(server);
         for (WarState.Campaign c : WarState.get(server).campaigns) {
             if (c.state != WarState.Campaign.MARCHING || c.village) continue;

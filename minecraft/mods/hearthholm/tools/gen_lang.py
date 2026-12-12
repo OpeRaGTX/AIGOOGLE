@@ -2056,6 +2056,8 @@ T.update({
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
 import bubbles
+import war2_texts   # WAR2 (Claude): the march - bubble pools
+bubbles.B.update(war2_texts.BUBBLES)
 POOLS = bubbles.all_pools()
 for sit, lines in POOLS.items():
     for n, (en, ru) in enumerate(lines):
@@ -2128,6 +2130,7 @@ import vis_texts   # VIS (Claude): the visual waves (maps, HUD)
 T.update(vis_texts.TEXTS)
 import war1_texts   # WAR1 (Claude): player raids - war table, tribute, truce, honor, Chronicle of Towns
 T.update(war1_texts.TEXTS)
+T.update(war2_texts.TEXTS)   # WAR2 (Claude): campaign banner, HUD line, recall, march statuses
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

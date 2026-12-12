@@ -40,6 +40,7 @@ public final class WarTableScreen extends HhScreen {
 
     public static void show(CompoundTag view) {
         Minecraft mc = Minecraft.getInstance();
+        if ("hud".equals(view.getStringOr("mode", ""))) { io.github.operagtx.hearthholm.client.ClientWar.accept(view); return; }
         if ("ledger".equals(view.getStringOr("mode", ""))) { TownLedgerScreen.show(view); return; }
         if (mc.gui.screen() instanceof WarTableScreen s && s.view.getLongOr("pos", 0) == view.getLongOr("pos", 1)) {
             String sel = s.selectedId();
@@ -108,6 +109,22 @@ public final class WarTableScreen extends HhScreen {
             button(fitLabel(Component.translatable("gui.hearthholm.war_pay", c.getIntOr("trib", 0)), 92), left + panelW - 104, top + panelH - 26 + i * 12 - (in.size() > 1 ? 6 : 0), 96, 12, b -> {
                 CompoundTag a = new CompoundTag();
                 a.putString("act", "pay");
+                a.putString("id", id);
+                a.putLong("pos", view.getLongOr("pos", 0));
+                ClientNet.send(new Payloads.WarAction(a));
+            });
+        }
+        // WAR2: recall an army on the march (the outgoing rows come after the incoming ones)
+        List<CompoundTag> out = list(view, "outgoing");
+        int line = Math.min(2, in.size());
+        for (int i = 0; i < out.size() && line < 2; i++, line++) {
+            CompoundTag c = out.get(i);
+            int st = c.getIntOr("state", 0);
+            if (st != 0 && st != 1) continue;
+            String id = c.getStringOr("id", "");
+            button(fitLabel(Component.translatable("gui.hearthholm.war_recall"), 92), left + panelW - 104, top + panelH - 32 + line * 12, 96, 12, b -> {
+                CompoundTag a = new CompoundTag();
+                a.putString("act", "recall");
                 a.putString("id", id);
                 a.putLong("pos", view.getLongOr("pos", 0));
                 ClientNet.send(new Payloads.WarAction(a));
@@ -343,7 +360,7 @@ public final class WarTableScreen extends HhScreen {
             int eta = c.getIntOr("eta", 0), state = c.getIntOr("state", 0);
             Component m = Component.translatable("gui.hearthholm.war_outgoing_" + state, c.getStringOr("tgt", "?"), c.getIntOr("n", 0), eta / 60, String.format("%02d", eta % 60));
             text(g, "⚑", x, y + line * 12, GOLD);
-            fitText(g, m, x + 10, y + line * 12, w - 20, GOLD, mx, my);
+            fitText(g, m, x + 10, y + line * 12, w - 120, GOLD, mx, my);
             line++;
         }
         if (line == 0) text(g, Component.translatable("gui.hearthholm.war_quiet"), x, y + 6, DIM);

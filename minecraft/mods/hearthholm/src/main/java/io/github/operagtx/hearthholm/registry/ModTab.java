@@ -67,6 +67,7 @@ public final class ModTab {
                     output.accept(ModItems.LAIR_MAP);
                     output.accept(ModItems.FORT_MAP);
                     output.accept(ModItems.TOWN_LEDGER);   // WAR1
+                    output.accept(ModItems.CAMPAIGN_BANNER);   // WAR2
                     output.accept(ModItems.CHIEFTAIN_TROPHY);
                     output.accept(ModItems.FOUNDERS_WHISTLE);
                     for (var egg : ModItems.SPAWN_EGGS) output.accept(egg);

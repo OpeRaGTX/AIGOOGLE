@@ -90,7 +90,8 @@ public final class Dormancy {
         if (now - knownStamp >= 1200 || now < knownStamp) { KNOWN_PLAYERS.clear(); knownStamp = now; }
         List<Claim> sleeping = new ArrayList<>();
         for (Settlement s : m.all()) {
-            boolean sleep = Balance.DORMANT_TOWNS != 0 && canSleep(server, s) && !managerOnline(server, s);
+            boolean sleep = Balance.DORMANT_TOWNS != 0 && canSleep(server, s) && !managerOnline(server, s)
+                    && !io.github.operagtx.hearthholm.town.war.War.atWar(server, s.id);   // WAR2: a town at war never sleeps (offline defenders can be raided)
             boolean was = s.stats.containsKey("asleep_since_day");
             if (sleep && !was) fallAsleep(server, s, now, day);
             else if (!sleep && was) wake(server, s, now, day);

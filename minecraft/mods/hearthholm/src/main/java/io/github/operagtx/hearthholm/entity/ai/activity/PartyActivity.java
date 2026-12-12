@@ -25,7 +25,7 @@ public final class PartyActivity implements Activity {
 
     @Override
     public boolean wants() {
-        return s.inParty() && !s.isLeaving() && s.hasArrived();
+        return s.partyOwner() != null && !s.isLeaving() && s.hasArrived();
     }
 
     @Override
@@ -44,7 +44,7 @@ public final class PartyActivity implements Activity {
 
     @Override
     public boolean tick() {
-        if (!s.inParty() || !(s.level() instanceof ServerLevel level)) return false;
+        if (s.partyOwner() == null || !(s.level() instanceof ServerLevel level)) return false;
         ServerPlayer owner = level.getServer().getPlayerList().getPlayer(s.partyOwner());
         if (owner == null) {
             s.setStatus("party_waiting");

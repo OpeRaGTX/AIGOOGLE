@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Waves WAR1-WAR3: hand-drawn 32x32 masters for the player raids (pixel-art-studio library).
 war_table_top (campaign map on parchment in a brass frame), war_table_side (walnut with brass bands),
-war_tokens (army pawns and the flag, UV atlas for the table model), town_ledger (the Chronicle of Towns).
+war_tokens (army pawns and the flag, UV atlas for the table model), town_ledger (the Chronicle of Towns), campaign_banner (WAR2).
 Writes tools/tex32/<rel> (masters, hd_tex.py copies them) and the asset. Look at tools/tex32/_war_sheet.png.
     python3 tools/gen_war_tex.py"""
 import os, sys
@@ -156,10 +156,42 @@ def town_ledger():
     return s
 
 
+def campaign_banner():
+    s = Sprite(32, 32)
+    # a crimson war banner on a walnut pole: crossbar, swallowtail, gold keep emblem, brass finial and butt cap
+    s.line(8, 30, 8, 3, WALNUT[2]); s.line(9, 30, 9, 3, WALNUT[3]); s.line(10, 29, 10, 4, WALNUT[1])
+    for y in range(6, 30, 5): s.px(9, y, WALNUT[4])                    # grain glints
+    s.rect(8, 1, 10, 2, BRASS[2]); s.px(9, 0, BRASS[3]); s.px(8, 1, BRASS[3]); s.px(9, 1, BRASS[4])   # finial
+    s.rect(8, 29, 10, 31, BRASS[1]); s.px(8, 29, BRASS[3])            # butt cap
+    s.line(10, 4, 27, 4, WALNUT[2]); s.line(10, 5, 27, 5, WALNUT[1])  # crossbar
+    s.px(27, 3, BRASS[3]); s.px(28, 4, BRASS[2]); s.px(27, 6, BRASS[1])
+    # cloth: hangs from the crossbar, gently rippled, with a swallowtail notch
+    cloth = [(11, 6), (26, 6), (26, 25), (22, 22), (18, 26), (15, 23), (11, 25)]
+    s.polygon(cloth, CRIMSON[2])
+    for x in range(11, 27):                                           # vertical folds: light, base, shadow
+        k = (x - 11) % 5
+        col = CRIMSON[3] if k == 1 else CRIMSON[1] if k == 4 else None
+        if col: s.line(x, 7, x, 25, col, only=CRIMSON[2])
+    s.line(11, 6, 26, 6, CRIMSON[4])                                  # sun on the top hem
+    s.line(11, 7, 11, 24, CRIMSON[1])
+    # gold border just inside the hem
+    s.line(12, 8, 25, 8, BRASS[3]); s.line(12, 8, 12, 22, BRASS[2]); s.line(25, 8, 25, 22, BRASS[1])
+    # emblem: a gold keep with three merlons and a dark gate, a white star above
+    s.rect(15, 13, 22, 19, BRASS[2]); s.line(15, 13, 22, 13, BRASS[4]); s.line(22, 14, 22, 19, BRASS[1])
+    for x in (15, 18, 21): s.rect(x, 11, x + 1, 12, BRASS[3])
+    s.rect(18, 16, 19, 19, CRIMSON[0]); s.px(17, 17, CRIMSON[1]); s.px(20, 17, CRIMSON[1]); s.line(15, 16, 16, 16, BRASS[1]); s.line(21, 16, 22, 16, BRASS[1])
+    s.px(18, 9, "#fff8e0"); s.px(17, 10, BRASS[4]); s.px(19, 10, BRASS[4]); s.px(18, 10, "#fff8e0")
+    # tassels on the tips
+    s.px(11, 26, BRASS[3]); s.px(18, 27, BRASS[3]); s.px(26, 26, BRASS[3])
+    s.outline(CRIMSON[0], where="outside")
+    return s
+
+
 if __name__ == "__main__":
     out = []
     for rel, fn in (("block/war_table_top.png", war_table_top), ("block/war_table_side.png", war_table_side),
-                    ("block/war_tokens.png", war_tokens), ("item/town_ledger.png", town_ledger)):
+                    ("block/war_tokens.png", war_tokens), ("item/town_ledger.png", town_ledger),
+                    ("item/campaign_banner.png", campaign_banner)):
         s = fn()
         save(s, rel)
         out.append(Image.open(os.path.join(OUT32, rel)).convert("RGBA").resize((256, 256), Image.NEAREST))

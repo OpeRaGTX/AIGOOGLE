@@ -76,6 +76,10 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   (`/hhwar pay`), newcomer protection 20 days, shield 3 days, pair relations -100..100, honor 0..100, Traitor mark 30 days,
   "Chronicle of Towns" item (`town_ledger`). Decisions of the 16-question interview: `docs/design/WAR1.md` (WAR2 march,
   WAR3 assault planned there). Test `HH_FAST_WAR1=1`. Art: `tools/gen_war_tex.py` (hand-drawn 32x32 masters).
+- Wave WAR2 (the march): `town/war/Armies` (real march in formation behind the slowest soldier near players, virtual
+  march far from them with soldiers stored as NBT, chunk loading, stuck hops, arrival -> ASSAULT, recall, loot marked
+  `hearthholm_loot` deposited at home), `MarchActivity`, `campaign_banner` item (rally / attack / formation), client
+  `ClientWar` HUD lines + map markers in `ZoneMapWidget`. Test `HH_FAST_WAR2=1`.
 - Wave VIS9 (speech bubbles): one parchment panel with a coloured rounded border and a tail (`SettlerRenderer.submitBubble`).
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
 - Wave VIS8 (daytime ambience): butterflies over flowers on spring/summer days and autumn leaves falling from

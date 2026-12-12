@@ -656,7 +656,22 @@ public class SettlerEntity extends PathfinderMob {
     // ---- wave D: party, combat strength, healing, shield, taunt ----------------------------------
 
     public @Nullable UUID partyOwner() { return partyOwner; }
-    public boolean inParty() { return partyOwner != null; }
+    /** Away from town duties: following a war-horn leader or (wave WAR2) marching on a raid campaign. */
+    public boolean inParty() { return partyOwner != null || campaignId != null; }
+
+    /** Wave WAR2: the raid campaign this soldier marches in, or null. */
+    private @Nullable UUID campaignId;
+    public @Nullable UUID campaignId() { return campaignId; }
+    public boolean onCampaign() { return campaignId != null; }
+
+    public void joinCampaign(@Nullable UUID id) {
+        campaignId = id;
+        brain.pause();
+        getNavigation().stop();
+        if (isSleeping()) stopSleeping();
+        setTarget(null);
+        syncRecord();
+    }
 
     public void joinParty(UUID owner) {
         if (isChild() || isRetired()) return;
@@ -1609,6 +1624,7 @@ public class SettlerEntity extends PathfinderMob {
             if (partyOwner != null) {
                 io.github.operagtx.hearthholm.party.PartyRoster.get(sl.getServer()).remove(getUUID());
             }
+            if (campaignId != null) io.github.operagtx.hearthholm.town.war.Armies.onSoldierDeath(sl.getServer(), campaignId, getUUID());   // WAR2
             brain.onProfessionChanged();
             for (ItemStack st : inventory.removeAllItems()) spawnAtLocation(sl, st);
         }
@@ -1649,6 +1665,7 @@ public class SettlerEntity extends PathfinderMob {
         out.store("Thoughts", Thought.CODEC.listOf(), List.copyOf(thoughts));
         out.store("Affinity", AFFINITY_CODEC, Map.copyOf(affinity));
         out.storeNullable("PartyOwner", UUIDUtil.CODEC, partyOwner);
+        out.storeNullable("Campaign", UUIDUtil.CODEC, campaignId);
         out.putLong("LastChatDay", lastChatDay);
         skillState.save(out);
         out.store("Perks", Perks.CODEC, perks);
@@ -1687,6 +1704,7 @@ public class SettlerEntity extends PathfinderMob {
         affinity.clear();
         in.read("Affinity", AFFINITY_CODEC).ifPresent(affinity::putAll);
         partyOwner = in.read("PartyOwner", UUIDUtil.CODEC).orElse(null);
+        campaignId = in.read("Campaign", UUIDUtil.CODEC).orElse(null);
         if (partyOwner != null) io.github.operagtx.hearthholm.party.Party.markOwner(partyOwner);
         lastChatDay = in.getLongOr("LastChatDay", -1L);
         skillState.load(in);

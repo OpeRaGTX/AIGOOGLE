@@ -25,6 +25,7 @@ public final class SettlerBrain {
                 new ArriveActivity(settler),
                 new io.github.operagtx.hearthholm.world.village.ForeignVillageActivity(settler),
                 new QuestActivity(settler),
+                new io.github.operagtx.hearthholm.town.war.MarchActivity(settler),   // wave WAR2: raid campaign
                 new PartyActivity(settler),
                 new AlarmActivity(settler),
                 new ShiftEndActivity(settler),

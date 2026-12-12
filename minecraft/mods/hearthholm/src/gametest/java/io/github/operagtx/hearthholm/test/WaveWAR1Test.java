@@ -245,13 +245,13 @@ final class WaveWAR1Test {
         if (!FAILS.isEmpty()) throw new AssertionError("WAR1 failed: " + FAILS);
     }
 
-    private static void give(ServerLevel l, Settlement s, ItemStack st) {
+    static void give(ServerLevel l, Settlement s, ItemStack st) {
         ItemStack rest = Storage.insert(Storage.resolve(l, s.storagePositions()), st);
         if (!rest.isEmpty()) log("WAR1 warehouse full, lost " + rest);
     }
 
     /** The full test town at {@code origin}, founded by a fake owner. */
-    private static Settlement addTown(MinecraftServer s, BlockPos at, String name) {
+    static Settlement addTown(MinecraftServer s, BlockPos at, String name) {
         ServerLevel l = s.overworld();
         BlockPos o0 = O, desk0 = DESK, mine0 = MINE, farm0 = FARM, stake0 = STAKE, forest0 = FOREST, bench0 = BENCH, stove0 = STOVE, board0 = BOARD;
         try {
@@ -271,7 +271,7 @@ final class WaveWAR1Test {
         }
     }
 
-    private static void resident(ServerLevel l, Settlement st, int nameIdx, Profession prof, BlockPos pos) {
+    static void resident(ServerLevel l, Settlement st, int nameIdx, Profession prof, BlockPos pos) {
         SettlerProfile profile = new SettlerProfile(nameIdx, nameIdx % 2 == 0, Appearance.PRESETS.get(nameIdx % Appearance.PRESETS.size()).pack(),
                 List.of(6, 5, 6, 5, 5), List.of(Hearthholm.id("brave")), false, -1);
         SettlerEntity e = ModEntities.SETTLER.create(l, EntitySpawnReason.COMMAND);

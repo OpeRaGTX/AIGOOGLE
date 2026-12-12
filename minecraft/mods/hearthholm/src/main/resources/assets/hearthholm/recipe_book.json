@@ -210,6 +210,24 @@
     ]
   },
   {
+    "id": "campaign_banner",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:stick",
+      "minecraft:stick",
+      "minecraft:stick",
+      "#minecraft:wool",
+      "#minecraft:wool",
+      "minecraft:gold_ingot",
+      "#minecraft:wool",
+      "#minecraft:wool",
+      null
+    ]
+  },
+  {
     "id": "candles",
     "count": 3,
     "kind": "shaped",

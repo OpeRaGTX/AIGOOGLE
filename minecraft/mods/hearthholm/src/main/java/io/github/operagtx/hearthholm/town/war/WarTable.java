@@ -185,6 +185,10 @@ public final class WarTable {
         if (player.distanceToSqr(Vec3.atCenterOf(pos)) > 12 * 12) return;
         Settlement s = SettlementService.manager(level).at(level.dimension(), pos);
         if (s == null || !SettlementService.canManage(player, s)) return;
+        if (act.equals("recall")) {
+            UUID id = WarState.uuid(a.getStringOr("id", ""));
+            if (id != null) War.recall(player, id);
+        }
         if (act.equals("dispatch")) {
             UUID target = WarState.uuid(a.getStringOr("target", ""));
             if (target == null) return;
@@ -201,6 +205,11 @@ public final class WarTable {
                     ServerPlayer p = ctx.getSource().getPlayerOrException();
                     UUID id = WarState.uuid(StringArgumentType.getString(ctx, "id"));
                     return id != null && War.payTribute(p, id) ? 1 : 0;
+                })))
+                .then(Commands.literal("recall").then(Commands.argument("id", StringArgumentType.word()).executes(ctx -> {
+                    ServerPlayer p = ctx.getSource().getPlayerOrException();
+                    UUID id = WarState.uuid(StringArgumentType.getString(ctx, "id"));
+                    return id != null && War.recall(p, id) ? 1 : 0;
                 })))
                 .then(Commands.literal("ledger").executes(ctx -> { openLedger(ctx.getSource().getPlayerOrException()); return 1; })));
     }
