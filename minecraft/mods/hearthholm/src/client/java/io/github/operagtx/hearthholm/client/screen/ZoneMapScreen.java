@@ -437,7 +437,7 @@ public final class ZoneMapScreen extends HhScreen {
         }
         if (view.values().getOrDefault("_closed", 0) == 1) {
             int bx = map.x, by = map.y + ZoneMapWidget.VIEW - 22;
-            g.fill(bx, by, bx + ZoneMapWidget.VIEW, by + 22, 0xCC120D09);
+            g.fill(bx, by, bx + ZoneMapWidget.VIEW, by + 22, 0xCC0B0E13);
             int ly = by + 2;
             for (var line : font.split(Component.translatable("gui.hearthholm.territory_closed_site"), ZoneMapWidget.VIEW - 6)) {
                 if (ly + 9 > by + 21) break;
@@ -446,7 +446,7 @@ public final class ZoneMapScreen extends HhScreen {
             }
         } else if (zone.cellCount(map.layer()) == 0) {
             int bx = map.x, by = map.y + ZoneMapWidget.VIEW - 12;
-            g.fill(bx, by, bx + ZoneMapWidget.VIEW, by + 12, 0xCC120D09);
+            g.fill(bx, by, bx + ZoneMapWidget.VIEW, by + 12, 0xCC0B0E13);
             String s = fit(Component.translatable("gui.hearthholm.zone.empty", view.values().getOrDefault("radius", 0)), ZoneMapWidget.VIEW - 6);
             g.text(font, s, bx + 3, by + 2, WARN, false);
         }

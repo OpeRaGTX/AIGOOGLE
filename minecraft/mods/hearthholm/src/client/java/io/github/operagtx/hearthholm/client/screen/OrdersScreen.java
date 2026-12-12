@@ -127,7 +127,7 @@ public final class OrdersScreen extends HhScreen {
             Views.OrderLine l = lines.get(i);
             int y = top + 34 + (i - scroll) * ROW;
             boolean hover = inside(mx, my, lx, y, LIST_W - 16, ROW - 2);
-            g.fill(lx, y, lx + LIST_W, y + ROW - 2, hover ? 0xFF3A2D20 : BG2);
+            g.fill(lx, y, lx + LIST_W, y + ROW - 2, hover ? 0xFF26303D : BG2);
             ItemStack st = new ItemStack(BuiltInRegistries.ITEM.getValue(l.item()));
             g.item(st, lx + 2, y + 2);
             String count = l.stock() + " / " + l.target();
@@ -159,7 +159,7 @@ public final class OrdersScreen extends HhScreen {
             int ix = x + (i % GRID_COLS) * 18, iy = top + 76 + ((i % PAGE_ITEMS) / GRID_COLS) * 18;
             Item it = items.get(i);
             boolean sel = it == selected;
-            g.fill(ix, iy, ix + 17, iy + 17, sel ? TRIM : 0xFF120D09);
+            g.fill(ix, iy, ix + 17, iy + 17, sel ? TRIM : 0xFF0B0E13);
             if (sel) g.fill(ix + 1, iy + 1, ix + 16, iy + 16, 0xFF4A3A26);
             ItemStack st = new ItemStack(it);
             g.item(st, ix, iy);

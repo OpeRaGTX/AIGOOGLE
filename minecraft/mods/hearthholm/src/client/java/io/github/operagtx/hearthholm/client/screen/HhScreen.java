@@ -15,10 +15,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/** Shared look of Hearthholm screens: a dark timber panel with brass trim. */
+/** Shared look of Hearthholm screens: the dark modern panels of {@link HhTheme} (wave VIS3; before: dark timber with brass trim). */
 public abstract class HhScreen extends Screen {
-    public static final int BG = 0xF21E1711, BG2 = 0xFF2B2119, TRIM = 0xFF9C7A45, TRIM_DARK = 0xFF5C4527;
-    public static final int TITLE = 0xFFF2D49B, TEXT = 0xFFE8DCC4, DIM = 0xFFA6977E, GOOD = 0xFF8FD46B, BAD = 0xFFE36B5B, WARN = 0xFFE8B84A;
+    public static final int BG = HhTheme.BG_BOTTOM, BG2 = HhTheme.INSET, TRIM = HhTheme.BORDER, TRIM_DARK = HhTheme.INSET_EDGE;
+    public static final int TITLE = HhTheme.TITLE, TEXT = HhTheme.TEXT, DIM = HhTheme.DIM, GOOD = HhTheme.GOOD, BAD = HhTheme.BAD, WARN = HhTheme.WARN;
 
     protected int left, top;
     protected final int panelW, panelH;
@@ -47,20 +47,15 @@ public abstract class HhScreen extends Screen {
     }
 
     protected static void panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fill(x - 2, y - 2, x + w + 2, y + h + 2, TRIM_DARK);
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, TRIM);
-        g.fill(x, y, x + w, y + h, BG);
+        HhTheme.panel(g, x, y, w, h);
     }
 
     protected static void inset(GuiGraphicsExtractor g, int x, int y, int w, int h) {
-        g.fill(x, y, x + w, y + h, BG2);
-        g.outline(x, y, w, h, TRIM_DARK);
+        HhTheme.inset(g, x, y, w, h);
     }
 
     protected static void bar(GuiGraphicsExtractor g, int x, int y, int w, int h, float frac, int color) {
-        g.fill(x, y, x + w, y + h, 0xFF120D09);
-        int fw = Math.round(Math.max(0, Math.min(1, frac)) * (w - 2));
-        if (fw > 0) g.fill(x + 1, y + 1, x + 1 + fw, y + h - 1, color);
+        HhTheme.bar(g, x, y, w, h, frac, color);
     }
 
     protected void text(GuiGraphicsExtractor g, Component c, int x, int y, int color) {

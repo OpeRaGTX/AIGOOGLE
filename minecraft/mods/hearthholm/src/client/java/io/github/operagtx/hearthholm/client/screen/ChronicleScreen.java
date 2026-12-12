@@ -146,7 +146,7 @@ public final class ChronicleScreen extends HhScreen {
             for (int r = 0; r < e.h(); r++)
                 for (int c = 0; c < e.w(); c++) {
                     int sx = gx + c * 17, sy = gy + r * 17 + (e.h() < 3 ? 0 : 0);
-                    g.fill(sx, sy, sx + 17, sy + 17, 0xFF3A2D20);
+                    g.fill(sx, sy, sx + 17, sy + 17, 0xFF26303D);
                     g.fill(sx + 1, sy + 1, sx + 16, sy + 16, 0xFF5C4A36);
                     int idx = r * e.w() + c;
                     String ing = idx < e.grid().size() ? e.grid().get(idx) : null;
@@ -161,7 +161,7 @@ public final class ChronicleScreen extends HhScreen {
             Item result = BuiltInRegistries.ITEM.getValue(Hearthholm.id(e.id()));
             ItemStack out = new ItemStack(result, e.count());
             int rx = ax + 14;
-            g.fill(rx - 1, oy + 17 - 1, rx + 18, oy + 17 + 18, 0xFF3A2D20);
+            g.fill(rx - 1, oy + 17 - 1, rx + 18, oy + 17 + 18, 0xFF26303D);
             g.item(out, rx, oy + 17);
             g.itemDecorations(font, out, rx, oy + 17);
             if (inside(mx, my, rx, oy + 17, 16, 16)) g.setTooltipForNextFrame(font, out.getHoverName(), mx, my);

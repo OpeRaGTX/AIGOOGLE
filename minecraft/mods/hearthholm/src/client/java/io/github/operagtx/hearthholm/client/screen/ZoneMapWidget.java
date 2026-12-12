@@ -152,7 +152,7 @@ public final class ZoneMapWidget {
 
     private void paintMap() {
         NativeImage img = mapTex.getPixels();
-        int unknown = abgr(0xFF1E1711);
+        int unknown = abgr(0xFF12161C);
         for (int i = 0; i < n * n; i++) {
             int ix = i % n, iz = i / n;
             int b = data.colors()[i] & 0xFF;
@@ -436,7 +436,7 @@ public final class ZoneMapWidget {
     public void render(GuiGraphicsExtractor g, int mx, int my) {
         hover(mx, my);
         int ppc = ppc(), vis = visible(), size = vis * ppc;
-        g.fill(x - 1, y - 1, x + viewSize + 1, y + viewSize + 1, 0xFF0C0805);
+        g.fill(x - 1, y - 1, x + viewSize + 1, y + viewSize + 1, 0xFF0A0D11);
         g.blit(RenderPipelines.GUI_TEXTURED, mapId, x, y, viewX, viewZ, size, size, vis, vis, n, n);
         g.blit(RenderPipelines.GUI_TEXTURED, ghostId, x, y, viewX, viewZ, size, size, vis, vis, n, n);
         g.blit(RenderPipelines.GUI_TEXTURED, zoneId, x, y, viewX, viewZ, size, size, vis, vis, n, n);
@@ -478,31 +478,144 @@ public final class ZoneMapWidget {
             int px = x + (hoverX - half - viewX) * ppc, pz = y + (hoverZ - half - viewZ) * ppc;
             g.outline(px, pz, brush * ppc, brush * ppc, tool == Tool.BRUSH ? 0xFFFFFFFF : 0xFFFF8A80);
         }
-        for (Payloads.MapMarker m : data.markers()) {
+        if (ppc >= 2) borders(g, vis, ppc);   // VIS3: crisp region outlines on the cell edges
+        for (Payloads.MapMarker m : data.markers()) {   // VIS3: item icons on a dark disc instead of coloured squares
             int ix = zone.cellX(m.x()), iz = zone.cellZ(m.z());
             if (ix < viewX - 1 || iz < viewZ - 1 || ix > viewX + vis || iz > viewZ + vis) continue;
             int cx = x + (ix - viewX) * ppc + ppc / 2, cz = y + (iz - viewZ) * ppc + ppc / 2;
-            int r = Math.max(2, Math.min(4, ppc));
-            if (m.kind() == Payloads.MapMarker.HALL) {
-                int hr = r + 1;
-                g.fill(cx - hr - 1, cz - hr - 1, cx + hr + 1, cz + hr + 1, 0xFF000000);
-                g.fill(cx - hr, cz - hr, cx + hr, cz + hr, HALL);
-                g.fill(cx - 1, cz - 1, cx + 1, cz + 1, 0xFF5C3A10);
-            } else if (m.kind() == Payloads.MapMarker.BED_CLOSED) {
-                g.fill(cx - r - 1, cz - r - 1, cx + r + 1, cz + r + 1, 0xFF8A2020);
-                g.fill(cx - r, cz - r, cx + r, cz + r, BED_CLOSED);
-            } else if (m.kind() == Payloads.MapMarker.BED_OPEN) {
-                g.fill(cx - r - 1, cz - r - 1, cx + r + 1, cz + r + 1, 0xFF000000);
-                g.fill(cx - r, cz - r, cx + r, cz + r, BED_OPEN);
-            } else {
-                int col = m.kind() == Payloads.MapMarker.SITE ? SITE : m.kind() == Payloads.MapMarker.CHEST ? CHEST : WAREHOUSE;
-                g.fill(cx - r - 1, cz - r - 1, cx + r + 1, cz + r + 1, 0xFF000000);
-                g.fill(cx - r, cz - r, cx + r, cz + r, 0xFF000000 | col);
-                if (m.kind() == Payloads.MapMarker.SITE) g.fill(cx - 1, cz - 1, cx + 1, cz + 1, 0xFF8B3A1A);
-            }
+            marker(g, m.kind(), cx, cz, m.kind() == Payloads.MapMarker.HALL ? 1.0f : Math.max(0.5f, Math.min(0.8f, ppc / 8f)));
         }
+        player(g, vis, ppc);
+        hoverCell = null;
+        if (hoverX >= 0 && contains(mx, my)) hoverCell = new int[]{hoverX, hoverZ};
         g.disableScissor();
         g.outline(x - 1, y - 1, viewSize + 2, viewSize + 2, HhScreen.TRIM_DARK);
+        compassAndScale(g, size, ppc);
+        hoverInfo(g, mx, my);
+    }
+
+    // ---- VIS3: map details ------------------------------------------------------------------------
+
+    private int[] hoverCell;
+    private static final net.minecraft.world.item.ItemStack[] ICONS = {
+            new net.minecraft.world.item.ItemStack(io.github.operagtx.hearthholm.registry.ModBlocks.CONSTRUCTION_STAKE),
+            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CHEST),
+            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BARREL),
+            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BELL),
+            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BED.red()),
+            new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BED.gray())};
+    private static final String[] MARKER_KEYS = {"site", "chest", "warehouse", "hall", "bed_open", "bed_closed"};
+
+    /** One region of the map for the outlines: 0 none, else a colour. */
+    private int regionColor(int ix, int iz) {
+        if (territoryMode && landMode) {
+            if (foreignAt(ix, iz)) return 0xFFFF5A4E;
+            if (quarterAt(ix, iz)) return 0xFF6FA8FF;
+            return zone.get(data.layerY(), ix, iz) ? 0xFF7CF06A : 0;
+        }
+        if (territoryMode) return zone.get(data.layerY(), ix, iz) ? 0xFFFF5A4E : inTerritoryRadius(ix, iz) ? 0xFFFFD35A : 0;
+        return zone.get(data.layerY(), ix, iz) ? 0xFFFFD35A : 0;
+    }
+
+    private void borders(GuiGraphicsExtractor g, int vis, int ppc) {
+        int t = ppc >= 8 ? 2 : 1;
+        for (int cz = viewZ; cz < viewZ + vis; cz++) {
+            for (int cx = viewX; cx < viewX + vis; cx++) {
+                int c = regionColor(cx, cz);
+                if (c == 0) continue;
+                int px = x + (cx - viewX) * ppc, pz = y + (cz - viewZ) * ppc;
+                if (regionColor(cx, cz - 1) != c) g.fill(px, pz, px + ppc, pz + t, c);
+                if (regionColor(cx, cz + 1) != c) g.fill(px, pz + ppc - t, px + ppc, pz + ppc, c);
+                if (regionColor(cx - 1, cz) != c) g.fill(px, pz, px + t, pz + ppc, c);
+                if (regionColor(cx + 1, cz) != c) g.fill(px + ppc - t, pz, px + ppc, pz + ppc, c);
+            }
+        }
+    }
+
+    private static void marker(GuiGraphicsExtractor g, int kind, int cx, int cz, float scale) {
+        if (kind < 0 || kind >= ICONS.length) return;
+        int r = Math.round(9 * scale);
+        g.fill(cx - r, cz - r + 1, cx + r, cz + r - 1, 0xC00A0D11);   // a dark, slightly rounded backdrop
+        g.fill(cx - r + 1, cz - r, cx + r - 1, cz + r, 0xC00A0D11);
+        if (kind == Payloads.MapMarker.HALL) g.outline(cx - r, cz - r, 2 * r, 2 * r, HALL);
+        g.pose().pushMatrix();
+        g.pose().translate(cx - 8 * scale, cz - 8 * scale);
+        g.pose().scale(scale, scale);
+        g.fakeItem(ICONS[kind], 0, 0);
+        g.pose().popMatrix();
+        if (kind == Payloads.MapMarker.BED_CLOSED) g.fill(cx + r - 4, cz - r, cx + r, cz - r + 4, 0xFFFF5A4E);   // red corner: a closed place
+    }
+
+    /** The player as a white arrow pointing where they look (only when they stand on the map). */
+    private void player(GuiGraphicsExtractor g, int vis, int ppc) {
+        var p = net.minecraft.client.Minecraft.getInstance().player;
+        if (p == null) return;
+        double fx = (p.getX() - data.originX()) / data.cell(), fz = (p.getZ() - data.originZ()) / data.cell();
+        if (fx < viewX || fz < viewZ || fx >= viewX + vis || fz >= viewZ + vis) return;
+        float px = x + (float) ((fx - viewX) * ppc), pz = y + (float) ((fz - viewZ) * ppc);
+        double yaw = Math.toRadians(p.getYRot());
+        double dx = -Math.sin(yaw), dz = Math.cos(yaw);
+        for (int i = -3; i <= 6; i++) {   // shaft and head of the arrow, outlined in black
+            int w = i >= 3 ? 7 - i : 1;
+            for (int s2 = -w; s2 <= w; s2++) {
+                int ax = Math.round(px + (float) (dx * i - dz * s2 * 0.6)), az = Math.round(pz + (float) (dz * i + dx * s2 * 0.6));
+                g.fill(ax - 1, az - 1, ax + 2, az + 2, 0xFF000000);
+            }
+        }
+        for (int i = -2; i <= 5; i++) {
+            int w = i >= 3 ? 6 - i : 0;
+            for (int s2 = -w; s2 <= w; s2++) {
+                int ax = Math.round(px + (float) (dx * i - dz * s2 * 0.6)), az = Math.round(pz + (float) (dz * i + dx * s2 * 0.6));
+                g.fill(ax, az, ax + 1, az + 1, 0xFFFFFFFF);
+            }
+        }
+    }
+
+    private void compassAndScale(GuiGraphicsExtractor g, int size, int ppc) {
+        var font = net.minecraft.client.Minecraft.getInstance().font;
+        // compass rose in the top-right corner: north is up
+        int cx = x + size - 10, cy = y + 11;
+        g.fill(cx - 8, cy - 9, cx + 8, cy + 9, 0xB00A0D11);
+        g.fill(cx, cy - 7, cx + 1, cy + 1, 0xFFFF5A4E);
+        g.fill(cx - 1, cy - 5, cx + 2, cy - 4, 0xFFFF5A4E);
+        g.fill(cx, cy + 1, cx + 1, cy + 7, 0xFFD5DCE6);
+        net.minecraft.network.chat.Component n = net.minecraft.network.chat.Component.translatable("gui.hearthholm.map.north");
+        g.text(font, n, cx - font.width(n) / 2 + 1, cy - 17 < y ? cy + 9 : cy - 17, 0xFFFF8A80, true);
+        // scale bar in the bottom-left corner: a round number of blocks about 40 px long
+        int blocksPerPx = Math.max(1, data.cell()) ;
+        double pxPerBlock = ppc / (double) blocksPerPx;
+        int[] steps = {4, 8, 16, 32, 64, 128, 256};
+        int len = steps[steps.length - 1];
+        for (int st : steps) if (st * pxPerBlock >= 30) { len = st; break; }
+        int w = (int) Math.round(len * pxPerBlock);
+        int bx = x + 5, by = y + size - 6;
+        net.minecraft.network.chat.Component label = net.minecraft.network.chat.Component.translatable("gui.hearthholm.map.scale", len);
+        g.fill(bx - 3, by - 13, bx + Math.max(w, font.width(label)) + 3, by + 3, 0xB00A0D11);
+        g.fill(bx, by, bx + w, by + 2, 0xFFFFFFFF);
+        g.fill(bx, by - 3, bx + 1, by + 2, 0xFFFFFFFF);
+        g.fill(bx + w - 1, by - 3, bx + w, by + 2, 0xFFFFFFFF);
+        g.fill(bx + w / 2, by - 2, bx + w / 2 + 1, by + 2, 0xFFFFFFFF);
+        g.text(font, label, bx, by - 11, 0xFFD5DCE6, true);
+    }
+
+    /** Hovered cell: world coordinates, what land it is and the marker standing there. */
+    private void hoverInfo(GuiGraphicsExtractor g, int mx, int my) {
+        if (hoverCell == null || painting) return;
+        int ix = hoverCell[0], iz = hoverCell[1];
+        List<net.minecraft.network.chat.Component> lines = new ArrayList<>();
+        lines.add(net.minecraft.network.chat.Component.translatable("gui.hearthholm.map.coords", zone.blockX(ix) + data.cell() / 2, zone.blockZ(iz) + data.cell() / 2).withStyle(s -> s.withColor(0xFFD5DCE6)));
+        String land = null;
+        if (territoryMode && foreignAt(ix, iz)) land = "foreign";
+        else if (territoryMode && quarterAt(ix, iz)) land = "quarter";
+        else if (territoryMode && landAt(ix, iz)) land = "own";
+        else if (!territoryMode && zone.get(data.layerY(), ix, iz)) land = "zone";
+        if (land != null) lines.add(net.minecraft.network.chat.Component.translatable("gui.hearthholm.map.land." + land).withStyle(s -> s.withColor(0xFF8C97A8)));
+        for (Payloads.MapMarker m : data.markers()) {
+            if (zone.cellX(m.x()) == ix && zone.cellZ(m.z()) == iz && m.kind() >= 0 && m.kind() < MARKER_KEYS.length) {
+                lines.add(0, net.minecraft.network.chat.Component.translatable("gui.hearthholm.map.marker." + MARKER_KEYS[m.kind()]).withStyle(s -> s.withColor(0xFFFFD35A)));
+            }
+        }
+        g.setTooltipForNextFrame(net.minecraft.client.Minecraft.getInstance().font, lines, java.util.Optional.empty(), mx, my);
     }
 
     public static int legendColor(int kind) {

@@ -2124,6 +2124,8 @@ import w8_texts   # W8 (Claude): the Samurai nation
 T.update(w8_texts.TEXTS)
 import w9_texts   # W9 (Claude): the samurai camp and the shadow arts
 T.update(w9_texts.TEXTS)
+import vis_texts   # VIS (Claude): the visual waves (maps, HUD)
+T.update(vis_texts.TEXTS)
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
 T["council.hearthholm.grid_off"] = ("• %1$s", "• %1$s")

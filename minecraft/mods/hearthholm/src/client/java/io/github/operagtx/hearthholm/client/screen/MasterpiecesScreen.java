@@ -283,7 +283,7 @@ public final class MasterpiecesScreen extends HhScreen {
             int cy = gy0 + (i / GRID_COLS) * (CELL + GAP);
             boolean hasItem = i < data.items().size();
             boolean isExhibited = hasItem && data.items().get(i).exhibited();
-            g.fill(cx, cy, cx + CELL, cy + CELL, isExhibited ? 0xFF332613 : 0xFF140F0B);
+            g.fill(cx, cy, cx + CELL, cy + CELL, isExhibited ? 0xFF2A3340 : 0xFF0E1218);
             g.outline(cx, cy, CELL, CELL, isExhibited ? 0xFFFFD35A : TRIM_DARK);
             if (hasItem) {
                 Entry e = data.items().get(i);
@@ -293,7 +293,7 @@ public final class MasterpiecesScreen extends HhScreen {
                     g.text(font, "★", cx + CELL - 7, cy + 1, 0xFFFFD35A, false);
                 }
                 if (i == selected) {
-                    g.outline(cx - 1, cy - 1, CELL + 2, CELL + 2, 0xFFF2D49B);
+                    g.outline(cx - 1, cy - 1, CELL + 2, CELL + 2, 0xFFFFD35A);
                 }
                 if (inside(mx, my, cx, cy, CELL, CELL)) {
                     g.setTooltipForNextFrame(font, e.stack(), mx, my);
@@ -322,7 +322,7 @@ public final class MasterpiecesScreen extends HhScreen {
         inset(g, rx, ry, RW, RH);
 
         boolean selEx = sel.exhibited();
-        g.fill(rx + 8, ry + 8, rx + 36, ry + 36, selEx ? 0xFF332613 : 0xFF140F0B);
+        g.fill(rx + 8, ry + 8, rx + 36, ry + 36, selEx ? 0xFF2A3340 : 0xFF0E1218);
         g.outline(rx + 8, ry + 8, 28, 28, selEx ? 0xFFFFD35A : TRIM_DARK);
         g.item(sel.stack(), rx + 14, ry + 14);
         g.itemDecorations(font, sel.stack(), rx + 14, ry + 14);

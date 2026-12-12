@@ -586,7 +586,7 @@ public final class TownHallScreen extends HhScreen {
             if (r.bar()) text(g, prog, x + w - progW, y, color);
             y += 11;
             if (r.bar()) {
-                bar(g, x + 12, y, w - 12, 5, r.fraction(), r.info() ? 0xFF6E6250 : r.done() ? GOOD : 0xFFC9A04A);
+                bar(g, x + 12, y, w - 12, 5, r.fraction(), r.info() ? 0xFF5A6575 : r.done() ? GOOD : 0xFFC9A04A);
                 y += 8;
             }
             if (!r.done() && !r.info() && !r.tip().getString().isEmpty())
@@ -870,7 +870,7 @@ public final class TownHallScreen extends HhScreen {
         for (int i = scroll; i < list.size() && i < scroll + rows(); i++, y += 22) {
             Views.Resident r = list.get(i);
             boolean hover = inside(mx, my, left + 8, y, panelW - 16, 20);
-            g.fill(left + 8, y, left + panelW - 8, y + 20, hover ? 0xFF3A2D20 : BG2);
+            g.fill(left + 8, y, left + panelW - 8, y + 20, hover ? 0xFF26303D : BG2);
             face(g, r.profile().appearance(), r.profession(), left + 11, y + 2, 16);
             boolean devoted = r.profile().hasTrait(io.github.operagtx.hearthholm.core.Traits.DEVOTED_ID);
             if (r.hasRequest()) {

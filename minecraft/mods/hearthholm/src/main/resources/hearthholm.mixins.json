@@ -20,7 +20,10 @@
   "client": [
     "client.PlaneRiderTiltMixin",
     "client.PlaneCameraRollMixin",
-    "client.DualWieldAttackMixin"
+    "client.DualWieldAttackMixin",
+    "client.HhButtonStyleMixin"
   ],
-  "injectors": { "defaultRequire": 1 }
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

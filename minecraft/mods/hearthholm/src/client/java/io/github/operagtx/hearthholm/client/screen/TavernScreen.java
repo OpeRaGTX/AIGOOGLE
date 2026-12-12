@@ -113,7 +113,7 @@ public final class TavernScreen extends HhScreen {
             if (isSel) {
                 g.fill(lx - 1, y - 1, lx + LIST_W + 1, y + ROW - 1, TRIM);
             }
-            g.fill(lx, y, lx + LIST_W, y + ROW - 2, isSel ? 0xFF423222 : (hover ? 0xFF3A2D20 : BG2));
+            g.fill(lx, y, lx + LIST_W, y + ROW - 2, isSel ? 0xFF2F3B4C : (hover ? 0xFF26303D : BG2));
             ItemStack st = new ItemStack(BuiltInRegistries.ITEM.getValue(l.item()));
             g.item(st, lx + 3, y + 4);
             String count = l.target() > 0 ? (l.stock() + " / " + l.target()) : (l.stock() + " / —");
@@ -142,7 +142,7 @@ public final class TavernScreen extends HhScreen {
             Views.OrderLine sel = lines.get(selectedIdx);
             Item selItem = BuiltInRegistries.ITEM.getValue(sel.item());
             ItemStack st = new ItemStack(selItem);
-            g.fill(x, top + 50, x + 20, top + 70, 0xFF120D09);
+            g.fill(x, top + 50, x + 20, top + 70, 0xFF0B0E13);
             g.item(st, x + 2, top + 52);
             text(g, font.plainSubstrByWidth(st.getHoverName().getString(), w - 24), x + 24, top + 52, TITLE);
             text(g, Component.translatable("gui.hearthholm.tavern_in_stock", sel.stock()), x + 24, top + 63, DIM);
