@@ -86,6 +86,9 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   cart, 27 slots, follows the army), `WarTargetGoal`. Test `HH_FAST_WAR3=1`. Design `docs/design/WAR1.md`.
 - Wave VIS9 (speech bubbles): one parchment panel with a coloured rounded border and a tail (`SettlerRenderer.submitBubble`).
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
+- Wave VIS10 (redraw): hand-drawn 32x32 masters for furniture wood, barrels, crates, counter, weapon rack, boundary
+  stake, marker post, construction/patrol signs and 14 old items, plus new 8x8 ember/spark/dust particles (tint now
+  white) - all in `tools/gen_vis10_tex.py`. Design `docs/design/VIS10.md`, test `HH_FAST_VIS10=1`.
 - Wave VIS8 (daytime ambience): butterflies over flowers on spring/summer days and autumn leaves falling from
   canopies in town (`HearthParticles.Butterfly`/`FallingLeaf`, spawner `ClientMusic.tickAmbience`, sprites
   `tools/gen_ambience_tex.py`). Design `docs/design/VIS8.md`, test `HH_FAST_VIS8=1`.

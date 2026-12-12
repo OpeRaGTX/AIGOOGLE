@@ -23,11 +23,11 @@ public final class HearthParticles {
 
     public static void register(RegisterParticleProvidersEvent r) {
         r.registerSpriteSet(ModParticles.HEARTH_SPARK, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
-                new Rising(level, x, y, z, dx, dy, dz, sprites, 18, 0.045f, 0.14f, 1f, 0.82f, 0.4f, true));
+                new Rising(level, x, y, z, dx, dy, dz, sprites, 18, 0.045f, 0.14f, 1f, 1f, 1f, true));   // VIS10: the frames carry their own colours
         r.registerSpriteSet(ModParticles.ASH_EMBER, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
-                new Rising(level, x, y, z, dx, dy, dz, sprites, 26, 0.02f, 0.10f, 1f, 0.55f, 0.25f, true));
+                new Rising(level, x, y, z, dx, dy, dz, sprites, 26, 0.02f, 0.10f, 1f, 1f, 1f, true));
         r.registerSpriteSet(ModParticles.BUILD_DUST, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
-                new Rising(level, x, y, z, dx, dy, dz, sprites, 16, -0.002f, 0.16f, 0.92f, 0.86f, 0.74f, false));
+                new Rising(level, x, y, z, dx, dy, dz, sprites, 16, -0.002f, 0.16f, 1f, 1f, 1f, false));
         r.registerSpecial(ModParticles.GHOST_BLOCK, new GhostBlockParticle.Provider());
         r.registerSpriteSet(ModParticles.FIREFLY, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
                 new Firefly(level, x, y, z, sprites));   // VIS5

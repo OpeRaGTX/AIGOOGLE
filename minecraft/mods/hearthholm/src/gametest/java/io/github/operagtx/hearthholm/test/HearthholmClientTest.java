@@ -75,6 +75,7 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_WAR3") != null) { sp.getConnection().waitForChunksRender(); WaveWAR3Test.run(ctx, sp); log("DONE"); return; }   // WAR3: the assault
             if (System.getenv("HH_FAST_WAR2") != null) { sp.getConnection().waitForChunksRender(); WaveWAR2Test.run(ctx, sp); log("DONE"); return; }   // WAR2: the march
             if (System.getenv("HH_FAST_WAR1") != null) { sp.getConnection().waitForChunksRender(); WaveWAR1Test.run(ctx, sp); log("DONE"); return; }   // WAR1: raid rules, war table, ledger
+            if (System.getenv("HH_FAST_VIS10") != null) { sp.getConnection().waitForChunksRender(); WaveVIS10Test.run(ctx, sp); log("DONE"); return; }   // VIS10: redrawn furniture and particles
             if (System.getenv("HH_FAST_VIS8") != null) { sp.getConnection().waitForChunksRender(); WaveVIS8Test.run(ctx, sp); log("DONE"); return; }   // VIS8: daytime ambience
             if (System.getenv("HH_FAST_VIS7") != null) { sp.getConnection().waitForChunksRender(); WaveVIS7Test.run(ctx, sp); log("DONE"); return; }   // VIS7: carried loads
             if (System.getenv("HH_FAST_VIS6") != null) { sp.getConnection().waitForChunksRender(); WaveVIS6Test.run(ctx, sp); log("DONE"); return; }   // VIS6: detailed maps
