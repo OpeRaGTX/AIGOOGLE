@@ -1363,4 +1363,20 @@ public final class Payloads {
                 ByteBufCodecs.VAR_INT.<RegistryFriendlyByteBuf>cast().map(BladeArt::new, BladeArt::kind);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
+
+    // ---- Wave VIS5: which music fits where the player stands ----------------------------------
+
+    /** mood 0 = none, 1 = inside a settlement, 2 = its festival, 3 = a raid on it; plus the settlement for the entry banner ("" id = none). */
+    public record MusicMood(int mood, String townId, Component town, int residents, String founder) implements CustomPacketPayload {
+        public static final Type<MusicMood> TYPE = new Type<>(Hearthholm.id("music_mood"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, MusicMood> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, MusicMood::mood,
+                ByteBufCodecs.STRING_UTF8, MusicMood::townId,
+                net.minecraft.network.chat.ComponentSerialization.TRUSTED_STREAM_CODEC, MusicMood::town,
+                ByteBufCodecs.VAR_INT, MusicMood::residents,
+                ByteBufCodecs.STRING_UTF8, MusicMood::founder,
+                MusicMood::new);
+
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
 }

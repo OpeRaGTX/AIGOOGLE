@@ -22,7 +22,8 @@
     "client.PlaneRiderTiltMixin",
     "client.PlaneCameraRollMixin",
     "client.DualWieldAttackMixin",
-    "client.HhButtonStyleMixin"
+    "client.HhButtonStyleMixin",
+    "client.HhClickSoundMixin"
   ],
   "injectors": {
     "defaultRequire": 1

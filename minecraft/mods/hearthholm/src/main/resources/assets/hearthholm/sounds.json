@@ -112,5 +112,66 @@
       "hearthholm:town/quest_done"
     ],
     "subtitle": "subtitles.hearthholm.town.quest_done"
+  },
+  "music.town_day": {
+    "sounds": [
+      {
+        "name": "hearthholm:music/town_day",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "music.town_night": {
+    "sounds": [
+      {
+        "name": "hearthholm:music/town_night",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "music.town_winter": {
+    "sounds": [
+      {
+        "name": "hearthholm:music/town_winter",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "music.festival": {
+    "sounds": [
+      {
+        "name": "hearthholm:music/festival",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "music.battle": {
+    "sounds": [
+      {
+        "name": "hearthholm:music/battle",
+        "stream": true,
+        "volume": 0.8
+      }
+    ]
+  },
+  "ui.click": {
+    "sounds": [
+      {
+        "name": "hearthholm:ui/click",
+        "volume": 0.6
+      }
+    ]
+  },
+  "ui.open": {
+    "sounds": [
+      {
+        "name": "hearthholm:ui/open",
+        "volume": 0.5
+      }
+    ]
   }
 }

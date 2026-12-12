@@ -29,6 +29,8 @@ public final class HearthParticles {
         r.registerSpriteSet(ModParticles.BUILD_DUST, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
                 new Rising(level, x, y, z, dx, dy, dz, sprites, 16, -0.002f, 0.16f, 0.92f, 0.86f, 0.74f, false));
         r.registerSpecial(ModParticles.GHOST_BLOCK, new GhostBlockParticle.Provider());
+        r.registerSpriteSet(ModParticles.FIREFLY, sprites -> (ParticleProvider<SimpleParticleType>) (type, level, x, y, z, dx, dy, dz, rnd) ->
+                new Firefly(level, x, y, z, sprites));   // VIS5
     }
 
     /**
@@ -71,6 +73,56 @@ public final class HearthParticles {
 
         @Override public float getQuadSize(float partial) { return quadSize; }
         @Override protected int getLightCoords(float partial) { return glow ? 15728880 : super.getLightCoords(partial); }
+        @Override protected Layer getLayer() { return Layer.TRANSLUCENT; }
+    }
+
+    /**
+     * Wave VIS5: a firefly drifts on a slow random walk, blinks on its own rhythm and glows at full brightness.
+     * {@link #alive} counts the living ones (the spawner keeps the swarm small, the test reads it).
+     */
+    public static final class Firefly extends SingleQuadParticle {
+        public static int alive;
+        private final SpriteSet sprites;
+        private final float phase, speed;
+
+        Firefly(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
+            super(level, x, y, z, sprites.first());
+            this.sprites = sprites;
+            this.lifetime = 90 + random.nextInt(90);
+            this.gravity = 0f;
+            this.friction = 0.96f;
+            this.hasPhysics = true;
+            this.quadSize = 0.055f + random.nextFloat() * 0.03f;
+            this.phase = random.nextFloat() * 6.28f;
+            this.speed = 0.10f + random.nextFloat() * 0.12f;
+            this.rCol = 0.92f; this.gCol = 1f; this.bCol = 0.5f + random.nextFloat() * 0.15f;
+            this.alpha = 0f;
+            alive++;
+        }
+
+        @Override
+        public void tick() {
+            super.tick();
+            if (removed) return;
+            xd += (random.nextDouble() - 0.5) * 0.006;
+            yd += (random.nextDouble() - 0.5) * 0.004;
+            zd += (random.nextDouble() - 0.5) * 0.006;
+            float blink = 0.5f + 0.5f * net.minecraft.util.Mth.sin(age * speed + phase);
+            blink = blink * blink;
+            float t = age / (float) lifetime;
+            float fade = t < 0.1f ? t / 0.1f : t > 0.85f ? (1f - t) / 0.15f : 1f;
+            this.alpha = Math.max(0.05f, blink) * fade;
+            setSprite(sprites.get(blink > 0.5f ? 0 : 1, 1));
+        }
+
+        @Override
+        public void remove() {
+            if (!removed) alive = Math.max(0, alive - 1);
+            super.remove();
+        }
+
+        @Override public float getQuadSize(float partial) { return quadSize; }
+        @Override protected int getLightCoords(float partial) { return 15728880; }
         @Override protected Layer getLayer() { return Layer.TRANSLUCENT; }
     }
 

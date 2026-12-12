@@ -13,6 +13,7 @@ public class SettlerRenderState extends HumanoidRenderState {
     public boolean inCockpit;
     /** Wave VIS1: arm animation while crafting at a workshop station. */
     public io.github.operagtx.hearthholm.entity.WorkPoses workPose = io.github.operagtx.hearthholm.entity.WorkPoses.NONE;
+    public io.github.operagtx.hearthholm.entity.Gestures gesture = io.github.operagtx.hearthholm.entity.Gestures.NONE;   // VIS5
     /** Speech bubble text (null when silent) and whether it is a legendary settler (gold text). */
     public net.minecraft.network.chat.Component bubble;
     /** Personal request overhead marker: 0 = none, 1 = golden "!", 2 = green "✔!". */

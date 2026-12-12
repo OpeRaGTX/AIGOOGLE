@@ -52,6 +52,7 @@ public final class HhNetwork {
         io.github.operagtx.hearthholm.network.Net.serverbound(Payloads.BladeArt.TYPE, Payloads.BladeArt.CODEC);   // W3
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.MemorialsSync.TYPE, Payloads.MemorialsSync.CODEC);
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.SeasonSync.TYPE, Payloads.SeasonSync.CODEC);
+        io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.MusicMood.TYPE, Payloads.MusicMood.CODEC);   // VIS5
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.OpenExpedition.TYPE, Payloads.OpenExpedition.CODEC);
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.OpenVillageElder.TYPE, Payloads.OpenVillageElder.CODEC);
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.OpenVillageMessenger.TYPE, Payloads.OpenVillageMessenger.CODEC);

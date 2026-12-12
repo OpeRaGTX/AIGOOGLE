@@ -45,7 +45,10 @@ public final class Social {
         Component line = BubbleLines.line(situation, idx, s == null ? "" : s.displayName().getString(), s == null ? "" : s.ownerName);
         if (line == null) return false;
         e.rememberBubble(situation, idx);
-        e.showBubble(line.copy().withStyle(e.profile().legendary() ? ChatFormatting.GOLD : ChatFormatting.WHITE), BUBBLE_TICKS + e.getRandom().nextInt(20));
+        int bubbleTicks = BUBBLE_TICKS + e.getRandom().nextInt(20);
+        e.showBubble(line.copy().withStyle(e.profile().legendary() ? ChatFormatting.GOLD : ChatFormatting.WHITE), bubbleTicks);
+        var gesture = io.github.operagtx.hearthholm.entity.Gestures.forSituation(situation);   // VIS5: body language
+        e.setGesture(gesture, gesture.ticks(bubbleTicks));
         float pitch = 0.75f + (e.profile().nameIndex() % 9) * 0.05f + (e.profile().female() ? 0.3f : 0f);
         sl.playSound(null, e.blockPosition(), ModSounds.MURMUR, SoundSource.NEUTRAL, 0.35f, pitch);
         return true;

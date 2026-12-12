@@ -35,6 +35,19 @@ public abstract class HhScreen extends Screen {
         top = (height - panelH) / 2;
     }
 
+    private static long lastOpenSound;
+
+    /** Wave VIS5: a paper swish with a small chime when a Hearthholm panel opens (not on every tab re-init). */
+    @Override
+    public void added() {
+        super.added();
+        long now = net.minecraft.util.Util.getMillis();
+        if (now - lastOpenSound < 400) return;
+        lastOpenSound = now;
+        net.minecraft.client.Minecraft.getInstance().getSoundManager().play(
+                net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(io.github.operagtx.hearthholm.registry.ModSounds.UI_OPEN, 1.0F));
+    }
+
     @Override
     public boolean isPauseScreen() {
         return false;

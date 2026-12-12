@@ -78,6 +78,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Byte> DATA_WARM_CLOTHING = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
     /** Wave VIS1: work pose at a workshop station, 0 = none, else {@code Workshop.ordinal() + 1} (client animation only, not saved). */
     private static final EntityDataAccessor<Byte> DATA_WORK_POSE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> DATA_GESTURE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);   // VIS5
+    private int gestureLeft;
     private static final Codec<Map<String, Integer>> AFFINITY_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     private static final Codec<Map<String, Integer>> XP_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     public static final int[] LEVEL_XP = io.github.operagtx.hearthholm.core.Balance.LEVEL_XP;   // wave I1: one curve for all professions, tunable
@@ -204,6 +206,7 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(DATA_STAGE, (byte) io.github.operagtx.hearthholm.social.FamilyData.STAGE_ADULT);
         builder.define(DATA_WARM_CLOTHING, (byte) 0);
         builder.define(DATA_WORK_POSE, (byte) 0);
+        builder.define(DATA_GESTURE, (byte) 0);
     }
 
     // ---- identity -------------------------------------------------------------------------
@@ -241,6 +244,15 @@ public class SettlerEntity extends PathfinderMob {
     public void setWorkPose(@Nullable Workshop kind) {
         byte v = (byte) (kind == null ? 0 : kind.ordinal() + 1);
         if (entityData.get(DATA_WORK_POSE) != v) entityData.set(DATA_WORK_POSE, v);
+    }
+
+    /** Wave VIS5: body language going with the current speech bubble. */
+    public Gestures gesture() { return Gestures.byId(entityData.get(DATA_GESTURE)); }
+
+    public void setGesture(Gestures g, int ticks) {
+        byte v = (byte) g.ordinal();
+        if (entityData.get(DATA_GESTURE) != v) entityData.set(DATA_GESTURE, v);
+        gestureLeft = g == Gestures.NONE ? 0 : ticks;
     }
 
     public int warmClothingMask() { return entityData.get(DATA_WARM_CLOTHING) & 0xFF; }
@@ -719,6 +731,7 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        if (gestureLeft > 0 && --gestureLeft == 0 && !level().isClientSide()) entityData.set(DATA_GESTURE, (byte) 0);   // VIS5
         if (!level().isClientSide() && isCavalryMounted() && !io.github.operagtx.hearthholm.settlement.Dormancy.frozen(this)) {
             io.github.operagtx.hearthholm.combat.Cavalry.tickMounted(this);
         }

@@ -19,6 +19,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
  */
 public final class ModParticles {
     public static SimpleParticleType HEARTH_SPARK, ASH_EMBER, BUILD_DUST;
+    /** Wave VIS5: client-only ambience, night in a settlement. */
+    public static SimpleParticleType FIREFLY;
     public static ParticleType<BlockParticleOption> GHOST_BLOCK;
 
     private ModParticles() {}
@@ -27,6 +29,7 @@ public final class ModParticles {
         HEARTH_SPARK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("hearth_spark"), new SimpleParticleType(false));
         ASH_EMBER = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("ash_ember"), new SimpleParticleType(false));
         BUILD_DUST = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("build_dust"), new SimpleParticleType(false));
+        FIREFLY = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("firefly"), new SimpleParticleType(false));
         GHOST_BLOCK = Registry.register(BuiltInRegistries.PARTICLE_TYPE, Hearthholm.id("ghost_block"),
                 new ParticleType<BlockParticleOption>(false) {
                     @Override public com.mojang.serialization.MapCodec<BlockParticleOption> codec() { return BlockParticleOption.codec(this); }

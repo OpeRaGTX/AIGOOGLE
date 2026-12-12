@@ -57,6 +57,7 @@ public final class SettlementEvents {
         // wave K1: every mod recipe is in the recipe book from the first login
         io.github.operagtx.hearthholm.platform.HhEvents.PLAYER_JOIN.register(sp -> {
             unlockRecipes(sp);
+            TownMusic.forget(sp.getUUID());   // VIS5: resend the music mood after a rejoin
             ServerLevel sl = (ServerLevel) sp.level();
             Settlement s = SettlementService.manager(sl).at(sl.dimension(), sp.blockPosition());
             if (s != null) {
@@ -200,6 +201,7 @@ public final class SettlementEvents {
         io.github.operagtx.hearthholm.quest.StoryChain.tick(server);   // wave N6
         io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.sweep(server);   // wave N3
         io.github.operagtx.hearthholm.world.Seasons.tickServer(server);   // wave N7
+        TownMusic.tick(server);   // wave VIS5
         io.github.operagtx.hearthholm.threat.Threats.serverTick(server);
         io.github.operagtx.hearthholm.world.fort.FortManager.tick(server);
         io.github.operagtx.hearthholm.world.village.VillageManager.tick(server);

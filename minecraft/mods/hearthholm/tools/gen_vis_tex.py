@@ -160,7 +160,69 @@ def shard_hoe():
     return s
 
 
-ITEMS = {"item/samurai_blade.png": samurai_blade}
+def construction_hammer():
+    """The builder's hammer: a stout wooden haft with a leather grip and a gold collar; a steel head with a square
+    striking face (lower right) and a wedge peen (upper left), lit from the top left."""
+    s = Sprite(32, 32)
+    # haft, 4 px across, rising to the upper right; red leather grip on the lower part
+    for i in range(16):
+        x, y = 3 + i, 28 - i
+        cols = [WOOD[4], WOOD[3], WOOD[2], WOOD[1]]
+        if i < 6:
+            cols = [CRIMSON[3], CRIMSON[2], CRIMSON[1], CRIMSON[0]] if i % 2 == 0 else [CRIMSON[4], CRIMSON[3], CRIMSON[2], CRIMSON[1]]
+        s.px(x, y - 1, cols[0]); s.px(x, y, cols[1]); s.px(x + 1, y, cols[2]); s.px(x + 1, y + 1, cols[3])
+    s.px(2, 28, CRIMSON[2]); s.px(2, 29, CRIMSON[1]); s.px(3, 29, CRIMSON[0]); s.px(3, 30, CRIMSON[0])
+    s.px(9, 22, WOOD[4]); s.px(13, 18, WOOD[4])   # grain glints
+    # head: pentagon with the peen pointing to the upper left
+    head = [(20, 4), (28, 12), (23, 17), (15, 9), (12, 2)]
+    s.polygon(head, STEEL[2])
+    s.polygon([(20, 5), (27, 12), (25, 14), (17, 7)], STEEL[3])          # lit top plane
+    s.line(20, 4, 28, 12, STEEL[4]); s.line(12, 2, 20, 4, STEEL[4])        # light catches the top edges
+    s.line(15, 9, 23, 17, STEEL[1]); s.line(12, 2, 15, 9, STEEL[1])        # shaded underside
+    s.line(28, 12, 23, 17, STEEL[3]); s.line(27, 13, 24, 16, STEEL[4])     # square striking face
+    s.px(28, 13, STEEL[1]); s.px(24, 17, STEEL[0]); s.px(13, 3, STEEL[3]); s.px(12, 2, STEEL[4])
+    # gold collar where the haft enters the head
+    s.polygon([(17, 12), (20, 15), (18, 17), (15, 14)], GOLD[2])
+    s.px(16, 13, GOLD[4]); s.px(17, 13, GOLD[3]); s.px(18, 16, GOLD[1]); s.px(19, 15, GOLD[1])
+    # hearth rune glowing on the head
+    s.px(22, 9, EMBER[4]); s.px(22, 10, EMBER[3]); s.px(21, 10, EMBER[2]); s.px(23, 10, EMBER[2]); s.px(22, 11, EMBER[1])
+    s.outline(OUTLINE, where="outside")
+    return s
+
+
+def founders_whistle():
+    """A brass pea whistle in side view: a round chamber (right) with the flat mouthpiece flush with its top (left),
+    the sound slot where they meet, a ring and a red cord. Lit from the top left."""
+    s = Sprite(32, 32)
+    # chamber
+    s.circle(20, 18, 8, GOLD[1], fill=True)
+    s.circle(20, 18, 7, GOLD[2], fill=True)
+    s.circle(19, 16, 5, GOLD[3], fill=True)
+    s.circle(17, 14, 2, GOLD[4], fill=True)
+    s.px(16, 13, "#ffffff")
+    s.circle(21, 19, 6, GOLD[1], fill=False, only=GOLD[2])
+    # mouthpiece, flush with the chamber top, slightly narrower at the lips
+    s.rect(3, 10, 17, 16, GOLD[2], fill=True)
+    s.rect(3, 10, 17, 11, GOLD[4], fill=True)
+    s.rect(3, 12, 17, 13, GOLD[3], fill=True)
+    s.rect(3, 15, 17, 16, GOLD[1], fill=True)
+    s.px(3, 10, None); s.px(3, 16, None)
+    s.rect(2, 11, 2, 15, GOLD[1], fill=True); s.rect(2, 12, 2, 14, "#2a1806", fill=True)   # open end
+    # sound slot: a dark cut angled into the top where the mouthpiece meets the chamber
+    s.line(15, 10, 18, 13, "#2a1806"); s.line(16, 10, 19, 13, GOLD[0]); s.px(15, 11, "#2a1806")
+    # ring on the right of the chamber and the red cord hanging from it
+    s.circle(28, 19, 2, GOLD[2], fill=False)
+    s.px(27, 18, GOLD[4]); s.px(29, 20, GOLD[0])
+    for x, y in ((29, 22), (29, 24), (28, 26), (27, 28), (25, 29), (23, 29), (21, 28)):
+        s.px(x, y, CRIMSON[2]); s.px(x, y + 1, CRIMSON[1])
+    for x, y in ((29, 23), (28, 27), (24, 29)):
+        s.px(x, y, CRIMSON[3])
+    s.outline(OUTLINE, where="outside")
+    return s
+
+
+ITEMS = {"item/samurai_blade.png": samurai_blade, "item/construction_hammer.png": construction_hammer,
+         "item/founders_whistle.png": founders_whistle}
 # shard_* drafts are kept as functions but not used: the HD pass of the bold 16x16 art reads better in the inventory
 
 

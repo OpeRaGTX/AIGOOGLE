@@ -70,6 +70,17 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   run `python3 tools/hd_tex.py` after any of them** (16x16 sources kept in `tools/tex16/`).
 - Wave VIS1 (work poses): settlers crafting at a station hammer / stir / pass a shuttle (`entity/WorkPoses`,
   synced `DATA_WORK_POSE`, `SettlerModel.work`). Design `docs/design/VIS1.md`, test `HH_FAST_VIS1=1`.
+- Wave VIS5 (sound and body language):
+  - Music: 5 synthesised tracks (`tools/gen_music.py`, streamed OGG in `sounds/music/`) replace the overworld music
+    inside settlements: day, night, winter, festival, raid. Server `settlement/TownMusic` sends `MusicMood`;
+    client `ClientMusic` hooks `SelectMusicEvent`.
+  - Town entry banner: `client/TownBanner`.
+  - Fireflies on warm nights in town: particle `firefly`, spawned by `ClientMusic.tickAmbience`.
+  - Interface sounds: `ui.click` (`HhClickSoundMixin`) and `ui.open` (`HhScreen.added`).
+  - Gestures: wave, talk, cheer, angry and sad go with speech bubbles (`entity/Gestures`, synced, `SettlerModel.gesture`).
+  - Design `docs/design/VIS5.md`, test `HH_FAST_VIS5=1`.
+  - **Never compile in the mod folder while a client wave runs there**: the run loads classes from `build/` and
+    crashes with ClassNotFoundException.
 
 ## Status (waves A-F built, tested headless, pushed)
 - **Base v0.1**: town hall desk, hiring (food + bed + renown), rooms/houses auto-detect, warehouse, stats/traits,

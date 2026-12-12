@@ -32,6 +32,7 @@ public final class HearthholmClient {
         modBus.addListener(HudLayers::onRegisterLayers);
         // W1: the engineer's machines
         PlaneHud.register();
+        TownBanner.register();   // VIS5
         ClientDualWield.register();   // W2
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.OpenGolem.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.GolemScreen.show(p.entityId())));
@@ -77,6 +78,11 @@ public final class HearthholmClient {
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer.update(p.roles())));
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.SeasonSync.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> ClientSeason.update(p)));
+        io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.MusicMood.TYPE,   // VIS5
+                (p, ctx) -> ctx.client().execute(() -> {
+                    ClientMusic.setMood(p.mood());
+                    TownBanner.onTown(p.townId(), p.town(), p.residents(), p.founder());
+                }));
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.OpenLab.TYPE,   // W1
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.LabScreen.show(p.view())));
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.OpenExpedition.TYPE,
@@ -110,15 +116,19 @@ public final class HearthholmClient {
         });
         game.addListener((ClientTickEvent.Post ev) -> ZonePreview.tick(Minecraft.getInstance()));
         game.addListener((ClientTickEvent.Post ev) -> HammerPlacement.tick(Minecraft.getInstance()));
+        game.addListener((ClientTickEvent.Post ev) -> ClientMusic.tickAmbience(Minecraft.getInstance()));   // VIS5 fireflies
         game.addListener((net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut ev) -> {
             io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer.update(null, null, net.minecraft.network.chat.Component.empty());
             io.github.operagtx.hearthholm.client.render.MemorialRenderer.clear();
             HammerPlacement.reset();
             ClientSeason.reset();
+            ClientMusic.reset();
+            TownBanner.reset();
         });
         game.addListener(ForemanPreview::render);
         game.addListener(HammerPlacement::render);
         game.addListener(io.github.operagtx.hearthholm.client.render.GhostRenderer::render);   // VIS2
+        game.addListener(ClientMusic::onSelect);   // VIS5
         game.addListener(io.github.operagtx.hearthholm.client.render.ChestBadgeRenderer::render);
         game.addListener(io.github.operagtx.hearthholm.client.render.QuestWaypointRenderer::render);
     }

@@ -1,6 +1,7 @@
 package io.github.operagtx.hearthholm.client.render;
 
 import net.minecraft.client.model.HumanoidModel;
+import io.github.operagtx.hearthholm.entity.Gestures;
 import io.github.operagtx.hearthholm.entity.WorkPoses;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
@@ -31,6 +32,8 @@ public class SettlerModel extends HumanoidModel<SettlerRenderState> {
         hat.yScale = 1f + (h - 1f) * 0.6f;
         // VIS1: work poses at a station (never while walking: a stale pose must not freeze the arms)
         if (state.workPose != WorkPoses.NONE && state.walkAnimationSpeed < 0.1f && !state.inCockpit) work(state);
+        // VIS5: body language with a speech bubble (standing only, never over a work pose)
+        else if (state.gesture != Gestures.NONE && state.walkAnimationSpeed < 0.1f && !state.inCockpit && !state.isPassenger) gesture(state);
         if (state.inCockpit) {   // W1: hands together on the stick, inside the narrow cockpit
             rightArm.xRot = leftArm.xRot = -1.05f;
             rightArm.yRot = -0.42f;
@@ -72,6 +75,54 @@ public class SettlerModel extends HumanoidModel<SettlerRenderState> {
                 rightArm.yRot = -0.2f + a * 0.3f;
                 leftArm.yRot = 0.2f + a * 0.3f;
                 rightArm.zRot = leftArm.zRot = 0f;
+            }
+            default -> { }
+        }
+    }
+
+    /** Arms and head for a {@link Gestures} gesture; smooth loops on ageInTicks so every settler moves a little differently. */
+    private void gesture(SettlerRenderState state) {
+        float t = state.ageInTicks;
+        switch (state.gesture) {
+            case WAVE -> {
+                rightArm.xRot = -0.25f;
+                rightArm.yRot = 0f;
+                rightArm.zRot = 2.55f + Mth.sin(t * 0.7f) * 0.38f;   // raised out to the side, hand swinging
+                head.zRot = Mth.sin(t * 0.35f) * 0.06f;
+            }
+            case TALK -> {
+                float a = Mth.sin(t * 0.32f), b = Mth.sin(t * 0.32f + 1.9f);
+                rightArm.xRot = -0.55f + a * 0.28f;
+                rightArm.yRot = -0.15f + b * 0.12f;
+                rightArm.zRot = 0.05f;
+                leftArm.xRot = -0.35f + b * 0.22f;
+                leftArm.yRot = 0.15f;
+                leftArm.zRot = -0.05f;
+                head.yRot += Mth.sin(t * 0.13f) * 0.12f;
+            }
+            case CHEER -> {
+                float bounce = Math.abs(Mth.sin(t * 0.45f));
+                rightArm.xRot = leftArm.xRot = -0.15f;
+                rightArm.yRot = leftArm.yRot = 0f;
+                rightArm.zRot = 2.75f - bounce * 0.25f;
+                leftArm.zRot = -2.75f + bounce * 0.25f;
+                head.xRot = -0.25f;
+            }
+            case ANGRY -> {
+                rightArm.xRot = leftArm.xRot = -0.15f;
+                rightArm.yRot = 0.55f;
+                leftArm.yRot = -0.55f;
+                rightArm.zRot = 0.75f;   // elbows out, fists on the hips
+                leftArm.zRot = -0.75f;
+                head.yRot += Mth.sin(t * 0.9f) * 0.22f;   // shaking the head
+                head.xRot = 0.1f;
+            }
+            case SAD -> {
+                head.xRot = 0.6f;
+                rightArm.xRot = leftArm.xRot = 0.05f;
+                rightArm.yRot = leftArm.yRot = 0f;
+                rightArm.zRot = -0.12f;   // hands drawn together in front
+                leftArm.zRot = 0.12f;
             }
             default -> { }
         }
