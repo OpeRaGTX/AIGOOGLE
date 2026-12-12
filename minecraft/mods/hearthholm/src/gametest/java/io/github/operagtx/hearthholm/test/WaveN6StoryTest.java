@@ -827,6 +827,7 @@ final class WaveN6StoryTest {
         ctx.waitTicks(15);
         ctx.takeScreenshot("hh_n6_08_victory_title");
 
+        final AshbornEntity[] staleRef = new AshbornEntity[1];
         // Verify post-despawn cleanup + onEntityLoad WHILE lair chunks are still loaded
         sp.getServer().runOnServer(server -> {
             ServerLevel sl = server.overworld();
@@ -844,8 +845,13 @@ final class WaveN6StoryTest {
                 stale.snapTo(lairPosRef[0].getX() + 0.5, lairPosRef[0].getY() + 1, lairPosRef[0].getZ() + 0.5, 0f, 0f);
                 sl.addFreshEntity(stale);
                 StoryChain.onEntityLoad(stale);
-                check(stale.isRemoved(), "onEntityLoad must discard stale hh_lair guard after finale cleanup");
+                staleRef[0] = stale;
             }
+        });
+        // the NeoForge harness runs this block inside a server task, where server.execute() defers the discard to the next task step
+        ctx.waitTicks(1);
+        sp.getServer().runOnServer(server -> {
+            if (staleRef[0] != null) check(staleRef[0].isRemoved(), "onEntityLoad must discard stale hh_lair guard after finale cleanup");
         });
 
         // Open Town Hall at Overview / Story finale with "Defender of Hearthholm" title + verify flushDue pays owed marks
