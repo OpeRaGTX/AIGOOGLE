@@ -28,6 +28,7 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         addLayer(new HumanoidArmorLayer<>(this,
                 ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, ctx.getModelSet(), HumanoidModel::new),
                 ctx.getEquipmentRenderer()));
+        addLayer(new CarryLayer(this));   // VIS7
     }
 
     @Override
@@ -52,6 +53,14 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         var work = entity.workPose();
         state.workPose = work == null ? io.github.operagtx.hearthholm.entity.WorkPoses.NONE : io.github.operagtx.hearthholm.entity.WorkPoses.of(work);
         state.gesture = entity.gesture();
+        var load = entity.carried();   // VIS7: a load in both arms; the hands hold nothing else meanwhile
+        state.carryBlock = load.getItem() instanceof net.minecraft.world.item.BlockItem;
+        itemModelResolver.updateForLiving(state.carry, load, net.minecraft.world.item.ItemDisplayContext.FIXED, entity);
+        if (!load.isEmpty()) {
+            state.rightHandItemState.clear();
+            state.leftHandItemState.clear();
+            state.rightArmPose = state.leftArmPose = HumanoidModel.ArmPose.EMPTY;
+        }
         if (entity.isUsingItem() && entity.getMainHandItem().is(net.minecraft.world.item.Items.BOW)) {
             // archers drawing the bow
             if (state.mainArm == net.minecraft.world.entity.HumanoidArm.RIGHT) state.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;

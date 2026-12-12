@@ -79,6 +79,7 @@ public class SettlerEntity extends PathfinderMob {
     /** Wave VIS1: work pose at a workshop station, 0 = none, else {@code Workshop.ordinal() + 1} (client animation only, not saved). */
     private static final EntityDataAccessor<Byte> DATA_WORK_POSE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> DATA_GESTURE = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BYTE);   // VIS5
+    private static final EntityDataAccessor<net.minecraft.world.item.ItemStack> DATA_CARRY = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.ITEM_STACK);   // VIS7
     private int gestureLeft;
     private static final Codec<Map<String, Integer>> AFFINITY_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
     private static final Codec<Map<String, Integer>> XP_CODEC = Codec.unboundedMap(Codec.STRING, Codec.INT);
@@ -207,6 +208,7 @@ public class SettlerEntity extends PathfinderMob {
         builder.define(DATA_WARM_CLOTHING, (byte) 0);
         builder.define(DATA_WORK_POSE, (byte) 0);
         builder.define(DATA_GESTURE, (byte) 0);
+        builder.define(DATA_CARRY, net.minecraft.world.item.ItemStack.EMPTY);
     }
 
     // ---- identity -------------------------------------------------------------------------
@@ -253,6 +255,29 @@ public class SettlerEntity extends PathfinderMob {
         byte v = (byte) g.ordinal();
         if (entityData.get(DATA_GESTURE) != v) entityData.set(DATA_GESTURE, v);
         gestureLeft = g == Gestures.NONE ? 0 : ticks;
+    }
+
+    /** Wave VIS7: the load carried in both arms while walking (EMPTY: none). Synced, not saved. */
+    public net.minecraft.world.item.ItemStack carried() { return entityData.get(DATA_CARRY); }
+
+    private int carryGrace;
+    private double carryLastX = Double.NaN, carryLastZ;
+
+    /** Server, every 10 ticks: shows the main goods item while the settler walks with a full bag. */
+    private void updateCarry() {
+        double moved = Double.isNaN(carryLastX) ? 0 : (getX() - carryLastX) * (getX() - carryLastX) + (getZ() - carryLastZ) * (getZ() - carryLastZ);
+        carryLastX = getX();
+        carryLastZ = getZ();
+        boolean walking = (!isNoAi() && !getNavigation().isDone()) || moved > 0.09;   // a path to follow, or 0.3+ blocks in 10 ticks
+        net.minecraft.world.item.ItemStack want = walking && getTarget() == null && !isPassenger() && !isChild()
+                && !isSleeping() && workPose() == null && !isStealthed() ? CarryLoad.pick(this) : net.minecraft.world.item.ItemStack.EMPTY;
+        net.minecraft.world.item.ItemStack cur = entityData.get(DATA_CARRY);
+        if (want.isEmpty() && !cur.isEmpty() && carryGrace > 0 && getTarget() == null) {
+            carryGrace -= 10;
+            return;
+        }
+        if (!want.isEmpty()) carryGrace = CarryLoad.GRACE_TICKS;
+        if (cur.isEmpty() != want.isEmpty() || !net.minecraft.world.item.ItemStack.isSameItem(cur, want)) entityData.set(DATA_CARRY, want);
     }
 
     public int warmClothingMask() { return entityData.get(DATA_WARM_CLOTHING) & 0xFF; }
@@ -732,6 +757,7 @@ public class SettlerEntity extends PathfinderMob {
     public void tick() {
         super.tick();
         if (gestureLeft > 0 && --gestureLeft == 0 && !level().isClientSide()) entityData.set(DATA_GESTURE, (byte) 0);   // VIS5
+        if (!level().isClientSide() && (tickCount + getId()) % 10 == 0) updateCarry();   // VIS7
         if (!level().isClientSide() && isCavalryMounted() && !io.github.operagtx.hearthholm.settlement.Dormancy.frozen(this)) {
             io.github.operagtx.hearthholm.combat.Cavalry.tickMounted(this);
         }

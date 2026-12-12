@@ -68,6 +68,8 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   screens and buttons (`client/screen/HhTheme`, `mixin/client/HhButtonStyleMixin`), detailed maps (`ZoneMapWidget`:
   region borders, icons, player arrow, compass, scale, hover info), HD 32x32 textures: **gen_*_tex.py still draw 16x16;
   run `python3 tools/hd_tex.py` after any of them** (16x16 sources kept in `tools/tex16/`).
+- Wave VIS7 (carried loads): walking settlers with 8+ goods carry the main item in both arms (`entity/CarryLoad`,
+  synced `DATA_CARRY`, `client/render/CarryLayer`, carry pose in `SettlerModel`). Design `docs/design/VIS7.md`, test `HH_FAST_VIS7=1`.
 - Wave VIS6 (detailed maps): zone and territory maps show the surface at one pixel per block (`zone/MapSampler`,
   `detail` in `ZoneMapData`/`TerritoryMapData`, plus `towns` labels), residents as profession dots, town names, pins
   for beds/chests on the overview. Design `docs/design/VIS6.md`, test `HH_FAST_VIS6=1`.

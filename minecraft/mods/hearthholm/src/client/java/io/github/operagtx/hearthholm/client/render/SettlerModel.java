@@ -34,6 +34,15 @@ public class SettlerModel extends HumanoidModel<SettlerRenderState> {
         if (state.workPose != WorkPoses.NONE && state.walkAnimationSpeed < 0.1f && !state.inCockpit) work(state);
         // VIS5: body language with a speech bubble (standing only, never over a work pose)
         else if (state.gesture != Gestures.NONE && state.walkAnimationSpeed < 0.1f && !state.inCockpit && !state.isPassenger) gesture(state);
+        if (!state.carry.isEmpty() && !state.inCockpit && !state.isPassenger) {   // VIS7: both forearms under the load, no arm swing
+            float sway = state.walkAnimationSpeed > 0.05f ? (float) Math.sin(state.walkAnimationPos * 0.6662f) * 0.05f : 0f;
+            rightArm.xRot = -0.95f + sway;
+            leftArm.xRot = -0.95f - sway;
+            rightArm.yRot = -0.32f;
+            leftArm.yRot = 0.32f;
+            rightArm.zRot = leftArm.zRot = 0f;
+            body.xRot = 0.04f;   // leaning back a touch under the weight
+        }
         if (state.inCockpit) {   // W1: hands together on the stick, inside the narrow cockpit
             rightArm.xRot = leftArm.xRot = -1.05f;
             rightArm.yRot = -0.42f;

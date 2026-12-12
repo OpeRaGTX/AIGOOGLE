@@ -14,6 +14,9 @@ public class SettlerRenderState extends HumanoidRenderState {
     /** Wave VIS1: arm animation while crafting at a workshop station. */
     public io.github.operagtx.hearthholm.entity.WorkPoses workPose = io.github.operagtx.hearthholm.entity.WorkPoses.NONE;
     public io.github.operagtx.hearthholm.entity.Gestures gesture = io.github.operagtx.hearthholm.entity.Gestures.NONE;   // VIS5
+    /** Wave VIS7: the carried load (empty: none) and whether it is a block (drawn a little smaller). */
+    public final net.minecraft.client.renderer.item.ItemStackRenderState carry = new net.minecraft.client.renderer.item.ItemStackRenderState();
+    public boolean carryBlock;
     /** Speech bubble text (null when silent) and whether it is a legendary settler (gold text). */
     public net.minecraft.network.chat.Component bubble;
     /** Personal request overhead marker: 0 = none, 1 = golden "!", 2 = green "✔!". */
