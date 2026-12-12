@@ -64,6 +64,10 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   node costs (`#hearthholm:settler_road`), coarse 4x4-cell route planner + cache for walks > 28 blocks, crowd
   avoidance. Design `docs/design/NAV1.md`. Server GameTests: `./gradlew runGameTestServer` (4 nav tests on plates
   from `tools/gen_test_structures.py`); `-Dhearthholm.debugRoutes=true` prints route lines.
+- Visual waves VIS2-VIS4: real translucent ghost blocks (`client/render/GhostRenderer`), dark modern theme for all
+  screens and buttons (`client/screen/HhTheme`, `mixin/client/HhButtonStyleMixin`), detailed maps (`ZoneMapWidget`:
+  region borders, icons, player arrow, compass, scale, hover info), HD 32x32 textures: **gen_*_tex.py still draw 16x16;
+  run `python3 tools/hd_tex.py` after any of them** (16x16 sources kept in `tools/tex16/`).
 - Wave VIS1 (work poses): settlers crafting at a station hammer / stir / pass a shuttle (`entity/WorkPoses`,
   synced `DATA_WORK_POSE`, `SettlerModel.work`). Design `docs/design/VIS1.md`, test `HH_FAST_VIS1=1`.
 

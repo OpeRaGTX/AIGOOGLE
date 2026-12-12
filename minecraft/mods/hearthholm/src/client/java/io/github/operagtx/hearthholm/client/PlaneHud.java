@@ -24,34 +24,40 @@ public final class PlaneHud {
         int w = g.guiWidth(), h = g.guiHeight();
         if (mc.player.getVehicle() instanceof BallistaEntity) {
             Component hint = Component.translatable("hud.hearthholm.ballista");
-            g.text(mc.font, hint, (w - mc.font.width(hint)) / 2, h - 62, 0xFFE8DCC4, true);
+            int tw = mc.font.width(hint);
+            io.github.operagtx.hearthholm.client.screen.HhTheme.panel(g, (w - tw) / 2 - 6, h - 66, tw + 12, 14);
+            g.text(mc.font, hint, (w - tw) / 2, h - 63, io.github.operagtx.hearthholm.client.screen.HhTheme.TEXT, false);
             return;
         }
         if (!(mc.player.getVehicle() instanceof CropDusterEntity plane) || plane.getControllingPassenger() != mc.player) return;
-        int x = w / 2 - 91, y = h - 64;
+        // VIS3: the gauges sit on a dark theme panel; fuel is a segmented bar that turns amber, then red
+        int x = w / 2 - 91, y = h - 66;
         float fuel = plane.fuel() / (float) CropDusterEntity.maxFuel();
-        g.fill(x, y, x + 182, y + 14, 0xA0101010);
-        // fuel gauge
-        g.text(mc.font, Component.translatable("hud.hearthholm.plane_fuel"), x + 3, y + 3, 0xFFE8DCC4, false);
-        int bx = x + 3 + mc.font.width(Component.translatable("hud.hearthholm.plane_fuel")) + 3;
-        g.fill(bx, y + 4, bx + 50, y + 10, 0xFF2A2A2A);
-        int fw = Math.round(48 * fuel);
-        g.fill(bx + 1, y + 5, bx + 1 + fw, y + 9, fuel > 0.25f ? 0xFF8FD46B : fuel > 0.08f ? 0xFFE8B84A : 0xFFE36B5B);
-        // speed and height
+        io.github.operagtx.hearthholm.client.screen.HhTheme.panel(g, x, y, 182, 16);
+        Component fuelLabel = Component.translatable("hud.hearthholm.plane_fuel");
+        g.text(mc.font, fuelLabel, x + 4, y + 4, io.github.operagtx.hearthholm.client.screen.HhTheme.DIM, false);
+        int bx = x + 4 + mc.font.width(fuelLabel) + 4;
+        int col = fuel > 0.25f ? io.github.operagtx.hearthholm.client.screen.HhTheme.GOOD : fuel > 0.08f ? io.github.operagtx.hearthholm.client.screen.HhTheme.WARN : io.github.operagtx.hearthholm.client.screen.HhTheme.BAD;
+        io.github.operagtx.hearthholm.client.screen.HhTheme.bar(g, bx, y + 4, 52, 8, fuel, col);
+        for (int i = 1; i < 5; i++) g.fill(bx + i * 52 / 5, y + 5, bx + i * 52 / 5 + 1, y + 11, 0x80000000);
         int bps = Math.round((float) plane.getDeltaMovement().horizontalDistance() * 20);
         int alt = height(plane);
         String sp = Component.translatable("hud.hearthholm.plane_speed", bps).getString();
         String al = Component.translatable("hud.hearthholm.plane_alt", alt).getString();
-        g.text(mc.font, sp, bx + 56, y + 3, 0xFFE8DCC4, false);
-        g.text(mc.font, al, x + 179 - mc.font.width(al), y + 3, 0xFFE8DCC4, false);
+        g.text(mc.font, sp, bx + 58, y + 4, io.github.operagtx.hearthholm.client.screen.HhTheme.TEXT, false);
+        g.text(mc.font, al, x + 178 - mc.font.width(al), y + 4, io.github.operagtx.hearthholm.client.screen.HhTheme.TEXT, false);
         Component thr = Component.translatable("hud.hearthholm.plane_throttle", Math.round(plane.throttle * 100));
-        g.text(mc.font, thr, x + 179 - mc.font.width(thr), y - 11, 0xFFE8DCC4, true);
-        if (plane.fuel() <= 0) {
-            Component warn = Component.translatable("hud.hearthholm.plane_empty");
-            g.text(mc.font, warn, (w - mc.font.width(warn)) / 2, y - 22, 0xFFE36B5B, true);
-        } else if (!plane.onGround() && plane.speed < CropDusterEntity.TAKEOFF_SPEED) {
-            Component warn = Component.translatable("hud.hearthholm.plane_stall");
-            g.text(mc.font, warn, (w - mc.font.width(warn)) / 2, y - 22, 0xFFE8B84A, true);
+        int thw = mc.font.width(thr);
+        io.github.operagtx.hearthholm.client.screen.HhTheme.panel(g, x + 178 - thw - 4, y - 16, thw + 8, 12);
+        g.text(mc.font, thr, x + 178 - thw, y - 14, io.github.operagtx.hearthholm.client.screen.HhTheme.ACCENT, false);
+        Component warn = plane.fuel() <= 0 ? Component.translatable("hud.hearthholm.plane_empty")
+                : !plane.onGround() && plane.speed < CropDusterEntity.TAKEOFF_SPEED ? Component.translatable("hud.hearthholm.plane_stall") : null;
+        if (warn != null) {
+            int ww = mc.font.width(warn);
+            boolean blink = (mc.player.tickCount / 10) % 2 == 0;
+            io.github.operagtx.hearthholm.client.screen.HhTheme.panel(g, (w - ww) / 2 - 6, y - 32, ww + 12, 13);
+            g.text(mc.font, warn, (w - ww) / 2, y - 29, plane.fuel() <= 0 ? io.github.operagtx.hearthholm.client.screen.HhTheme.BAD
+                    : blink ? io.github.operagtx.hearthholm.client.screen.HhTheme.WARN : 0xFFFFE6A8, false);
         }
     }
 

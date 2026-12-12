@@ -105,7 +105,8 @@ public final class ClientDualWield {
         float c = offCharge(p);
         if (c >= 1f) return;
         int x = g.guiWidth() / 2 - 8, y = g.guiHeight() / 2 - 7 + 22;
-        g.fill(x, y, x + 16, y + 2, 0xA0202020);
-        g.fill(x, y, x + Math.round(16 * c), y + 2, 0xFF8FC8E8);
+        g.fill(x - 1, y - 1, x + 17, y + 3, 0xA0000000);   // VIS3: outlined, with a lit tip
+        g.fill(x, y, x + Math.round(16 * c), y + 2, io.github.operagtx.hearthholm.client.screen.HhTheme.CYAN);
+        g.fill(x + Math.max(0, Math.round(16 * c) - 1), y, x + Math.round(16 * c), y + 2, 0xFFFFFFFF);
     }
 }
