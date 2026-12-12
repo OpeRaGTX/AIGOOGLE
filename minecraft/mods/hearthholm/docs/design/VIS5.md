@@ -64,4 +64,4 @@ Test: `HH_FAST_VIS5` covers:
 - the banner shows on walking in;
 - fireflies appear at night.
 
-Screenshots: `docs/screenshots/hh_vis5_gestures.png`, `hh_vis5_banner.png`, `hh_vis5_fireflies.png`.
+Screenshots: `docs/screenshots/hh_vis5_gestures.png`, `hh_vis5_banner.png`, `hh_vis5_fireflies.png`, `hh_vis5_items.png` (hand-drawn 32×32 masters: samurai blade, construction hammer, founder's whistle; old art on top).
