@@ -90,20 +90,56 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
     /**
      * The speech bubble: the line in narrow rows, drawn smaller than a name tag above the head so the bubbles
      * of settlers standing side by side do not run into each other.
+     * Wave VIS9: one parchment panel with a rounded border and a tail toward the speaker; dark text, the border takes
+     * the line's colour (angry red, cheerful green...). Always lit, so it reads at night too.
      */
     private void submitBubble(SettlerRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         var style = state.bubble.getStyle();
         java.util.List<String> rows = wrap(state.bubble.getString(), 18);
+        var font = net.minecraft.client.Minecraft.getInstance().font;
+        int w = 0;
+        for (String r : rows) w = Math.max(w, font.width(r));
+        int h = rows.size() * 10;
+        int border = style.getColor() != null ? 0xFF000000 | mix(style.getColor().getValue(), 0x4A3826, 0.35f) : 0xFF4A3826;
+        int paper = 0xF2F4EBD6, ink = 0xFF33261A;
+        int light = net.minecraft.util.LightCoordsUtil.FULL_BRIGHT;
         var at = state.nameTagAttachment;
         pose.pushPose();
-        pose.translate(at.x, at.y + 0.32, at.z);
-        pose.scale(0.7f, 0.7f, 0.7f);
+        pose.translate(at.x, at.y + 0.5 + 0.32 + h * 0.025 * 0.7 * 0.5 - 0.1, at.z);
+        pose.rotate(camera.orientation);
+        float k = 0.025f * 0.7f;
+        pose.scale(k, -k, k);
+        float x0 = -w / 2f - 3, x1 = w / 2f + 3, y0 = -h / 2f - 2, y1 = h / 2f + 1;
+        var mode = net.minecraft.client.gui.Font.DisplayMode.NORMAL;
+        // border (one step further back): a rounded frame and the tail's outline
+        pose.pushPose();
+        pose.translate(0, 0, -0.03f);
+        collector.submitTextBackground(pose, x0, y0 - 1, x1, y1 + 1, border, mode, light);
+        collector.submitTextBackground(pose, x0 - 1, y0, x1 + 1, y1, border, mode, light);
+        collector.submitTextBackground(pose, -4, y1, 4, y1 + 2, border, mode, light);
+        collector.submitTextBackground(pose, -3, y1 + 2, 3, y1 + 3, border, mode, light);
+        collector.submitTextBackground(pose, -2, y1 + 3, 2, y1 + 4, border, mode, light);
+        collector.submitTextBackground(pose, -1, y1 + 4, 1, y1 + 5, border, mode, light);
+        pose.popPose();
+        // paper
+        collector.submitTextBackground(pose, x0, y0, x1, y1, paper, mode, light);
+        collector.submitTextBackground(pose, -3, y1 - 0.5f, 3, y1 + 1.5f, paper, mode, light);
+        collector.submitTextBackground(pose, -2, y1 + 1.5f, 2, y1 + 2.5f, paper, mode, light);
+        collector.submitTextBackground(pose, -1, y1 + 2.5f, 1, y1 + 3.5f, paper, mode, light);
         for (int i = 0; i < rows.size(); i++) {
-            int y = -(rows.size() - 1 - i) * 10;
-            collector.submitNameTag(pose, net.minecraft.world.phys.Vec3.ZERO, y, net.minecraft.network.chat.Component.literal(rows.get(i)).withStyle(style),
-                    !state.isDiscrete, state.lightCoords, camera);
+            String r = rows.get(i);
+            var text = net.minecraft.network.chat.Component.literal(r).withStyle(style.withColor((net.minecraft.network.chat.TextColor) null))
+                    .getVisualOrderText();
+            collector.submitText(pose, -font.width(r) / 2f, y0 + 2 + i * 10, text, false, mode, light, ink, 0, 0);
         }
         pose.popPose();
+    }
+
+    private static int mix(int a, int b, float t) {
+        int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        int g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        int bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
+        return (r << 16) | (g << 8) | bl;
     }
 
     /** Floating animated "!" (or green "✔!" when ready) above a resident with a personal request. */

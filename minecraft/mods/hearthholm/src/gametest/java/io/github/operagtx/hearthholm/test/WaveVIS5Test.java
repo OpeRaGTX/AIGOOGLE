@@ -182,6 +182,10 @@ final class WaveVIS5Test {
                 e.setNoAi(true);
                 l.addFreshEntity(e);
                 e.setGesture(kinds[i], 400);
+                // VIS9: three speech bubbles (every other settler, so they do not overlap) for the screenshot
+                if (i == 0) e.showBubble(net.minecraft.network.chat.Component.literal("Доброе утро, основатель!"), 400);
+                if (i == 2) e.showBubble(net.minecraft.network.chat.Component.literal("Хорошо живём!").withStyle(net.minecraft.ChatFormatting.GREEN), 400);
+                if (i == 4) e.showBubble(net.minecraft.network.chat.Component.literal("Опять дождь будет…").withStyle(net.minecraft.ChatFormatting.BLUE), 400);
                 ids[i] = e.getId();
             }
             var probe = io.github.operagtx.hearthholm.registry.ModEntities.SETTLER.create(l, net.minecraft.world.entity.EntitySpawnReason.COMMAND);

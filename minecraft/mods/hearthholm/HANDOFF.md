@@ -68,6 +68,8 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   screens and buttons (`client/screen/HhTheme`, `mixin/client/HhButtonStyleMixin`), detailed maps (`ZoneMapWidget`:
   region borders, icons, player arrow, compass, scale, hover info), HD 32x32 textures: **gen_*_tex.py still draw 16x16;
   run `python3 tools/hd_tex.py` after any of them** (16x16 sources kept in `tools/tex16/`).
+- Wave VIS9 (speech bubbles): one parchment panel with a coloured rounded border and a tail (`SettlerRenderer.submitBubble`).
+  Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
 - Wave VIS8 (daytime ambience): butterflies over flowers on spring/summer days and autumn leaves falling from
   canopies in town (`HearthParticles.Butterfly`/`FallingLeaf`, spawner `ClientMusic.tickAmbience`, sprites
   `tools/gen_ambience_tex.py`). Design `docs/design/VIS8.md`, test `HH_FAST_VIS8=1`.
