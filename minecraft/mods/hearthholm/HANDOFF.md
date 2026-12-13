@@ -129,6 +129,22 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   - **Never compile in the mod folder while a client wave runs there**: the run loads classes from `build/` and
     crashes with ClassNotFoundException.
 
+## Onboarding, kingdom tasks, seasons, Ukrainian, new chronicle (2026-12-13, see docs/design/ONB.md)
+- NEW1 `town/path/FounderPath`: 7 steps (found, hire, stake, auction, order, tournament, kingdom task), marks from the
+  treasury (items only when it is empty) + item per step + bonus for the whole path; 1 personal daily per day. The
+  Founder's Chronicle is given once on first login; its first page is the path (`FounderPathClient`).
+- QST1 `town/orders/KingdomGoal`: one operator goal at a time (`/hearthholm goal set <count> <days> <reward>`),
+  hand-in tab on the contract board (inventory or warehouse), pool shared by deliveries. Tests that measure the
+  treasury must settle path steps first: every first action pays a path step from the treasury too.
+- SEA1 `SeasonRewards`: title in chat/Tab, cups for places 1-3 (+marks for 2-3), gilded desk for the winner.
+- UK1: every player string in en/ru/uk; `tools/gen_lang.py` fails without Ukrainian (CLAUDE.md rule 8).
+- CHR: `client/screen/ChronicleScreen` two-page book (`textures/gui/chronicle.png` from `tools/gen_chr_tex.py`), content
+  from `tools/chr_book.py` (11 chapters, 85 articles; `check()` fails when a mod item has no article) ->
+  `assets/hearthholm/chronicle.json` + lang keys. Pictures `textures/gui/chronicle/<name>[_<lang>].png` are made by
+  wave `HH_FAST_CHRSHOT` + `tools/chr_shots.py <shots dir> <log>` (crop, 480x270, 128 colours). Wave F checks that
+  no article overflows in any language. New mod item -> add an article to chr_book.py, rerun it and gen_lang.py.
+- Mod HUD layers hide with F1 (`HudLayers` wraps each layer in `hud.isHidden()`).
+
 ## Status (waves A-F built, tested headless, pushed)
 - **Base v0.1**: town hall desk, hiring (food + bed + renown), rooms/houses auto-detect, warehouse, stats/traits,
   builder (blueprints + free mode), miner (spiral/tunnel/shaft), lumberjack, farmer, fisher, guard, warrior, zone markers.
