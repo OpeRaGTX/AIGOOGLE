@@ -94,12 +94,12 @@ final class WaveQST1Test {
             var boxes = Storage.resolve(l, st.storagePositions());
             Storage.take(boxes, x -> x.is(Items.OAK_PLANKS), 100000);
             Storage.insert(boxes, new ItemStack(Items.OAK_PLANKS, 50));
-            long pb = AuctionState.get(s).balance(p.getUUID()), hb = AuctionState.get(s).balance(helper.getUUID());
+            long pb = AuctionState.get(s).balance(p.getUUID()), hb = AuctionState.get(s).balance(helper.getUUID()), t1 = StateTreasury.get(s).balance(); // the path step already paid from the treasury
             check(KingdomGoal.contribute(p, true) == null, "from the warehouse");
             check(Storage.count(boxes, x -> x.is(Items.OAK_PLANKS)) == 10, "only the 40 still needed taken");
             check(!g.active() && news(s, "goal.news_done"), "target reached → closed, news");
             check(AuctionState.get(s).balance(p.getUUID()) == pb + 480 && AuctionState.get(s).balance(helper.getUUID()) == hb + 120
-                    && StateTreasury.get(s).balance() == t0 - 600, "pool 600 shared 80/20: 480 and 120 (got " + (AuctionState.get(s).balance(p.getUUID()) - pb) + ", " + (AuctionState.get(s).balance(helper.getUUID()) - hb) + ", treasury " + (StateTreasury.get(s).balance() - t0) + ")");
+                    && StateTreasury.get(s).balance() == t1 - 600, "pool 600 shared 80/20: 480 and 120 (got " + (AuctionState.get(s).balance(p.getUUID()) - pb) + ", " + (AuctionState.get(s).balance(helper.getUUID()) - hb) + ", treasury " + (StateTreasury.get(s).balance() - t1) + ")");
 
             // the deadline pays the earned part
             check(KingdomGoal.set(king, new ItemStack(Items.COBBLESTONE), 100, 1, 300) == null, "second task");
