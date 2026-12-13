@@ -8,7 +8,6 @@ import io.github.operagtx.hearthholm.client.screen.ChronicleScreen;
 import io.github.operagtx.hearthholm.client.screen.HhScreen;
 import io.github.operagtx.hearthholm.client.screen.SettlerScreen;
 import io.github.operagtx.hearthholm.client.screen.TownHallScreen;
-import io.github.operagtx.hearthholm.client.screen.WorkSiteScreen;
 import io.github.operagtx.hearthholm.entity.SettlerEntity;
 import io.github.operagtx.hearthholm.core.Profession;
 import io.github.operagtx.hearthholm.core.Professions;
@@ -268,7 +267,7 @@ final class WaveCHRShotTest {
             ui(ctx, "settler", lang);
             ctx.setScreen(() -> null);
             sp.getServer().runOnServer(s -> SettlementService.openWorkSite(player(s), MINE));
-            ctx.waitForScreen(WorkSiteScreen.class);
+            ctx.waitForScreen(io.github.operagtx.hearthholm.client.screen.ZoneMapScreen.class);   // the miner's stone opens its zone map
             ui(ctx, "mine", lang);
             ctx.setScreen(() -> null);
             // the chronicle itself, for the report
