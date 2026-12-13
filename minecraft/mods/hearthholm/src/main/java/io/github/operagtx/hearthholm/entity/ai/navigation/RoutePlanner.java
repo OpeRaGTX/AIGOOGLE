@@ -39,6 +39,8 @@ public final class RoutePlanner {
     private static final BlockPos NO_DOOR = new BlockPos(0, Integer.MIN_VALUE, 0);
     private static final int[] STAND_DY = {0, 1, -1, 2, -2, -3, 3, -4};
     private static final int[] COLUMN_DY = {0, 1, -1};
+    /** Columns inside a cell tried for its stand, centre first. */
+    private static final int[][] STAND_OFFSETS = {{2, 2}, {1, 1}, {3, 3}, {1, 3}, {3, 1}};
     public static boolean DEBUG = Boolean.getBoolean("hearthholm.debugRoutes");
 
     private RoutePlanner() {}
@@ -196,22 +198,26 @@ public final class RoutePlanner {
             long key = cellKey(cx, cz);
             int y = standY.get(key);
             if (y != Integer.MAX_VALUE) return y;
-            y = NO_STAND;
-            int[][] offs = {{2, 2}, {1, 1}, {3, 3}, {1, 3}, {3, 1}};
-            outer:
-            for (int[] o : offs) {
+            // a walkable column a step away from refY in any of the five columns first, a big height change only after:
+            // otherwise a wall through the cell centre gives the cell a "stand" on the wall top and cuts the cell off
+            y = stand(cx, cz, refY, COLUMN_DY);
+            if (y == NO_STAND) y = stand(cx, cz, refY, STAND_DY);
+            standY.put(key, y);
+            return y;
+        }
+
+        private int stand(int cx, int cz, int refY, int[] dys) {
+            for (int[] o : STAND_OFFSETS) {
                 int x = cx * CELL + o[0], z = cz * CELL + o[1];
-                if (!level.hasChunkAt(m.set(x, 0, z))) break;
-                for (int dy : STAND_DY) {
+                if (!level.hasChunkAt(m.set(x, 0, z))) return NO_STAND;
+                for (int dy : dys) {
                     if (SmartRouting.isSafeStandPos(level, m.set(x, refY + dy, z))) {
-                        y = refY + dy;
-                        standXZ.put(key, pack(o[0], o[1]));
-                        break outer;
+                        standXZ.put(cellKey(cx, cz), pack(o[0], o[1]));
+                        return refY + dy;
                     }
                 }
             }
-            standY.put(key, y);
-            return y;
+            return NO_STAND;
         }
 
         /**
