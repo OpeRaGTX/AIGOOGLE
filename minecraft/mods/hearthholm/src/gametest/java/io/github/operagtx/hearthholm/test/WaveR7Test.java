@@ -137,6 +137,16 @@ final class WaveR7Test {
                 var cow = EntityTypes.COW.create(l,EntitySpawnReason.COMMAND);
                 cow.snapTo(dog.getX()+.4,dog.getY(),dog.getZ(),0,0);
                 l.addFreshEntity(cow); cow.setHealth(1);
+                // wave W4: the dog, like its herder, hunts only inside drawn hunting grounds - a buried marker, all of its grid drawn
+                var marker=e.blockPosition().below(2);
+                l.setBlock(marker,ModBlocks.HUNT_MARKER.defaultBlockState(),3);
+                SettlementService.onWorkSitePlaced(l,marker,null);
+                if (l.getBlockEntity(marker) instanceof io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity w) {
+                    var z=w.zoneForEdit();
+                    z.setRect(io.github.operagtx.hearthholm.zone.WorkZone.SURFACE,0,0,z.size()-1,z.size()-1,true);
+                    w.zoneChanged();
+                }
+                check(io.github.operagtx.hearthholm.entity.ai.jobs.HerderJob.huntable(l,town(server),cow),"quarry inside the hunting grounds");
                 Hunting.track(e,cow); cow.setNoAi(true);
                 dog.tickCount=15; dog.assist(l);
                 check(!cow.isAlive(),"dog strikes owner's quarry");
