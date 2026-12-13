@@ -75,7 +75,7 @@ public final class ModBlocks {
     public static Block BALLISTA_MOUNT;   // W3
     public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE, HARBOR_POST, WAR_TABLE;
     /** Wave V1: peaceful multiplayer trading post and shared union stone monument heart. */
-    public static Block AUCTION_TABLE, TRADING_POST, UNION_STONE;
+    public static Block STATE_TREASURY, AUCTION_TABLE, TRADING_POST, UNION_STONE;
 
     private ModBlocks() {}
 
@@ -273,6 +273,10 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
         HARBOR_POST = register("harbor_post", io.github.operagtx.hearthholm.block.HarborPostBlock::new,   // wave T4
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
+        STATE_TREASURY = register("state_treasury", io.github.operagtx.hearthholm.block.StateTreasuryBlock::new,
+                BlockBehaviour.Properties.of().strength(-1.0f, 3600000.0f)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE));
+        TAB_ORDER.remove(STATE_TREASURY);
         AUCTION_TABLE = register("auction_table", io.github.operagtx.hearthholm.block.AuctionTableBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
         TRADING_POST = register("trading_post", io.github.operagtx.hearthholm.block.TradingPostBlock::new,   // wave V1

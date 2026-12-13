@@ -53,3 +53,21 @@ for x in (10,21):
     d.line((x-4,17,x+4,17),gold[4])
 frame((11,21,21,24),gold)
 save(im,"auction_table")
+
+# Treasury vault: iron door, gilded corners, central lock.
+iron = ["#111626", "#242c40", "#394459", "#56687c", "#8a9fb3"]
+frame((0,0,31,31), iron)
+frame((3,3,28,28), gold)
+frame((5,5,26,26), iron)
+for x in (2,25):
+    for y in (2,25):
+        frame((x,y,x+4,y+4),gold)
+        d.point((x+2,y+2),iron[1])
+save(im, "treasury_side")
+for y in (8,20):
+    frame((1,y,8,y+4),iron)
+d.polygon([(16,6),(25,15),(16,25),(7,15)], gold[2],gold[0])
+d.line([(8,15),(16,7),(23,14)],gold[4])
+d.ellipse((13,11,19,17),iron[0])
+d.polygon([(16,14),(14,20),(18,20)],iron[0])
+save(im, "treasury_lock")

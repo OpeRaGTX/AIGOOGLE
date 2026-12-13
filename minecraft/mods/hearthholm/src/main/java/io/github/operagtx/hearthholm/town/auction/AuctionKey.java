@@ -37,6 +37,7 @@ public final class AuctionKey {
         Item item = stack.getItem();
         var variant = stack.get(DataComponents.PAINTING_VARIANT);
         if (variant != null && !variant.is(PaintingVariantTags.PLACEABLE)) return false;
+        if (item instanceof BlockItem b && b.getBlock() instanceof io.github.operagtx.hearthholm.block.StateTreasuryBlock) return false;
         if (item == ModItems.HEARTH_MARK || item instanceof GameMasterBlockItem || item instanceof SpawnEggItem
                 || item == Items.DEBUG_STICK || item == Items.COMMAND_BLOCK_MINECART || item == Items.LIGHT
                 || item == Items.STRUCTURE_VOID || item == Items.BARRIER || item == Items.TEST_BLOCK

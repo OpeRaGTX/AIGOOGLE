@@ -79,6 +79,7 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_PROT") != null) { sp.getConnection().waitForChunksRender(); WavePROTTest.run(ctx, sp); log("DONE"); return; }   // PROT1: land protection, guests, allies
             if (System.getenv("HH_FAST_AUC1") != null) { sp.getConnection().waitForChunksRender(); WaveAUC1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_AUC2") != null) { sp.getConnection().waitForChunksRender(); WaveAUC2Test.run(ctx, sp); log("DONE"); return; }
+            if (System.getenv("HH_FAST_TRS1") != null) { sp.getConnection().waitForChunksRender(); WaveTRS1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_PERF") != null) { sp.getConnection().waitForChunksRender(); WavePERFTest.run(ctx, sp); log("DONE"); return; }   // PERF1-3: limits, path budget, target board, sleeping work
             if (System.getenv("HH_FAST_VIS10") != null) { sp.getConnection().waitForChunksRender(); WaveVIS10Test.run(ctx, sp); log("DONE"); return; }   // VIS10: redrawn furniture and particles
             if (System.getenv("HH_FAST_VIS8") != null) { sp.getConnection().waitForChunksRender(); WaveVIS8Test.run(ctx, sp); log("DONE"); return; }   // VIS8: daytime ambience

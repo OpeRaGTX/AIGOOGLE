@@ -21,6 +21,34 @@ import java.util.UUID;
 public final class Payloads {
     private Payloads() {}
 
+    public record TreasuryAction(boolean deposit, int amount) implements CustomPacketPayload {
+        public static final Type<TreasuryAction> TYPE = new Type<>(Hearthholm.id("state_treasury_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TreasuryAction> CODEC = StreamCodec.of(
+                (b,a) -> b.writeBoolean(a.deposit).writeVarInt(a.amount), b -> new TreasuryAction(b.readBoolean(), b.readVarInt()));
+        @Override public Type<TreasuryAction> type() { return TYPE; }
+    }
+
+    public record TreasuryView(long balance, long today, long season, long turnover, long tax, long account,
+                               boolean authorized, boolean accepted, List<io.github.operagtx.hearthholm.town.auction.StateTreasury.Entry> entries)
+            implements CustomPacketPayload {
+        public static final Type<TreasuryView> TYPE = new Type<>(Hearthholm.id("state_treasury_view"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TreasuryView> CODEC = StreamCodec.of((b,v) -> {
+            b.writeVarLong(v.balance).writeVarLong(v.today).writeVarLong(v.season).writeVarLong(v.turnover)
+                    .writeVarLong(v.tax).writeVarLong(v.account).writeBoolean(v.authorized).writeBoolean(v.accepted);
+            b.writeVarInt(v.entries.size());
+            for (var e : v.entries) b.writeVarLong(e.day()).writeVarLong(e.amount()).writeUtf(e.reason());
+        }, b -> {
+            long balance = b.readVarLong(), today = b.readVarLong(), season = b.readVarLong();
+            long turnover = b.readVarLong(), tax = b.readVarLong(), account = b.readVarLong();
+            boolean authorized = b.readBoolean(), accepted = b.readBoolean();
+            var entries = new java.util.ArrayList<io.github.operagtx.hearthholm.town.auction.StateTreasury.Entry>();
+            for (int i = b.readVarInt(); i > 0; i--) entries.add(new io.github.operagtx.hearthholm.town.auction.StateTreasury.Entry(
+                    b.readVarLong(), b.readVarLong(), b.readUtf()));
+            return new TreasuryView(balance,today,season,turnover,tax,account,authorized,accepted,entries);
+        });
+        @Override public Type<TreasuryView> type() { return TYPE; }
+    }
+
     public record AuctionAction(int menu, int action, long id, int count, long price) implements CustomPacketPayload {
         public static final int MARKET = 0, MINE = 1, DETAIL = 2, LIST = 3, BUY = 4, ORDER = 5,
                 CANCEL_LOT = 6, CANCEL_ORDER = 7, DEPOSIT = 8, WITHDRAW = 9, CLAIM = 10, SELL = 11;

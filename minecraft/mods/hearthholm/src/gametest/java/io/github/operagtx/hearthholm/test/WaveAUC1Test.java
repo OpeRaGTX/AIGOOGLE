@@ -29,8 +29,8 @@ final class WaveAUC1Test {
         log("AUC1 ok " + what);
     }
 
-    private static long total(AuctionState s, List<ServerPlayer> players) {
-        long marks = s.taxPool();
+    private static long total(AuctionState s, List<ServerPlayer> players, StateTreasury treasury) {
+        long marks = s.taxPool() + treasury.balance();
         for (var p : players) {
             marks += s.balance(p.getUUID()) + s.frozen(p.getUUID());
             for (int i = 0; i < p.getInventory().getContainerSize(); i++) {
@@ -55,23 +55,24 @@ final class WaveAUC1Test {
             buyer.getInventory().setItem(0, named);
             for (int i = 1; i <= 5; i++) buyer.getInventory().setItem(i, new ItemStack(ModItems.HEARTH_MARK, 64));
             real.getInventory().setItem(0, new ItemStack(ModItems.HEARTH_MARK, 64));
-            long initial = total(s, players);
+            var treasury = StateTreasury.get(server);
+            long initial = total(s, players, treasury);
             check(!auction.deposit(buyer, 321) && auction.deposit(buyer, 320) && !named.isEmpty()
                     && auction.deposit(real, 64), "only clean marks");
-            check(total(s, players) == initial && !auction.withdraw(buyer, -1), "deposit conservation");
+            check(total(s, players, treasury) == initial && !auction.withdraw(buyer, -1), "deposit conservation");
             var diamonds = new ItemStack(Items.DIAMOND, 5);
             var key = new AuctionKey(diamonds);
             check(auction.list(seller, diamonds, 10) && diamonds.isEmpty(), "server takes stack");
             check(!auction.buy(buyer, 1, 6) && !auction.buy(seller, 1, 1) && !auction.cancelLot(buyer, 1),
                     "oversize, self trade and foreign cancellation rejected");
             check(auction.buy(buyer, 1, 2) && s.balance(b) == 300 && s.balance(a) == 19
-                    && s.taxPool() == 1 && s.mail(b).getFirst().getCount() == 2, "partial purchase, tax, mailbox");
-            check(total(s, players) == initial, "purchase conservation");
+                    && treasury.tax() == 1 && s.taxPool() == 0 && s.mail(b).getFirst().getCount() == 2, "partial purchase, tax, mailbox");
+            check(total(s, players, treasury) == initial, "purchase conservation");
             check(auction.order(buyer, new ItemStack(Items.DIAMOND), 5, 12)
                     && s.balance(b) == 246 && s.frozen(b) == 24 && s.lotCount() == 0,
                     "crossing order returns price improvement");
             check(auction.list(seller, new ItemStack(Items.DIAMOND), 9) && s.frozen(b) == 12
-                    && s.taxPool() == 4 && s.balance(a) == 58, "partial bid execution rounds up tax");
+                    && treasury.tax() == 4 && s.taxPool() == 0 && s.balance(a) == 58, "partial bid execution rounds up tax");
             check(!auction.cancelOrder(seller, 2) && auction.cancelOrder(buyer, 2)
                     && !auction.cancelOrder(buyer, 2) && s.frozen(b) == 0 && s.balance(b) == 258, "release once");
             check(auction.stats(key).recent().size() == 3 && Math.abs(auction.stats(key).average() - 62.0/6) < 1e-8,
@@ -82,7 +83,7 @@ final class WaveAUC1Test {
                     && s.frozen(b) == 0 && s.frozen(real.getUUID()) == 15 && auction.stats(key).bid() == 15,
                     "highest bid first");
             check(auction.cancelOrder(real, 3) && auction.withdraw(seller, 20) && Auction.marks(seller.getInventory()) == 20
-                    && total(s, players) == initial, "withdrawal conservation");
+                    && total(s, players, treasury) == initial, "withdrawal conservation");
             for (int i = 1; i < Inventory.INVENTORY_SIZE; i++)
                 buyer.getInventory().setItem(i, new ItemStack(Items.EMERALD, 64));
             auction.claim(buyer);
@@ -115,7 +116,7 @@ final class WaveAUC1Test {
             AuctionState copy = AuctionState.CODEC.parse(ops, saved).getOrThrow();
             check(copy.lotCount() == ServerConfig.auctionMaxLots && copy.orderCount() == 1 && copy.frozen(b) == 36
                     && enchantedKey.matches(copy.mail(a).getFirst()) && copy.taxPool() == s.taxPool()
-                    && total(copy, players) == initial, "codec round trip including frozen funds and components");
+                    && total(copy, players, treasury) == initial, "codec round trip including frozen funds and components");
             auction.expire(server.overworld().getGameTime() + ServerConfig.auctionLotDays * 24000L);
             check(s.lotCount() == 0 && s.mail(a).size() == ServerConfig.auctionMaxLots + 1
                     && s.orderCount() == 1, "expiry returns lots only");
@@ -133,7 +134,7 @@ final class WaveAUC1Test {
                 if (!auction.order(buyer, extra, 1, 1)) throw new AssertionError("order " + i);
             long reserved = s.frozen(b);
             check(!auction.order(buyer, extra, 1, 1) && s.frozen(b) == reserved, "order cap preserves reserve");
-            check(total(s, players) == initial, "all inventory, available, frozen and tax marks conserved");
+            check(total(s, players, treasury) == initial, "all inventory, available, frozen and tax marks conserved");
         });
         log("AUC1 RESULT: fails=0");
     }

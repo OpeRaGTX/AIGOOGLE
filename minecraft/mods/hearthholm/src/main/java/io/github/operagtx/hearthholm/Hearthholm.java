@@ -76,6 +76,7 @@ public final class Hearthholm {
         io.github.operagtx.hearthholm.perf.ServerConfig.load();   // PERF1: limits and the path budget
         io.github.operagtx.hearthholm.perf.PerfCommands.init();
         io.github.operagtx.hearthholm.town.auction.Auction.init();
+        io.github.operagtx.hearthholm.town.auction.TreasuryCommands.init();
         RIFT_LANTERN_POI = poi("rift_lantern", ModBlocks.RIFT_LANTERN);
         SEARCHLIGHT_POI = poi("searchlight", ModBlocks.SEARCHLIGHT);
         SettlementEvents.init();

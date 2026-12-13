@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "hearthholm:block/treasury_side",
+    "up": "hearthholm:block/treasury_side",
+    "north": "hearthholm:block/treasury_lock",
+    "south": "hearthholm:block/treasury_side",
+    "east": "hearthholm:block/treasury_side",
+    "west": "hearthholm:block/treasury_side",
+    "particle": "hearthholm:block/treasury_side"
+  }
+}

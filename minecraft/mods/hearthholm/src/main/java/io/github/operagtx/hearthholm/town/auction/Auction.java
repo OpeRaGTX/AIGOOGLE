@@ -47,7 +47,7 @@ public final class Auction {
                             var s = AuctionState.get(c.getSource().getServer());
                             c.getSource().sendSuccess(() -> Component.translatable("command.hearthholm.auction.stats",
                                     s.lotCount(), s.orderCount(), s.ledger.accounts.values().stream().mapToLong(Long::longValue).sum(),
-                                    s.ledger.frozen.values().stream().mapToLong(Long::longValue).sum(), s.taxPool()), false);
+                                    s.ledger.frozen.values().stream().mapToLong(Long::longValue).sum(), StateTreasury.get(c.getSource().getServer()).tax()), false);
                             return 1;
                         }))
                         .then(Commands.literal("clear").executes(c -> {
@@ -135,6 +135,7 @@ public final class Auction {
     private void sale(UUID buyer, UUID seller, ItemStack goods, long bid, long price) {
         long gross = price * goods.getCount();
         long tax = ledger.settle(buyer, seller, bid * goods.getCount(), gross, ServerConfig.auctionTaxPercent);
+        StateTreasury.get(server).sale(gross);
         mail(buyer, goods);
         state.history.addFirst(new Trade(goods.copyWithCount(1), price, goods.getCount(), now() / 24000));
         while (state.history.size() > 500) state.history.removeLast();

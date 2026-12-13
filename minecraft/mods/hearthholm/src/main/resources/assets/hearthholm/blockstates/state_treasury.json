@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/state_treasury"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/state_treasury",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/state_treasury",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/state_treasury",
+      "y": 270
+    }
+  }
+}
