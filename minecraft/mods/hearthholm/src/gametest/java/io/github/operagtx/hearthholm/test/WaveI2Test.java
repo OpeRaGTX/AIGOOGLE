@@ -176,6 +176,9 @@ final class WaveI2Test {
                 l.setBlock(b.below(), Blocks.STONE.defaultBlockState(), 2);
                 for (int y = 0; y < 4; y++) l.setBlock(b.above(y), Blocks.AIR.defaultBlockState(), 2);
             }
+            // a rim of barriers: a day-shift archer heads back to its post and once walked off the edge to its death
+            for (int x = -13; x <= 51; x++) for (int z = -3; z <= 3; z++) if (x == -13 || x == 51 || z == -3 || z == 3)
+                for (int y = 0; y < 2; y++) l.setBlock(O.offset(x, 0, 40 + z).atY(platformY + y), Blocks.BARRIER.defaultBlockState(), 2);
             // nobody but the two test settlers needs to fight or sleep now: keep the others calm
             log("I2 guard " + g.getName().getString() + " str=" + g.profile().stat(io.github.operagtx.hearthholm.core.Stat.STRENGTH) + " attr atk="
                     + g.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) + " speed attr="
@@ -369,7 +372,8 @@ final class WaveI2Test {
                 var near = Loot.nearest(g, Vec3.atBottomCenterOf(POST), 12);
                 log("I2 diag loot guard=" + g.blockPosition().toShortString() + " act=" + g.brain().currentActivity() + " status=" + g.status().getString() + " free=" + g.freeSlots()
                         + " nearest=" + (near == null ? "none" : near.blockPosition().toShortString()) + " posts=" + town(s).sitesOf(WorkSiteTypes.PATROL_ID).size());
-                if (HearthholmClientTest.stock(s, Items.EMERALD) > emeralds0.get() || postChestEmeralds(s) > 0) delivered.set(true);   // drop-offs: the post chest first, then the warehouse
+                boolean dropGone = d == null || !d.isAlive();   // a guard with nearly full pockets unloads the filler first, then collects: wait for the drop itself
+                if (dropGone && (HearthholmClientTest.stock(s, Items.EMERALD) > emeralds0.get() || postChestEmeralds(s) > 0)) delivered.set(true);   // drop-offs: the post chest first, then the warehouse
             });
         }
         sp.getServer().runOnServer(s -> {
