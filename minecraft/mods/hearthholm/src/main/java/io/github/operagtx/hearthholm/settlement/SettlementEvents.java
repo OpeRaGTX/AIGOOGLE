@@ -103,6 +103,8 @@ public final class SettlementEvents {
         // Wave U1: family pets - info on right-click, residents never hurt them, the family grieves a lost pet
         io.github.operagtx.hearthholm.platform.HhEvents.USE_ENTITY.register(io.github.operagtx.hearthholm.town.cosy.Pets::onUseEntity);
         io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DEATH.register(io.github.operagtx.hearthholm.skills.PerkHooks::allowDeath);
+        io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DEATH.register(io.github.operagtx.hearthholm.town.infirmary.Infirmary::allowDeath);   // INF1: after the perks
+        io.github.operagtx.hearthholm.town.infirmary.Infirmary.init();
         io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DAMAGE.register(Dormancy::allowDamage);   // a sleeping town takes no damage
         io.github.operagtx.hearthholm.platform.HhEvents.ALLOW_DAMAGE.register(io.github.operagtx.hearthholm.town.cosy.Pets::allowDamage);
         io.github.operagtx.hearthholm.platform.HhEvents.AFTER_DEATH.register(io.github.operagtx.hearthholm.town.cosy.Pets::onDeath);

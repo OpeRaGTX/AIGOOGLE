@@ -30,7 +30,8 @@ public final class BlueprintFacts {
             "wall_section", "palisade_segment", "watchtower", "barracks", "town_hall",
             "harbor",           // wave T4: a pier needs the shore, only the player places it
             "union_monument",   // wave V1: shared Union Stone monument requires an agreed ally
-            "pen_farm");        // wave U1: the player brings the animals in, the council does not raise it
+            "pen_farm",          // wave U1
+            "infirmary", "infirmary_2");   // INF1: the owner chooses where the cots go: the player brings the animals in, the council does not raise it
 
     private static final Map<Identifier, Facts> CACHE = new HashMap<>();
 

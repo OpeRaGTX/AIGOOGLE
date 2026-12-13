@@ -83,6 +83,13 @@ public final class HhEvents {
     public static final Hook<BreakAfter> BREAK_AFTER = new Hook<>();
     public static final Hook<AllowDamage> ALLOW_DAMAGE = new Hook<>();
     public static final Hook<AllowDeath> ALLOW_DEATH = new Hook<>();
+
+    /** Runs the ALLOW_DEATH listeners: false = a listener saved the entity (it set the health itself). */
+    public static boolean allowDeath(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+        float amount = 0f;   // NeoForge's death event carries no amount; no handler of the mod reads it
+        for (var l : ALLOW_DEATH.all()) if (!l.allowDeath(entity, source, amount)) return false;
+        return true;
+    }
     public static final Hook<AfterDeath> AFTER_DEATH = new Hook<>();
     public static final Hook<AfterDamage> AFTER_DAMAGE = new Hook<>();
     public static final Hook<EntityInLevel> ENTITY_LOAD = new Hook<>();
@@ -159,10 +166,9 @@ public final class HhEvents {
         });
         game.addListener(EventPriority.HIGH, (LivingDeathEvent e) -> {
             if (e.getEntity().level().isClientSide()) return;
-            float amount = 0f;   // NeoForge's death event carries no amount; no handler of the mod reads it
-            for (var l : ALLOW_DEATH.all()) {
-                if (!l.allowDeath(e.getEntity(), e.getSource(), amount)) { e.setCanceled(true); return; }
-            }
+            // settlers ask first thing in their own die() (it records the death before calling super.die, where this event fires)
+            if (e.getEntity() instanceof io.github.operagtx.hearthholm.entity.SettlerEntity) return;
+            if (!allowDeath(e.getEntity(), e.getSource())) e.setCanceled(true);
         });
         // AFTER_DEATH fires after the drops are in the world, as Fabric's did: LivingEntityDeathMixin calls fireAfterDeath from
         // LivingEntity.die; a player (whose die() is its own) still goes through the death event.

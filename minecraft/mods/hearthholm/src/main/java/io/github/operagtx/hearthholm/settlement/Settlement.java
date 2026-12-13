@@ -750,7 +750,8 @@ public final class Settlement {
         List<BlockPos> out = new ArrayList<>();
         for (BuildingRecord b : buildings) {
             if (!b.is(BuildingRecord.HOUSING) || !b.valid()) continue;
-            for (BlockPos p : b.beds()) if (!TerritoryMask.closed(this, p)) out.add(p);
+            for (BlockPos p : b.beds())
+                if (!TerritoryMask.closed(this, p) && !io.github.operagtx.hearthholm.town.infirmary.Infirmary.inInfirmary(this, p)) out.add(p);   // INF1: cots are not homes
         }
         return out;
     }

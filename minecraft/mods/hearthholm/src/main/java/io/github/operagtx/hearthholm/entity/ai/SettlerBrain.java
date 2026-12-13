@@ -21,6 +21,7 @@ public final class SettlerBrain {
     public SettlerBrain(SettlerEntity settler) {
         this.settler = settler;
         this.activities = List.of(
+                new io.github.operagtx.hearthholm.town.infirmary.WoundedActivity(settler),   // INF1: lies in the infirmary cot
                 new LeaveActivity(settler),
                 new ArriveActivity(settler),
                 new io.github.operagtx.hearthholm.world.village.ForeignVillageActivity(settler),

@@ -144,6 +144,7 @@ public final class War {
         for (ResidentRecord r : s.residents) {
             if (r.isAway() || !Professions.get(r.profession).isCombat()) continue;
             if (!(level.getEntity(r.uuid) instanceof SettlerEntity e) || !e.isAlive() || e.isChild() || e.inParty()) continue;
+            if (io.github.operagtx.hearthholm.town.infirmary.Infirmary.wounded(e)) continue;   // INF1: in the infirmary
             if (inCampaign(level.getServer(), e.getUUID())) continue;
             out.add(e);
         }

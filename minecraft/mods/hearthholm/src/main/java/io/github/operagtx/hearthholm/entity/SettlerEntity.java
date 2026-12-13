@@ -1603,6 +1603,8 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     public void die(DamageSource source) {
+        // the perks (knight's oath, healer's last chance) and the infirmary (INF1) may save a settler: ask before anything is recorded
+        if (level() instanceof ServerLevel && !isRemoved() && !io.github.operagtx.hearthholm.platform.HhEvents.allowDeath(this, source)) return;
         if (level() instanceof ServerLevel sl && !isRemoved()) {
             io.github.operagtx.hearthholm.combat.MinerDefence.reset(this);   // wave N3
             io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.release(this);

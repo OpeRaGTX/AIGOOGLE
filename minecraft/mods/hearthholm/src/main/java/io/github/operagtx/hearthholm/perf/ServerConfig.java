@@ -56,6 +56,8 @@ public final class ServerConfig {
     public static int riftWaveMinutes = 3;
     public static int riftPrizePool = 1000;
     public static int riftAshDays = 7;
+    /** INF1: recovery in game days without / with a healer at the infirmary (0 = no infirmary, defenders die). */
+    public static int infirmaryDays = 3, infirmaryHealerDays = 2;
     public static int riftAshPercent = 80;
     public static int riftMinDistance = 200;
     public static int riftMaxDistance = 1500;
@@ -93,7 +95,7 @@ public final class ServerConfig {
     public static final String[] KEYS = {"maxResidentsPerTown", "maxTownsPerPlayer", "pathSearchesPerTick", "pathMsPerTick", "pathMaxWaitTicks", "aiFarDistance",
             "auctionTaxPercent", "auctionLotDays", "auctionMaxLots", "auctionMaxOrders", "auctionMaxPrice",
             "kingdomSeasonDays", "kingdomPrizeMarks", "kingdomGrowthPoints", "kingdomTradeDivisor", "kingdomAttackPoints", "kingdomDefensePoints",
-            "eventHourFrom", "eventHourTo", "royalFairMinutes", "royalFairBid", "royalFairPrize", "royalFairShare", "royalFairRenown", "riftMinutes", "riftWaveMinutes", "riftPrizePool", "riftAshDays", "riftAshPercent", "riftMinDistance", "riftMaxDistance"};
+            "eventHourFrom", "eventHourTo", "royalFairMinutes", "royalFairBid", "royalFairPrize", "royalFairShare", "royalFairRenown", "riftMinutes", "riftWaveMinutes", "riftPrizePool", "riftAshDays", "riftAshPercent", "riftMinDistance", "riftMaxDistance", "infirmaryDays", "infirmaryHealerDays"};
 
     public static int get(String key) {
         return switch (key) {
@@ -125,6 +127,8 @@ public final class ServerConfig {
             case "riftWaveMinutes" -> riftWaveMinutes;
             case "riftPrizePool" -> riftPrizePool;
             case "riftAshDays" -> riftAshDays;
+            case "infirmaryDays" -> infirmaryDays;
+            case "infirmaryHealerDays" -> infirmaryHealerDays;
             case "riftAshPercent" -> riftAshPercent;
             case "riftMinDistance" -> riftMinDistance;
             case "riftMaxDistance" -> riftMaxDistance;
@@ -163,6 +167,8 @@ public final class ServerConfig {
             case "riftWaveMinutes" -> riftWaveMinutes = clamp(v, 1, 60);
             case "riftPrizePool" -> riftPrizePool = clamp(v, 0, 100000000);
             case "riftAshDays" -> riftAshDays = clamp(v, 0, 60);
+            case "infirmaryDays" -> infirmaryDays = clamp(v, 0, 30);
+            case "infirmaryHealerDays" -> infirmaryHealerDays = clamp(v, 1, 30);
             case "riftAshPercent" -> riftAshPercent = clamp(v, 0, 100);
             case "riftMinDistance" -> riftMinDistance = clamp(v, 32, 4000);
             case "riftMaxDistance" -> riftMaxDistance = clamp(v, 64, 20000);
