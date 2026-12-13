@@ -316,8 +316,8 @@ final class WaveN4Test {
             }
         });
 
-        // Switch to leisure time (day 6 + 10000 ticks) so settlers run FairActivity and visit the stalls
-        sp.getServer().runCommand("time set 154000");
+        // Switch to leisure time (day 6 + 11500 ticks: the R4 workday ends at 11160, sleep starts at 12600) so settlers run FairActivity
+        sp.getServer().runCommand("time set 155500");
         sp.getServer().runOnServer(server -> {
             for (SettlerEntity se : settlers(server)) se.brain().pause();
         });
@@ -334,6 +334,17 @@ final class WaveN4Test {
             if (fairActivitySeen[0] && fairThoughtSeen[0]) break;
         }
         sp.getServer().runOnServer(server -> {
+            if (!fairActivitySeen[0]) {
+                Settlement dst = town(server);
+                long gt = server.overworld().getGameTime();
+                log("N4 DIAG fairActive=" + dst.fairActive(gt) + " stalls=" + dst.fair.stalls.size() + " alarm=" + dst.alarm
+                        );
+                for (SettlerEntity se : settlers(server))
+                    log("N4 DIAG " + se.getName().getString() + " prof=" + se.professionId() + " work=" + se.isWorkTime()
+                            + " arrived=" + se.hasArrived() + " sleeping=" + se.isSleeping() + " party=" + se.inParty()
+                            + " target=" + se.getTarget() + " leaving=" + se.isLeaving() + " act=" + se.brain().currentActivity()
+                            + " status=" + se.status().getString());
+            }
             check(fairActivitySeen[0], "At least one settler must enter FairActivity during leisure");
             check(fairThoughtSeen[0], "Settler visiting fair stall must gain 'fair' thought (+4)");
             ServerPlayer p = player(server);
