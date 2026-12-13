@@ -275,6 +275,16 @@ final class WaveCHRShotTest {
             ctx.waitForScreen(ChronicleScreen.class);
             ctx.waitTicks(10);
             ctx.takeScreenshot("chr_book_" + lang);
+            if (lang.equals("ru_ru")) {   // a tour of the book for the report: path + contents, a chapter title, a picture, a long item list, extras
+                Runnable[] tour = {() -> ChronicleScreen.openSpread(0), () -> ChronicleScreen.openChapter(1), () -> ChronicleScreen.openArticle("hire"),
+                        () -> ChronicleScreen.openArticle("food"), () -> ChronicleScreen.openArticle("palisade"), () -> ChronicleScreen.openArticle("furniture")};
+                for (int i = 0; i < tour.length; i++) {
+                    Runnable r = tour[i];
+                    ctx.runOnClient(mc -> r.run());
+                    ctx.waitTicks(6);
+                    ctx.takeScreenshot("chr_tour_" + i);
+                }
+            }
             ctx.setScreen(() -> null);
         }
         TestKit.setLang(ctx, "en_us");

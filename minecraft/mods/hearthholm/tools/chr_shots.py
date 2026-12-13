@@ -22,7 +22,7 @@ def main(shots, logf):
     done = []
     for f in sorted(os.listdir(shots)):
         m = re.match(r"(?:\d+_)?(chr_[a-z_]+?)\.png$", f)
-        if not m or m.group(1).startswith("chr_book"):
+        if not m or m.group(1).startswith(("chr_book", "chr_tour")):
             continue
         name = m.group(1)
         im = Image.open(os.path.join(shots, f)).convert("RGB")
