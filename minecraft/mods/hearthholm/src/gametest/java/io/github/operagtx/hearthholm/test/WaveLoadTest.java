@@ -47,6 +47,8 @@ final class WaveLoadTest {
             Professions.BUILDER, Professions.CARPENTER, Professions.COOK, Professions.HAULER, Professions.HAULER,
             Professions.GUARD, Professions.GUARD, Professions.UNEMPLOYED};
     private static final List<UUID> TOWNS = new ArrayList<>();
+    /** Residents per load town (HH_LOAD_RES, default 12): jobs cycle through {@link #JOBS}. */
+    private static final int RES = Integer.parseInt(System.getenv().getOrDefault("HH_LOAD_RES", "12"));
 
     private WaveLoadTest() {}
 
@@ -77,14 +79,14 @@ final class WaveLoadTest {
         Balance.DORMANT_TOWNS = 1;
 
         int alive = sp.getServer().computeOnServer(s -> settlersOf(s).size());
-        int want = total * JOBS.length;
+        int want = total * RES;
         log("LOAD settlers alive=" + alive + " of " + want);
         sp.getServer().runCommand("gamemode creative @a");
         if (alive < want * 0.8) throw new AssertionError("LOAD: settlers vanished (" + alive + "/" + want + ")");
         log("LOAD RESULT: PASS");
     }
 
-    /** Town k of n on a ring 300 blocks around the test town, founded by its own fake owner, with 12 working residents. */
+    /** Town k of n on a ring 300 blocks around the test town, founded by its own fake owner, with HH_LOAD_RES (12) working residents. */
     private static void addTown(MinecraftServer s, int k, int n) {
         ServerLevel l = s.overworld();
         BlockPos o0 = O, desk0 = DESK, mine0 = MINE, farm0 = FARM, stake0 = STAKE, forest0 = FOREST, bench0 = BENCH, stove0 = STOVE, board0 = BOARD;
@@ -103,7 +105,7 @@ final class WaveLoadTest {
             }
             Settlement st = SettlementManager.get(s).byId(desk.settlementId());
             TOWNS.add(st.id);
-            for (int i = 0; i < JOBS.length; i++) resident(l, st, 20 + (k * JOBS.length + i) % 40, JOBS[i], DESK.offset(i % 4 - 2, 0, -2 - i / 4));
+            for (int i = 0; i < RES; i++) resident(l, st, 20 + (k * RES + i) % 40, JOBS[i % JOBS.length], DESK.offset(i % 4 - 2, 0, -2 - (i % 12) / 4 - (i / 12) * 4));
             st.rescan(l);
             log("LOAD town " + k + " founded at " + origin.toShortString() + " residents=" + st.residents.size() + " buildings=" + st.buildings.size() + " sites=" + st.sites.size());
         } finally {
