@@ -238,6 +238,13 @@ final class WaveCHRShotTest {
         // back home first: after the showcase 260 blocks away the town's chunks are unloaded and the miner would vanish with them
         sp.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), DESK.getX() + 0.5, DESK.getY(), DESK.getZ() - 3.5, java.util.Set.of(), 0f, 20f, false));
         ctx.waitTicks(40);
+        sp.getServer().runOnServer(s -> {   // a fast wave starts from a world without the mine marker
+            var l = s.overworld();
+            if (!(l.getBlockEntity(MINE) instanceof io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity)) {
+                l.setBlock(MINE, ModBlocks.MINE_MARKER.defaultBlockState(), 3);
+                SettlementService.onWorkSitePlaced(l, MINE, player(s));
+            }
+        });
         sp.getServer().runOnServer(s -> {
             Settlement st = town(s);
             SettlerEntity m = settler(s.overworld(), st, 11, Professions.MINER, DESK.getX() + 1.5, DESK.getY(), DESK.getZ() + 1.5, 0f);
