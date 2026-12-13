@@ -86,6 +86,8 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   cart, 27 slots, follows the army), `WarTargetGoal`. Test `HH_FAST_WAR3=1`. Design `docs/design/WAR1.md`.
 - Wave VIS9 (speech bubbles): one parchment panel with a coloured rounded border and a tail (`SettlerRenderer.submitBubble`).
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
+- **NEXT: KINGDOM** (auction, state treasury, kingdom news + season ranking, royal fair, great rift) - owner-approved plan
+  for the agent "Astra 6.3" in `docs/design/KINGDOM.md` (waves AUC1 -> AUC2 -> TRS1 -> KNG1 -> EVT1 -> EVT2).
 - Wave PROT1 (land protection): `town/protect/Protection` (owner / guest / ally / stranger outside an assault, NPC
   villages too), `Guests` saved data, `/hearthholm guest add|remove|list` (no op needed) and a Guest button on the town
   hall's Owners tab. Works together with the V1 guest-rights mask (any layer may deny; the mask's grants still count;
