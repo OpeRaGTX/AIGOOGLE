@@ -438,7 +438,9 @@ public final class ChronicleScreen extends HhScreen {
         }
         g.fill(x, ty, x + PW, ty + 1, 0x40463826);
         g.textWithWordWrap(font, Component.translatable("chr.hearthholm.a." + a.id() + ".text"), x, ty + 5, PW, INK, false);
-        recipe(g, a.items().get(sel), x, by + PB - 52, mx, my);
+        String item = a.items().get(sel);
+        // a topic page ("Hiring", "Mood") uses a vanilla item only as its emblem: no "craft as usual" note under it
+        if (!a.titled() || item.startsWith("hearthholm:")) recipe(g, item, x, by + PB - 52, mx, my);
     }
 
     /** Bottom block of an article page: "Crafting" and the grid, or a note when the item is not crafted. */
