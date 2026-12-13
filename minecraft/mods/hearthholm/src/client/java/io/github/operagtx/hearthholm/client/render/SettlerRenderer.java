@@ -53,7 +53,19 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
         var work = entity.workPose();
         state.workPose = work == null ? io.github.operagtx.hearthholm.entity.WorkPoses.NONE : io.github.operagtx.hearthholm.entity.WorkPoses.of(work);
         state.gesture = entity.gesture();
-        var load = entity.carried();   // VIS7: a load in both arms; the hands hold nothing else meanwhile
+        // PERF4: far settlers lose the small details (load, armour and clothing layers, badges, work poses); see ClientPerf
+        double d2 = entityRenderDispatcher.distanceToSqr(entity);
+        boolean detail = d2 <= io.github.operagtx.hearthholm.client.ClientPerf.detailSq();
+        if (d2 > io.github.operagtx.hearthholm.client.ClientPerf.animSq()) {
+            state.workPose = io.github.operagtx.hearthholm.entity.WorkPoses.NONE;
+            state.gesture = io.github.operagtx.hearthholm.entity.Gestures.NONE;
+        }
+        if (!detail) {
+            state.headEquipment = state.chestEquipment = state.legsEquipment = state.feetEquipment = net.minecraft.world.item.ItemStack.EMPTY;
+            state.requestBadge = 0;
+            state.mentorState = 0;
+        }
+        var load = detail ? entity.carried() : net.minecraft.world.item.ItemStack.EMPTY;   // VIS7: a load in both arms; the hands hold nothing else meanwhile
         state.carryBlock = load.getItem() instanceof net.minecraft.world.item.BlockItem;
         itemModelResolver.updateForLiving(state.carry, load, net.minecraft.world.item.ItemDisplayContext.FIXED, entity);
         if (!load.isEmpty()) {
@@ -198,7 +210,7 @@ public class SettlerRenderer extends HumanoidMobRenderer<SettlerEntity, SettlerR
     public void submit(SettlerRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
         this.model = state.slim ? slim : wide;
         super.submit(state, pose, collector, camera);
-        if (state.bubble != null && state.nameTagAttachment != null && state.distanceToCameraSq < 24 * 24 && !state.isInvisible) {
+        if (state.bubble != null && state.nameTagAttachment != null && state.distanceToCameraSq < io.github.operagtx.hearthholm.client.ClientPerf.bubbleSq() && !state.isInvisible) {
             submitBubble(state, pose, collector, camera);
         }
         if (state.requestBadge > 0 && state.nameTagAttachment != null && state.distanceToCameraSq < 36 * 36 && !state.isInvisible) {

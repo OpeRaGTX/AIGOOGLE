@@ -68,8 +68,7 @@ public final class FortManager {
 
     private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("hearthholm")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("forts").executes(ctx -> listForts(ctx.getSource()))));
+                .then(Commands.literal("forts").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> listForts(ctx.getSource()))));   // PROT1: op per sub-command
     }
 
     private static int listForts(CommandSourceStack src) {

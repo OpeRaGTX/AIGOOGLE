@@ -238,9 +238,17 @@ public abstract class BaseJob implements Job {
                     && !StoragePlanner.isAcceptableDepositTarget(sl, set, chosenTarget, st)) {
                 continue;
             }
-            if (keep[i] == 0) { s.inventory().setItem(i, Storage.insert(c, st)); continue; }
+            net.minecraft.world.item.Item item = st.getItem();
+            int before = st.getCount();
+            if (keep[i] == 0) {
+                ItemStack left = Storage.insert(c, st);
+                s.inventory().setItem(i, left);
+                io.github.operagtx.hearthholm.perf.SleepingWork.record(s, item, before - left.getCount());   // PERF3: the day's output
+                continue;
+            }
             ItemStack rest = Storage.insert(c, st.copyWithCount(st.getCount() - keep[i]));
             st.setCount(keep[i] + rest.getCount());
+            io.github.operagtx.hearthholm.perf.SleepingWork.record(s, item, before - st.getCount());
         }
         s.inventory().setChanged();
     }

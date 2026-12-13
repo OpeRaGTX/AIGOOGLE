@@ -162,6 +162,17 @@ final class WaveLoadTest {
             StringBuilder sb = new StringBuilder("entities=" + all + " (");
             byType.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(6).forEach(en -> sb.append(en.getKey()).append('=').append(en.getValue()).append(' '));
             sb.append(") chunks=").append(s.overworld().getChunkSource().getLoadedChunksCount()).append(" towns=").append(SettlementManager.get(s).all().size());
+            // PERF1: path budget figures of the last 10-second window, and goods the load towns hold (output must not fall)
+            var g = io.github.operagtx.hearthholm.perf.PathStats.global();
+            sb.append(String.format(java.util.Locale.ROOT, " settlerMs=%.2f paths/s=%.1f failed=%d cached=%d waits=%d meanWait=%.1f",
+                    g.msPerTick(), g.searchesPerSec(), g.failed, g.cached, g.waits, g.meanWait()));
+            int goods = 0;
+            for (UUID id : TOWNS) {
+                Settlement st = SettlementManager.get(s).byId(id);
+                if (st == null) continue;
+                goods += io.github.operagtx.hearthholm.settlement.Storage.count(io.github.operagtx.hearthholm.settlement.Storage.resolve(s.overworld(), st.storagePositions()), it -> true);
+            }
+            sb.append(" goods=").append(goods);
             return sb.toString();
         });
         Runtime rt = Runtime.getRuntime();

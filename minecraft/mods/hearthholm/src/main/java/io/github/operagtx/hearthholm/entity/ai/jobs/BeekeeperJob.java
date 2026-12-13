@@ -202,7 +202,8 @@ public final class BeekeeperJob extends SiteJob {
         List<BlockPos> allHives = hivesInZone(level, w, zb, inZone);
         List<BlockPos> fullHives = new ArrayList<>();
         for (BlockPos p : allHives) {
-            if (level.getBlockState(p).getValue(BeehiveBlock.HONEY_LEVEL) >= BeehiveBlock.MAX_HONEY_LEVELS) fullHives.add(p);
+            if (level.getBlockState(p).getValue(BeehiveBlock.HONEY_LEVEL) >= BeehiveBlock.MAX_HONEY_LEVELS
+                    && io.github.operagtx.hearthholm.perf.Reservations.free(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.HIVE, p.asLong())) fullHives.add(p);   // PERF2
         }
 
         // 3. Harvest full hives safely (prefer shears if available; gentle gloved harvest otherwise)
@@ -214,6 +215,7 @@ public final class BeekeeperJob extends SiteJob {
             }
             BlockPos targetHive = Collections.min(fullHives, Comparator.comparingDouble(p -> p.distToCenterSqr(s.position())));
             s.equipFromPockets(st -> st.is(Items.SHEARS));
+            io.github.operagtx.hearthholm.perf.Reservations.reserve(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.HIVE, targetHive.asLong(), 1200);
             s.setStatus("harvesting_honey");
             return new Sequence(MoveTo.block(targetHive, 5.2).noHop(), new HarvestHiveTask(targetHive));
         }

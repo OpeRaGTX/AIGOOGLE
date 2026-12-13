@@ -258,6 +258,8 @@ public final class HerderJob extends SiteJob {
             Task getSword = fetch(x -> x.is(ItemTags.SWORDS), 1, "fetching_tool");
             if (getSword != null) return getSword;
         }
+        io.github.operagtx.hearthholm.perf.Reservations.reserve(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.ANIMAL,
+                io.github.operagtx.hearthholm.perf.Reservations.key(prey), 1200);
         s.setStatus("hunting", prey.getName());
         s.equipFromPockets(x -> x.is(ItemTags.SWORDS));
         if (s.getRandom().nextInt(3) == 0) s.say("hunting");
@@ -345,6 +347,8 @@ public final class HerderJob extends SiteJob {
             if (box == null) continue;
             for (Animal a : level.getEntitiesOfClass(Animal.class, box, a -> game(a, pens))) {
                 if (!inGrounds(grounds, a.getBlockX(), a.getBlockZ()) || foreign(level, st, a.getBlockX(), a.getBlockZ())) continue;
+                if (!io.github.operagtx.hearthholm.perf.Reservations.free(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.ANIMAL,
+                        io.github.operagtx.hearthholm.perf.Reservations.key(a))) continue;   // PERF2: another hunter's quarry
                 double d = a.distanceToSqr(s);
                 if (d < bestD) { bestD = d; best = a; }
             }

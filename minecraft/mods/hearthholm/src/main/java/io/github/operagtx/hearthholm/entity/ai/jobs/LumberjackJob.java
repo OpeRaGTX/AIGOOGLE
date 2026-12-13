@@ -12,6 +12,7 @@ import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
 import io.github.operagtx.hearthholm.zone.WorkZone;
 import net.minecraft.world.level.levelgen.Heightmap;
+import io.github.operagtx.hearthholm.perf.Reservations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -234,9 +235,11 @@ public final class LumberjackJob extends SiteJob {
         double bestDist = Double.MAX_VALUE;
         for (BlockPos p : boxTrees) {
             if (ignored.contains(p) || resting(p, now) || !level.getBlockState(p).is(BlockTags.LOGS)) continue;
+            if (!Reservations.free(settler, Reservations.Kind.TREE, Reservations.key(p))) continue;   // PERF2: another lumberjack's tree
             double d = p.distSqr(settler.blockPosition());
             if (d < bestDist) { bestDist = d; best = p; }
         }
+        if (best != null) Reservations.reserve(settler, Reservations.Kind.TREE, Reservations.key(best), 1200);
         return best;
     }
 
@@ -251,9 +254,11 @@ public final class LumberjackJob extends SiteJob {
         double bestDist = Double.MAX_VALUE;
         for (BlockPos p : zoneTrees) {
             if (ignored.contains(p) || resting(p, now) || !level.getBlockState(p).is(BlockTags.LOGS)) continue;
+            if (!Reservations.free(settler, Reservations.Kind.TREE, Reservations.key(p))) continue;   // PERF2: another lumberjack's tree
             double d = p.distSqr(settler.blockPosition());
             if (d < bestDist) { bestDist = d; best = p; }
         }
+        if (best != null) Reservations.reserve(settler, Reservations.Kind.TREE, Reservations.key(best), 1200);
         return best;
     }
 

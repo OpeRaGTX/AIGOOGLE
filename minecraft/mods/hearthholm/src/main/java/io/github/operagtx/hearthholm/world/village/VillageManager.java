@@ -44,8 +44,7 @@ public final class VillageManager {
 
     private static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("hearthholm")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                .then(Commands.literal("villages").executes(ctx -> listVillages(ctx.getSource()))));
+                .then(Commands.literal("villages").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).executes(ctx -> listVillages(ctx.getSource()))));   // PROT1: op per sub-command
     }
 
     private static int listVillages(CommandSourceStack src) {

@@ -54,7 +54,8 @@ public final class Payloads {
                 COUNCIL_TOGGLE = 18,   // wave S1: switch a council area (arg = its bit) between the council and the player
                 COUNCIL_BUILD = 19,    // wave S2: waiting council plan (0 = start now, 1 = cancel & reject plot)
                 COUNCIL_BUDGET = 20,   // wave S4: caravan spending budget index in Balance.COUNCIL_TRADE_BUDGETS
-                DOUBLE_SHIFT = 21;     // wave W5: toggle the double shift of a profession (text = profession id path)
+                DOUBLE_SHIFT = 21,     // wave W5: toggle the double shift of a profession (text = profession id path)
+                ADD_GUEST = 22, REMOVE_GUEST = 23;   // PROT1: guests may build on the town's land (text = player uuid)
         public static final Type<TownHallAction> TYPE = new Type<>(Hearthholm.id("town_hall_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TownHallAction> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, TownHallAction::desk,
@@ -73,7 +74,8 @@ public final class Payloads {
                 OwnerEntry::new);
     }
 
-    public record OwnersView(BlockPos desk, boolean founder, String founderName, List<OwnerEntry> coOwners, List<OwnerEntry> online) implements CustomPacketPayload {
+    public record OwnersView(BlockPos desk, boolean founder, String founderName, List<OwnerEntry> coOwners, List<OwnerEntry> online,
+                             List<OwnerEntry> guests) implements CustomPacketPayload {
         public static final Type<OwnersView> TYPE = new Type<>(Hearthholm.id("owners_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, OwnersView> CODEC = StreamCodec.composite(
                 BlockPos.STREAM_CODEC, OwnersView::desk,
@@ -81,6 +83,7 @@ public final class Payloads {
                 ByteBufCodecs.stringUtf8(64), OwnersView::founderName,
                 OwnerEntry.CODEC.apply(ByteBufCodecs.list(64)), OwnersView::coOwners,
                 OwnerEntry.CODEC.apply(ByteBufCodecs.list(64)), OwnersView::online,
+                OwnerEntry.CODEC.apply(ByteBufCodecs.list(64)), OwnersView::guests,
                 OwnersView::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }

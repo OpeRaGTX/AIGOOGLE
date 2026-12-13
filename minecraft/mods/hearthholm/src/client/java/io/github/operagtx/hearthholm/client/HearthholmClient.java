@@ -24,6 +24,7 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class HearthholmClient {
     public HearthholmClient(IEventBus modBus, ModContainer container) {
         IEventBus game = NeoForge.EVENT_BUS;
+        ClientPerf.load();   // PERF4: settler detail distances, light mode
         modBus.addListener(ClientNet::onRegisterHandlers);
         modBus.addListener(HearthholmClient::onRenderers);
         modBus.addListener(HearthholmClient::onLayers);

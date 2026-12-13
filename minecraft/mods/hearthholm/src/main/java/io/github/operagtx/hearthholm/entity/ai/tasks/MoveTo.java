@@ -53,6 +53,10 @@ public final class MoveTo implements Task {
     private boolean routeTried;
     private boolean legActive;
     private @Nullable BlockPos routeFrom;
+    /** PERF1: a planning step waiting for the path budget (one of the PLAN_* kinds) and how long it has waited. */
+    private int pending;
+    private int waited;
+    private static final int PLAN_ONLY = 1, PLAN_OR_RECOVER = 2, RECOVER = 3;
 
     public MoveTo(Vec3 target, double range, double speed) {
         this.target = target;
@@ -95,9 +99,11 @@ public final class MoveTo implements Task {
             preferredSide = ((s.getId() & 1) == 0) ? 1 : -1;
             lastCheckPos = curPos;
             bestDistToTarget = Math.sqrt(distSqr);
-            startDirectOrApproach(s, moveSpeed);
+            plan(PLAN_ONLY);
+            runPending(s, moveSpeed);
             return Status.RUNNING;
         }
+        runPending(s, moveSpeed);
 
         // Track genuine progress toward the destination so long legitimate walks never time out
         double dist = Math.sqrt(distSqr);
@@ -106,14 +112,16 @@ public final class MoveTo implements Task {
             totalStuckTicks = 0;
         }
 
-        if (route != null && waypoint == null) {
+        if (pending != 0) {
+            // PERF1: a planning step waits for its turn; the settler keeps walking the path it has
+        } else if (route != null && waypoint == null) {
             // NAV1: next leg once this waypoint is reached (or the leg's path ended)
             BlockPos wp = route.get(routeIdx);
             double wx = wp.getX() + 0.5 - curPos.x, wz = wp.getZ() + 0.5 - curPos.z;
             boolean near = wx * wx + wz * wz <= 6.25;
             if (near || s.getNavigation().isDone()) {
                 if (near || legActive) routeIdx++;
-                if (!startDirectOrApproach(s, moveSpeed)) recoverFromStall(s, moveSpeed);
+                plan(PLAN_OR_RECOVER);
             }
         } else
         // If following a temporary doorway / wall-follow waypoint, wait until reached or timed out
@@ -124,13 +132,11 @@ public final class MoveTo implements Task {
                 waypoint = null;
                 waypointTicks = 0;
                 // Now resume direct pathing toward the true target
-                startDirectOrApproach(s, moveSpeed);
+                plan(PLAN_ONLY);
             }
         } else if (s.getNavigation().isDone() && ticks % 10 == 0) {
             // Direct navigation finished short of target: re-plan or recover
-            if (!startDirectOrApproach(s, moveSpeed)) {
-                recoverFromStall(s, moveSpeed);
-            }
+            plan(PLAN_OR_RECOVER);
         }
 
         // Progress check once per second (never cancels a healthy walking path!)
@@ -163,7 +169,8 @@ public final class MoveTo implements Task {
                     waypoint = null;
                     waypointTicks = 0;
                 }
-                recoverFromStall(s, moveSpeed);
+                pending = RECOVER;
+                runPending(s, moveSpeed);
                 // Give the recovery path time to accelerate instead of spamming every second
                 stallTicks = 10;
             }
@@ -180,6 +187,39 @@ public final class MoveTo implements Task {
             return Status.DONE;
         }
         return Status.RUNNING;
+    }
+
+    private void plan(int kind) {
+        pending = Math.max(pending, kind);
+    }
+
+    /**
+     * PERF1: runs the waiting planning step once the server-wide path budget allows it (urgent walks never wait, nobody
+     * waits longer than {@code pathMaxWaitTicks}). Until then the settler keeps walking its current path.
+     */
+    private void runPending(SettlerEntity s, double moveSpeed) {
+        if (pending == 0) return;
+        if (!io.github.operagtx.hearthholm.perf.PathBudget.allow(s, false, waited)
+                && speed < 0.85 && !io.github.operagtx.hearthholm.perf.PathBudget.urgent(s)) {
+            waited++;
+            return;
+        }
+        int kind = pending;
+        pending = 0;
+        if (waited > 0) io.github.operagtx.hearthholm.perf.PathStats.waited(s, waited);
+        waited = 0;
+        switch (kind) {
+            case PLAN_ONLY -> startDirectOrApproach(s, moveSpeed);
+            case PLAN_OR_RECOVER -> {
+                if (!startDirectOrApproach(s, moveSpeed)) recoverFromStall(s, moveSpeed);
+            }
+            default -> recoverFromStall(s, moveSpeed);
+        }
+    }
+
+    /** PERF1: true while a planning step waits for the path budget (tests, debug). */
+    public boolean waitingForBudget() {
+        return pending != 0;
     }
 
     private static final java.util.Map<java.util.UUID, Long> LAST_REPORT = new java.util.concurrent.ConcurrentHashMap<>();

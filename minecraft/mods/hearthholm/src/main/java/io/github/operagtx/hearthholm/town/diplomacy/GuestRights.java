@@ -50,7 +50,7 @@ public final class GuestRights {
     public static final int[] BITS = {DOORS, TRADE, CHESTS, BUILD, ANIMALS};
 
     public static final int DEFAULT_FRIENDS = DOORS | TRADE;
-    public static final int DEFAULT_OTHERS = TRADE;
+    public static final int DEFAULT_OTHERS = DOORS | TRADE;   // PROT1: strangers walk through doors and gates by default
 
     public record Mask(int friends, int others) {
         public static final Mask DEFAULT = new Mask(DEFAULT_FRIENDS, DEFAULT_OTHERS);
@@ -86,6 +86,7 @@ public final class GuestRights {
 
     public static boolean allowed(ServerLevel level, Player player, Settlement town, int bit) {
         if (player.isCreative() || canManage(player, town)) return true;
+        if (io.github.operagtx.hearthholm.town.protect.Guests.get(level.getServer()).is(town.id, player.getUUID())) return true;   // PROT1 guests (warehouse checked by Protection)
         boolean friend = Diplomacy.isFriendWith(level.getServer(), town, player.getUUID());
         return town.guestRights.has(friend, bit);
     }

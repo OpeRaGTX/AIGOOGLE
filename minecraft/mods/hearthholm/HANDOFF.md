@@ -86,6 +86,16 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   cart, 27 slots, follows the army), `WarTargetGoal`. Test `HH_FAST_WAR3=1`. Design `docs/design/WAR1.md`.
 - Wave VIS9 (speech bubbles): one parchment panel with a coloured rounded border and a tail (`SettlerRenderer.submitBubble`).
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
+- Wave PROT1 (land protection): `town/protect/Protection` (owner / guest / ally / stranger outside an assault, NPC
+  villages too), `Guests` saved data, `/hearthholm guest add|remove|list` (no op needed) and a Guest button on the town
+  hall's Owners tab. Works together with the V1 guest-rights mask (any layer may deny; the mask's grants still count;
+  strangers now get doors by default). Design `docs/design/PERF1.md` (PROT1 section), test `HH_FAST_PROT=1`.
+- Waves PERF1-PERF4 (server and FPS): `perf/ServerConfig` (`config/hearthholm-server.json`: 64 residents per town, 2
+  towns per player, path budget), `PathBudget` (searches and ms per tick, `MoveTo` waits up to 10 ticks, urgent walks
+  never), `SettlerPathNavigation.shouldRecomputePath` (re-plan only for blocks on the path), failure cache,
+  `PathStats` + `/hearthholm perf [town]`, `/hearthholm limits`, `Reservations` (target board per town),
+  `SleepingWork` (sleeping towns make 10% of a measured day), client `ClientPerf` (`config/hearthholm-client.json`).
+  Design and numbers `docs/design/PERF1.md`, test `HH_FAST_PERF=1`, load `HH_FAST_LOAD=1`.
 - Wave VIS10 (redraw): hand-drawn 32x32 masters for furniture wood, barrels, crates, counter, weapon rack, boundary
   stake, marker post, construction/patrol signs and 14 old items, plus new 8x8 ember/spark/dust particles (tint now
   white) - all in `tools/gen_vis10_tex.py`. Design `docs/design/VIS10.md`, test `HH_FAST_VIS10=1`.

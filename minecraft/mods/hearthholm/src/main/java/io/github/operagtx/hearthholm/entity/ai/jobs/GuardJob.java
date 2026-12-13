@@ -204,6 +204,9 @@ public class GuardJob extends SiteJob {
         }
         s.setStatus("lighting_town");
         List<Task> steps = new ArrayList<>();
+        io.github.operagtx.hearthholm.perf.Reservations.release(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.TORCH);
+        for (BlockPos p : dark) io.github.operagtx.hearthholm.perf.Reservations.add(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.TORCH,
+                io.github.operagtx.hearthholm.perf.Reservations.key(p), 2400);
         for (BlockPos p : dark) {
             steps.add(MoveTo.block(p, 2.5));
             steps.add(new io.github.operagtx.hearthholm.entity.ai.tasks.Run(who -> placeTorch(who, p)));
@@ -222,6 +225,8 @@ public class GuardJob extends SiteJob {
 
     private static void placeTorch(SettlerEntity s, BlockPos p) {
         var level = (net.minecraft.server.level.ServerLevel) s.level();
+        io.github.operagtx.hearthholm.perf.Reservations.release(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.TORCH,
+                io.github.operagtx.hearthholm.perf.Reservations.key(p));   // PERF2: the patch is lit (or cannot be): free it
         if (!darkSpot(level, p) || !s.takeItem(net.minecraft.world.item.Items.TORCH, 1)) return;
         level.setBlock(p, net.minecraft.world.level.block.Blocks.TORCH.defaultBlockState(), 3);
         level.playSound(null, p, net.minecraft.sounds.SoundEvents.WOOD_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.8f, 1.0f);
@@ -272,6 +277,7 @@ public class GuardJob extends SiteJob {
         found.sort(Comparator.comparingDouble(p -> p.distSqr(c)));
         List<BlockPos> out = new ArrayList<>();
         for (BlockPos p : found) {
+            if (io.github.operagtx.hearthholm.perf.Reservations.heldNear(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.TORCH, p, 8)) continue;   // PERF2: another guard lights this patch
             boolean near = false;
             for (BlockPos o : out) if (o.distSqr(p) < 64) { near = true; break; }
             if (near) continue;

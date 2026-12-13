@@ -983,7 +983,9 @@ final class WaveV1Test {
                 BlockHitResult chestHit = new BlockHitResult(Vec3.atCenterOf(chestPos), Direction.NORTH, chestPos, false);
 
                 check(GuestRights.onUseBlock(friendGuest, sl, InteractionHand.MAIN_HAND, doorHit) == InteractionResult.PASS, "Friend denied door by default");
-                check(GuestRights.onUseBlock(otherGuest, sl, InteractionHand.MAIN_HAND, doorHit) == InteractionResult.FAIL, "Other allowed door by default");
+                check(GuestRights.onUseBlock(otherGuest, sl, InteractionHand.MAIN_HAND, doorHit) == InteractionResult.PASS, "PROT1: other denied door by default");
+                check(Diplomacy.toggleGuestRight(player(s), sl, a, false, GuestRights.DOORS), "Toggle other DOORS off failed");
+                check(GuestRights.onUseBlock(otherGuest, sl, InteractionHand.MAIN_HAND, doorHit) == InteractionResult.FAIL, "Other allowed door after the owner closed doors");
                 otherGuest.setShiftKeyDown(true);   // V1 review: sneaking with empty hands still opens a door in vanilla
                 check(GuestRights.onUseBlock(otherGuest, sl, InteractionHand.MAIN_HAND, doorHit) == InteractionResult.FAIL, "Other opened the door by sneaking");
                 otherGuest.setShiftKeyDown(false);

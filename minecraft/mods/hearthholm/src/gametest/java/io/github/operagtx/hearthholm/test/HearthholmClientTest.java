@@ -48,6 +48,7 @@ public final class HearthholmClientTest implements ClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext ctx) {
+        io.github.operagtx.hearthholm.perf.ServerConfig.maxTownsPerPlayer = 0;   // PERF1: test worlds found many towns with one player
         if (System.getenv("HH_OLDSAVE") != null) {   // save compatibility: open a copy of a world from another build
             try { OldSaveProbe.run(ctx, System.getenv("HH_OLDSAVE")); } catch (Exception e) { log("OLDSAVE ERROR " + e); throw new AssertionError(e); }
             log("DONE");
@@ -75,6 +76,8 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_WAR3") != null) { sp.getConnection().waitForChunksRender(); WaveWAR3Test.run(ctx, sp); log("DONE"); return; }   // WAR3: the assault
             if (System.getenv("HH_FAST_WAR2") != null) { sp.getConnection().waitForChunksRender(); WaveWAR2Test.run(ctx, sp); log("DONE"); return; }   // WAR2: the march
             if (System.getenv("HH_FAST_WAR1") != null) { sp.getConnection().waitForChunksRender(); WaveWAR1Test.run(ctx, sp); log("DONE"); return; }   // WAR1: raid rules, war table, ledger
+            if (System.getenv("HH_FAST_PROT") != null) { sp.getConnection().waitForChunksRender(); WavePROTTest.run(ctx, sp); log("DONE"); return; }   // PROT1: land protection, guests, allies
+            if (System.getenv("HH_FAST_PERF") != null) { sp.getConnection().waitForChunksRender(); WavePERFTest.run(ctx, sp); log("DONE"); return; }   // PERF1-3: limits, path budget, target board, sleeping work
             if (System.getenv("HH_FAST_VIS10") != null) { sp.getConnection().waitForChunksRender(); WaveVIS10Test.run(ctx, sp); log("DONE"); return; }   // VIS10: redrawn furniture and particles
             if (System.getenv("HH_FAST_VIS8") != null) { sp.getConnection().waitForChunksRender(); WaveVIS8Test.run(ctx, sp); log("DONE"); return; }   // VIS8: daytime ambience
             if (System.getenv("HH_FAST_VIS7") != null) { sp.getConnection().waitForChunksRender(); WaveVIS7Test.run(ctx, sp); log("DONE"); return; }   // VIS7: carried loads

@@ -684,7 +684,8 @@ public final class Settlement {
         int cap = tier().popCap();
         if (districts > 0 && nextTier() == null) cap += districts * io.github.operagtx.hearthholm.core.Balance.DISTRICT_POP;
         int hard = io.github.operagtx.hearthholm.core.Balance.POP_HARD_CAP;
-        return hard > 0 ? Math.min(cap, hard) : cap;
+        if (hard > 0) cap = Math.min(cap, hard);
+        return Math.min(cap, io.github.operagtx.hearthholm.perf.ServerConfig.maxResidentsPerTown);   // PERF1: the server's limit
     }
 
     public boolean contains(ResourceKey<Level> dim, BlockPos pos) {

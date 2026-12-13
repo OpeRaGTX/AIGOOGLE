@@ -76,7 +76,7 @@ public final class SettlerBrain {
     public void tick() {
         if (!(current instanceof AlarmActivity) && settler.skillState.treat(settler, false)) return;
         if (--evalCooldown <= 0) {
-            evalCooldown = 20;
+            evalCooldown = far() ? 40 : 20;   // PERF1: far from every player, choosing the next activity can wait twice as long
             for (Activity a : activities) {
                 if (a == current) break;
                 if (a.wants()) {
@@ -98,6 +98,24 @@ public final class SettlerBrain {
             current = null;
             evalCooldown = 0;
         }
+    }
+
+    private boolean far;
+    private int farCheckAt = Integer.MIN_VALUE;
+
+    /**
+     * PERF1: no player within {@code aiFarDistance}, no alarm, no foe: nobody sees how quickly this settler picks its next
+     * activity. Only that choice slows down; walking, working and fighting tick as always. Rechecked every 2 seconds.
+     */
+    private boolean far() {
+        if (settler.tickCount - farCheckAt >= 40 || settler.tickCount < farCheckAt) {
+            farCheckAt = settler.tickCount;
+            int d = io.github.operagtx.hearthholm.perf.ServerConfig.aiFarDistance;
+            far = !settler.level().hasNearbyAlivePlayer(settler.getX(), settler.getY(), settler.getZ(), d);
+        }
+        if (!far || settler.getTarget() != null) return false;
+        var t = settler.settlement();
+        return t == null || !t.alarm;
     }
 
     public String currentActivity() {

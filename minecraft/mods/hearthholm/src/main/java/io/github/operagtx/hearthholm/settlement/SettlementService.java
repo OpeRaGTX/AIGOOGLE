@@ -87,7 +87,10 @@ public final class SettlementService {
         for (ServerPlayer p : viewer.level().getServer().getPlayerList().getPlayers())
             if (!p.getUUID().equals(s.owner) && !isCoOwner(s, p.getUUID()) && online.size() < 60)
                 online.add(new Payloads.OwnerEntry(p.getUUID(), p.getGameProfile().name()));
-        return new Payloads.OwnersView(desk, isFounder(viewer, s), s.ownerName, co, online);
+        List<Payloads.OwnerEntry> guests = new ArrayList<>();   // PROT1
+        io.github.operagtx.hearthholm.town.protect.Guests.get(viewer.level().getServer()).of(s.id)
+                .forEach((id, name) -> { if (guests.size() < 64) guests.add(new Payloads.OwnerEntry(id, name)); });
+        return new Payloads.OwnersView(desk, isFounder(viewer, s), s.ownerName, co, online, guests);
     }
 
     /** Wave K1: server-validated co-owner changes. Adding: any manager, target must be online. Removing: the founder only. */
@@ -101,6 +104,15 @@ public final class SettlementService {
             manager(level).setDirty();
             say(player, "owner_added", tp.getGameProfile().name());
             say(tp, "owner_you_added", s.displayName());
+        } else if (a.action() == Payloads.TownHallAction.ADD_GUEST && target != null) {   // PROT1
+            ServerPlayer tp = level.getServer().getPlayerList().getPlayer(target);
+            if (tp == null || target.equals(s.owner) || isCoOwner(s, target)) return;
+            if (io.github.operagtx.hearthholm.town.protect.Guests.get(level.getServer()).add(s.id, target, tp.getGameProfile().name())) {
+                player.sendSystemMessage(Component.translatable("command.hearthholm.guest.added", tp.getGameProfile().name(), s.displayName()).withStyle(ChatFormatting.GREEN));
+                tp.sendSystemMessage(Component.translatable("command.hearthholm.guest.you_added", s.displayName()).withStyle(ChatFormatting.GREEN));
+            }
+        } else if (a.action() == Payloads.TownHallAction.REMOVE_GUEST && target != null) {
+            io.github.operagtx.hearthholm.town.protect.Guests.get(level.getServer()).remove(s.id, target);
         } else if (a.action() == Payloads.TownHallAction.REMOVE_OWNER && target != null) {
             if (!isFounder(player, s)) { say(player, "owner_founder_only"); return; }
             UUID rm = target;
@@ -190,6 +202,12 @@ public final class SettlementService {
             } else {
                 say(player, near.owner.equals(player.getUUID()) ? "already_has_desk" : "too_close", near.displayName());
             }
+            level.destroyBlock(pos, true);
+            return;
+        }
+        int maxTowns = io.github.operagtx.hearthholm.perf.ServerConfig.maxTownsPerPlayer;   // PERF1: towns one player may found
+        if (maxTowns > 0 && m.all().stream().filter(t -> player.getUUID().equals(t.owner)).count() >= maxTowns) {
+            player.sendSystemMessage(Component.translatable("message.hearthholm.town_limit", maxTowns).withStyle(ChatFormatting.RED));
             level.destroyBlock(pos, true);
             return;
         }
@@ -310,7 +328,8 @@ public final class SettlementService {
             return;
         }
         if (s == null || !canManage(player, s)) return;
-        if (a.action() >= Payloads.TownHallAction.OWNERS && a.action() <= Payloads.TownHallAction.REMOVE_OWNER) { handleOwners(player, level, s, a); return; }
+        if (a.action() >= Payloads.TownHallAction.OWNERS && a.action() <= Payloads.TownHallAction.REMOVE_OWNER
+                || a.action() == Payloads.TownHallAction.ADD_GUEST || a.action() == Payloads.TownHallAction.REMOVE_GUEST) { handleOwners(player, level, s, a); return; }
         if (a.action() == Payloads.TownHallAction.START_QUEST) {
             startStoryQuest(player, level, s, a.text());
             return;

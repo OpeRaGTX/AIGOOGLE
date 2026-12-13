@@ -73,6 +73,8 @@ public final class Hearthholm {
         io.github.operagtx.hearthholm.crafting.Mint.load();
         io.github.operagtx.hearthholm.core.Balance.load();
         io.github.operagtx.hearthholm.threat.ThreatConfig.load();
+        io.github.operagtx.hearthholm.perf.ServerConfig.load();   // PERF1: limits and the path budget
+        io.github.operagtx.hearthholm.perf.PerfCommands.init();
         RIFT_LANTERN_POI = poi("rift_lantern", ModBlocks.RIFT_LANTERN);
         SEARCHLIGHT_POI = poi("searchlight", ModBlocks.SEARCHLIGHT);
         SettlementEvents.init();
@@ -88,6 +90,8 @@ public final class Hearthholm {
         io.github.operagtx.hearthholm.world.village.VillageManager.init();
         io.github.operagtx.hearthholm.platform.HhEvents.COMMANDS.register((d, ra, env) -> io.github.operagtx.hearthholm.town.war.WarTable.registerCommands(d));   // WAR1
         io.github.operagtx.hearthholm.town.war.WarRules.register();   // WAR3: assault rules
+        io.github.operagtx.hearthholm.town.protect.Protection.register();   // PROT1: land protection outside raids
+        io.github.operagtx.hearthholm.platform.HhEvents.COMMANDS.register((d, ra, env) -> io.github.operagtx.hearthholm.town.protect.GuestCommands.register(d));
         io.github.operagtx.hearthholm.town.Quests.init();
         io.github.operagtx.hearthholm.town.Loot.init();
         LOG.info("Hearthholm ready: {} professions, {} work sites, {} blueprints",

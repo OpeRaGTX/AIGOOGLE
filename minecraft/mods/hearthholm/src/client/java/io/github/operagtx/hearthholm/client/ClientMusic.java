@@ -78,7 +78,8 @@ public final class ClientMusic {
     /** A few random columns around the player each tick; a butterfly appears over a flower it finds (at most 14 at once). */
     private static void butterflies(Minecraft mc) {
         var rnd = mc.level.getRandom();
-        if (io.github.operagtx.hearthholm.client.particle.HearthParticles.Butterfly.alive >= 14 || rnd.nextFloat() > 0.3f) return;
+        if (io.github.operagtx.hearthholm.client.particle.HearthParticles.Butterfly.alive >= 14 * ClientPerf.ambient()
+                || rnd.nextFloat() > 0.3f * ClientPerf.ambient()) return;   // PERF4: light mode, half as many
         for (int i = 0; i < 6; i++) {
             int x = net.minecraft.util.Mth.floor(mc.player.getX()) + rnd.nextInt(33) - 16, z = net.minecraft.util.Mth.floor(mc.player.getZ()) + rnd.nextInt(33) - 16;
             int y = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, x, z);
@@ -96,7 +97,7 @@ public final class ClientMusic {
         int tries = 4;
         var rnd = mc.level.getRandom();
         for (int i = 0; i < tries; i++) {
-            if (io.github.operagtx.hearthholm.client.particle.HearthParticles.FallingLeaf.alive >= 36) return;
+            if (io.github.operagtx.hearthholm.client.particle.HearthParticles.FallingLeaf.alive >= 36 * ClientPerf.ambient()) return;   // PERF4
             int x = net.minecraft.util.Mth.floor(mc.player.getX()) + rnd.nextInt(41) - 20, z = net.minecraft.util.Mth.floor(mc.player.getZ()) + rnd.nextInt(41) - 20;
             int top = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z) - 1;
             if (Math.abs(top - mc.player.getY()) > 20) continue;

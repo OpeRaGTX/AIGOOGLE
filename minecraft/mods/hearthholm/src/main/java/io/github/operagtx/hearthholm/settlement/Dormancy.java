@@ -155,13 +155,24 @@ public final class Dormancy {
             for (ResidentRecord r : s.residents) r.family = r.family.shifted(days);
             s.stats.merge("slept_days", days, Integer::sum);
             ServerLevel level = server.getLevel(s.dimension);
+            if (level != null) {   // PERF3: the town kept working at a tenth of its pace
+                int made = io.github.operagtx.hearthholm.perf.SleepingWork.produce(level, s, days);
+                if (made > 0) {
+                    s.stats.put("slept_goods", made);
+                    io.github.operagtx.hearthholm.Hearthholm.LOG.info("Town {} made {} goods while asleep", s.id, made);
+                }
+            }
             if (level != null) for (ResidentRecord r : s.residents)
                 if (level.getEntity(r.uuid) instanceof SettlerEntity e) catchUp(e, s);
         }
         SettlementManager.get(server).setDirty();
         io.github.operagtx.hearthholm.Hearthholm.LOG.info("Town {} wakes up after {} days ({} ticks)", s.id, days, ticks);
         if (days > 0) {
-            Component msg = Component.translatable("message.hearthholm.town_woke", s.displayName(), days).withStyle(ChatFormatting.GRAY);
+            int goods = s.stats.getOrDefault("slept_goods", 0);
+            s.stats.remove("slept_goods");
+            Component msg = goods > 0
+                    ? Component.translatable("message.hearthholm.town_woke_goods", s.displayName(), days, goods).withStyle(ChatFormatting.GRAY)
+                    : Component.translatable("message.hearthholm.town_woke", s.displayName(), days).withStyle(ChatFormatting.GRAY);
             ServerPlayer owner = server.getPlayerList().getPlayer(s.owner);
             if (owner != null) owner.sendSystemMessage(msg);
             for (Civic.CoOwner c : s.civic.coOwners) {

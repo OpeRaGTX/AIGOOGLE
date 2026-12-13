@@ -627,6 +627,7 @@ public class SettlerEntity extends PathfinderMob {
             io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.release(this);
         }
         brain.onProfessionChanged();
+        if (!level().isClientSide()) io.github.operagtx.hearthholm.perf.Reservations.releaseAll(this);   // PERF2
         entityData.set(DATA_PROFESSION, p.id().toString());
         if (personalRequest != null) {
             var spec = io.github.operagtx.hearthholm.social.PersonalRequestCatalog.byId(personalRequest.id());
@@ -771,6 +772,12 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     public void tick() {
+        long perfT0 = level().isClientSide() ? 0 : System.nanoTime();   // PERF1: what this settler costs, for /hearthholm perf
+        tickInner();
+        if (perfT0 != 0) io.github.operagtx.hearthholm.perf.PathStats.settlerTick(this, System.nanoTime() - perfT0);
+    }
+
+    private void tickInner() {
         super.tick();
         if (gestureLeft > 0 && --gestureLeft == 0 && !level().isClientSide()) entityData.set(DATA_GESTURE, (byte) 0);   // VIS5
         if (!level().isClientSide() && (tickCount + getId()) % 10 == 0) updateCarry();   // VIS7
@@ -1590,6 +1597,7 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     public void remove(Entity.RemovalReason reason) {
         if (!level().isClientSide()) io.github.operagtx.hearthholm.entity.ai.jobs.MinerTickets.release(this);   // wave N3
+        if (!level().isClientSide()) io.github.operagtx.hearthholm.perf.Reservations.releaseAll(this);   // PERF2: free the targets it held
         super.remove(reason);
     }
 

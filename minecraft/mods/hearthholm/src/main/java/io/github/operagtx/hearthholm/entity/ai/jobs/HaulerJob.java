@@ -15,6 +15,7 @@ import io.github.operagtx.hearthholm.settlement.Storage;
 import io.github.operagtx.hearthholm.settlement.StoragePlanner;
 import io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity;
 import io.github.operagtx.hearthholm.worksite.WorkSiteTypes;
+import io.github.operagtx.hearthholm.perf.Reservations;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.ItemTags;
@@ -115,6 +116,7 @@ public final class HaulerJob extends BaseJob {
             List<BlockPos> chests = chestsNear(rec.pos());
             chests.removeAll(warehouse);
             if (chests.isEmpty()) continue;
+            if (!Reservations.free(settler, Reservations.Kind.SUPPLY, rec.pos().asLong())) continue;   // PERF2: another hauler supplies this site
             List<Container> site = Storage.resolve(level, chests);
             for (Map.Entry<Item, Integer> e : BuilderJob.upcoming(level, bp.ops(rec.pos(), w.facing()), w.progress()).entrySet()) {
                 Item item = e.getKey();
@@ -127,6 +129,7 @@ public final class HaulerJob extends BaseJob {
                 if (target == null) break;
                 int amount = want - have;
                 ItemStack template = new ItemStack(item);
+                Reservations.reserve(settler, Reservations.Kind.SUPPLY, rec.pos().asLong(), 1200);
                 delivery = new DeliveryOrder(target, template, "supplying", false);
                 settler.setStatus("supplying", template.getHoverName());
                 return new ContainerTrip(from, (who, c) -> {
@@ -155,8 +158,10 @@ public final class HaulerJob extends BaseJob {
             }
             for (BlockPos p : chestsNear(rec.pos())) {
                 if (warehouse.contains(p) || !(level.getBlockEntity(p) instanceof Container c)) continue;
+                if (!Reservations.free(settler, Reservations.Kind.LOAD, p.asLong())) continue;   // PERF2: another hauler empties this chest
                 Map<Item, Integer> spare = spare(c, rec.type(), blueprint, level, st, w);
                 if (spare.isEmpty()) continue;
+                Reservations.reserve(settler, Reservations.Kind.LOAD, p.asLong(), 1200);
                 settler.setStatus("hauling", w.type().label());
                 return new ContainerTrip(p, (who, box) -> {
                     int moved = 0;

@@ -273,10 +273,12 @@ public final class FarmerJob extends SiteJob {
             Action a = actionFor(level, ground, seed != null, w.flag("till") && hoe);
             if (a == null && io.github.operagtx.hearthholm.skills.FieldSkills.ripe(s,level.getBlockState(ground.above()))) a = Action.HARVEST;
             if (a == null) continue;
+            if (!io.github.operagtx.hearthholm.perf.Reservations.free(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.CROP, ground.asLong())) continue;   // PERF2
             double d = ground.distSqr(s.blockPosition()) + (a == Action.HARVEST ? 0 : 6);
             if (d < bestDist) { bestDist = d; bestPos = ground.immutable(); best = a; }
         }
         if (best != null) {
+            io.github.operagtx.hearthholm.perf.Reservations.reserve(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.CROP, bestPos.asLong(), 600);
             s.setStatus("farming");
             return new Work(bestPos, best, seed);
         }

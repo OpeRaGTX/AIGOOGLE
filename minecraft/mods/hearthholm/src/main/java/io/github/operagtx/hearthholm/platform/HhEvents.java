@@ -147,7 +147,8 @@ public final class HhEvents {
         });
         game.addListener((net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent e) -> {   // WAR3: only ladders in a town under assault
             if (e.getLevel() instanceof Level level && !level.isClientSide()
-                    && !io.github.operagtx.hearthholm.town.war.WarRules.allowPlace(e.getEntity(), level, e.getPos(), e.getPlacedBlock())) e.setCanceled(true);
+                    && (!io.github.operagtx.hearthholm.town.war.WarRules.allowPlace(e.getEntity(), level, e.getPos(), e.getPlacedBlock())
+                    || e.getEntity() instanceof Player pl && !io.github.operagtx.hearthholm.town.protect.Protection.mayBuild(level, pl, e.getPos(), true))) e.setCanceled(true);   // PROT1
         });
         game.addListener((LivingIncomingDamageEvent e) -> {
             if (e.getEntity().level().isClientSide()) return;

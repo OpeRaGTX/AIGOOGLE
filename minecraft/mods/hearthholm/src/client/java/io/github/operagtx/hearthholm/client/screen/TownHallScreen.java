@@ -282,6 +282,10 @@ public final class TownHallScreen extends HhScreen {
                     Payloads.OwnerEntry e = owners.online().get(i);
                     button(Component.translatable("gui.hearthholm.owners.add"), left + panelW - 78, y - 2, 68, 14,
                             b -> send(Payloads.TownHallAction.ADD_OWNER, 0, e.id().toString()));
+                    boolean guest = owners.guests().stream().anyMatch(g -> g.id().equals(e.id()));   // PROT1: may build here
+                    button(Component.translatable(guest ? "gui.hearthholm.owners.unguest" : "gui.hearthholm.owners.guest"), left + panelW - 150, y - 2, 68, 14,
+                            b -> send(guest ? Payloads.TownHallAction.REMOVE_GUEST : Payloads.TownHallAction.ADD_GUEST, 0, e.id().toString()))
+                            .setTooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("gui.hearthholm.owners.guest_tip")));
                 }
             }
             case QUESTS -> {

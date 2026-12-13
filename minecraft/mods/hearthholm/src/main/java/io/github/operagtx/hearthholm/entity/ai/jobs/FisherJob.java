@@ -59,7 +59,8 @@ public final class FisherJob extends SiteJob {
         }
         ServerLevel level = (ServerLevel) s.level();
         BlockPos water = w.hasZone() ? findZoneWater(level, w.getBlockPos(), w.zone(), s) : findWater(level, w.getBlockPos());
-        BlockPos stand = water == null ? null : findStand(level, water, w.getBlockPos());
+        BlockPos stand = water == null ? null : findStand(level, water, w.getBlockPos(), s);
+        if (stand != null) io.github.operagtx.hearthholm.perf.Reservations.reserve(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.FISH, stand.asLong(), 1200);
         Task net = water == null ? null : io.github.operagtx.hearthholm.skills.FishingNet.work(s,level,water,stand);
         if (net != null) return net;
         io.github.operagtx.hearthholm.settlement.Settlement home = s.settlement();   // wave T4: a boat from the harbour
@@ -111,10 +112,11 @@ public final class FisherJob extends SiteJob {
         return best;
     }
 
-    private static BlockPos findStand(ServerLevel level, BlockPos water, BlockPos marker) {
+    private static BlockPos findStand(ServerLevel level, BlockPos water, BlockPos marker, SettlerEntity s) {
         BlockPos best = marker;
         double bestDist = Double.MAX_VALUE;
         for (BlockPos p : BlockPos.betweenClosed(water.offset(-2, 0, -2), water.offset(2, 2, 2))) {
+            if (!io.github.operagtx.hearthholm.perf.Reservations.free(s, io.github.operagtx.hearthholm.perf.Reservations.Kind.FISH, p.asLong())) continue;   // PERF2: another fisher stands here
             if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty() || !level.getFluidState(p).isEmpty()) continue;
             if (!level.getBlockState(p.above()).getCollisionShape(level, p.above()).isEmpty()) continue;
             if (!level.getBlockState(p.below()).isFaceSturdy(level, p.below(), Direction.UP)) continue;
