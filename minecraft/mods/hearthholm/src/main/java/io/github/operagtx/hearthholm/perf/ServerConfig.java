@@ -37,6 +37,13 @@ public final class ServerConfig {
     public static int auctionMaxOrders = 27;
     public static int auctionMaxPrice = 1000000;
 
+    public static int kingdomSeasonDays = 14;
+    public static int kingdomPrizeMarks = 500;
+    public static int kingdomGrowthPoints = 10;
+    public static int kingdomTradeDivisor = 10;
+    public static int kingdomAttackPoints = 50;
+    public static int kingdomDefensePoints = 30;
+
     private ServerConfig() {}
 
     private static Path file() {
@@ -68,7 +75,8 @@ public final class ServerConfig {
     }
 
     public static final String[] KEYS = {"maxResidentsPerTown", "maxTownsPerPlayer", "pathSearchesPerTick", "pathMsPerTick", "pathMaxWaitTicks", "aiFarDistance",
-            "auctionTaxPercent", "auctionLotDays", "auctionMaxLots", "auctionMaxOrders", "auctionMaxPrice"};
+            "auctionTaxPercent", "auctionLotDays", "auctionMaxLots", "auctionMaxOrders", "auctionMaxPrice",
+            "kingdomSeasonDays", "kingdomPrizeMarks", "kingdomGrowthPoints", "kingdomTradeDivisor", "kingdomAttackPoints", "kingdomDefensePoints"};
 
     public static int get(String key) {
         return switch (key) {
@@ -83,6 +91,12 @@ public final class ServerConfig {
             case "auctionMaxLots" -> auctionMaxLots;
             case "auctionMaxOrders" -> auctionMaxOrders;
             case "auctionMaxPrice" -> auctionMaxPrice;
+            case "kingdomSeasonDays" -> kingdomSeasonDays;
+            case "kingdomPrizeMarks" -> kingdomPrizeMarks;
+            case "kingdomGrowthPoints" -> kingdomGrowthPoints;
+            case "kingdomTradeDivisor" -> kingdomTradeDivisor;
+            case "kingdomAttackPoints" -> kingdomAttackPoints;
+            case "kingdomDefensePoints" -> kingdomDefensePoints;
             default -> throw new IllegalArgumentException(key);
         };
     }
@@ -101,6 +115,12 @@ public final class ServerConfig {
             case "auctionMaxLots" -> auctionMaxLots = clamp(v, 1, 1000);
             case "auctionMaxOrders" -> auctionMaxOrders = clamp(v, 1, 1000);
             case "auctionMaxPrice" -> auctionMaxPrice = clamp(v, 1, Integer.MAX_VALUE);
+            case "kingdomSeasonDays" -> kingdomSeasonDays = clamp(v, 1, 365);
+            case "kingdomPrizeMarks" -> kingdomPrizeMarks = clamp(v, 0, 100000000);
+            case "kingdomGrowthPoints" -> kingdomGrowthPoints = clamp(v, 0, 10000);
+            case "kingdomTradeDivisor" -> kingdomTradeDivisor = clamp(v, 1, 1000000);
+            case "kingdomAttackPoints" -> kingdomAttackPoints = clamp(v, 0, 10000);
+            case "kingdomDefensePoints" -> kingdomDefensePoints = clamp(v, 0, 10000);
             default -> throw new IllegalArgumentException(key);
         }
         return get(key);

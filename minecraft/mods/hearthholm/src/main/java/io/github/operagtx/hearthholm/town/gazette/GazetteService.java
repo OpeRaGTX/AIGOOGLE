@@ -161,9 +161,12 @@ public final class GazetteService {
         // 4. Almanac
         Almanac almanac = buildAlmanac(level);
 
+        var server = level.getServer();
+        var ranking = io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.get(server).table(server,5);
+        var kingdom = io.github.operagtx.hearthholm.town.kingdom.KingdomNews.get(server).recent();
         GazetteIssue issue = new GazetteIssue(
                 number, displayDay, headlineKind, headlineTown, headlinePerson, headlineThing,
-                balladTitle, List.copyOf(news), List.copyOf(gossip), List.copyOf(ads), almanac);
+                balladTitle, List.copyOf(news), List.copyOf(gossip), List.copyOf(ads), almanac, kingdom, ranking);
 
         s.gazetteIssues.add(0, issue);
         while (s.gazetteIssues.size() > MAX_ISSUES) {
@@ -171,8 +174,8 @@ public final class GazetteService {
         }
         s.lastGazetteDay = displayDay;
         SettlementService.manager(level).setDirty();
-        SettlementService.notify(level, s,
-                Component.translatable("message.hearthholm.gazette_published").withStyle(ChatFormatting.GOLD));
+        server.getPlayerList().broadcastSystemMessage(io.github.operagtx.hearthholm.town.kingdom.KingdomNews.text(
+                "issue", s.displayName(), number), false);
         return issue;
     }
 

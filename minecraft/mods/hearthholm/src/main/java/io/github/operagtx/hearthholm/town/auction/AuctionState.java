@@ -106,6 +106,12 @@ public final class AuctionState extends SavedData {
         return server.overworld().getDataStorage().computeIfAbsent(TYPE);
     }
 
+    public void deliver(UUID player, ItemStack stack) {
+        if (stack.isEmpty()) throw new IllegalArgumentException("Empty delivery");
+        mailbox.computeIfAbsent(player, id -> new ArrayList<>()).add(stack.copy());
+        setDirty();
+    }
+
     public long balance(UUID player) { return ledger.balance(player); }
     public long frozen(UUID player) { return ledger.reserved(player); }
     public long taxPool() { return ledger.taxPool; }

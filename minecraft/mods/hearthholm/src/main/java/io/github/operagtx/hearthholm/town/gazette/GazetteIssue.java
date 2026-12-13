@@ -25,7 +25,7 @@ public record GazetteIssue(
         List<NewsRow> news,
         List<GossipRow> gossip,
         List<AdRow> ads,
-        Almanac almanac
+        Almanac almanac, List<NewsRow> kingdom, List<NewsRow> ranking
 ) {
     public record NewsRow(long day, Component text) {
         public static final Codec<NewsRow> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -112,7 +112,9 @@ public record GazetteIssue(
             NewsRow.CODEC.listOf().optionalFieldOf("news", List.of()).forGetter(GazetteIssue::news),
             GossipRow.CODEC.listOf().optionalFieldOf("gossip", List.of()).forGetter(GazetteIssue::gossip),
             AdRow.CODEC.listOf().optionalFieldOf("ads", List.of()).forGetter(GazetteIssue::ads),
-            Almanac.CODEC.optionalFieldOf("almanac", new Almanac(0, 1, 7, "", 0, "clear")).forGetter(GazetteIssue::almanac)
+            Almanac.CODEC.optionalFieldOf("almanac", new Almanac(0, 1, 7, "", 0, "clear")).forGetter(GazetteIssue::almanac),
+            NewsRow.CODEC.listOf().optionalFieldOf("kingdom", List.of()).forGetter(GazetteIssue::kingdom),
+            NewsRow.CODEC.listOf().optionalFieldOf("ranking", List.of()).forGetter(GazetteIssue::ranking)
     ).apply(i, GazetteIssue::new));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, GazetteIssue> STREAM_CODEC = StreamCodec.of(
@@ -130,6 +132,8 @@ public record GazetteIssue(
         writeList(b, g.gossip, GossipRow.STREAM_CODEC);
         writeList(b, g.ads, AdRow.STREAM_CODEC);
         Almanac.STREAM_CODEC.encode(b, g.almanac);
+        writeList(b, g.kingdom, NewsRow.STREAM_CODEC);
+        writeList(b, g.ranking, NewsRow.STREAM_CODEC);
     }
 
     private static GazetteIssue read(RegistryFriendlyByteBuf b) {
@@ -144,7 +148,8 @@ public record GazetteIssue(
         List<GossipRow> gossip = readList(b, GossipRow.STREAM_CODEC);
         List<AdRow> ads = readList(b, AdRow.STREAM_CODEC);
         Almanac alm = Almanac.STREAM_CODEC.decode(b);
-        return new GazetteIssue(number, day, hk, ht, hp, hth, bt, news, gossip, ads, alm);
+        return new GazetteIssue(number, day, hk, ht, hp, hth, bt, news, gossip, ads, alm,
+                readList(b, NewsRow.STREAM_CODEC), readList(b, NewsRow.STREAM_CODEC));
     }
 
     private static <T> void writeList(RegistryFriendlyByteBuf b, List<T> list, StreamCodec<RegistryFriendlyByteBuf, T> codec) {

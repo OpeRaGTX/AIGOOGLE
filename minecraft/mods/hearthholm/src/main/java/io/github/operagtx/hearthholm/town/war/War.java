@@ -405,6 +405,7 @@ public final class War {
         long day = day(server);
         if (outcome == WarState.Campaign.OUT_WON || outcome == WarState.Campaign.OUT_LOST) {
             if (!c.village) st.town(c.target).shieldUntil = day + SHIELD_DAYS;
+            if (c.extra.contains("a_t0")) io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.result(server,c,outcome == WarState.Campaign.OUT_WON);
             WarState.Town a = st.town(c.attacker);
             if (outcome == WarState.Campaign.OUT_WON) {
                 a.raidsWon++;

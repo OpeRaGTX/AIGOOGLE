@@ -40,9 +40,9 @@ public final class TownLedgerScreen extends HhScreen {
         HhTheme.header(g, font, Component.translatable("gui.hearthholm.ledger_title"), x + 20, y, panelW - 40);
         List<CompoundTag> rows = WarTableScreen.list(view, "rows");
         text(g, Component.translatable("gui.hearthholm.ledger_count", rows.size()), left + panelW - 90, y, DIM);
-        int[] col = {x, x + 16, x + 110, x + 176, x + 238, x + 262, x + 306};
+        int[] col = {x, x + 16, x + 110, x + 176, x + 238, x + 262, x + 306, x + 359};
         int hy = top + 26;
-        String[] heads = {"#", "ledger_col_town", "ledger_col_owner", "ledger_col_hall", "ledger_col_res", "ledger_col_tier", "ledger_col_honor"};
+        String[] heads = {"#", "ledger_col_town", "ledger_col_owner", "ledger_col_hall", "ledger_col_res", "ledger_col_tier", "ledger_col_honor", "ledger_col_season"};
         for (int i = 0; i < heads.length; i++) text(g, i == 0 ? Component.literal("#") : Component.translatable("gui.hearthholm." + heads[i]), col[i], hy, DIM);
         g.fill(x, hy + 10, left + panelW - 10, hy + 11, HhTheme.BORDER);
         int ry0 = hy + 14;
@@ -54,7 +54,12 @@ public final class TownLedgerScreen extends HhScreen {
             if (mine) g.outline(x - 2, ry - 2, panelW - 16, ROW_H - 1, HhTheme.ACCENT);
             int c = mine ? HhTheme.ACCENT : vil ? 0xFF9AD27A : TEXT;
             text(g, String.valueOf(scroll + i + 1), col[0], ry, DIM);
-            fitText(g, WarTableScreen.comp(r, "name"), col[1], ry, 90, c, mx, my);
+            var townName = WarTableScreen.comp(r, "name");
+            int titles = r.getIntOr("titles",0);
+            if (titles != 0) townName = Component.literal("★ ").append(townName).append(" · ")
+                    .append(io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.title(titles));
+            if (!vil) text(g, String.valueOf(r.getLongOr("season",0)), col[7],ry,WARN);
+            fitText(g, townName, col[1], ry, 90, c, mx, my);
             text(g, fit(vil ? Component.translatable("gui.hearthholm.ledger_npc") : Component.literal(r.getStringOr("owner", "?")), 62), col[2], ry, vil ? DIM : TEXT);
             text(g, r.getIntOr("x", 0) + ", " + r.getIntOr("z", 0), col[3], ry, TEXT);
             text(g, String.valueOf(r.getIntOr("res", 0)), col[4], ry, TEXT);
@@ -65,7 +70,7 @@ public final class TownLedgerScreen extends HhScreen {
                 text(g, String.valueOf(honor), col[6], ry, WarTableScreen.honorColor(honor));
                 bar(g, col[6] + 16, ry + 2, 18, 4, honor / 100f, WarTableScreen.honorColor(honor));
                 Component mark = marks(r);
-                if (mark != null) fitText(g, mark, col[6] + 38, ry, left + panelW - 10 - col[6] - 38, markColor(r), mx, my);
+                if (mark != null) fitText(g, mark, col[6] + 38, ry, col[7] - col[6] - 39, markColor(r), mx, my);
             }
         }
         if (rows.isEmpty()) text(g, Component.translatable("gui.hearthholm.ledger_empty"), x, ry0, DIM);

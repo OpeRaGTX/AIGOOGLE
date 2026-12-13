@@ -159,6 +159,8 @@ public final class Families {
         level.playSound(null, sq, ModSounds.BELL, SoundSource.AMBIENT, 1.0f, 1.25f);
         Social.say(a, "romance", 99);
 
+        io.github.operagtx.hearthholm.town.kingdom.KingdomNews.add(level.getServer(), "wedding",
+                s.displayName(), a.profile().listName(), b.profile().listName());
         Memorials.recordEvent(level, s, ChronicleEntry.KIND_WEDDING,
                 Component.translatable("chronicle.hearthholm.wedding", a.profile().listName(), b.profile().listName()),
                 null, a.profile().listName().getString(), b.profile().listName().getString());

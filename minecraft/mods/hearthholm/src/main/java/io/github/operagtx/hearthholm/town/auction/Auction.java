@@ -137,6 +137,12 @@ public final class Auction {
         long tax = ledger.settle(buyer, seller, bid * goods.getCount(), gross, ServerConfig.auctionTaxPercent);
         StateTreasury.get(server).sale(gross);
         mail(buyer, goods);
+        io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.trade(server,buyer,seller,gross);
+        long day = now()/24000;
+        double average = stats(new AuctionKey(goods)).average();
+        if (average > 0 && price > 3*average || state.history.stream().filter(t -> t.day() > day-7
+                && t.pricePerUnit()*t.count() >= gross).limit(3).count() < 3)
+            io.github.operagtx.hearthholm.town.kingdom.KingdomNews.add(server,"trade",goods.getHoverName(),goods.getCount(),gross);
         state.history.addFirst(new Trade(goods.copyWithCount(1), price, goods.getCount(), now() / 24000));
         while (state.history.size() > 500) state.history.removeLast();
         ServerPlayer online = server.getPlayerList().getPlayer(seller);

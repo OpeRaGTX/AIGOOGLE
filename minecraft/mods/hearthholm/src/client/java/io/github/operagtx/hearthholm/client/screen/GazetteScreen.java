@@ -29,6 +29,7 @@ public final class GazetteScreen extends HhScreen {
 
     private final Payloads.OpenGazette data;
     private int issueIndex;
+    private boolean kingdom;
     private int leftScroll, rightScroll;
 
     private record Line(FormattedCharSequence text, int color) {}
@@ -46,6 +47,8 @@ public final class GazetteScreen extends HhScreen {
     protected void init() {
         left = (width - panelW) / 2;
         top = Math.max(4, (height - panelH - 18) / 2);
+        if (!data.issues().isEmpty()) button(Component.translatable(kingdom ? "kingdom.hearthholm.local" : "kingdom.hearthholm.tab"),
+                left+82, top+panelH+2, 76,15, b -> toggleKingdom());
         if (data.issues().size() > 1) {
             Button prev = button(Component.literal("◀ ").append(Component.translatable("gui.hearthholm.gazette.prev")),
                     left + 12, top + panelH + 2, 68, 15, b -> {
@@ -95,10 +98,25 @@ public final class GazetteScreen extends HhScreen {
 
         List<Line> leftLines = buildLeftColumn(issue);
         List<Line> rightLines = buildRightColumn(issue);
+        if (kingdom) {
+            leftLines = new ArrayList<>();
+            rightLines = new ArrayList<>();
+            addHeader(leftLines, "kingdom.hearthholm.head");
+            for (var r : issue.kingdom()) addWrapped(leftLines,r.text(),INK);
+            addHeader(rightLines, "kingdom.hearthholm.top");
+            addWrapped(rightLines, Component.translatable("kingdom.hearthholm.columns"), MUTED);
+            for (var r : issue.ranking()) addWrapped(rightLines,r.text(),INK);
+        }
 
         renderColumn(g, left + 8, top + 39, 106, 146, leftLines, leftScroll);
         renderColumn(g, left + 125, top + 39, 107, 146, rightLines, rightScroll);
         drawFooter(g);
+    }
+
+    public void toggleKingdom() {
+        kingdom = !kingdom;
+        leftScroll = rightScroll = 0;
+        rebuildWidgets();
     }
 
     private void drawMasthead(GuiGraphicsExtractor g) {

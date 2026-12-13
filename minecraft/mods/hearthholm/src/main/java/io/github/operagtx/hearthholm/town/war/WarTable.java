@@ -159,6 +159,12 @@ public final class WarTable {
         }
         for (War.Target x : all) {
             CompoundTag c = target(server, null, x, day);
+            var town = SettlementManager.get(server).byId(x.id());
+            if (town != null) {
+                var season = io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.get(server);
+                c.putLong("season", season.score(server,town).points());
+                c.putInt("titles", season.titles(x.id()));
+            }
             c.putBoolean("mine", mine != null && mine.id.equals(x.id()));
             if (mine != null && !mine.id.equals(x.id())) c.putInt("rel", War.relation(server, mine.id, x.id()));
             rows.add(c);

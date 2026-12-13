@@ -76,6 +76,7 @@ public final class SettlementManager extends SavedData {
         s.ownerName = ownerName;
         s.stats.put("founded_day", -1);   // wave WAR1: set to today on the next war tick (newcomer protection)
         byId.put(s.id, s);
+        if (server != null) io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.get(server).score(server,s);
         Land.invalidateAll(this);   // wave W4: neighbours split their automatic circles with the newcomer
         Land.refresh(this);
         setDirty();

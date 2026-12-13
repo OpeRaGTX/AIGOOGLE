@@ -137,6 +137,7 @@ public final class Assault {
 
     static void begin(ServerLevel level, WarState.Campaign c) {
         long now = level.getGameTime();
+        io.github.operagtx.hearthholm.town.kingdom.KingdomNews.add(level.getServer(), "raid", c.attackerName, c.targetName);
         c.extra.putLong("a_t0", now);
         c.extra.putInt("att0", Math.max(1, c.soldiers.size()));
         c.extra.putInt("fallen0", c.extra.getIntOr("fallen", 0));
