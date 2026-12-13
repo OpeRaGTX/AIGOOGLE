@@ -152,6 +152,7 @@ final class WaveQST1Test {
             }
             check(kind == FounderPath.CONTRACT, "a day whose task is an order (offset " + FounderPath.dayOffset + ")");
             check(!path.dailyDone(p.getUUID()), "not done yet");
+            FounderPath.done(p, FounderPath.CONTRACT);   // the path step "first order" pays from the treasury too: settle it before measuring the daily
             long t = StateTreasury.get(s).balance();
             p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_INGOT));
             p.gameMode.useItemOn(p, l, ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(board[0]), Direction.UP, board[0], false));

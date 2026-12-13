@@ -25,6 +25,9 @@ public final class HudLayers {
     }
 
     static void onRegisterLayers(RegisterGuiLayersEvent event) {
-        for (Pending p : PENDING) event.registerAbove(p.after(), p.id(), p.layer());
+        // vanilla layers carry a "HUD visible" condition; ours get none from NeoForge, so F1 must hide them here
+        for (Pending p : PENDING) event.registerAbove(p.after(), p.id(), (g, t) -> {
+            if (!net.minecraft.client.Minecraft.getInstance().gui.hud.isHidden()) p.layer().render(g, t);
+        });
     }
 }

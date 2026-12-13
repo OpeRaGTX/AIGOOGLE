@@ -235,6 +235,9 @@ final class WaveCHRShotTest {
 
         // ---- the UI in three languages
         final java.util.UUID[] miner = new java.util.UUID[1];
+        // back home first: after the showcase 260 blocks away the town's chunks are unloaded and the miner would vanish with them
+        sp.getServer().runOnServer(s -> player(s).teleportTo(s.overworld(), DESK.getX() + 0.5, DESK.getY(), DESK.getZ() - 3.5, java.util.Set.of(), 0f, 20f, false));
+        ctx.waitTicks(40);
         sp.getServer().runOnServer(s -> {
             Settlement st = town(s);
             SettlerEntity m = settler(s.overworld(), st, 11, Professions.MINER, DESK.getX() + 1.5, DESK.getY(), DESK.getZ() + 1.5, 0f);
