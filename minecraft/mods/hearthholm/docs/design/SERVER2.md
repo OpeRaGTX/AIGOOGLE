@@ -126,4 +126,5 @@
 - TRN2 ставки зрителей (марки, только во время отсчёта): 5 % проигравших ставок → казна сервера, остальное — победившим пропорционально;
   на победителя никто не ставил или ничья → всем возврат. Настройки `ServerConfig.tournament*`.
 - Скриншоты: [бой](../screenshots/hh_trn1_fight.png), [стол](../screenshots/hh_trn1_table.png), [ставки](../screenshots/hh_trn2_bets.png).
-- TRN1 PASS, TRN2 PASS.
+- TRN1 PASS, TRN2 PASS. Регрессия: INF1, ORD1, WAR3, WAR1, PROT, AUC1, TRS1, KNG1, EVT1, EVT2, N4, PERF — PASS.
+- Готовность: `gradlew build` OK, сервер грузится, LOAD (8 городов, сон) mean 6.69 мс, p95 10.53 мс; пакет обновлён.
