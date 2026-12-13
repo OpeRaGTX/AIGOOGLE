@@ -30,6 +30,47 @@ public final class Payloads {
         @Override public Type<TreasuryAction> type() { return TYPE; }
     }
 
+    // ---- ORD1: the kingdom's order board -------------------------------------------------------------------
+    public record ContractAction(int mode, long id, int count, long pay, int days) implements CustomPacketPayload {
+        public static final int VIEW = 0, CREATE = 1, TAKE = 2, DELIVER = 3, DELIVER_STORE = 4, CANCEL = 5;
+        public static final Type<ContractAction> TYPE = new Type<>(Hearthholm.id("contract_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ContractAction> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, ContractAction::mode, ByteBufCodecs.VAR_LONG, ContractAction::id,
+                ByteBufCodecs.VAR_INT, ContractAction::count, ByteBufCodecs.VAR_LONG, ContractAction::pay,
+                ByteBufCodecs.VAR_INT, ContractAction::days, ContractAction::new);
+        @Override public Type<ContractAction> type() { return TYPE; }
+    }
+
+    /** flags: 1 = my contract, 2 = my town can take it, 4 = my town delivers it, 8 = I can cancel it. */
+    public record ContractRow(long id, ItemStack proto, int wanted, int delivered, long pay, long paid, String customer,
+                              String executor, int state, int daysLeft, int days, int flags) {}
+
+    public record ContractView(long balance, long frozen, String town, String msg, List<ContractRow> rows) implements CustomPacketPayload {
+        public static final Type<ContractView> TYPE = new Type<>(Hearthholm.id("contract_view"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, ContractView> CODEC = StreamCodec.of((b, v) -> {
+            b.writeVarLong(v.balance).writeVarLong(v.frozen);
+            b.writeUtf(v.town).writeUtf(v.msg).writeVarInt(v.rows.size());
+            for (var r : v.rows) {
+                b.writeVarLong(r.id);
+                ItemStack.STREAM_CODEC.encode(b, r.proto);
+                b.writeVarInt(r.wanted).writeVarInt(r.delivered).writeVarLong(r.pay).writeVarLong(r.paid);
+                b.writeUtf(r.customer).writeUtf(r.executor);
+                b.writeVarInt(r.state).writeVarInt(r.daysLeft).writeVarInt(r.days).writeVarInt(r.flags);
+            }
+        }, b -> {
+            long balance = b.readVarLong(), frozen = b.readVarLong();
+            String town = b.readUtf(), msg = b.readUtf();
+            int n = b.readVarInt();
+            if (n < 0 || n > 64) throw new IllegalArgumentException("contract page size");
+            var rows = new java.util.ArrayList<ContractRow>(n);
+            for (int i = 0; i < n; i++) rows.add(new ContractRow(b.readVarLong(), ItemStack.STREAM_CODEC.decode(b),
+                    b.readVarInt(), b.readVarInt(), b.readVarLong(), b.readVarLong(), b.readUtf(), b.readUtf(),
+                    b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
+            return new ContractView(balance, frozen, town, msg, rows);
+        });
+        @Override public Type<ContractView> type() { return TYPE; }
+    }
+
     public record TreasuryView(long balance, long today, long season, long turnover, long tax, long account,
                                boolean authorized, boolean accepted, List<io.github.operagtx.hearthholm.town.auction.StateTreasury.Entry> entries)
             implements CustomPacketPayload {

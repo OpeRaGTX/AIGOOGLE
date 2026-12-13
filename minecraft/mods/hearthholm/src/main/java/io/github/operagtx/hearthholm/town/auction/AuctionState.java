@@ -112,6 +112,31 @@ public final class AuctionState extends SavedData {
         setDirty();
     }
 
+    /** ORD1 escrow: freeze marks on the player's account (shown as "frozen" in the auction). */
+    public boolean hold(UUID player, long amount) {
+        if (!ledger.reserve(player, amount)) return false;
+        setDirty();
+        return true;
+    }
+
+    /** ORD1: give frozen marks back to the player's free balance. */
+    public void unhold(UUID player, long amount) {
+        if (amount <= 0) return;
+        ledger.release(player, amount);
+        setDirty();
+    }
+
+    /** ORD1: pay frozen marks of {@code from} to the free balance of {@code to}; balanced or nothing changes. */
+    public boolean payHeld(UUID from, UUID to, long amount) {
+        if (amount <= 0 || amount > ledger.reserved(from)
+                || Long.MAX_VALUE - ledger.balance(to) - ledger.reserved(to) < amount) return false;
+        ledger.release(from, amount);
+        ledger.withdraw(from, amount);
+        ledger.deposit(to, amount);
+        setDirty();
+        return true;
+    }
+
     public long balance(UUID player) { return ledger.balance(player); }
     public long frozen(UUID player) { return ledger.reserved(player); }
     public long taxPool() { return ledger.taxPool; }
