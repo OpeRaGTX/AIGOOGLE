@@ -19,6 +19,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.*;
 
 public final class StateTreasury extends SavedData {
+    /** TRS2: at most one full inventory of marks per take. */
+    public static final int MAX_TAKE = 36 * 64;
     public record Entry(long day, long amount, String reason) {
         static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.LONG.fieldOf("day").forGetter(Entry::day),
@@ -85,6 +87,7 @@ public final class StateTreasury extends SavedData {
     }
 
     public long balance() { return balance; }
+    public List<Entry> entries() { return List.copyOf(entries); }
     public long incomeToday() { return today; }
     public long incomeSeason() { return season; }
     public long turnover() { return turnover; }
@@ -148,13 +151,24 @@ public final class StateTreasury extends SavedData {
         return deposit ? collect(server, p.getUUID(), amount, "deposit") : pay(server, p.getUUID(), amount, "withdraw");
     }
 
+    /** TRS2: marks straight from the treasury into the inventory (what does not fit drops at the feet). */
+    public static boolean take(ServerPlayer p, long amount) {
+        var server = p.level().getServer();
+        if (!get(server).authorized(p) || amount <= 0 || amount > MAX_TAKE || !get(server).canPay(amount)) return false;
+        var market = new Auction(server);
+        if (!pay(server, p.getUUID(), amount, "take")) return false;
+        if (market.withdraw(p, (int) amount)) return true;
+        collect(server, p.getUUID(), amount, "take");   // could not hand out: undo
+        return false;
+    }
+
     public static void handle(ServerPlayer p, TreasuryAction a) {
         var server = p.level().getServer();
         var t = get(server);
         if (t.block == null || !t.block.dimension().equals(p.level().dimension())
                 || p.distanceToSqr(Vec3.atCenterOf(t.block.pos())) > 64
                 || !p.level().getBlockState(t.block.pos()).is(ModBlocks.STATE_TREASURY)) return;
-        boolean ok = a.amount() == 0 || transfer(p, a.deposit(), a.amount());
+        boolean ok = a.amount() == 0 || (a.mode() == TreasuryAction.TAKE ? take(p, a.amount()) : transfer(p, a.mode() == TreasuryAction.DEPOSIT, a.amount()));
         Net.send(p, new TreasuryView(t.balance, t.today, t.season, t.turnover, t.tax,
                 AuctionState.get(server).balance(p.getUUID()), t.authorized(p), ok, List.copyOf(t.entries)));
     }

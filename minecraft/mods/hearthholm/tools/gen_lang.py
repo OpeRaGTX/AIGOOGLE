@@ -2137,6 +2137,8 @@ import perf_texts   # PERF (Claude): server limits, /hearthholm perf and limits
 T.update(perf_texts.TEXTS)
 import kingdom_texts
 T.update(kingdom_texts.TEXTS)
+import server2_texts   # SERVER2 (Claude): treasury take, infirmary, order board, tournaments
+T.update(server2_texts.TEXTS)
 T.update(war2_texts.TEXTS)   # WAR2 (Claude): campaign banner, HUD line, recall, march statuses
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")

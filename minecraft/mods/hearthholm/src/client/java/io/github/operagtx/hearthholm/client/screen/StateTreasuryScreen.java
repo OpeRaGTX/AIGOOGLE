@@ -38,12 +38,13 @@ public final class StateTreasuryScreen extends HhScreen {
         if (!view.authorized()) return;
         EditBox amount = addRenderableWidget(new EditBox(font, left+12, top+191, 94, 18, tr("amount")));
         amount.setHint(tr("amount"));
-        for (int i = 0; i < 2; i++) {
-            boolean deposit = i == 0;
-            button(tr(deposit ? "deposit" : "withdraw"), left+110+142*i, top+190, 138, 20, b -> {
+        String[] keys = {"deposit", "withdraw", "take"};   // TRS2: "take" hands out marks into the inventory
+        for (int i = 0; i < 3; i++) {
+            int mode = i;
+            button(tr(keys[i]), left+110+95*i, top+190, 91, 20, b -> {
                 try {
                     int n = Integer.parseInt(amount.getValue());
-                    if (n > 0) ClientNet.send(new TreasuryAction(deposit, n));
+                    if (n > 0) ClientNet.send(new TreasuryAction(mode, n));
                 } catch (NumberFormatException ignored) {}
             });
         }

@@ -41,7 +41,7 @@ public final class StateTreasuryBlock extends HorizontalBlock {
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (player instanceof ServerPlayer p) StateTreasury.handle(p, new TreasuryAction(false, 0));
+        if (player instanceof ServerPlayer p) StateTreasury.handle(p, new TreasuryAction(TreasuryAction.WITHDRAW, 0));
         return InteractionResult.SUCCESS;
     }
 }

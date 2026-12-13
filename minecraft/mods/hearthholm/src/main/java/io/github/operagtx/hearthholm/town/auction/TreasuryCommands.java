@@ -39,6 +39,16 @@ public final class TreasuryCommands {
                         c.getSource().sendFailure(Component.translatable("gui.hearthholm.treasury.denied"));
                         return 0;
                     })))
+                    .then(Commands.literal("take").then(Commands.argument("n", IntegerArgumentType.integer(1, StateTreasury.MAX_TAKE)).executes(c -> {
+                        var p = c.getSource().getPlayerOrException();   // TRS2: marks straight into the inventory
+                        int n = IntegerArgumentType.getInteger(c, "n");
+                        if (StateTreasury.take(p, n)) {
+                            c.getSource().sendSuccess(() -> Component.translatable("gui.hearthholm.treasury.taken", n), false);
+                            return 1;
+                        }
+                        c.getSource().sendFailure(Component.translatable("gui.hearthholm.treasury.denied"));
+                        return 0;
+                    })))
                     .then(Commands.literal("info").executes(c -> {
                         var t = StateTreasury.get(c.getSource().getServer());
                         c.getSource().sendSuccess(() -> Component.translatable("gui.hearthholm.treasury.info",

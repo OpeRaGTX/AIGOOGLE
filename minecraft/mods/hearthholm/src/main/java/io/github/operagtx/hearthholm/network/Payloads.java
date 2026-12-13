@@ -21,10 +21,12 @@ import java.util.UUID;
 public final class Payloads {
     private Payloads() {}
 
-    public record TreasuryAction(boolean deposit, int amount) implements CustomPacketPayload {
+    /** mode: {@link #DEPOSIT} account -> treasury, {@link #WITHDRAW} treasury -> account, {@link #TAKE} treasury -> marks in the inventory (TRS2). */
+    public record TreasuryAction(int mode, int amount) implements CustomPacketPayload {
+        public static final int DEPOSIT = 0, WITHDRAW = 1, TAKE = 2;
         public static final Type<TreasuryAction> TYPE = new Type<>(Hearthholm.id("state_treasury_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, TreasuryAction> CODEC = StreamCodec.of(
-                (b,a) -> b.writeBoolean(a.deposit).writeVarInt(a.amount), b -> new TreasuryAction(b.readBoolean(), b.readVarInt()));
+                (b,a) -> b.writeVarInt(a.mode).writeVarInt(a.amount), b -> new TreasuryAction(b.readVarInt(), b.readVarInt()));
         @Override public Type<TreasuryAction> type() { return TYPE; }
     }
 
