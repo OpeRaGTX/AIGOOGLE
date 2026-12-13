@@ -76,6 +76,7 @@ public final class ModBlocks {
     public static Block ALARM_BELL, PALISADE, PALISADE_GATE, RIFT_CORE, RIFT_LANTERN, CHIEFTAIN_BANNER, MEMORIAL_STONE, CRADLE, EXPEDITION_TABLE, HARBOR_POST, WAR_TABLE;
     /** Wave V1: peaceful multiplayer trading post and shared union stone monument heart. */
     public static Block CONTRACT_BOARD;   // ORD1: the kingdom's order board (operator block)
+    public static Block TOURNAMENT_TABLE;   // TRN1: the tournament table (operator block, one per server)
     public static Block STATE_TREASURY, AUCTION_TABLE, TRADING_POST, UNION_STONE;
 
     private ModBlocks() {}
@@ -282,6 +283,10 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(-1.0f, 3600000.0f).sound(SoundType.WOOD).noOcclusion()
                         .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE));
         TAB_ORDER.remove(CONTRACT_BOARD);
+        TOURNAMENT_TABLE = register("tournament_table", io.github.operagtx.hearthholm.block.TournamentTableBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(-1.0f, 3600000.0f).sound(SoundType.WOOD)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.IMMOVEABLE));
+        TAB_ORDER.remove(TOURNAMENT_TABLE);
         AUCTION_TABLE = register("auction_table", io.github.operagtx.hearthholm.block.AuctionTableBlock::new,
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
         TRADING_POST = register("trading_post", io.github.operagtx.hearthholm.block.TradingPostBlock::new,   // wave V1

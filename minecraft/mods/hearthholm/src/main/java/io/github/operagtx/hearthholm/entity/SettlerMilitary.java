@@ -73,6 +73,7 @@ final class SettlerMilitary {
 
     static boolean wantsRetreat(SettlerEntity s) {
         if (!s.isCombatant() || s.inParty() || s.getHealth() >= s.getMaxHealth() * 0.3f) return false;   // cheap checks before the entity scan
+        if (io.github.operagtx.hearthholm.town.tournament.Tournament.fighter(s)) return false;   // TRN1: no retreat from the arena
         BlockPos spot = retreatSpot(s);
         if (spot == null) return false;
         boolean atRecovery = inBarracks(s) || spot.distSqr(s.blockPosition()) <= 9;

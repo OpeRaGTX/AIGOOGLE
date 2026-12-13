@@ -190,6 +190,7 @@ public final class Infirmary extends SavedData {
     public static boolean allowDeath(LivingEntity victim, DamageSource src, float amount) {
         if (!(victim instanceof SettlerEntity e) || !(e.level() instanceof ServerLevel level) || ServerConfig.infirmaryDays <= 0) return true;
         if (wounded(e)) { e.setHealth(1f); return false; }   // already down: never dies in the cot
+        if (io.github.operagtx.hearthholm.town.tournament.Tournament.fighter(e)) return true;   // TRN1: the tournament knocks out instead
         Settlement s = e.settlement();
         if (s == null || e.isLeaving() || e.onCampaign() || !level.dimension().equals(s.dimension)) return true;
         long r = s.radius() + 32L;

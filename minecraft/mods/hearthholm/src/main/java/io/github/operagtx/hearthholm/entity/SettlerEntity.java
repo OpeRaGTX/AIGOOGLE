@@ -188,6 +188,7 @@ public class SettlerEntity extends PathfinderMob {
         goalSelector.addGoal(5, new SettlerBrainGoal(this));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 6f));
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
+        targetSelector.addGoal(0, new io.github.operagtx.hearthholm.town.tournament.TournamentTargetGoal(this));   // TRN1
         targetSelector.addGoal(0, new PartyTargetGoal(this));
         targetSelector.addGoal(1, new SettlerDefendGoal(this));
         targetSelector.addGoal(1, new io.github.operagtx.hearthholm.entity.ai.goals.WarTargetGoal(this));   // WAR3
@@ -1534,12 +1535,14 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (atSea && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;   // wave T4: out in a boat
-        if (io.github.operagtx.hearthholm.town.diplomacy.GuestRights.blocksResidentDamage(this, source)) return false;   // wave V1
-        if (io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.isGuest(this)
+        // TRN1: on the tournament arena the two teams may hit each other (the tournament filters everything else)
+        boolean arena = source.getEntity() instanceof SettlerEntity foe && io.github.operagtx.hearthholm.town.tournament.Tournament.opponents(foe, this);
+        if (!arena && io.github.operagtx.hearthholm.town.diplomacy.GuestRights.blocksResidentDamage(this, source)) return false;   // wave V1
+        if (!arena && io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.isGuest(this)
                 && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
-        if (io.github.operagtx.hearthholm.world.village.VillageResidents.ignoresDamage(this, source)) return false;   // wave G3
+        if (!arena && io.github.operagtx.hearthholm.world.village.VillageResidents.ignoresDamage(this, source)) return false;   // wave G3
         if (source.getEntity() instanceof io.github.operagtx.hearthholm.entity.golem.TownGolemEntity || source.getEntity() instanceof io.github.operagtx.hearthholm.entity.golem.ShardSpiritEntity) return false;   // Q1: golems and spirits never hurt settlers
-        if (source.getEntity() instanceof SettlerEntity by && !io.github.operagtx.hearthholm.town.war.Assault.enemies(by, this)) return false;   // no friendly fire (arrows, stray blows): it would start a brawl; WAR3: enemies at war do fight
+        if (!arena && source.getEntity() instanceof SettlerEntity by && !io.github.operagtx.hearthholm.town.war.Assault.enemies(by, this)) return false;   // no friendly fire (arrows, stray blows): it would start a brawl; WAR3: enemies at war do fight
         amount = io.github.operagtx.hearthholm.combat.Shields.reduce(this, level, source, amount);   // wave L1: any fighter with a shield in the off hand
         boolean hurt = super.hurtServer(level, source, PerkHooks.damage(this, amount));
         if (hurt && isProtectedOwner(source.getEntity())) {   // wave M1: an owner's stray blow hurts but never starts a fight
@@ -1550,7 +1553,7 @@ public class SettlerEntity extends PathfinderMob {
             lastHurt = level.getGameTime();
             io.github.operagtx.hearthholm.combat.NamedMobs.provokeFrom(source);
             LivingEntity attacker = io.github.operagtx.hearthholm.combat.NamedMobs.livingAttacker(source);
-            if (attacker != null && !(attacker instanceof Player)) {
+            if (attacker != null && !(attacker instanceof Player) && !arena) {
                 SettlementService.callGuards(this, attacker);
             }
         }

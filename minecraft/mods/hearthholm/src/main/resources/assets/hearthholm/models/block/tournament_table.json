@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "hearthholm:block/tournament_table_side",
+    "up": "hearthholm:block/tournament_table_top",
+    "north": "hearthholm:block/tournament_table_front",
+    "south": "hearthholm:block/tournament_table_front",
+    "east": "hearthholm:block/tournament_table_side",
+    "west": "hearthholm:block/tournament_table_side",
+    "particle": "hearthholm:block/tournament_table_side"
+  }
+}

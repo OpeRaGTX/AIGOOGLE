@@ -65,6 +65,7 @@ public final class Dormancy {
     /** Fabric ALLOW_DAMAGE: nothing of a sleeping town gets hurt (only /kill and the void get through). */
     public static boolean allowDamage(LivingEntity victim, DamageSource source, float amount) {
         if (ASLEEP.isEmpty() || source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
+        if (io.github.operagtx.hearthholm.town.tournament.Tournament.fighter(victim)) return true;   // TRN1: the arena decides
         return !asleep(townOf(victim));
     }
 

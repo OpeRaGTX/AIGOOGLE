@@ -22,6 +22,7 @@ public final class SettlerBrain {
         this.settler = settler;
         this.activities = List.of(
                 new io.github.operagtx.hearthholm.town.infirmary.WoundedActivity(settler),   // INF1: lies in the infirmary cot
+                new io.github.operagtx.hearthholm.town.tournament.TournamentActivity(settler),   // TRN1: on the arena
                 new LeaveActivity(settler),
                 new ArriveActivity(settler),
                 new io.github.operagtx.hearthholm.world.village.ForeignVillageActivity(settler),

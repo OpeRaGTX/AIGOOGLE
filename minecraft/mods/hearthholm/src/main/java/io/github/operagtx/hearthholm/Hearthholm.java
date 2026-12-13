@@ -77,6 +77,7 @@ public final class Hearthholm {
         io.github.operagtx.hearthholm.perf.PerfCommands.init();
         io.github.operagtx.hearthholm.town.auction.Auction.init();
         io.github.operagtx.hearthholm.town.orders.KingdomOrders.init();   // ORD1
+        io.github.operagtx.hearthholm.town.tournament.Tournament.init();   // TRN1/TRN2
         io.github.operagtx.hearthholm.town.auction.TreasuryCommands.init();
         io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.init();
         io.github.operagtx.hearthholm.town.kingdom.RoyalFair.init();   // EVT1

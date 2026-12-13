@@ -30,6 +30,69 @@ public final class Payloads {
         @Override public Type<TreasuryAction> type() { return TYPE; }
     }
 
+    // ---- TRN1/TRN2: tournaments ----------------------------------------------------------------------------
+    public record TourneyAction(int mode, int format, long marks, boolean items, int side, List<java.util.UUID> picks) implements CustomPacketPayload {
+        public static final int VIEW = 0, ANNOUNCE = 1, JOIN = 2, WITHDRAW = 3, BET = 4;
+        public static final Type<TourneyAction> TYPE = new Type<>(Hearthholm.id("tourney_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, TourneyAction> CODEC = StreamCodec.of((b, a) -> {
+            b.writeVarInt(a.mode).writeVarInt(a.format).writeVarLong(a.marks).writeBoolean(a.items).writeVarInt(a.side);
+            b.writeVarInt(a.picks.size());
+            for (var u : a.picks) b.writeUUID(u);
+        }, b -> {
+            int mode = b.readVarInt(), format = b.readVarInt();
+            long marks = b.readVarLong();
+            boolean items = b.readBoolean();
+            int side = b.readVarInt(), n = b.readVarInt();
+            if (n < 0 || n > 3) throw new IllegalArgumentException("tourney picks");
+            var picks = new java.util.ArrayList<java.util.UUID>();
+            for (int i = 0; i < n; i++) picks.add(b.readUUID());
+            return new TourneyAction(mode, format, marks, items, side, picks);
+        });
+        @Override public Type<TourneyAction> type() { return TYPE; }
+    }
+
+    public record TourneyFighter(java.util.UUID id, String name, String profession, int level, float hp, float max, boolean out) {}
+
+    public record TourneySide(String player, String town, long marks, ItemStack items, long pool, List<TourneyFighter> fighters) {}
+
+    /** flags: 1 can announce, 2 can join, 4 can withdraw, 8 bets open. */
+    public record TourneyView(int phase, int format, int seconds, boolean arena, int flags, long myBetA, long myBetB, long balance,
+                              String msg, String last, TourneySide a, TourneySide b, List<TourneyFighter> mine) implements CustomPacketPayload {
+        public static final Type<TourneyView> TYPE = new Type<>(Hearthholm.id("tourney_view"));
+        private static void fighters(RegistryFriendlyByteBuf b, List<TourneyFighter> list) {
+            b.writeVarInt(list.size());
+            for (var f : list) {
+                b.writeUUID(f.id()); b.writeUtf(f.name()); b.writeUtf(f.profession()); b.writeVarInt(f.level());
+                b.writeFloat(f.hp()); b.writeFloat(f.max()); b.writeBoolean(f.out());
+            }
+        }
+        private static List<TourneyFighter> fighters(RegistryFriendlyByteBuf b) {
+            int n = b.readVarInt();
+            if (n < 0 || n > 64) throw new IllegalArgumentException("tourney fighters");
+            var out = new java.util.ArrayList<TourneyFighter>();
+            for (int i = 0; i < n; i++) out.add(new TourneyFighter(b.readUUID(), b.readUtf(), b.readUtf(), b.readVarInt(),
+                    b.readFloat(), b.readFloat(), b.readBoolean()));
+            return out;
+        }
+        private static void side(RegistryFriendlyByteBuf b, TourneySide s) {
+            b.writeUtf(s.player()); b.writeUtf(s.town()); b.writeVarLong(s.marks());
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(b, s.items());
+            b.writeVarLong(s.pool());
+            fighters(b, s.fighters());
+        }
+        private static TourneySide side(RegistryFriendlyByteBuf b) {
+            return new TourneySide(b.readUtf(), b.readUtf(), b.readVarLong(), ItemStack.OPTIONAL_STREAM_CODEC.decode(b), b.readVarLong(), fighters(b));
+        }
+        public static final StreamCodec<RegistryFriendlyByteBuf, TourneyView> CODEC = StreamCodec.of((b, v) -> {
+            b.writeVarInt(v.phase).writeVarInt(v.format).writeVarInt(v.seconds).writeBoolean(v.arena).writeVarInt(v.flags);
+            b.writeVarLong(v.myBetA).writeVarLong(v.myBetB).writeVarLong(v.balance);
+            b.writeUtf(v.msg); b.writeUtf(v.last);
+            side(b, v.a); side(b, v.b); fighters(b, v.mine);
+        }, b -> new TourneyView(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readBoolean(), b.readVarInt(),
+                b.readVarLong(), b.readVarLong(), b.readVarLong(), b.readUtf(), b.readUtf(), side(b), side(b), fighters(b)));
+        @Override public Type<TourneyView> type() { return TYPE; }
+    }
+
     // ---- ORD1: the kingdom's order board -------------------------------------------------------------------
     public record ContractAction(int mode, long id, int count, long pay, int days) implements CustomPacketPayload {
         public static final int VIEW = 0, CREATE = 1, TAKE = 2, DELIVER = 3, DELIVER_STORE = 4, CANCEL = 5;

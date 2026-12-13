@@ -58,6 +58,10 @@ public final class ServerConfig {
     public static int riftAshDays = 7;
     /** INF1: recovery in game days without / with a healer at the infirmary (0 = no infirmary, defenders die). */
     public static int infirmaryDays = 3, infirmaryHealerDays = 2;
+    /** TRN1/TRN2: tournament timings in seconds (countdown after the second side joins, fight limit, wait for a challenger),
+     *  the spectators' bet fee in percent and the winners' rewards. */
+    public static int tournamentCountdown = 300, tournamentFight = 300, tournamentWait = 1800, tournamentFee = 5,
+            tournamentRenown = 20, tournamentXp = 50, tournamentPoints = 15;
     public static int riftAshPercent = 80;
     public static int riftMinDistance = 200;
     public static int riftMaxDistance = 1500;
@@ -95,7 +99,7 @@ public final class ServerConfig {
     public static final String[] KEYS = {"maxResidentsPerTown", "maxTownsPerPlayer", "pathSearchesPerTick", "pathMsPerTick", "pathMaxWaitTicks", "aiFarDistance",
             "auctionTaxPercent", "auctionLotDays", "auctionMaxLots", "auctionMaxOrders", "auctionMaxPrice",
             "kingdomSeasonDays", "kingdomPrizeMarks", "kingdomGrowthPoints", "kingdomTradeDivisor", "kingdomAttackPoints", "kingdomDefensePoints",
-            "eventHourFrom", "eventHourTo", "royalFairMinutes", "royalFairBid", "royalFairPrize", "royalFairShare", "royalFairRenown", "riftMinutes", "riftWaveMinutes", "riftPrizePool", "riftAshDays", "riftAshPercent", "riftMinDistance", "riftMaxDistance", "infirmaryDays", "infirmaryHealerDays"};
+            "eventHourFrom", "eventHourTo", "royalFairMinutes", "royalFairBid", "royalFairPrize", "royalFairShare", "royalFairRenown", "riftMinutes", "riftWaveMinutes", "riftPrizePool", "riftAshDays", "riftAshPercent", "riftMinDistance", "riftMaxDistance", "infirmaryDays", "infirmaryHealerDays", "tournamentCountdown", "tournamentFight", "tournamentWait", "tournamentFee", "tournamentRenown", "tournamentXp", "tournamentPoints"};
 
     public static int get(String key) {
         return switch (key) {
@@ -129,6 +133,13 @@ public final class ServerConfig {
             case "riftAshDays" -> riftAshDays;
             case "infirmaryDays" -> infirmaryDays;
             case "infirmaryHealerDays" -> infirmaryHealerDays;
+            case "tournamentCountdown" -> tournamentCountdown;
+            case "tournamentFight" -> tournamentFight;
+            case "tournamentWait" -> tournamentWait;
+            case "tournamentFee" -> tournamentFee;
+            case "tournamentRenown" -> tournamentRenown;
+            case "tournamentXp" -> tournamentXp;
+            case "tournamentPoints" -> tournamentPoints;
             case "riftAshPercent" -> riftAshPercent;
             case "riftMinDistance" -> riftMinDistance;
             case "riftMaxDistance" -> riftMaxDistance;
@@ -169,6 +180,13 @@ public final class ServerConfig {
             case "riftAshDays" -> riftAshDays = clamp(v, 0, 60);
             case "infirmaryDays" -> infirmaryDays = clamp(v, 0, 30);
             case "infirmaryHealerDays" -> infirmaryHealerDays = clamp(v, 1, 30);
+            case "tournamentCountdown" -> tournamentCountdown = clamp(v, 1, 3600);
+            case "tournamentFight" -> tournamentFight = clamp(v, 10, 3600);
+            case "tournamentWait" -> tournamentWait = clamp(v, 10, 86400);
+            case "tournamentFee" -> tournamentFee = clamp(v, 0, 50);
+            case "tournamentRenown" -> tournamentRenown = clamp(v, 0, 1000);
+            case "tournamentXp" -> tournamentXp = clamp(v, 0, 10000);
+            case "tournamentPoints" -> tournamentPoints = clamp(v, 0, 1000);
             case "riftAshPercent" -> riftAshPercent = clamp(v, 0, 100);
             case "riftMinDistance" -> riftMinDistance = clamp(v, 32, 4000);
             case "riftMaxDistance" -> riftMaxDistance = clamp(v, 64, 20000);
