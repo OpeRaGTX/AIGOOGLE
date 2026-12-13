@@ -88,6 +88,7 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
 - **NEXT: KINGDOM** (auction, state treasury, kingdom news + season ranking, royal fair, great rift) - owner-approved plan
   for the agent "Astra 6.3" in `docs/design/KINGDOM.md` (waves AUC1 -> AUC2 -> TRS1 -> KNG1 -> EVT1 -> EVT2).
+- EVT1 — Королевская ярмарка (`town/kingdom/RoyalFair`, ставки, конкурсы, налог 0), EVT2 — Великий разлом (`town/kingdom/GreatRift`, босс, волны, без PvP и походов, пепел при провале). Разделы в docs/design/KINGDOM.md, тесты HH_FAST_EVT1/EVT2.
 - KNG1 — Вести королевства, сезонные очки, титулы и призы. KNG1, V1, PROT, WAR1, WAR3 PASS.
 - TRS1 — Главная казна, журнал, роли и перевод налога. TRS1, AUC1, V1, PROT PASS.
 - AUC2 — стол аукциона, серверное меню и четыре вкладки, снимки в docs/screenshots/hh_auc2_*.png. AUC2, V1, PROT PASS.
