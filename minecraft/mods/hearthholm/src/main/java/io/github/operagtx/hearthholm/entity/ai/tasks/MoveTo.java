@@ -134,6 +134,8 @@ public final class MoveTo implements Task {
                 // Now resume direct pathing toward the true target
                 plan(PLAN_ONLY);
             }
+        } else if (mount == null && s.getNavigation().isDone() && finishDirectly(s, curPos, moveSpeed)) {
+            // the path ended next to the goal but just out of range: the last metre is walked straight
         } else if (s.getNavigation().isDone() && ticks % 10 == 0) {
             // Direct navigation finished short of target: re-plan or recover
             plan(PLAN_OR_RECOVER);
@@ -187,6 +189,27 @@ public final class MoveTo implements Task {
             return Status.DONE;
         }
         return Status.RUNNING;
+    }
+
+    /**
+     * A* accepts a path that ends on a node a block from the goal ({@code acceptDist}), and path following counts a node
+     * reached up to ~0.45 blocks short of its centre, so a walker can stop 1.2-1.5 blocks from the target, out of a
+     * small {@code range}. Re-planning from there only gives a one-node path that is "already there" and the walker
+     * stood until it gave up. Instead, once the path is done and the target is that close, on the same level and
+     * over safe ground, the settler steps straight to it (a solid target just stops it at its face).
+     */
+    private boolean finishDirectly(SettlerEntity s, Vec3 pos, double moveSpeed) {
+        double dx = target.x - pos.x, dz = target.z - pos.z;
+        double reach = range + 1.5;
+        if (dx * dx + dz * dz > reach * reach || Math.abs(target.y - pos.y) > 0.6) return false;
+        BlockPos goal = BlockPos.containing(target);
+        double len = Math.sqrt(dx * dx + dz * dz);
+        for (double t = 0.5; t < len; t += 0.5) {
+            BlockPos p = BlockPos.containing(pos.x + dx * t / len, pos.y + 0.1, pos.z + dz * t / len);
+            if (!p.equals(goal) && !SmartRouting.isSafeStandPos(s.level(), p)) return false;
+        }
+        s.getMoveControl().setWantedPosition(target.x, target.y, target.z, moveSpeed);
+        return true;
     }
 
     private void plan(int kind) {

@@ -13,15 +13,23 @@ Settlers walk long distances on a coarse route and use vanilla A* only for short
 - `RoutePlanner` — 8-neighbour A* over 4×4 cells, height-aware (no heightmap), for walks over 28 blocks (span ≤ 320, 9000 expansions).
   - Road cells cost 0.7, trail cells 0.85, others 1.0; each block of climb adds 0.5.
   - A step between cells needs a clear line (≤ 1 block up or down; a door or palisade gate counts as a passage).
+  - A cell's stand is the first of five columns (centre first) within one block of the height it is reached from; a
+    bigger climb or drop is tried only when no column is that close. Before, a wall through the cell centre gave the
+    cell a "stand" on the wall top and cut it off: a 2-wide gap was not found for 3 of 16 grid alignments.
   - Smoothed into waypoints ≤ 14 blocks apart; the last one is the target.
   - Door portals: when the line between two cell stands hits a wall, a wooden door or palisade gate in either cell
     joins them (stand → door → stand) and the door becomes a waypoint. Before this, a doorway off the centre line read
     as a solid wall and settlers walked around short walls (WAVE8 C2) or found no way through a gated palisade.
 - `RouteCache` — per-dimension LRU of 512 routes keyed by (from cell, to cell), 6000-tick TTL.
   - A→B is reused backwards for B→A. A blocked leg invalidates both directions. Cleared on server stop.
+  - A walk whose ends are within 2 blocks (one up or down) of a cached route's ends reuses it from the neighbouring
+    cells too: one block over can be another cell, and the walk was planned again.
 - `MoveTo` — `followRoute` plans once per walk.
   - Walks each leg with vanilla A* (reach 1, `createPath(Set, 1)`: no surface lift, so a doorway waypoint is not moved onto the wall top), skips waypoints within 2.5 blocks, and switches to the old direct/approach logic for the last 21 blocks.
   - While the settler is airborne it keeps the route and retries next tick. A failed leg or a 40-tick stall drops the route.
+  - The last metre: A* ends a path a block from the goal and path following stops up to ~0.45 short of a node, so a
+    walker could stand 1.2-1.5 blocks away, out of a small range, re-planning a one-node path until it gave up. Once
+    its path is done within range + 1.5 on the same level over safe ground, it steps straight to the target.
 
 ## Tests
 Server GameTests in `src/gametest/.../test/server` (`./gradlew runGameTestServer`), plates from `tools/gen_test_structures.py`:
