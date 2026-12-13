@@ -125,6 +125,7 @@ final class WaveCHRShotTest {
 
     private static void world(ClientGameTestContext ctx, TestSingleplayerContext sp, String name) {
         ctx.setScreen(() -> null);
+        sp.getServer().runCommand("title @a clear");
         ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
         ctx.getInput().pressKey(o -> o.keyToggleGui);
         sp.getConnection().waitForChunksRender();
@@ -204,7 +205,7 @@ final class WaveCHRShotTest {
             settler(l, st, 7, Professions.GUARD, pal.getX() + 9.5, pal.getY(), pal.getZ() - 2.0, 20f).setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
             // the podium: a gilded desk and three cups on stone plinths
             BlockPos pod = R.offset(50, 0, 30);
-            l.setBlock(pod, ModBlocks.TOWN_HALL_DESK.defaultBlockState().setValue(TownHallDeskBlock.GILDED, true), 3);
+            l.setBlock(pod.offset(2, 0, 2), ModBlocks.TOWN_HALL_DESK.defaultBlockState().setValue(TownHallDeskBlock.GILDED, true), 3);
             l.setBlock(pod.offset(-1, 0, 2), Blocks.POLISHED_ANDESITE.defaultBlockState(), 3);
             l.setBlock(pod.offset(-1, 1, 2), Blocks.POLISHED_ANDESITE.defaultBlockState(), 3);
             l.setBlock(pod.offset(-1, 2, 2), ModBlocks.SEASON_CUP_GOLD.defaultBlockState(), 3);
@@ -217,7 +218,7 @@ final class WaveCHRShotTest {
         ctx.waitTicks(20);
 
         // ---- world scenes
-        sp.getServer().runOnServer(s -> look(player(s), R.getX() - 14.5, R.getY() + 9, R.getZ() + 34.5, R.getX() + 26, R.getY() + 2, R.getZ() + 8));
+        sp.getServer().runOnServer(s -> look(player(s), R.getX() - 4.5, R.getY() + 6, R.getZ() + 27.5, R.getX() + 22, R.getY() + 2, R.getZ() + 8));
         world(ctx, sp, "town");
         sp.getServer().runOnServer(s -> { if (at[0] != null) inside(s.overworld(), player(s), build0(s, "small_house", R), at[0]); });
         world(ctx, sp, "house");
@@ -225,17 +226,20 @@ final class WaveCHRShotTest {
         world(ctx, sp, "warehouse");
         sp.getServer().runOnServer(s -> { if (at[2] != null) inside(s.overworld(), player(s), build0(s, "tavern", R.offset(42, 0, 0)), at[2]); });
         world(ctx, sp, "tavern");
-        sp.getServer().runOnServer(s -> look(player(s), at[3].getX() - 4.5, at[3].getY() + 4, at[3].getZ() - 3.5, at[3].getX() + 6.5, at[3].getY(), at[3].getZ() + 4.5));
+        sp.getServer().runOnServer(s -> look(player(s), at[3].getX() - 2.5, at[3].getY() + 3.2, at[3].getZ() - 2.5, at[3].getX() + 6.5, at[3].getY(), at[3].getZ() + 4.5));
         world(ctx, sp, "farm");
-        sp.getServer().runOnServer(s -> look(player(s), at[4].getX() + 0.5, at[4].getY() + 3, at[4].getZ() - 11.5, at[4].getX() + 0.5, at[4].getY() + 1, at[4].getZ()));
+        sp.getServer().runOnServer(s -> look(player(s), at[4].getX() - 2.5, at[4].getY() + 1.2, at[4].getZ() - 7.5, at[4].getX() + 0.5, at[4].getY() + 1, at[4].getZ()));
         world(ctx, sp, "palisade");
-        sp.getServer().runOnServer(s -> look(player(s), at[5].getX() - 0.5, at[5].getY() + 2.2, at[5].getZ() + 6.5, at[5].getX() - 0.5, at[5].getY() + 1.2, at[5].getZ() + 1));
+        sp.getServer().runOnServer(s -> look(player(s), at[5].getX() + 0.5, at[5].getY() + 1.8, at[5].getZ() + 6.5, at[5].getX() + 0.5, at[5].getY() + 1, at[5].getZ() + 2));
         world(ctx, sp, "podium");
 
         // ---- the UI in three languages
+        final java.util.UUID[] miner = new java.util.UUID[1];
         sp.getServer().runOnServer(s -> {
             Settlement st = town(s);
-            settler(s.overworld(), st, 11, Professions.MINER, DESK.getX() + 1.5, DESK.getY(), DESK.getZ() + 1.5, 0f);
+            SettlerEntity m = settler(s.overworld(), st, 11, Professions.MINER, DESK.getX() + 1.5, DESK.getY(), DESK.getZ() + 1.5, 0f);
+            m.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_PICKAXE));
+            miner[0] = m.getUUID();
         });
         for (String lang : new String[]{"en_us", "ru_ru", "uk_ua"}) {
             TestKit.setLang(ctx, lang);
@@ -247,9 +251,8 @@ final class WaveCHRShotTest {
             ui(ctx, "hire", lang);
             ctx.setScreen(() -> null);
             sp.getServer().runOnServer(s -> {
-                SettlerEntity best = null;
-                for (SettlerEntity e : settlers(s)) if (e.profession() == Professions.MINER) best = e;
-                SettlementService.openSettler(player(s), best);
+                if (s.overworld().getEntity(miner[0]) instanceof SettlerEntity m) SettlementService.openSettler(player(s), m);
+                else throw new AssertionError("CHRSHOT miner gone");
             });
             ctx.waitForScreen(SettlerScreen.class);
             ui(ctx, "settler", lang);
