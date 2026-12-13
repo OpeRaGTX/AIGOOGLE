@@ -31,6 +31,12 @@ public final class ServerConfig {
     public static int pathMsPerTick = 10;
     public static int aiFarDistance = 96;
 
+    public static int auctionTaxPercent = 5;
+    public static int auctionLotDays = 7;
+    public static int auctionMaxLots = 27;
+    public static int auctionMaxOrders = 27;
+    public static int auctionMaxPrice = 1000000;
+
     private ServerConfig() {}
 
     private static Path file() {
@@ -61,7 +67,8 @@ public final class ServerConfig {
         }
     }
 
-    public static final String[] KEYS = {"maxResidentsPerTown", "maxTownsPerPlayer", "pathSearchesPerTick", "pathMsPerTick", "pathMaxWaitTicks", "aiFarDistance"};
+    public static final String[] KEYS = {"maxResidentsPerTown", "maxTownsPerPlayer", "pathSearchesPerTick", "pathMsPerTick", "pathMaxWaitTicks", "aiFarDistance",
+            "auctionTaxPercent", "auctionLotDays", "auctionMaxLots", "auctionMaxOrders", "auctionMaxPrice"};
 
     public static int get(String key) {
         return switch (key) {
@@ -71,6 +78,11 @@ public final class ServerConfig {
             case "pathMaxWaitTicks" -> pathMaxWaitTicks;
             case "pathMsPerTick" -> pathMsPerTick;
             case "aiFarDistance" -> aiFarDistance;
+            case "auctionTaxPercent" -> auctionTaxPercent;
+            case "auctionLotDays" -> auctionLotDays;
+            case "auctionMaxLots" -> auctionMaxLots;
+            case "auctionMaxOrders" -> auctionMaxOrders;
+            case "auctionMaxPrice" -> auctionMaxPrice;
             default -> throw new IllegalArgumentException(key);
         };
     }
@@ -84,6 +96,11 @@ public final class ServerConfig {
             case "pathMaxWaitTicks" -> pathMaxWaitTicks = clamp(v, 0, 100);
             case "pathMsPerTick" -> pathMsPerTick = clamp(v, 1, 200);
             case "aiFarDistance" -> aiFarDistance = clamp(v, 16, 512);
+            case "auctionTaxPercent" -> auctionTaxPercent = clamp(v, 0, 100);
+            case "auctionLotDays" -> auctionLotDays = clamp(v, 1, 365);
+            case "auctionMaxLots" -> auctionMaxLots = clamp(v, 1, 1000);
+            case "auctionMaxOrders" -> auctionMaxOrders = clamp(v, 1, 1000);
+            case "auctionMaxPrice" -> auctionMaxPrice = clamp(v, 1, Integer.MAX_VALUE);
             default -> throw new IllegalArgumentException(key);
         }
         return get(key);
