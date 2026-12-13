@@ -12,6 +12,10 @@ public final class HhNetwork {
 
     public static void init() {
         Net.clientbound(Payloads.TreasuryView.TYPE, Payloads.TreasuryView.CODEC);
+        Net.clientbound(Payloads.ContractView.TYPE, Payloads.ContractView.CODEC);   // ORD1
+        Net.serverbound(Payloads.ContractAction.TYPE, Payloads.ContractAction.CODEC);
+        Net.receive(Payloads.ContractAction.TYPE, (p, ctx) -> ctx.server().execute(() ->
+                io.github.operagtx.hearthholm.town.orders.KingdomOrders.handle(ctx.player(), p)));
         Net.serverbound(Payloads.TreasuryAction.TYPE, Payloads.TreasuryAction.CODEC);
         Net.receive(Payloads.TreasuryAction.TYPE, (p, ctx) -> ctx.server().execute(() ->
                 io.github.operagtx.hearthholm.town.auction.StateTreasury.handle(ctx.player(), p)));

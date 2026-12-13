@@ -50,6 +50,8 @@ public final class HearthholmClient {
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.render.MemorialRenderer.update(p.markers())));
         ClientNet.receive(Payloads.TreasuryView.TYPE, (p, ctx) -> ctx.client().execute(() ->
                 io.github.operagtx.hearthholm.client.screen.StateTreasuryScreen.show(p)));
+        ClientNet.receive(Payloads.ContractView.TYPE, (p, ctx) -> ctx.client().execute(() ->   // ORD1
+                io.github.operagtx.hearthholm.client.screen.ContractBoardScreen.show(p)));
         ClientNet.receive(Payloads.AuctionView.TYPE, (p, ctx) -> ctx.client().execute(() -> {
             if (ctx.client().gui.screen() instanceof io.github.operagtx.hearthholm.client.screen.AuctionScreen screen)
                 screen.update(p);

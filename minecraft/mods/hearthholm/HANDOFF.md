@@ -88,7 +88,7 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
 - **NEXT: KINGDOM** (auction, state treasury, kingdom news + season ranking, royal fair, great rift) - owner-approved plan
   for the agent "Astra 6.3" in `docs/design/KINGDOM.md` (waves AUC1 -> AUC2 -> TRS1 -> KNG1 -> EVT1 -> EVT2).
-- SERVER2 (план `docs/design/SERVER2.md`): FIX-N4 (тест досуга на ярмарке под рабочий день R4), TRS2 (казна → марки в инвентарь, `/hearthholm treasury take`), INF1 (лазарет: павшие при обороне лечатся 3/2 дня, `/hearthholm infirmary`; починен порядок `SettlerEntity.die()` → ALLOW_DEATH). Далее ORD1 доска заказов, TRN1/TRN2 турниры.
+- SERVER2 (план `docs/design/SERVER2.md`): FIX-N4 (тест досуга на ярмарке под рабочий день R4), TRS2 (казна → марки в инвентарь, `/hearthholm treasury take`), INF1 (лазарет: павшие при обороне лечатся 3/2 дня, `/hearthholm infirmary`; починен порядок `SettlerEntity.die()` → ALLOW_DEATH). ORD1 (доска заказов королевства `contract_board`: залог на счёте аукциона, сдача частями, просрочка −5 чести). Далее TRN1/TRN2 турниры.
 - EVT1 — Королевская ярмарка (`town/kingdom/RoyalFair`, ставки, конкурсы, налог 0), EVT2 — Великий разлом (`town/kingdom/GreatRift`, босс, волны, без PvP и походов, пепел при провале). Разделы в docs/design/KINGDOM.md, тесты HH_FAST_EVT1/EVT2.
 - KNG1 — Вести королевства, сезонные очки, титулы и призы. KNG1, V1, PROT, WAR1, WAR3 PASS.
 - TRS1 — Главная казна, журнал, роли и перевод налога. TRS1, AUC1, V1, PROT PASS.

@@ -82,6 +82,7 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_TRS1") != null) { sp.getConnection().waitForChunksRender(); WaveTRS1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_TRS2") != null) { sp.getConnection().waitForChunksRender(); WaveTRS2Test.run(ctx, sp); log("DONE"); return; }   // TRS2: treasury marks into the inventory
             if (System.getenv("HH_FAST_INF1") != null) { sp.getConnection().waitForChunksRender(); WaveINF1Test.run(ctx, sp); log("DONE"); return; }   // INF1: infirmary
+            if (System.getenv("HH_FAST_ORD1") != null) { sp.getConnection().waitForChunksRender(); WaveORD1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_EVT1") != null) { sp.getConnection().waitForChunksRender(); WaveEVT1Test.run(ctx, sp); log("DONE"); return; }   // EVT1: royal fair
             if (System.getenv("HH_FAST_EVT2") != null) { sp.getConnection().waitForChunksRender(); WaveEVT2Test.run(ctx, sp); log("DONE"); return; }   // EVT2: great rift
             if (System.getenv("HH_FAST_KNG1") != null) { sp.getConnection().waitForChunksRender(); WaveKNG1Test.run(ctx, sp); log("DONE"); return; }
