@@ -4419,7 +4419,7 @@
  "chr.hearthholm.a.loom_station.text": "The weaver turns the herder's wool into cloth.",
  "chr.hearthholm.a.tailor_table.text": "The tailor sews warm coats and hats from cloth. Dressed settlers do not freeze in winter and work at full strength.",
  "chr.hearthholm.a.herbalist_table.text": "The healer cures the wounded and brews healing salve at this table.",
- "chr.hearthholm.a.research_table.text": "A lab for the scientist-engineer: they study drafting, ballistae, lenses and engines, then build ballistae, searchlights, a crop duster and shadow gear.",
+ "chr.hearthholm.a.research_table.text": "A lab for the engineer: they study drafting, ballistae, lenses and engines, then build ballistae, searchlights, a crop duster and shadow gear.",
  "chr.hearthholm.a.order_board.text": "Standing orders for the workshops: «keep 64 planks», «keep 20 bread». The board shows what holds an order up.",
  "chr.hearthholm.a.goods": "Goods for sale",
  "chr.hearthholm.a.goods.text": "In spare time the masters make goods: caskets, urns, horseshoes, yarn and clothes. Traders and caravans buy them gladly.",

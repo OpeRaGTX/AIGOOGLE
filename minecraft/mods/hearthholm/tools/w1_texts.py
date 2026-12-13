@@ -39,7 +39,7 @@ for i, (en, ru) in enumerate(LAB_MISSING):
 
 TEXTS.update({
     # profession, workshop, blocks, items, entities
-    "profession.hearthholm.engineer": ("Engineer", "Учёный-инженер"),
+    "profession.hearthholm.engineer": ("Engineer", "Инженер"),
     "profession.hearthholm.engineer.desc": ("Researches new machines at the research table and assembles them: ballistas, searchlights, the crop duster.",
                                             "Изучает новые машины за исследовательским столом и собирает их: баллисты, прожекторы, кукурузник."),
     "workshop.hearthholm.laboratory": ("Laboratory", "Лаборатория"),

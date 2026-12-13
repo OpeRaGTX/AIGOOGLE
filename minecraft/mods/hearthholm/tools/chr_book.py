@@ -262,11 +262,11 @@ CHAPTERS = [
     "Знахарь лечит раненых и варит за этим столом целебную мазь.",
     "Знахар лікує поранених і варить за цим столом цілющу мазь.")),
   ("research_table", ["research_table"], None, None,
-   ("A lab for the scientist-engineer: they study drafting, ballistae, lenses and engines, then build ballistae, "
+   ("A lab for the engineer: they study drafting, ballistae, lenses and engines, then build ballistae, "
     "searchlights, a crop duster and shadow gear.",
-    "Лаборатория учёного-инженера: он изучает чертёжное дело, баллисты, линзы и двигатель, а потом собирает "
+    "Лаборатория инженера: он изучает чертёжное дело, баллисты, линзы и двигатель, а потом собирает "
     "баллисты, прожекторы, кукурузник и теневое снаряжение.",
-    "Лабораторія вченого-інженера: він вивчає креслярську справу, балісти, лінзи й двигун, а потім збирає "
+    "Лабораторія інженера: він вивчає креслярську справу, балісти, лінзи й двигун, а потім збирає "
     "балісти, прожектори, кукурудзник і тіньове спорядження.")),
   ("order_board", ["order_board"], None, None,
    ("Standing orders for the workshops: «keep 64 planks», «keep 20 bread». The board shows what holds an order up.",
@@ -391,9 +391,9 @@ CHAPTERS = [
    ("Throws heavy bolts: chain bolts mow crowds, explosive ones burst, incendiary ones set fire. On a tower mount "
     "it aims steeply down. The engineer builds it.",
     "Бьёт тяжёлыми болтами: цепной косит толпу, разрывной взрывается, зажигательный поджигает. На станке в башне "
-    "стреляет круто вниз. Собирает учёный-инженер.",
+    "стреляет круто вниз. Собирает инженер.",
     "Б'є важкими болтами: ланцюговий косить натовп, розривний вибухає, запальний підпалює. На станку у вежі "
-    "стріляє круто вниз. Збирає вчений-інженер.")),
+    "стріляє круто вниз. Збирає інженер.")),
   ("searchlight", ["searchlight"], None, None,
    ("No monster spawns near it, and at night it lights up every creature around - even through walls.",
     "Рядом с ним монстры не рождаются, а ночью он подсвечивает всех чудищ вокруг — даже сквозь стены.",

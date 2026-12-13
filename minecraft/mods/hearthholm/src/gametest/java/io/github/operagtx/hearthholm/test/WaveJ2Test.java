@@ -188,7 +188,7 @@ final class WaveJ2Test {
                     + " wire=" + wire + " bytes, markers=" + d.markers() + " flagA=" + d.flag(ia) + " flagB=" + d.flag(ib) + " flagFloor=" + d.flag(ic)
                     + " colorFloor=" + (d.colors()[ic] & 0xFF) + " origin=" + d.originX() + "," + d.originZ());
             check(n == 100 && d.colors().length == 10000 && d.flags().length == 2500, "snapshot dimensions");
-            check(wire > 10000 && wire < 20000, "snapshot is not about 10-15 KB: " + wire);
+            check(wire > 10000 && wire < 32000, "snapshot is not about 10-30 KB (VIS6 added the detail layer): " + wire);
             check(known >= 31 * 31, "snapshot lacks the platform: known cells " + known);
             check(d.flag(ia) == Payloads.ZoneMapData.LOG && d.flag(ib) == Payloads.ZoneMapData.LOG && d.flag(ic) == 0, "tree columns not flagged");
             check((d.colors()[ic] & 0xFF) >> 2 == net.minecraft.world.level.material.MapColor.GRASS.id, "grass floor has the wrong map colour id " + ((d.colors()[ic] & 0xFF) >> 2));
