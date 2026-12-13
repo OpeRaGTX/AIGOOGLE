@@ -399,6 +399,7 @@ public final class Threats {
     }
 
     public static void endRaid(ServerLevel level, Settlement s, boolean won) {
+        io.github.operagtx.hearthholm.town.kingdom.GreatRift.onRaidEnd(level, s, won);   // EVT2: a beaten rift wave earns season points
         RaidState r = s.raid;
         boolean samurai = SamuraiWar.samuraiRaid(s);   // wave W8
         long day = SettlementService.day(level);

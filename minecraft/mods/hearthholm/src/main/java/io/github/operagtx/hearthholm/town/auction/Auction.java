@@ -134,7 +134,7 @@ public final class Auction {
 
     private void sale(UUID buyer, UUID seller, ItemStack goods, long bid, long price) {
         long gross = price * goods.getCount();
-        long tax = ledger.settle(buyer, seller, bid * goods.getCount(), gross, ServerConfig.auctionTaxPercent);
+        long tax = ledger.settle(buyer, seller, bid * goods.getCount(), gross, io.github.operagtx.hearthholm.town.kingdom.RoyalFair.taxPercent(server));   // EVT1: no tax during the royal fair
         StateTreasury.get(server).sale(gross);
         mail(buyer, goods);
         io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.trade(server,buyer,seller,gross);

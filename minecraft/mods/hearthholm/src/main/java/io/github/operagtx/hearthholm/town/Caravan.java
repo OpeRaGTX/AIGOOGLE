@@ -76,7 +76,12 @@ public final class Caravan {
         if (vendorIndex == io.github.operagtx.hearthholm.town.port.Harbor.SHIP_VENDOR) return io.github.operagtx.hearthholm.town.port.Harbor.shipOffers(s);   // wave T4
         if (vendorIndex < 0) return offers(level, s);
         MerchantArchetype arch = Fair.vendorArchetype(s, vendorIndex);
-        return CaravanCatalog.generateVendorOffers(level, s, arch, vendorIndex);
+        List<CaravanCatalog.Offer> base = CaravanCatalog.generateVendorOffers(level, s, arch, vendorIndex);
+        List<CaravanCatalog.Offer> rare = io.github.operagtx.hearthholm.town.kingdom.RoyalFair.rareOffers(level, s, vendorIndex);   // EVT1
+        if (rare.isEmpty()) return base;
+        List<CaravanCatalog.Offer> all = new ArrayList<>(base);
+        all.addAll(rare);
+        return all;
     }
 
     /** Counts the animals bought during the current visit (cleared together with the stock when a new caravan arrives). */

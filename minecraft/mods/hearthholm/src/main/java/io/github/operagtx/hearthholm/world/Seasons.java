@@ -135,6 +135,12 @@ public final class Seasons {
 
     /** Growth speed percentage (e.g. 125 Spring, 100 Summer, 70 Autumn, 0 Winter outdoor, 50 Winter greenhouse). */
     public static int cropGrowthPercent(ServerLevel level, BlockPos pos) {
+        int pct = seasonalGrowthPercent(level, pos);
+        int ash = io.github.operagtx.hearthholm.town.kingdom.GreatRift.ashPercent(level);   // EVT2: ash after a failed Great Rift
+        return ash == 100 ? pct : pct * ash / 100;
+    }
+
+    private static int seasonalGrowthPercent(ServerLevel level, BlockPos pos) {
         if (io.github.operagtx.hearthholm.settlement.Dormancy.asleepAt(level, pos)) return 0;   // a sleeping town's fields wait for their owner
         if (Balance.SEASONS_ENABLED == 0 || !level.dimension().equals(Level.OVERWORLD)) return 100;
         Season s = season(level);

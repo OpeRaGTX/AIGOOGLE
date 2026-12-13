@@ -80,6 +80,8 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_AUC1") != null) { sp.getConnection().waitForChunksRender(); WaveAUC1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_AUC2") != null) { sp.getConnection().waitForChunksRender(); WaveAUC2Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_TRS1") != null) { sp.getConnection().waitForChunksRender(); WaveTRS1Test.run(ctx, sp); log("DONE"); return; }
+            if (System.getenv("HH_FAST_EVT1") != null) { sp.getConnection().waitForChunksRender(); WaveEVT1Test.run(ctx, sp); log("DONE"); return; }   // EVT1: royal fair
+            if (System.getenv("HH_FAST_EVT2") != null) { sp.getConnection().waitForChunksRender(); WaveEVT2Test.run(ctx, sp); log("DONE"); return; }   // EVT2: great rift
             if (System.getenv("HH_FAST_KNG1") != null) { sp.getConnection().waitForChunksRender(); WaveKNG1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_PERF") != null) { sp.getConnection().waitForChunksRender(); WavePERFTest.run(ctx, sp); log("DONE"); return; }   // PERF1-3: limits, path budget, target board, sleeping work
             if (System.getenv("HH_FAST_VIS10") != null) { sp.getConnection().waitForChunksRender(); WaveVIS10Test.run(ctx, sp); log("DONE"); return; }   // VIS10: redrawn furniture and particles

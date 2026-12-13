@@ -78,6 +78,8 @@ public final class Hearthholm {
         io.github.operagtx.hearthholm.town.auction.Auction.init();
         io.github.operagtx.hearthholm.town.auction.TreasuryCommands.init();
         io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.init();
+        io.github.operagtx.hearthholm.town.kingdom.RoyalFair.init();   // EVT1
+        io.github.operagtx.hearthholm.town.kingdom.GreatRift.init();   // EVT2
         RIFT_LANTERN_POI = poi("rift_lantern", ModBlocks.RIFT_LANTERN);
         SEARCHLIGHT_POI = poi("searchlight", ModBlocks.SEARCHLIGHT);
         SettlementEvents.init();

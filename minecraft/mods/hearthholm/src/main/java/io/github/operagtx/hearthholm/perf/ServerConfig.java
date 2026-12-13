@@ -44,6 +44,22 @@ public final class ServerConfig {
     public static int kingdomAttackPoints = 50;
     public static int kingdomDefensePoints = 30;
 
+    // EVT1/EVT2: server events (event hours in the server's local time; from == to = any hour)
+    public static int eventHourFrom = 18;
+    public static int eventHourTo = 23;
+    public static int royalFairMinutes = 120;
+    public static int royalFairBid = 300;
+    public static int royalFairPrize = 100;
+    public static int royalFairShare = 2;
+    public static int royalFairRenown = 50;
+    public static int riftMinutes = 60;
+    public static int riftWaveMinutes = 3;
+    public static int riftPrizePool = 1000;
+    public static int riftAshDays = 7;
+    public static int riftAshPercent = 80;
+    public static int riftMinDistance = 200;
+    public static int riftMaxDistance = 1500;
+
     private ServerConfig() {}
 
     private static Path file() {
@@ -76,7 +92,8 @@ public final class ServerConfig {
 
     public static final String[] KEYS = {"maxResidentsPerTown", "maxTownsPerPlayer", "pathSearchesPerTick", "pathMsPerTick", "pathMaxWaitTicks", "aiFarDistance",
             "auctionTaxPercent", "auctionLotDays", "auctionMaxLots", "auctionMaxOrders", "auctionMaxPrice",
-            "kingdomSeasonDays", "kingdomPrizeMarks", "kingdomGrowthPoints", "kingdomTradeDivisor", "kingdomAttackPoints", "kingdomDefensePoints"};
+            "kingdomSeasonDays", "kingdomPrizeMarks", "kingdomGrowthPoints", "kingdomTradeDivisor", "kingdomAttackPoints", "kingdomDefensePoints",
+            "eventHourFrom", "eventHourTo", "royalFairMinutes", "royalFairBid", "royalFairPrize", "royalFairShare", "royalFairRenown", "riftMinutes", "riftWaveMinutes", "riftPrizePool", "riftAshDays", "riftAshPercent", "riftMinDistance", "riftMaxDistance"};
 
     public static int get(String key) {
         return switch (key) {
@@ -97,6 +114,20 @@ public final class ServerConfig {
             case "kingdomTradeDivisor" -> kingdomTradeDivisor;
             case "kingdomAttackPoints" -> kingdomAttackPoints;
             case "kingdomDefensePoints" -> kingdomDefensePoints;
+            case "eventHourFrom" -> eventHourFrom;
+            case "eventHourTo" -> eventHourTo;
+            case "royalFairMinutes" -> royalFairMinutes;
+            case "royalFairBid" -> royalFairBid;
+            case "royalFairPrize" -> royalFairPrize;
+            case "royalFairShare" -> royalFairShare;
+            case "royalFairRenown" -> royalFairRenown;
+            case "riftMinutes" -> riftMinutes;
+            case "riftWaveMinutes" -> riftWaveMinutes;
+            case "riftPrizePool" -> riftPrizePool;
+            case "riftAshDays" -> riftAshDays;
+            case "riftAshPercent" -> riftAshPercent;
+            case "riftMinDistance" -> riftMinDistance;
+            case "riftMaxDistance" -> riftMaxDistance;
             default -> throw new IllegalArgumentException(key);
         };
     }
@@ -121,6 +152,20 @@ public final class ServerConfig {
             case "kingdomTradeDivisor" -> kingdomTradeDivisor = clamp(v, 1, 1000000);
             case "kingdomAttackPoints" -> kingdomAttackPoints = clamp(v, 0, 10000);
             case "kingdomDefensePoints" -> kingdomDefensePoints = clamp(v, 0, 10000);
+            case "eventHourFrom" -> eventHourFrom = clamp(v, 0, 23);
+            case "eventHourTo" -> eventHourTo = clamp(v, 0, 23);
+            case "royalFairMinutes" -> royalFairMinutes = clamp(v, 1, 1440);
+            case "royalFairBid" -> royalFairBid = clamp(v, 1, 100000000);
+            case "royalFairPrize" -> royalFairPrize = clamp(v, 0, 100000000);
+            case "royalFairShare" -> royalFairShare = clamp(v, 0, 100);
+            case "royalFairRenown" -> royalFairRenown = clamp(v, 0, 10000);
+            case "riftMinutes" -> riftMinutes = clamp(v, 5, 600);
+            case "riftWaveMinutes" -> riftWaveMinutes = clamp(v, 1, 60);
+            case "riftPrizePool" -> riftPrizePool = clamp(v, 0, 100000000);
+            case "riftAshDays" -> riftAshDays = clamp(v, 0, 60);
+            case "riftAshPercent" -> riftAshPercent = clamp(v, 0, 100);
+            case "riftMinDistance" -> riftMinDistance = clamp(v, 32, 4000);
+            case "riftMaxDistance" -> riftMaxDistance = clamp(v, 64, 20000);
             default -> throw new IllegalArgumentException(key);
         }
         return get(key);

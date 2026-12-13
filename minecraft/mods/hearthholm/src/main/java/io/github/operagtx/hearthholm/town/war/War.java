@@ -191,6 +191,7 @@ public final class War {
     /** Why {@code attacker} may not send an army to the target now, as a "gui.hearthholm.war_block_*" suffix, or null. */
     public static @Nullable String blockReason(MinecraftServer server, Settlement attacker, UUID targetId, boolean village) {
         long day = day(server);
+        if (io.github.operagtx.hearthholm.town.kingdom.GreatRift.active(server)) return "rift";   // EVT2: no war while the Great Rift is open
         if (targetId.equals(attacker.id)) return "self";
         if (activeFrom(server, attacker.id) != null) return "busy";
         if (activeOn(server, targetId) != null) return "taken";
