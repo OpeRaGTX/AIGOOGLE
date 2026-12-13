@@ -21,6 +21,52 @@ import java.util.UUID;
 public final class Payloads {
     private Payloads() {}
 
+    public record AuctionAction(int menu, int action, long id, int count, long price) implements CustomPacketPayload {
+        public static final int MARKET = 0, MINE = 1, DETAIL = 2, LIST = 3, BUY = 4, ORDER = 5,
+                CANCEL_LOT = 6, CANCEL_ORDER = 7, DEPOSIT = 8, WITHDRAW = 9, CLAIM = 10, SELL = 11;
+        public static final Type<AuctionAction> TYPE = new Type<>(Hearthholm.id("auction_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, AuctionAction> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, AuctionAction::menu, ByteBufCodecs.VAR_INT, AuctionAction::action,
+                ByteBufCodecs.VAR_LONG, AuctionAction::id, ByteBufCodecs.VAR_INT, AuctionAction::count,
+                ByteBufCodecs.VAR_LONG, AuctionAction::price, AuctionAction::new);
+        @Override public Type<AuctionAction> type() { return TYPE; }
+    }
+
+    public record AuctionRow(long id, ItemStack stack, int count, long price, String owner) {}
+
+    public record AuctionView(int menu, int mode, int page, int pages, long balance, long frozen, int mail,
+                              boolean accepted, double average, List<AuctionRow> rows) implements CustomPacketPayload {
+        public static final Type<AuctionView> TYPE = new Type<>(Hearthholm.id("auction_view"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, AuctionView> CODEC =
+                StreamCodec.of(AuctionView::write, AuctionView::read);
+
+        private static void write(RegistryFriendlyByteBuf b, AuctionView v) {
+            b.writeVarInt(v.menu).writeVarInt(v.mode).writeVarInt(v.page).writeVarInt(v.pages);
+            b.writeVarLong(v.balance).writeVarLong(v.frozen).writeVarInt(v.mail);
+            b.writeBoolean(v.accepted).writeDouble(v.average).writeVarInt(v.rows.size());
+            for (var r : v.rows) {
+                b.writeVarLong(r.id);
+                ItemStack.STREAM_CODEC.encode(b, r.stack);
+                b.writeVarInt(r.count).writeVarLong(r.price).writeUtf(r.owner);
+            }
+        }
+
+        private static AuctionView read(RegistryFriendlyByteBuf b) {
+            int menu = b.readVarInt(), mode = b.readVarInt(), page = b.readVarInt(), pages = b.readVarInt();
+            long balance = b.readVarLong(), frozen = b.readVarLong();
+            int mail = b.readVarInt();
+            boolean accepted = b.readBoolean();
+            double average = b.readDouble();
+            int n = b.readVarInt();
+            if (n < 0 || n > 64) throw new IllegalArgumentException("auction page size");
+            var rows = new java.util.ArrayList<AuctionRow>(n);
+            for (int i = 0; i < n; i++) rows.add(new AuctionRow(b.readVarLong(), ItemStack.STREAM_CODEC.decode(b),
+                    b.readVarInt(), b.readVarLong(), b.readUtf()));
+            return new AuctionView(menu, mode, page, pages, balance, frozen, mail, accepted, average, rows);
+        }
+        @Override public Type<AuctionView> type() { return TYPE; }
+    }
+
     public record OpenTownHall(Views.Settlement view) implements CustomPacketPayload {
         public static final Type<OpenTownHall> TYPE = new Type<>(Hearthholm.id("open_town_hall"));
         public static final StreamCodec<RegistryFriendlyByteBuf, OpenTownHall> CODEC =

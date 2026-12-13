@@ -11,6 +11,10 @@ public final class HhNetwork {
     private HhNetwork() {}
 
     public static void init() {
+        Net.clientbound(Payloads.AuctionView.TYPE, Payloads.AuctionView.CODEC);
+        Net.serverbound(Payloads.AuctionAction.TYPE, Payloads.AuctionAction.CODEC);
+        Net.receive(Payloads.AuctionAction.TYPE, (p, ctx) -> ctx.server().execute(() ->
+                io.github.operagtx.hearthholm.town.auction.AuctionActions.handle(ctx.player(), p)));
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.OpenTownHall.TYPE, Payloads.OpenTownHall.CODEC);
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.OwnersView.TYPE, Payloads.OwnersView.CODEC);
         io.github.operagtx.hearthholm.network.Net.clientbound(Payloads.OpenSettler.TYPE, Payloads.OpenSettler.CODEC);

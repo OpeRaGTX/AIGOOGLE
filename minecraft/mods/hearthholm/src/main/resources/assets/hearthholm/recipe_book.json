@@ -87,6 +87,24 @@
     ]
   },
   {
+    "id": "auction_table",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#hearthholm:auction_gold",
+      "#hearthholm:auction_mark",
+      "#hearthholm:auction_gold",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:planks",
+      "#minecraft:logs",
+      "#minecraft:planks",
+      "#minecraft:logs"
+    ]
+  },
+  {
     "id": "barrel_rack",
     "count": 1,
     "kind": "shaped",

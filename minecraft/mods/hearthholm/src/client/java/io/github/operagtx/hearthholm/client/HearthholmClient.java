@@ -48,6 +48,10 @@ public final class HearthholmClient {
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.MemorialScreen.show(p.view())));
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.MemorialsSync.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.render.MemorialRenderer.update(p.markers())));
+        ClientNet.receive(Payloads.AuctionView.TYPE, (p, ctx) -> ctx.client().execute(() -> {
+            if (ctx.client().gui.screen() instanceof io.github.operagtx.hearthholm.client.screen.AuctionScreen screen)
+                screen.update(p);
+        }));
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.OpenBoard.TYPE,
                 (p, ctx) -> ctx.client().execute(() -> io.github.operagtx.hearthholm.client.screen.BoardScreen.show(p.view())));
         io.github.operagtx.hearthholm.client.ClientNet.receive(Payloads.OpenTownHall.TYPE,
@@ -192,6 +196,8 @@ public final class HearthholmClient {
     }
 
     private static void onScreens(RegisterMenuScreensEvent e) {
+        e.register(io.github.operagtx.hearthholm.registry.ModMenus.AUCTION,
+                io.github.operagtx.hearthholm.client.screen.AuctionScreen::new);
         e.register(io.github.operagtx.hearthholm.registry.ModMenus.SETTLER,
                 io.github.operagtx.hearthholm.client.screen.SettlerInventoryScreen::new);
     }

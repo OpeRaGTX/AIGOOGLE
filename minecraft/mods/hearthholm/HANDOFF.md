@@ -88,6 +88,7 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   Design `docs/design/VIS9.md`, seen in the `HH_FAST_VIS5=1` gestures screenshot.
 - **NEXT: KINGDOM** (auction, state treasury, kingdom news + season ranking, royal fair, great rift) - owner-approved plan
   for the agent "Astra 6.3" in `docs/design/KINGDOM.md` (waves AUC1 -> AUC2 -> TRS1 -> KNG1 -> EVT1 -> EVT2).
+- AUC2 — стол аукциона, серверное меню и четыре вкладки, снимки в docs/screenshots/hh_auc2_*.png. AUC2, V1, PROT PASS.
 - AUC1 — серверная биржа, счета, заявки, ящики и налог, раздел «Реализовано в AUC1» в docs/design/KINGDOM.md. AUC1, V1, PROT PASS.
 - Wave PROT1 (land protection): `town/protect/Protection` (owner / guest / ally / stranger outside an assault, NPC
   villages too), `Guests` saved data, `/hearthholm guest add|remove|list` (no op needed) and a Guest button on the town

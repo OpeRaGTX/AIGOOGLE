@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "L": "#minecraft:logs",
+    "G": "#hearthholm:auction_gold",
+    "M": "#hearthholm:auction_mark"
+  },
+  "pattern": [
+    "GMG",
+    "PPP",
+    "LPL"
+  ],
+  "result": {
+    "id": "hearthholm:auction_table",
+    "count": 1
+  }
+}

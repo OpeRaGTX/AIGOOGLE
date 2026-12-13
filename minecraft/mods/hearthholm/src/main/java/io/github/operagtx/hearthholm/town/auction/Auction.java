@@ -144,8 +144,8 @@ public final class Auction {
                 goods.getCount(), goods.getHoverName(), gross, tax));
     }
 
-    private static final Comparator<Lot> ASKS = Comparator.comparingLong(Lot::pricePerUnit).thenComparingLong(Lot::id);
-    private static final Comparator<Order> BIDS = Comparator.comparingLong(Order::pricePerUnit).reversed().thenComparingLong(Order::id);
+    static final Comparator<Lot> ASKS = Comparator.comparingLong(Lot::pricePerUnit).thenComparingLong(Lot::id);
+    static final Comparator<Order> BIDS = Comparator.comparingLong(Order::pricePerUnit).reversed().thenComparingLong(Order::id);
 
     /** The caller supplies the actual server slot stack, never a client description or a copy. */
     public boolean list(ServerPlayer p, ItemStack fromSlot, long price) {

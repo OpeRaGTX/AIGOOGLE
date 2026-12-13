@@ -16,9 +16,14 @@ public final class ModMenus {
     }
     public static net.minecraft.world.inventory.MenuType<SettlerMenu> SETTLER;
 
+    public static net.minecraft.world.inventory.MenuType<io.github.operagtx.hearthholm.menu.AuctionMenu> AUCTION;
+
     private ModMenus() {}
 
     public static void init() {
+        AUCTION = Registry.register(BuiltInRegistries.MENU, Hearthholm.id("auction"),
+                net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inv, buf) ->
+                        new io.github.operagtx.hearthholm.menu.AuctionMenu(id, inv, buf.readBlockPos())));
         SETTLER = Registry.register(BuiltInRegistries.MENU, Hearthholm.id("settler_inventory"),
                 net.neoforged.neoforge.common.extensions.IMenuTypeExtension.create((id, inv, buf) -> create(id, inv, Opening.CODEC.decode(buf))));
     }

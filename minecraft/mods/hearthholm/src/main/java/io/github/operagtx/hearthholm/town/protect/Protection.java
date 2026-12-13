@@ -138,7 +138,7 @@ public final class Protection {
     public static boolean publicBlock(BlockState st) {
         Block b = st.getBlock();
         return b instanceof DoorBlock || b instanceof FenceGateBlock || b instanceof TrapDoorBlock
-                || b instanceof MarketStallBlock || b instanceof TradingPostBlock || b instanceof BulletinBoardBlock
+                || b instanceof MarketStallBlock || b instanceof TradingPostBlock || b instanceof io.github.operagtx.hearthholm.block.AuctionTableBlock || b instanceof BulletinBoardBlock
                 || b instanceof NoticeBoardBlock || b instanceof OrderBoardBlock || b instanceof SeatBlock
                 || b instanceof MemorialStoneBlock || b instanceof TownHallDeskBlock || b instanceof SettlementBannerBlock;
     }
