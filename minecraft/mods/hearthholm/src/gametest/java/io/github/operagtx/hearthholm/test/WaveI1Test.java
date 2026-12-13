@@ -114,7 +114,15 @@ final class WaveI1Test {
         ctx.waitTicks(4);
         ctx.takeScreenshot("hh_i1_settler_" + tag);
         ctx.setScreen(() -> null);
-        sp.getServer().runOnServer(s -> SettlementService.openWorkSite(player(s), STAKE_I));
+        sp.getServer().runOnServer(s -> {
+            // the town council may have queued a house of its own ("not enough beds"): with a queue the stake opens the
+            // construction menu, and this shot is of the stake's own options
+            if (s.overworld().getBlockEntity(STAKE_I) instanceof io.github.operagtx.hearthholm.worksite.WorkSiteBlockEntity site) {
+                var town = SettlementService.manager(s.overworld()).byId(site.settlementId());
+                if (town != null) town.buildQueue.clear();
+            }
+            SettlementService.openWorkSite(player(s), STAKE_I);
+        });
         ctx.waitForScreen(WorkSiteScreen.class);
         ctx.waitTicks(4);
         ctx.takeScreenshot("hh_i1_stake_" + tag);

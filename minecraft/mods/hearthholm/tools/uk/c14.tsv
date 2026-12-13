@@ -1,0 +1,52 @@
+chronicle.hearthholm.story.done.ch1	Розділ I пройдено: знаки попелюхів здано до ратуші, у ворога з'явилося ім'я.
+chronicle.hearthholm.story.done.ch2	Розділ II пройдено: Розломи закрито, знахар зробив з уламка компас.
+chronicle.hearthholm.story.done.ch3	Розділ III пройдено: експедиція повернулася з Попелястого шраму з мапою лігва ватажка.
+chronicle.hearthholm.story.done.ch4	Розділ IV пройдено: Ватажок Попелу впав у своєму лігві. Поселення здобуває титул «Захисник Гартгольму»; набіги стихли на кілька днів.
+chronicle.hearthholm.story.start	Почався розділ %s: «%s».
+chronicle.hearthholm.theatre	У театрі грали «%1$s», у ролях %2$s і %3$s; глядачів — %4$s.
+chronicle.hearthholm.tier_up	Поселення виросло до нового рівня: %s.
+chronicle.hearthholm.trade	Торгівля з %1$s: %2$s
+chronicle.hearthholm.union	Піднято Камінь союзу з %1$s
+chronicle.hearthholm.village_alliance_lost	Розпався союз із %s
+chronicle.hearthholm.village_allied	Укладено союз із %s
+chronicle.hearthholm.village_ruined	%s розорено вщент
+chronicle.hearthholm.village_saved	Село %s захищено від попелястих
+chronicle.hearthholm.village_wedding	Весілля з сусідами: %1$s із села %3$s і %2$s
+chronicle.hearthholm.wedding	%s і %s зіграли весілля.
+chronicle.hearthholm.wedding_neighbour	%1$s і %2$s беруть шлюб і оселяються в %3$s
+command.hearthholm.auction.clear	Лоти й заявки скасовано. Товари в скриньках отримання, резерв марок знято.
+command.hearthholm.auction.stats	Лоти: %s. Заявки: %s. Доступно марок: %s. У резерві: %s. Зібрано податків: %s.
+command.hearthholm.guest.added	%s тепер гість міста %s: може будувати й ламати.
+command.hearthholm.guest.already	%s уже гість міста %s.
+command.hearthholm.guest.list	Гості міста %s: %s
+command.hearthholm.guest.no_town	Щоб керувати гостями, станьте у своєму місті (або володійте лише одним).
+command.hearthholm.guest.not_guest	%s не гість міста %s.
+command.hearthholm.guest.removed	%s більше не гість міста %s.
+command.hearthholm.guest.you_added	Ви гість міста %s: можна будувати й ламати (крім складу та військового столу).
+command.hearthholm.perf.asleep	спить
+command.hearthholm.perf.awake	активне
+command.hearthholm.perf.bad_key	Невідомий ліміт: %s
+command.hearthholm.perf.empty	Даних поки немає: зачекайте 10 секунд.
+command.hearthholm.perf.head	Сервер: %s мс/тік. Жителі: %s мс/тік, активних %s. Пошук шляхів: %s/с (ліміт %s за тік), середнє очікування %s тіків.
+command.hearthholm.perf.limit	  %s = %s
+command.hearthholm.perf.limit_set	%s тепер %s
+command.hearthholm.perf.limits	Ліміти сервера (config/hearthholm-server.json):
+command.hearthholm.perf.no_town	Міста %s немає.
+command.hearthholm.perf.prof	  %s ×%s: %s мс/тік (шляхи %s мс), пошуків %s/с, невдалих %s, очікувань %s
+command.hearthholm.perf.town	%s: %s мс/тік, жителів %s, %s, шляхи %s/с, невдалих %s, з кешу %s, очікувань %s (у середньому %s тіків)
+command.hearthholm.perf.town_asleep	%s: спить, жителів %s
+command.hearthholm.treasury.add	Призначено скарбника: %s
+command.hearthholm.treasury.remove	Повноваження скарбника знято: %s
+council.hearthholm.announce	Рада: %1$s
+council.hearthholm.apprentice	%1$s починає вчитися ремесла: %2$s
+council.hearthholm.apprentice_family	%1$s вчиться родинного ремесла: %2$s
+council.hearthholm.area.build	Будівництво
+council.hearthholm.area.build.short	закладає будинки й майстерні, потрібні місту
+council.hearthholm.area.build.tip	Коли в місті бракує ліжок, місця на складі чи роботи для безробітних, рада обирає креслення й рівну вільну ділянку на території, але ніколи не на ваших будівлях, полях і стежках. За день до початку робіт план стоїть привидом: його можна скасувати або почати одразу — тут або в черзі молота будівельника.
+council.hearthholm.area.defense	Оборона
+council.hearthholm.area.defense.short	ставить варту на порожні пости, у великий набіг скликає ополчення
+council.hearthholm.area.defense.tip	На порожній пост варти рада ставить когось із жителів без роботи. Якщо нападників набагато більше, ніж бійців, рада роздає мечі й сокири зі складу та скликає до 4 міцних жителів. Коли набіг скінчиться, кожен повернеться до своєї справи, а зброя — на склад.
+council.hearthholm.area.events	Події
+council.hearthholm.area.events.short	влаштовує свято, коли люди зажурилися, відправляє вільних в експедиції
+council.hearthholm.area.events.tip	Коли в місті смуток, а їжі на складі вдосталь, рада влаштовує свято (не частіше ніж раз на 3 дні). Коли кільком жителям бракує роботи, а в місті стоїть стіл експедицій, рада відправляє їх у найнадійнішу експедицію — лише якщо шанс успіху не менший за 85%. Одне місце в експедиції завжди лишається за вами.
+council.hearthholm.area.growth	Квартали

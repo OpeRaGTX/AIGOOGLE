@@ -1,0 +1,53 @@
+message.hearthholm.foreman_all_cleared	Усі завдання розчищення скасовано (%d блоків).
+message.hearthholm.foreman_box_confirmed	✔ Зону підтверджено (%d блоків). Почалося розчищення...
+message.hearthholm.foreman_box_removed	Зону прибрано з розчищення (%d блоків).
+message.hearthholm.foreman_box_too_big	Виділена зона завелика (максимум 48 блоків по стороні).
+message.hearthholm.foreman_cancelled	Виділення зони скинуто.
+message.hearthholm.foreman_first_corner	1-й кут обрано: [%d, %d, %d]. Натисніть ПКМ по 2-му блоку для підтвердження зони.
+message.hearthholm.foreman_mode_box	Режим каски: Виділення зони (ПКМ: 1-й кут, ПКМ: 2-й кут)
+message.hearthholm.foreman_mode_single	Режим каски: Поблокове виділення (ПКМ: додати/зняти блок)
+message.hearthholm.foreman_no_settlement	Поруч немає поселення із шахтарем, який міг би виконати цю роботу.
+message.hearthholm.foreman_single_added	✔ Блок [%d, %d, %d] додано до черги розчищення (усього: %d).
+message.hearthholm.foreman_single_removed	Блок [%d, %d, %d] видалено з черги розчищення.
+message.hearthholm.fort_captured	Форпост зайнято: %s тепер належить %s!
+message.hearthholm.fort_cleared	Зачищено: %s (+%s слави)!
+message.hearthholm.fort_map_found	%s — знайдено! (~%s бл. %s)
+message.hearthholm.fort_map_none	Поблизу не знайдено незачищених фортів попелястих.
+message.hearthholm.fort_map_point	%s: ~%s бл. %s
+message.hearthholm.fort_need_clear	Спершу переможіть капітана й гарнізон форту, перш ніж зайняти знамено.
+message.hearthholm.fort_no_settlement	У цьому світі немає вашого поселення, щоб закріпити аванпост.
+message.hearthholm.fort_prisoner_joined	%s на волі й прямує до %s!
+message.hearthholm.fort_prisoner_locked	Відчиніть ворота клітки, щоб звільнити полонених!
+message.hearthholm.fort_prisoner_wait	У поселеннях немає вільних ліжок — полонений зачекає тут.
+message.hearthholm.fort_retake_lost	Аванпост (%s) втрачено, його знову зайняли попелясті!
+message.hearthholm.fort_retake_start	Попелясті намагаються відбити аванпост (%s)!
+message.hearthholm.fort_retake_won	Аванпост (%s) відстояли!
+message.hearthholm.found_precious	Цінна знахідка в %s: %s!
+message.hearthholm.founded	Поселення засновано! Натисніть на стіл ратуші, щоб керувати ним.
+message.hearthholm.founded_hint	Далі: будинок (закрита кімната + двері + ліжко), їжа, потім найміть першого жителя.
+message.hearthholm.friends_made	%s і %s потоваришували.
+message.hearthholm.gave	Передано %s → %s.
+message.hearthholm.gazette_published	Свіжий «Вісник» вивішено на дошці вістей.
+message.hearthholm.golem_crumbled	Кам'яний голем шахтаря %s розсипається купою каміння. Коваль підніме його залізом і каменем.
+message.hearthholm.golem_has_one	Шахтар %s уже має кам'яного голема.
+message.hearthholm.golem_info	Голем шахтаря %s: вантаж %s/%s комірок, міцність %s/%s. Shift+ПКМ відкриває кошик.
+message.hearthholm.golem_info_dormant	Голем шахтаря %s лежить купою (%s/%s комірок, міцність %s/%s). Його лагодять залізні зливки й камінь.
+message.hearthholm.golem_made	Поруч із шахтарем %s підводиться кам'яний голем.
+message.hearthholm.golem_not_miner	%s — не шахтар: серце голема відгукується лише шахтареві.
+message.hearthholm.great_work_done	Велика споруда готова: %s! Відтепер %s. Слава +%s.
+message.hearthholm.great_work_lost	%s більше не діє: немає серця або забагато зруйновано.
+message.hearthholm.grown_up	%s дорослішає й готується до роботи!
+message.hearthholm.guest_denied_1	Господар не дозволяє гостям відчиняти тут двері.
+message.hearthholm.guest_denied_16	Господар не дозволяє гостям чіпати тварин.
+message.hearthholm.guest_denied_2	Господар не дозволяє вам тут торгувати.
+message.hearthholm.guest_denied_4	Господар не дозволяє гостям відкривати тут скрині.
+message.hearthholm.guest_denied_8	Господар не дозволяє гостям тут будувати.
+message.hearthholm.guest_denied_resident	Жителів чужих міст ранити не можна.
+message.hearthholm.guide_given	Ви отримали Літопис засновника: путівник вашим поселенням. ПКМ, щоб читати.
+message.hearthholm.hall_founder_only	Ратушу може зламати лише засновник (%s).
+message.hearthholm.hammer_cancelled	Розміщення скасовано.
+message.hearthholm.hammer_locked	Зафіксовано · [Стрілки] Зсув ±1 · [PgUp/PgDn] Висота · [R] Поворот · [ПКМ] Підтвердити
+message.hearthholm.hammer_nudging_coords	Зсув на (%s, %s, %s) · [ПКМ] Підтвердити · [R] Поворот
+message.hearthholm.hammer_previewing	Розміщення «%s» · [ПКМ] Зафіксувати · [R] Поворот · [Shift+ПКМ] Меню
+message.hearthholm.harbor_done	Пристань готова! Рибалки виходять у море на %1$s човнах, а торговий корабель приходить раз на %2$s дн.
+message.hearthholm.harbor_lost	Пристані більше немає: човни лишаються на березі.

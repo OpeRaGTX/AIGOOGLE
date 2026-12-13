@@ -1,0 +1,50 @@
+message.hearthholm.expedition_bad_party	Оберіть від 1 до 4 жителів для експедиції.
+message.hearthholm.expedition_blueprint	Експедиція здобула рідкісне креслення: %s!
+message.hearthholm.expedition_departed	Експедиція до «%s» вирушила в путь (учасників: %s)!
+message.hearthholm.expedition_fallen	%s гине смертю хоробрих у поході («%s»)!
+message.hearthholm.expedition_invalid	Цей напрямок уже змінився на дошці.
+message.hearthholm.expedition_max_active	Не можна відправити більше %s експедицій одночасно.
+message.hearthholm.expedition_member_busy	Один з обраних жителів зараз недоступний.
+message.hearthholm.expedition_outside	Стіл картографа має стояти всередині поселення.
+message.hearthholm.expedition_raid	Під час тривоги чи набігу експедиції відправляти не можна.
+message.hearthholm.expedition_returned_fail	Загін повернувся пошарпаний із «%s» (повернулося: %s).
+message.hearthholm.expedition_returned_ok	Загін повернувся з перемогою з «%s»! (повернулося: %s)
+message.hearthholm.expedition_short_ration	Експедиція вирушає з неповним пайком (%1$s із %2$s їжі): її сила %3$s%%.
+message.hearthholm.expedition_tier_low	Для цієї експедиції потрібен %s-й рівень поселення.
+message.hearthholm.fair_ended	Ярмарок завершився (+%s слави).
+message.hearthholm.fair_started	У поселенні відкрився Ярмарок (%s + %s вуличні крамнички, +20%% до скупки)!
+message.hearthholm.fair_tomorrow	Завтра ярмарок біля торгової крамниці!
+message.hearthholm.feast_gift	%1$s дякує за візит: %2$s марок на ваш склад.
+message.hearthholm.feast_invite	%1$s кличе вас на свято! Площа: %2$s %3$s %4$s.
+message.hearthholm.feast_mood	Бенкет на весь світ! В усіх чудовий настрій на %s дн.
+message.hearthholm.feast_wedding	Весільний бенкет! %s дн. пари одружуються швидше, а діти народжуються частіше.
+message.hearthholm.feast_work	Свято праці! %s дн. усі працюють швидше.
+message.hearthholm.festival_begins	Свято «%s» починається на площі!
+message.hearthholm.festival_cancelled	Тривога зірвала свято. Прикраси прибрано, продовження сьогодні не буде.
+message.hearthholm.festival_contest_closed	Конкурс урожаю зараз не проводиться.
+message.hearthholm.festival_contest_done	Здано культур: %s шт., видів: %s. Вам +%s марок, селищу +%s слави!
+message.hearthholm.festival_contest_far	Підійдіть ближче до столу ратуші (не далі %s блоків).
+message.hearthholm.festival_contest_full	Склад переповнений: урожай нікуди скласти.
+message.hearthholm.festival_contest_nothing	У вас немає врожаю для здачі (пшениця, морква, картопля, буряк, гарбузи, кавуни, ягоди).
+message.hearthholm.festival_day.games	Літні ігри! Опівдні жителі побіжать наввипередки до святкового дзвона й назад. Торкніться дзвона першими й отримайте марки!
+message.hearthholm.festival_day.harvest	Ярмарок урожаю! Здайте найкращий урожай біля столу ратуші: що більше й різноманітніше, то щедріша нагорода. Відкриється й торговий ярмарок.
+message.hearthholm.festival_day.hearth	Ніч біля вогнища! На площі горить велике багаття, будинки обігріті безкоштовно, а жителі обмінюються невеличкими подарунками.
+message.hearthholm.festival_day.sowing	День сівби! Хлібороби сіють перше насіння, а закохані шукають зустрічі. З полудня всі збираються на площі.
+message.hearthholm.festival_denied	Для частування потрібно %s їжі на складі.
+message.hearthholm.festival_end	Свято «%s» завершено: +%s слави, брало участь жителів: %s.
+message.hearthholm.festival_end_harvest	Урожай сезону: %s шт., очок конкурсу: %s.
+message.hearthholm.festival_feast	Святкова вечеря («%s»): усі зібралися за спільним столом під відкритим небом.
+message.hearthholm.festival_feast_tavern	Святкова вечеря («%s») відбувається в таверні.
+message.hearthholm.festival_no_food	Свята сьогодні не буде: на склад потрібно %s їжі для частування.
+message.hearthholm.festival_race_nobody	До дзвона ніхто не добіг.
+message.hearthholm.festival_race_over	Забіг завершено, переможець уже відомий.
+message.hearthholm.festival_race_player_won	Ви виграли забіг! Нагорода: %s марок вогнища.
+message.hearthholm.festival_race_start	Забіг до святкового дзвона почався!
+message.hearthholm.festival_race_start_player	Забіг! Біжіть до святкового дзвона й торкніться його першими.
+message.hearthholm.festival_race_summary	Переможець забігу: %s.
+message.hearthholm.festival_race_wait	Забіг ще не почався. Дочекайтеся сигналу.
+message.hearthholm.festival_race_won_by	%s найшвидше біля дзвона й перемагає в забігу!
+message.hearthholm.festival_running	Свято вже триває.
+message.hearthholm.festival_start	Почалося свято врожаю! Усе поселення збирається біля ратуші.
+message.hearthholm.festival_subtitle	Свято в селищі %s
+message.hearthholm.festival_tomorrow	Завтра свято: %s! Підготуйте селище.

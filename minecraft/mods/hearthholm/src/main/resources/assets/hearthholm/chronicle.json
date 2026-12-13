@@ -1,0 +1,716 @@
+{
+ "chapters": [
+  {
+   "id": "found",
+   "icon": "hearthholm:town_hall_desk",
+   "articles": [
+    {
+     "id": "book",
+     "items": [
+      "hearthholm:founders_chronicle"
+     ],
+     "title": true
+    },
+    {
+     "id": "house",
+     "items": [
+      "minecraft:oak_door",
+      "minecraft:red_bed"
+     ],
+     "shot": "house",
+     "title": true
+    },
+    {
+     "id": "town_hall_desk",
+     "items": [
+      "hearthholm:town_hall_desk"
+     ],
+     "shot": "hall"
+    },
+    {
+     "id": "warehouse_ledger",
+     "items": [
+      "hearthholm:warehouse_ledger"
+     ],
+     "shot": "warehouse"
+    },
+    {
+     "id": "storage_tag",
+     "items": [
+      "hearthholm:storage_tag"
+     ]
+    },
+    {
+     "id": "hearth_mark",
+     "items": [
+      "hearthholm:hearth_mark"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "icon": "minecraft:bread",
+   "articles": [
+    {
+     "id": "hire",
+     "items": [
+      "minecraft:bread"
+     ],
+     "shot": "hire",
+     "title": true
+    },
+    {
+     "id": "trades",
+     "items": [
+      "minecraft:iron_pickaxe"
+     ],
+     "shot": "settler",
+     "title": true
+    },
+    {
+     "id": "skills",
+     "items": [
+      "minecraft:experience_bottle"
+     ],
+     "title": true
+    },
+    {
+     "id": "mood",
+     "items": [
+      "minecraft:cake"
+     ],
+     "title": true
+    },
+    {
+     "id": "tiers",
+     "items": [
+      "minecraft:emerald"
+     ],
+     "title": true
+    },
+    {
+     "id": "cradle",
+     "items": [
+      "hearthholm:cradle"
+     ],
+     "title": true
+    }
+   ]
+  },
+  {
+   "id": "work",
+   "icon": "hearthholm:farm_marker",
+   "articles": [
+    {
+     "id": "farm_marker",
+     "items": [
+      "hearthholm:farm_marker"
+     ],
+     "shot": "farm"
+    },
+    {
+     "id": "forest_marker",
+     "items": [
+      "hearthholm:forest_marker"
+     ]
+    },
+    {
+     "id": "mine_marker",
+     "items": [
+      "hearthholm:mine_marker"
+     ],
+     "shot": "mine"
+    },
+    {
+     "id": "fishing_marker",
+     "items": [
+      "hearthholm:fishing_marker",
+      "hearthholm:fishing_net"
+     ]
+    },
+    {
+     "id": "herd_marker",
+     "items": [
+      "hearthholm:herd_marker"
+     ]
+    },
+    {
+     "id": "hunt_marker",
+     "items": [
+      "hearthholm:hunt_marker"
+     ]
+    },
+    {
+     "id": "apiary_marker",
+     "items": [
+      "hearthholm:apiary_marker"
+     ]
+    },
+    {
+     "id": "patrol_post",
+     "items": [
+      "hearthholm:patrol_post"
+     ]
+    },
+    {
+     "id": "territory_banner",
+     "items": [
+      "hearthholm:territory_banner"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "build",
+   "icon": "hearthholm:construction_stake",
+   "articles": [
+    {
+     "id": "construction_stake",
+     "items": [
+      "hearthholm:construction_stake"
+     ],
+     "shot": "town"
+    },
+    {
+     "id": "construction_hammer",
+     "items": [
+      "hearthholm:construction_hammer"
+     ]
+    },
+    {
+     "id": "foreman_hardhat",
+     "items": [
+      "hearthholm:foreman_hardhat"
+     ]
+    },
+    {
+     "id": "blueprints",
+     "items": [
+      "minecraft:paper"
+     ],
+     "title": true
+    },
+    {
+     "id": "boundary_stake",
+     "items": [
+      "hearthholm:boundary_stake"
+     ]
+    },
+    {
+     "id": "great",
+     "items": [
+      "hearthholm:cathedral_altar",
+      "hearthholm:lighthouse_fire",
+      "hearthholm:great_anvil",
+      "hearthholm:founder_plinth",
+      "hearthholm:harbor_post"
+     ],
+     "title": true
+    }
+   ]
+  },
+  {
+   "id": "craft",
+   "icon": "hearthholm:carpenter_bench",
+   "articles": [
+    {
+     "id": "carpenter_bench",
+     "items": [
+      "hearthholm:carpenter_bench"
+     ]
+    },
+    {
+     "id": "mason_table",
+     "items": [
+      "hearthholm:mason_table"
+     ]
+    },
+    {
+     "id": "smith_anvil",
+     "items": [
+      "hearthholm:smith_anvil"
+     ]
+    },
+    {
+     "id": "cook_stove",
+     "items": [
+      "hearthholm:cook_stove",
+      "hearthholm:lunch_basket"
+     ]
+    },
+    {
+     "id": "loom_station",
+     "items": [
+      "hearthholm:loom_station",
+      "hearthholm:cloth"
+     ]
+    },
+    {
+     "id": "tailor_table",
+     "items": [
+      "hearthholm:tailor_table",
+      "hearthholm:warm_coat",
+      "hearthholm:wool_hat"
+     ]
+    },
+    {
+     "id": "herbalist_table",
+     "items": [
+      "hearthholm:herbalist_table",
+      "hearthholm:healing_salve"
+     ]
+    },
+    {
+     "id": "research_table",
+     "items": [
+      "hearthholm:research_table"
+     ]
+    },
+    {
+     "id": "order_board",
+     "items": [
+      "hearthholm:order_board"
+     ]
+    },
+    {
+     "id": "goods",
+     "items": [
+      "hearthholm:carpentry_goods",
+      "hearthholm:masonry_goods",
+      "hearthholm:smithy_goods",
+      "hearthholm:weaving_goods",
+      "hearthholm:tailoring_goods"
+     ],
+     "title": true
+    },
+    {
+     "id": "firewood_pile",
+     "items": [
+      "hearthholm:firewood_pile"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "life",
+   "icon": "hearthholm:tavern_keg",
+   "articles": [
+    {
+     "id": "tavern_keg",
+     "items": [
+      "hearthholm:tavern_keg"
+     ],
+     "shot": "tavern"
+    },
+    {
+     "id": "food",
+     "items": [
+      "hearthholm:field_bread",
+      "hearthholm:rye_loaf",
+      "hearthholm:honey_bun",
+      "hearthholm:porridge",
+      "hearthholm:broth",
+      "hearthholm:fish_soup",
+      "hearthholm:meat_stew",
+      "hearthholm:hearty_stew",
+      "hearthholm:roast_vegetables",
+      "hearthholm:fried_fish",
+      "hearthholm:smoked_fish",
+      "hearthholm:sausage",
+      "hearthholm:cheese_wedge",
+      "hearthholm:apple_pie",
+      "hearthholm:berry_pie",
+      "hearthholm:honey_pie",
+      "hearthholm:meat_pie",
+      "hearthholm:fish_pie"
+     ],
+     "title": true
+    },
+    {
+     "id": "drinks",
+     "items": [
+      "hearthholm:ale",
+      "hearthholm:cider",
+      "hearthholm:mead",
+      "hearthholm:herbal_tea"
+     ],
+     "title": true
+    },
+    {
+     "id": "market_stall",
+     "items": [
+      "hearthholm:market_stall"
+     ]
+    },
+    {
+     "id": "bulletin_board",
+     "items": [
+      "hearthholm:bulletin_board"
+     ]
+    },
+    {
+     "id": "notice_board",
+     "items": [
+      "hearthholm:notice_board"
+     ]
+    },
+    {
+     "id": "lute",
+     "items": [
+      "hearthholm:lute"
+     ]
+    },
+    {
+     "id": "theatre",
+     "items": [
+      "hearthholm:costume_trunk",
+      "hearthholm:theatre_curtain"
+     ],
+     "title": true
+    },
+    {
+     "id": "settlement_banner",
+     "items": [
+      "hearthholm:settlement_banner"
+     ]
+    },
+    {
+     "id": "memorial_stone",
+     "items": [
+      "hearthholm:memorial_stone"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "defense",
+   "icon": "hearthholm:alarm_bell",
+   "articles": [
+    {
+     "id": "alarm_bell",
+     "items": [
+      "hearthholm:alarm_bell"
+     ]
+    },
+    {
+     "id": "palisade",
+     "items": [
+      "hearthholm:palisade",
+      "hearthholm:palisade_gate"
+     ],
+     "shot": "palisade"
+    },
+    {
+     "id": "iron_trap",
+     "items": [
+      "hearthholm:iron_trap"
+     ]
+    },
+    {
+     "id": "war_horn",
+     "items": [
+      "hearthholm:war_horn"
+     ]
+    },
+    {
+     "id": "weapon_rack",
+     "items": [
+      "hearthholm:weapon_rack"
+     ]
+    },
+    {
+     "id": "ranks",
+     "items": [
+      "minecraft:shield"
+     ],
+     "title": true
+    },
+    {
+     "id": "ballista",
+     "items": [
+      "hearthholm:ballista",
+      "hearthholm:ballista_mount",
+      "hearthholm:chain_bolt",
+      "hearthholm:explosive_bolt",
+      "hearthholm:incendiary_bolt"
+     ]
+    },
+    {
+     "id": "searchlight",
+     "items": [
+      "hearthholm:searchlight"
+     ]
+    },
+    {
+     "id": "rift",
+     "items": [
+      "hearthholm:rift_core",
+      "hearthholm:rift_shard",
+      "hearthholm:rift_lantern",
+      "hearthholm:ash_shard_compass"
+     ],
+     "title": true
+    }
+   ]
+  },
+  {
+   "id": "kingdom",
+   "icon": "hearthholm:state_treasury",
+   "articles": [
+    {
+     "id": "town_ledger",
+     "items": [
+      "hearthholm:town_ledger"
+     ]
+    },
+    {
+     "id": "auction_table",
+     "items": [
+      "hearthholm:auction_table"
+     ]
+    },
+    {
+     "id": "state_treasury",
+     "items": [
+      "hearthholm:state_treasury"
+     ]
+    },
+    {
+     "id": "contract_board",
+     "items": [
+      "hearthholm:contract_board"
+     ]
+    },
+    {
+     "id": "tournament_table",
+     "items": [
+      "hearthholm:tournament_table"
+     ]
+    },
+    {
+     "id": "season",
+     "items": [
+      "hearthholm:season_cup_gold",
+      "hearthholm:season_cup_silver",
+      "hearthholm:season_cup_bronze"
+     ],
+     "shot": "podium",
+     "title": true
+    },
+    {
+     "id": "war_table",
+     "items": [
+      "hearthholm:war_table"
+     ]
+    },
+    {
+     "id": "campaign_banner",
+     "items": [
+      "hearthholm:campaign_banner",
+      "hearthholm:war_cart"
+     ]
+    },
+    {
+     "id": "trading_post",
+     "items": [
+      "hearthholm:trading_post"
+     ]
+    },
+    {
+     "id": "union_stone",
+     "items": [
+      "hearthholm:union_stone"
+     ]
+    },
+    {
+     "id": "expedition_table",
+     "items": [
+      "hearthholm:expedition_table"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "story",
+   "icon": "hearthholm:ash_sigil",
+   "articles": [
+    {
+     "id": "ash_sigil",
+     "items": [
+      "hearthholm:ash_sigil"
+     ]
+    },
+    {
+     "id": "maps",
+     "items": [
+      "hearthholm:lair_map",
+      "hearthholm:fort_map"
+     ],
+     "title": true
+    },
+    {
+     "id": "forts",
+     "items": [
+      "hearthholm:ash_war_banner",
+      "hearthholm:hearth_banner",
+      "hearthholm:charred_log",
+      "hearthholm:charred_planks",
+      "hearthholm:ash_brazier"
+     ],
+     "title": true
+    },
+    {
+     "id": "chieftain",
+     "items": [
+      "hearthholm:chieftain_trophy",
+      "hearthholm:chieftain_banner"
+     ],
+     "title": true
+    },
+    {
+     "id": "villages",
+     "items": [
+      "hearthholm:village_banner_forest",
+      "hearthholm:village_banner_mining",
+      "hearthholm:village_banner_fishing"
+     ],
+     "title": true
+    }
+   ]
+  },
+  {
+   "id": "extras",
+   "icon": "hearthholm:golem_heart",
+   "articles": [
+    {
+     "id": "golem_heart",
+     "items": [
+      "hearthholm:golem_heart"
+     ]
+    },
+    {
+     "id": "golems",
+     "items": [
+      "hearthholm:wood_golem_heart",
+      "hearthholm:flower_golem_heart",
+      "hearthholm:rift_golem_heart",
+      "hearthholm:giant_golem_heart"
+     ],
+     "title": true
+    },
+    {
+     "id": "shard",
+     "items": [
+      "hearthholm:steel_rod",
+      "hearthholm:shard_pickaxe",
+      "hearthholm:shard_axe",
+      "hearthholm:shard_shovel",
+      "hearthholm:shard_hoe",
+      "hearthholm:shard_sword",
+      "hearthholm:shard_helmet",
+      "hearthholm:shard_chestplate",
+      "hearthholm:shard_leggings",
+      "hearthholm:shard_boots"
+     ],
+     "title": true
+    },
+    {
+     "id": "obsidian_pickaxe",
+     "items": [
+      "hearthholm:obsidian_pickaxe"
+     ]
+    },
+    {
+     "id": "east",
+     "items": [
+      "hearthholm:samurai_blade",
+      "hearthholm:ninja_mask",
+      "hearthholm:ninja_suit",
+      "hearthholm:tamahagane",
+      "hearthholm:shadow_silk"
+     ],
+     "title": true
+    },
+    {
+     "id": "crop_duster",
+     "items": [
+      "hearthholm:crop_duster"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "decor",
+   "icon": "hearthholm:flower_box",
+   "articles": [
+    {
+     "id": "furniture",
+     "items": [
+      "hearthholm:bench",
+      "hearthholm:chair",
+      "hearthholm:stool",
+      "hearthholm:long_table",
+      "hearthholm:round_table",
+      "hearthholm:counter"
+     ],
+     "title": true
+    },
+    {
+     "id": "lights",
+     "items": [
+      "hearthholm:hanging_lantern",
+      "hearthholm:lamp_post",
+      "hearthholm:candlestick",
+      "hearthholm:candles"
+     ],
+     "title": true
+    },
+    {
+     "id": "signs",
+     "items": [
+      "hearthholm:sign_carpenter",
+      "hearthholm:sign_cook",
+      "hearthholm:sign_mason",
+      "hearthholm:sign_smith",
+      "hearthholm:sign_tavern",
+      "hearthholm:signpost"
+     ],
+     "title": true
+    },
+    {
+     "id": "storage",
+     "items": [
+      "hearthholm:barrel_rack",
+      "hearthholm:crate",
+      "hearthholm:wall_shelf"
+     ],
+     "title": true
+    },
+    {
+     "id": "tableware",
+     "items": [
+      "hearthholm:mug",
+      "hearthholm:bottles",
+      "hearthholm:plate_bread",
+      "hearthholm:plate_fish",
+      "hearthholm:plate_roast",
+      "hearthholm:hanging_herbs"
+     ],
+     "title": true
+    },
+    {
+     "id": "home",
+     "items": [
+      "hearthholm:rug_red",
+      "hearthholm:rug_blue",
+      "hearthholm:flower_box",
+      "hearthholm:chimney_cap",
+      "hearthholm:well"
+     ],
+     "title": true
+    }
+   ]
+  }
+ ]
+}

@@ -331,14 +331,11 @@ final class WaveK1Test {
         });
         ctx.runOnClient(mc -> {
             int shown = io.github.operagtx.hearthholm.client.screen.ChronicleScreen.recipes().size();
-            log("K1 chronicle recipe pages: entries=" + shown + " pages=" + io.github.operagtx.hearthholm.client.screen.ChronicleScreen.recipePages());
+            log("K1 chronicle recipes: entries=" + shown + " spreads=" + io.github.operagtx.hearthholm.client.screen.ChronicleScreen.spreads());
             if (shown < 60) throw new AssertionError("chronicle recipe list too short: " + shown);
         });
-        ctx.runOnClient(mc -> io.github.operagtx.hearthholm.client.screen.ChronicleScreen.open(0, 0));
+        ctx.runOnClient(mc -> io.github.operagtx.hearthholm.client.screen.ChronicleScreen.openArticle("carpenter_bench"));
         ctx.waitForScreen(io.github.operagtx.hearthholm.client.screen.ChronicleScreen.class);
-        ctx.runOnClient(mc -> io.github.operagtx.hearthholm.client.screen.ChronicleScreen.open(io.github.operagtx.hearthholm.client.screen.ChronicleScreen.RECIPE_CHAPTER - 1, 0));
-        ctx.waitForScreen(io.github.operagtx.hearthholm.client.screen.ChronicleScreen.class);
-        ctx.runOnClient(mc -> mc.setScreenAndShow(new io.github.operagtx.hearthholm.client.screen.ChronicleScreen(io.github.operagtx.hearthholm.client.screen.ChronicleScreen.recipeStart() + 2)));
         ctx.waitTicks(15);
         ctx.takeScreenshot("hh_k1_chronicle_recipes");
         ctx.setScreen(() -> null);

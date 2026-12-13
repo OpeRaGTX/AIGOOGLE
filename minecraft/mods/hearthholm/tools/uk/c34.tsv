@@ -1,0 +1,76 @@
+item.hearthholm.carpentry_goods	Різьблена скринька
+item.hearthholm.chain_bolt	Ланцюговий болт
+item.hearthholm.cheese_wedge	Шматок сиру
+item.hearthholm.chieftain_trophy	Трофей ватажка
+item.hearthholm.chieftain_trophy.desc	Здобутий у Ватажка Попелу. Знак Захисника Гартгольму.
+item.hearthholm.cider	Сидр
+item.hearthholm.cloth	Тканина
+item.hearthholm.construction_hammer	Молот будівництва
+item.hearthholm.contest_banner_name	Трофей конкурсу: %1$s, тиждень %2$s
+item.hearthholm.crop_duster	Кукурузник
+item.hearthholm.explosive_bolt	Розривний болт
+item.hearthholm.field_bread	Польовий коровай
+item.hearthholm.fish_pie	Рибний пиріг
+item.hearthholm.fish_soup	Юшка
+item.hearthholm.flower_golem_heart	Серце квіткового голема
+item.hearthholm.flower_golem_heart.tip	Поставте на землю у своєму селі: підніметься квітковий голем. Садить квіти, дружить із бджолами, боїться потвор і вночі ховається в будинках.
+item.hearthholm.flower_golem_spawn_egg	Яйце виклику: квітковий голем
+item.hearthholm.foreman_hardhat	Каска виконроба
+item.hearthholm.fort_map	Мапа форту
+item.hearthholm.fort_map.desc	Показує напрямок і відстань до найближчого незачищеного форту
+item.hearthholm.founders_chronicle	Літопис засновника
+item.hearthholm.founders_whistle	Свисток засновника (творчий)
+item.hearthholm.fried_fish	Смажена риба
+item.hearthholm.giant_golem_heart	Серце голема-велетня
+item.hearthholm.giant_golem_heart.tip	Поставте на землю у своєму селі: підніметься голем-велетень із маленьким лучником на спині (стріли свої). Дуже багато здоров'я, поранений відступає до дому.
+item.hearthholm.giant_golem_spawn_egg	Яйце виклику: голем-велетень
+item.hearthholm.golem_heart	Серце голема
+item.hearthholm.golem_heart.tip	Поставте на землю: підніметься ваш кам'яний голем. Ходить за вами, б'ється, росте в рівнях і носить речі в торбі (Shift+ПКМ). Біля шахтаря стане його големом.
+item.hearthholm.healing_salve	Цілюща мазь
+item.hearthholm.hearth_mark	Марка вогнища
+item.hearthholm.hearty_stew	Ситний казан
+item.hearthholm.herbal_tea	Трав'яний чай
+item.hearthholm.honey_bun	Медова булочка
+item.hearthholm.honey_pie	Медовий пиріг
+item.hearthholm.incendiary_bolt	Запалювальний болт
+item.hearthholm.lair_map	Мапа лігва
+item.hearthholm.lair_map.desc	ПКМ: показує напрямок і відстань до лігва Ватажка Попелу.
+item.hearthholm.lunch_basket	Обідній кошик
+item.hearthholm.lute	Лютня
+item.hearthholm.masonry_goods	Кам'яна урна
+item.hearthholm.mead	Медовуха
+item.hearthholm.meat_pie	М'ясний пиріг
+item.hearthholm.meat_stew	М'ясне рагу
+item.hearthholm.ninja_mask	Маска ніндзя
+item.hearthholm.ninja_mask.desc	Під час удару: стрибок за спину ворога, приціл точно на спину (раз на 20 с)
+item.hearthholm.ninja_spawn_egg	Яйце виклику ніндзя
+item.hearthholm.ninja_suit	Костюм ніндзя
+item.hearthholm.ninja_suit.desc	Під час удару: два тіньові клони — 5 сердець, слабкий удар, збивають ворога з пантелику (раз на 30 с)
+item.hearthholm.obsidian_pickaxe	Обсидіанове кайло
+item.hearthholm.obsidian_pickaxe.desc	Викуване у вогні й загартоване обсидіаном
+item.hearthholm.pet_golem_spawn_egg	Яйце виклику: кам'яний голем-супутник
+item.hearthholm.porridge	Каша
+item.hearthholm.rift_golem_heart	Серце голема розламу
+item.hearthholm.rift_golem_heart.tip	Поставте на землю у своєму селі: підніметься голем розламу. Тримає дистанцію й закликає двох уламкових духів, які б'ють кілька разів і зникають.
+item.hearthholm.rift_golem_spawn_egg	Яйце виклику: голем розламу
+item.hearthholm.rift_shard	Уламок Розламу
+item.hearthholm.rift_wisp_spawn_egg	Яйце виклику вогника Розламу
+item.hearthholm.roast_vegetables	Печені овочі
+item.hearthholm.rye_loaf	Житній коровай
+item.hearthholm.samurai_blade	Клинок самурая
+item.hearthholm.samurai_blade.desc	ПКМ: ривок на %1$s блоки вперед, ріже всіх ворогів на шляху (раз на %2$s с)
+item.hearthholm.samurai_spawn_egg	Яйце виклику самурая
+item.hearthholm.sausage	Ковбаса
+item.hearthholm.shadow_silk	Тіньовий шовк
+item.hearthholm.shard_axe	Уламкова сокира
+item.hearthholm.shard_axe.desc	Лісоповал: валить ціле дерево до 64 колод
+item.hearthholm.shard_boots	Уламкові чоботи
+item.hearthholm.shard_boots.desc	−50% шкоди від падіння; повний комплект: Попеляста стійкість
+item.hearthholm.shard_chestplate	Уламковий нагрудник
+item.hearthholm.shard_chestplate.desc	−40% шкоди від вогню й лави; повний комплект: Попеляста стійкість
+item.hearthholm.shard_helmet	Уламковий шолом
+item.hearthholm.shard_helmet.desc	Нічний зір під землею; повний комплект: Попеляста стійкість
+item.hearthholm.shard_hoe	Уламкова мотика
+item.hearthholm.shard_hoe.desc	Оре 3×3; ЛКМ збирає й пересіває стиглий урожай
+item.hearthholm.shard_leggings	Уламкові поножі
+item.hearthholm.shard_leggings.desc	+10% швидкості на стежках і снігу; повний комплект: Попеляста стійкість

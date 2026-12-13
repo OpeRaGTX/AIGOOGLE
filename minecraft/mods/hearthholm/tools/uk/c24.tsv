@@ -1,0 +1,75 @@
+gui.hearthholm.map.coords	X %s · Z %s
+gui.hearthholm.map.land.foreign	Земля сусіда
+gui.hearthholm.map.land.own	Земля міста
+gui.hearthholm.map.land.quarter	Квартал
+gui.hearthholm.map.land.zone	У зоні
+gui.hearthholm.map.legend.residents	Жителі
+gui.hearthholm.map.marker.bed_closed	Ліжко в закритому місці
+gui.hearthholm.map.marker.bed_open	Ліжко
+gui.hearthholm.map.marker.chest	Скриня
+gui.hearthholm.map.marker.hall	Ратуша
+gui.hearthholm.map.marker.site	Робоче місце
+gui.hearthholm.map.marker.warehouse	Склад
+gui.hearthholm.map.north	Пн
+gui.hearthholm.map.scale	%s бл.
+gui.hearthholm.map.you	Ви тут
+gui.hearthholm.marks	Марки вогнища
+gui.hearthholm.master.deliver_btn	Передати матеріали (%s/%s)
+gui.hearthholm.master.errand_title	Міні-доручення майстра:
+gui.hearthholm.master.farewell_note	Нагороду отримано! За кілька секунд майстер устане з-за столу й вирушить назад на великий шлях.
+gui.hearthholm.master.goodbye_btn	До зустрічі!
+gui.hearthholm.master.no_residents	У поселенні поки немає жителів для навчання.
+gui.hearthholm.master.no_treat_btn	Немає відповідної їжі в інвентарі
+gui.hearthholm.master.stage.0	Крок 1/3: Пригостіть гостя найкращою стравою таверни
+gui.hearthholm.master.stage.1	Крок 2/3: Виконайте міні-доручення майстра
+gui.hearthholm.master.stage.2	Крок 3/3: Нагорода — подарунок або навчання (+1★)
+gui.hearthholm.master.stage.3	Майстер задоволений прийомом і скоро вирушить у дорогу
+gui.hearthholm.master.take_gift_btn	Взяти подарунок
+gui.hearthholm.master.train_btn	Навчити +1★
+gui.hearthholm.master.treat_btn	Пригостити: %s
+gui.hearthholm.master.treat_hint	Візьміть в інвентар страву таверни (медовий/м'ясний пиріг, медовуху, ель, рагу, золоту моркву або стейк).
+gui.hearthholm.master.treat_ready	У вас є чудова страва! Натисніть, щоб пригостити гостя.
+gui.hearthholm.master.treat_title	Частування з інвентаря:
+gui.hearthholm.masterpiece_back	Назад
+gui.hearthholm.masterpiece_exhibit	Виставити
+gui.hearthholm.masterpiece_gift	Подарувати жителю…
+gui.hearthholm.masterpiece_gift_none	У місті немає жителя, якому пасуватиме ця річ
+gui.hearthholm.masterpiece_gift_title	Кому подарувати %1$s?
+gui.hearthholm.masterpiece_made	Створено: %1$s, %2$s-й рік
+gui.hearthholm.masterpiece_maker	Майстер: %1$s (%2$s)
+gui.hearthholm.masterpiece_sell	Продати (марок: %1$s)
+gui.hearthholm.masterpiece_sell_closed	Продати можна, лише поки в місті караван або ярмарок
+gui.hearthholm.masterpiece_take	Забрати
+gui.hearthholm.masterpiece_unexhibit	Прибрати з виставки
+gui.hearthholm.masterpieces	Шедеври
+gui.hearthholm.masterpieces.tip	Скарбниця ратуші: шедеври ваших майстрів 5-го рівня.
+gui.hearthholm.masterpieces_count	Шедеврів: %1$s із %2$s
+gui.hearthholm.masterpieces_empty	Шедеврів поки немає. Майстер 5-го рівня інколи створює шедевр у майстерні.
+gui.hearthholm.masterpieces_title	Скарбниця: %1$s
+gui.hearthholm.materials	Матеріали (%s×%s, висота %s):
+gui.hearthholm.memorial.choose_recent	Оберіть, кому присвятити камінь (3 останні полеглі):
+gui.hearthholm.memorial.chosen_btn	✔ Обрано
+gui.hearthholm.memorial.civilian_badge	✦ Пам'ять про жителя села
+gui.hearthholm.memorial.close_btn	Закрити
+gui.hearthholm.memorial.dedicate_btn	Присвятити
+gui.hearthholm.memorial.defender_badge	⚔ Герой оборони — дає бойовий дух «За полеглих товаришів»
+gui.hearthholm.memorial.defender_tip	Присвята полеглому захисникові надихне всіх бійців (+%s%% шкода, +%s обладунки, +%s настр.)
+gui.hearthholm.memorial.elsewhere	Уже є пам'ятник в іншому місці
+gui.hearthholm.memorial.footer_hint	Зміна присвяти перенесе пам'ятний напис
+gui.hearthholm.memorial.honoring	Пам'ятник: %s
+gui.hearthholm.memorial.level_day	рів. %s · День %s
+gui.hearthholm.memorial.morale_off	Бойовий дух не активний
+gui.hearthholm.memorial.morale_on	⚔ Бойовий дух активний
+gui.hearthholm.memorial.morale_tip	Усі вартові й воїни отримують +%s%% до шкоди, +%s до обладунків і +%s до настрою
+gui.hearthholm.memorial.none_fallen	Поки ніхто з жителів не загинув. Коли в Хроніці з'являться імена полеглих, тут відкриються 3 останні.
+gui.hearthholm.memorial.title	Пам'ятний камінь
+gui.hearthholm.memorial.world_empty	Пам'ятний камінь (ПКМ — присвятити)
+gui.hearthholm.mentorship.apprentice_badge	★×2 Учень
+gui.hearthholm.mentorship.apprentice_tip	Вчиться поруч із майстром %s — отримує вдвічі більше досвіду!
+gui.hearthholm.mentorship.mentor_badge	★ Наставник
+gui.hearthholm.mentorship.mentor_tip	Навчає новачка %s поруч (×2 до його досвіду)
+gui.hearthholm.mentorship.unknown_master	досвідчений майстер
+gui.hearthholm.messenger.accept	Допомогти
+gui.hearthholm.messenger.meta	Відстань: ~%s бл. · Лишилося: ~%s год.
+gui.hearthholm.messenger.plea	На село %s напали попелясті! Ворота довго не встоять — допоможіть відбити атаку!
+gui.hearthholm.messenger.refuse	Відмовити

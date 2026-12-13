@@ -190,7 +190,7 @@ public final class KingdomOrders extends SavedData {
         return null;
     }
 
-    private static ItemStack fromInventory(Inventory inv, ItemStack proto, int need) {
+    static ItemStack fromInventory(Inventory inv, ItemStack proto, int need) {
         ItemStack out = ItemStack.EMPTY;
         for (int i = 0; i < Inventory.INVENTORY_SIZE && need > 0; i++) {
             ItemStack s = inv.getItem(i);
@@ -203,7 +203,7 @@ public final class KingdomOrders extends SavedData {
         return out;
     }
 
-    private static ItemStack fromWarehouse(MinecraftServer server, Settlement town, ItemStack proto, int need) {
+    static ItemStack fromWarehouse(MinecraftServer server, Settlement town, ItemStack proto, int need) {
         var level = server.getLevel(town.dimension);
         if (level == null) return ItemStack.EMPTY;
         var boxes = Storage.resolve(level, town.storagePositions());
@@ -279,7 +279,7 @@ public final class KingdomOrders extends SavedData {
         if (rows.size() > 64) rows = rows.subList(0, 64);
         var auction = AuctionState.get(server);
         Net.send(p, new ContractView(auction.balance(p.getUUID()), auction.frozen(p.getUUID()),
-                home == null ? "" : home.displayName().getString(), msg, rows));
+                home == null ? "" : home.displayName().getString(), msg, rows, KingdomGoal.info(server, p.getUUID())));
     }
 
     public static void handle(ServerPlayer p, ContractAction a) {
@@ -293,13 +293,18 @@ public final class KingdomOrders extends SavedData {
             case ContractAction.DELIVER -> deliver(p, a.id(), false);
             case ContractAction.DELIVER_STORE -> deliver(p, a.id(), true);
             case ContractAction.CANCEL -> cancel(p, a.id());
+            case ContractAction.GOAL_GIVE -> KingdomGoal.contribute(p, false);
+            case ContractAction.GOAL_GIVE_STORE -> KingdomGoal.contribute(p, true);
             default -> null;
         };
+        if (err == null && (a.mode() == ContractAction.CREATE || a.mode() == ContractAction.DELIVER || a.mode() == ContractAction.DELIVER_STORE))
+            io.github.operagtx.hearthholm.town.path.FounderPath.did(p, io.github.operagtx.hearthholm.town.path.FounderPath.CONTRACT);
         send(p, a.mode() == ContractAction.VIEW ? "" : err == null ? "ok" : err);
     }
 
     public static void init() {
-        HhEvents.SERVER_TICK_END.register(s -> { if (s.getTickCount() % 200 == 0) tick(s); });
+        HhEvents.SERVER_TICK_END.register(s -> { if (s.getTickCount() % 200 == 0) { tick(s); KingdomGoal.tick(s); } });
+        KingdomGoal.init();
         HhEvents.COMMANDS.register((dispatcher, ctx, env) -> dispatcher.register(Commands.literal("hearthholm")
                 .then(Commands.literal("contracts").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                         .then(Commands.literal("give").executes(c -> {

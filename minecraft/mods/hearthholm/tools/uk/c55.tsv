@@ -1,0 +1,93 @@
+status.hearthholm.fetching_repair_mat	Несе матеріали на ремонт
+status.hearthholm.fetching_saddle	Несе сідло
+status.hearthholm.fetching_salve	Бере мазь зі складу
+status.hearthholm.fetching_saplings	Бере саджанці
+status.hearthholm.fetching_seeds	Бере насіння
+status.hearthholm.fetching_tool	Бере інструмент
+status.hearthholm.fetching_torches	Бере смолоскипи
+status.hearthholm.fetching_traps	Бере капкани
+status.hearthholm.field_tended	Поле доглянуте
+status.hearthholm.fishing	Рибалить
+status.hearthholm.fleeing	Тікає від небезпеки
+status.hearthholm.fletching	Майструє стріли (%s/%s)
+status.hearthholm.fletching_bolts	Майструє болти (%s/%s)
+status.hearthholm.foreman_clearing	Розчищає за каскою виконроба (лишилося: %d)
+status.hearthholm.going_memorial	Іде до пам'ятника
+status.hearthholm.going_tavern	Іде до шинку
+status.hearthholm.going_theatre	Іде до театру
+status.hearthholm.going_to_bed	Іде спати
+status.hearthholm.guarding_territory	Охороняє територію
+status.hearthholm.harvesting_honey	Збирає стільники
+status.hearthholm.hauler_idle	Нічого носити
+status.hearthholm.hauling	Забирає здобич: %s
+status.hearthholm.healer_idle	Чекає поранених
+status.hearthholm.healing	Лікує: %s
+status.hearthholm.helping_build	Носить матеріали на будову
+status.hearthholm.herding	Доглядає худобу
+status.hearthholm.holding	Стоїть на посту
+status.hearthholm.honoring_memorial	Шанує пам'ять
+status.hearthholm.housewarming_guest	Іде на новосілля
+status.hearthholm.housewarming_host	Зустрічає гостей на новосіллі
+status.hearthholm.hunting	Полює: %s
+status.hearthholm.hunting_no_grounds	Немає угідь: постав мисливський знак і намалюй їх
+status.hearthholm.hunting_roam	Вистежує дичину в угіддях
+status.hearthholm.idle	Поки без діла
+status.hearthholm.kiln_collect	Забирає з печі: %s
+status.hearthholm.kiln_fetch	Несе до печі: %s
+status.hearthholm.kiln_load	Завантажує піч: %s
+status.hearthholm.kiln_no_fuel	Немає палива для печі
+status.hearthholm.kiln_pit	Випалює без печі: %s
+status.hearthholm.kiln_pit_progress	Випал: %s (%s/%s)
+status.hearthholm.lab_assemble	Збирає: %s (%s%%)
+status.hearthholm.lab_fetching	Несе матеріали: %s
+status.hearthholm.lab_missing	Чекає матеріали: %s %s/%s
+status.hearthholm.lab_research	Досліджує: %s (%s%%)
+status.hearthholm.lacks	Не може зробити %s: %s
+status.hearthholm.lamplighter_morning	Гасить вуличні ліхтарі
+status.hearthholm.lamplighter_round	Запалює вуличні ліхтарі
+status.hearthholm.laying_road	Прокладає дорогу
+status.hearthholm.leaving	Іде з поселення
+status.hearthholm.lighting_town	Освітлює темні кутки міста
+status.hearthholm.lights_home	Запалює свічки вдома
+status.hearthholm.lights_home_off	Гасить вогні вдома
+status.hearthholm.loading_golem	Вантажить здобич у голема
+status.hearthholm.making_goods	Робить товар: %s
+status.hearthholm.manning_ballista	За балістою
+status.hearthholm.mending_clothes	Штопає одяг: %s
+status.hearthholm.militia	В ополченні: захищає місто
+status.hearthholm.mine_done	Шахта готова — збільште довжину або переставте мітку
+status.hearthholm.mine_drawn_blocked	Пропускає клітинки під каменем або будівлею
+status.hearthholm.miner_fight	Відбиваюся!
+status.hearthholm.miner_flee	Тікаю з шахти!
+status.hearthholm.mining	Копає (%s%%)
+status.hearthholm.mining_vein	Вибирає жилу руди (лишилося %s)
+status.hearthholm.mounting	Сідає на коня
+status.hearthholm.moving_trap	Забирає капкан, щоб переставити
+status.hearthholm.need_feed	Потрібен корм для худоби
+status.hearthholm.need_filler	Потрібен кругляк або земля
+status.hearthholm.need_flowers	Потрібні квіти для бджіл
+status.hearthholm.need_ladders	Потрібні драбини
+status.hearthholm.need_material	Потрібно %s× %s на складі
+status.hearthholm.need_rod	Потрібна вудка
+status.hearthholm.need_seeds	Потрібне насіння
+status.hearthholm.need_shears	Потрібні ножиці
+status.hearthholm.need_site	Потрібна мітка: %s
+status.hearthholm.need_tool	Потрібно: %s
+status.hearthholm.need_workshop	Потрібна майстерня: %s
+status.hearthholm.need_zone	Позначте загін на мапі
+status.hearthholm.needs_arrows	Потрібні стріли
+status.hearthholm.no_bed	Немає ліжка — спить на землі
+status.hearthholm.no_food	На складі немає їжі!
+status.hearthholm.no_fuel	Немає палива для печі
+status.hearthholm.no_orders	Замовлень немає — задайте їх на дошці замовлень
+status.hearthholm.no_trees	У зоні немає дерев
+status.hearthholm.no_water	Біля мітки немає води
+status.hearthholm.packing_lunch	Збирає обідній кошик
+status.hearthholm.party_waiting	Чекає ватажка
+status.hearthholm.party_with	У дружині: %s
+status.hearthholm.patrolling	У патрулі
+status.hearthholm.patrolling_hall	Патрулює біля ратуші
+status.hearthholm.paving_trails	Мостить стежки
+status.hearthholm.pet_heal	Лікує пораненого улюбленця
+status.hearthholm.placing_torch	Вішає смолоскип
+status.hearthholm.planting	Садить саджанці

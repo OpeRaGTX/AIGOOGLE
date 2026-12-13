@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Writes en_us.json and ru_ru.json. Edit the tables below, then run: python3 tools/gen_lang.py"""
-import json, os
+"""Writes en_us.json, ru_ru.json and uk_ua.json. Edit the tables below, then run: python3 tools/gen_lang.py"""
+import json, os, glob, re
 OUT = os.path.join(os.path.dirname(__file__), "..", "src", "main", "resources", "assets", "hearthholm", "lang")
 
 M_EN = "Ivar Boris Milan Erik Bogdan Torvald Yaroslav Gunnar Lev Oleg Ragnar Stanislav Matvey Halvar Dobrynya Sven Roman Arvid Gleb Bjorn Kazimir Leif Yuri Orm Taras Einar Fyodor Ulf Miroslav Rurik Pavel Hakon Vadim Asger Zakhar Knut Ignat Sigurd Radomir Tor Svyatoslav Ingvar Prokhor Vidar Timofey Harald Yegor Arne".split()
@@ -8,6 +8,9 @@ M_RU = "Ивар Борис Милан Эрик Богдан Торвальд Я
 F_EN = "Mira Astrid Lada Freya Vesna Ingrid Milena Sigrid Darya Helga Zlata Runa Olesya Solveig Yara Liv Varvara Thyra Bozhena Ylva Lyubava Gudrun Alyona Saga Zoryana Hilda Vasilisa Eira Snezhana Ragna Polina Tove Rada Brynja Yevdokia Kaja Marfa Alva Dobrava Siv Ulyana Embla Agafya Dagny Vlasta Inga Lukerya Hedda".split()
 F_RU = "Мира Астрид Лада Фрейя Весна Ингрид Милена Сигрид Дарья Хельга Злата Руна Олеся Сольвейг Яра Лив Варвара Тира Божена Ильва Любава Гудрун Алёна Сага Зоряна Хильда Василиса Эйра Снежана Рагна Полина Туве Рада Брюнья Евдокия Кая Марфа Альва Добрава Сив Ульяна Эмбла Агафья Дагни Власта Инга Лукерья Хедда".split()
 assert len(M_EN) == len(M_RU) == len(F_EN) == len(F_RU) == 48
+M_UK = "Івар Борис Мілан Ерік Богдан Торвальд Ярослав Гуннар Лев Олег Рагнар Станіслав Матвій Галвар Добриня Свен Роман Арвід Гліб Бйорн Казимир Лейф Юрій Орм Тарас Ейнар Федір Ульф Мирослав Рюрик Павло Гакон Вадим Асгер Захар Кнут Гнат Сігурд Радомир Тор Святослав Інгвар Прохор Відар Тимофій Гаральд Єгор Арне".split()
+F_UK = "Міра Астрід Лада Фрейя Весна Інгрід Мілена Сігрід Дарина Гельга Злата Руна Олеся Сольвейг Яра Лів Варвара Тіра Божена Ільва Любава Гудрун Олена Сага Зоряна Гільда Василина Ейра Сніжана Рагна Поліна Туве Рада Брюнья Явдоха Кая Марта Альва Добрава Сів Уляна Ембла Ївга Дагні Власта Інга Лукія Гедда".split()
+assert len(M_UK) == len(F_UK) == 48
 
 # key: (english, russian)
 T = {
@@ -2139,6 +2142,15 @@ import kingdom_texts
 T.update(kingdom_texts.TEXTS)
 import server2_texts   # SERVER2 (Claude): treasury take, infirmary, order board, tournaments
 T.update(server2_texts.TEXTS)
+UK = {}   # ONB/UK1: Ukrainian strings, key -> text (texts from ONB on carry a third tuple member)
+import onb_texts   # ONB (Claude): founder's path, kingdom tasks, season rewards
+for _k, _v in onb_texts.TEXTS.items():
+    T[_k] = (_v[0], _v[1])
+    UK[_k] = _v[2]
+import chr_book   # CHR (Claude): the new Founder's Chronicle - chapters and articles
+for _k, _v in chr_book.TEXTS.items():
+    T[_k] = (_v[0], _v[1])
+    UK[_k] = _v[2]
 T.update(war2_texts.TEXTS)   # WAR2 (Claude): campaign banner, HUD line, recall, march statuses
 T["gui.hearthholm.road_list_line"] = ("%1$s blocks · %2$s", "%1$s бл. · %2$s")   # T3.2: roads list row (was a hard-coded "m")
 T["council.hearthholm.grid_on"] = ("✔ %1$s", "✔ %1$s")
@@ -2159,9 +2171,26 @@ _bp = json.load(open(os.path.join(os.path.dirname(__file__), "..", "src", "main"
 _missing = [b for b in _bp if f"blueprint.hearthholm.{b if isinstance(b, str) else b['id']}" not in T]
 assert not _missing, f"blueprints without a name in gen_lang.py: {_missing}"
 
+# UK1: Ukrainian. tools/uk/*.tsv hold "key<TAB>text" for every key that has no third tuple member;
+# from ONB on every new text is a (en, ru, uk) tuple. A key missing in Ukrainian fails the build.
+for _f in sorted(glob.glob(os.path.join(os.path.dirname(__file__), "uk", "*.tsv"))):
+    for _line in open(_f, encoding="utf-8"):
+        _line = _line.rstrip("\n")
+        if not _line: continue
+        _k, _t = _line.split("\t", 1)
+        UK.setdefault(_k, _t)
+_no_uk = [k for k in T if k not in UK]
+assert not _no_uk, f"keys without Ukrainian ({len(_no_uk)}): {_no_uk[:20]}"
+_bad_fmt = [k for k in T if sorted(re.findall(r"%(?:\d+\$)?[sd%]", T[k][1])) != sorted(re.findall(r"%(?:\d+\$)?[sd%]", UK[k]))]
+assert not _bad_fmt, f"Ukrainian placeholders differ from Russian: {_bad_fmt[:20]}"
+_mixed = [k for k in UK if re.search(r"[а-яіїєґА-ЯІЇЄҐ][a-zA-Z]|[a-zA-Z][а-яіїєґА-ЯІЇЄҐ]", re.sub(r"%(?:\d+\$)?[sd]", "", UK[k]))]
+assert not _mixed, f"Latin letters glued to Cyrillic in Ukrainian: {_mixed[:20]}"
+_ru_only = [k for k in UK if re.search(r"[ыэъё]", UK[k])]
+assert not _ru_only, f"Russian letters in Ukrainian: {_ru_only[:20]}"
+
 def write(lang, idx):
-    data = {k: v[idx] for k, v in T.items()}
-    for i, (m, f) in enumerate(zip(M_EN if idx == 0 else M_RU, F_EN if idx == 0 else F_RU)):
+    data = {k: (UK[k] if idx == 2 else v[idx]) for k, v in T.items()}
+    for i, (m, f) in enumerate(zip((M_EN, M_RU, M_UK)[idx], (F_EN, F_RU, F_UK)[idx])):
         data[f"settler.hearthholm.name.m.{i}"] = m
         data[f"settler.hearthholm.name.f.{i}"] = f
     os.makedirs(OUT, exist_ok=True)
@@ -2171,6 +2200,7 @@ def write(lang, idx):
 
 write("en_us", 0)
 write("ru_ru", 1)
+write("uk_ua", 2)
 # pools whose lines were imported straight from the JSONs (no entry in bubbles.py) keep their counts too
 _counts = {k: len(v) for k, v in POOLS.items()}
 import re

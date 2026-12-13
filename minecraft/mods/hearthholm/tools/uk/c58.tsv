@@ -1,0 +1,90 @@
+thought.hearthholm.festival_sowing	Свято: День сівби (+8)
+thought.hearthholm.festive_meal	Святкове частування
+thought.hearthholm.field_bread	Польовий коровай: до бою готовий
+thought.hearthholm.first_furrow	Перша борозна року (+8)
+thought.hearthholm.for_the_fallen	За полеглих товаришів!
+thought.hearthholm.fresh_news	Свіжі новини з «Вісника» (+1)
+thought.hearthholm.friend	Є друг
+thought.hearthholm.gift_given	Радість дарувати подарунок (+3)
+thought.hearthholm.gift_received	Подарунок біля багаття (+6)
+thought.hearthholm.good_dog	Поруч вірний пес
+thought.hearthholm.grand_feast	Бенкет горою
+thought.hearthholm.grown_up	Доросле життя (+6)
+thought.hearthholm.heartbroken	Розбите серце (-6)
+thought.hearthholm.hearth_child	Вечір біля великого багаття (+6)
+thought.hearthholm.hearty_meal	Ситний казан: сили на роботу
+thought.hearthholm.held_line	Ми вистояли
+thought.hearthholm.hot_lunch	Гарячий обід у полі (+3)
+thought.hearthholm.housewarming_guest	Раді за нових сусідів
+thought.hearthholm.housewarming_host	Новосілля в новій хаті!
+thought.hearthholm.hungry_march	Голодний похід
+thought.hearthholm.knighted	Лицарське посвячення!
+thought.hearthholm.labour_feast	Свято праці
+thought.hearthholm.legend	Відчуття власної особливості
+thought.hearthholm.lifelong_gratitude	Довічна вдячність (+20)
+thought.hearthholm.lost_parent	Втрата батька чи матері (-6)
+thought.hearthholm.married	Щасливий шлюб (+6)
+thought.hearthholm.master_trained	Урок мандрівного майстра
+thought.hearthholm.masterpiece_gift	Радіє подарунку міста — шедевру
+thought.hearthholm.masterpiece_made	Пишається своїм шедевром
+thought.hearthholm.masters_tool	Інструмент майстра (+30)
+thought.hearthholm.memorial_respect	Шана пам'яті біля обеліска
+thought.hearthholm.mentored	Навчається в майстра (×2 досвіду)
+thought.hearthholm.mentoring	Передає досвід новачкові
+thought.hearthholm.militia_served	Оборона міста зі зброєю в руках (+4)
+thought.hearthholm.moved_town	Обживається на новому місці
+thought.hearthholm.neighbour_feast	Святкує разом із сусідами
+thought.hearthholm.no_arrows	Скінчилися стріли
+thought.hearthholm.no_tool	Немає відповідного інструмента
+thought.hearthholm.patched_up	Підлікували
+thought.hearthholm.personal_helped	Допомогли з особистим проханням
+thought.hearthholm.pet_fed	Удома лагідний улюбленець
+thought.hearthholm.pet_lost	Сумує за зниклим улюбленцем
+thought.hearthholm.pet_new	Удома з'являється улюбленець!
+thought.hearthholm.prayed	Молитва в каплиці на заході сонця (+5)
+thought.hearthholm.pretty_home	Гарна хата
+thought.hearthholm.proud	Пишається пам'ятником засновникові (+4)
+thought.hearthholm.quarrel	Сварка
+thought.hearthholm.raid_losses	Втрати від нападу
+thought.hearthholm.spring_mood	Весняний настрій (+2)
+thought.hearthholm.stories	Байки старійшини (+3)
+thought.hearthholm.studied_abroad	Навчання в чужого майстра йде на користь
+thought.hearthholm.tasty_meal	Смачний обід
+thought.hearthholm.tavern_evening	Вечір у шинку
+thought.hearthholm.tavern_meal	Гаряча вечеря в шинку
+thought.hearthholm.theatre	Чудова вистава (+4)
+thought.hearthholm.theatre_star	Оплески на сцені (+6)
+thought.hearthholm.town_treasures	Милується шедеврами міста
+thought.hearthholm.trophy	Трофей перемоги
+thought.hearthholm.union_pride	Пишається союзом із сусідами
+thought.hearthholm.village_guests	Радіє гостям із сіл
+thought.hearthholm.warm_broth	Гарячий бульйон
+thought.hearthholm.warm_home	Тепла хата (+3)
+thought.hearthholm.warm_soup	Миска юшки
+thought.hearthholm.watched_master	Урок у майстра (+2)
+thought.hearthholm.wedding_feast	Весільний бенкет
+thought.hearthholm.wet	Мокро від дощу
+thought.hearthholm.widowed	Тяжка втрата (-8)
+thought.hearthholm.winter_gloom	Зимова нудьга (-1)
+tier.hearthholm.camp	Табір
+tier.hearthholm.city	Місто
+tier.hearthholm.district	Новий квартал
+tier.hearthholm.hamlet	Хутір
+tier.hearthholm.town	Містечко
+tier.hearthholm.village	Селище
+title.hearthholm.fort_cleared	Форт зачищено!
+title.hearthholm.village_help	Поклик про допомогу!
+tool.hearthholm.axe	сокира
+tool.hearthholm.hoe	мотика
+tool.hearthholm.pickaxe	кайло
+tool.hearthholm.shears	Ножиці
+tooltip.hearthholm.great_work.cathedral	Серце собору: жителі натхненні (+6), +3 слави на день
+tooltip.hearthholm.great_work.great_forge	Серце великої кузні: зношені інструменти й обладунки лагодяться щодня
+tooltip.hearthholm.great_work.lighthouse	Серце маяка: набіги видно вдвічі раніше, вони на 20% слабші
+tooltip.hearthholm.great_work.monument	Серце пам'ятника: жителі пишаються (+4), +5 слави на день
+tooltip.hearthholm.great_work_hint	Поставте його в будівлю за кресленням «%s»
+trade.hearthholm.animal.chicken	Курка (жива)
+trade.hearthholm.animal.cow	Корова (жива)
+trade.hearthholm.animal.horse	Кінь (ручний)
+trade.hearthholm.animal.pig	Свиня (жива)
+trade.hearthholm.animal.sheep	Вівця (жива)

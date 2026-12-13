@@ -1,0 +1,51 @@
+council.hearthholm.area.growth.short	засновує новий квартал, коли місто готове
+council.hearthholm.area.growth.tip	Щойно всі цілі наступного кварталу виконано, рада засновує його, не чекаючи на вас.
+council.hearthholm.area.hire	Новосели
+council.hearthholm.area.hire.short	приймає переселенців, якщо є ліжка та їжа
+council.hearthholm.area.hire.tip	Раз на день рада приймає кандидата з вкладки «Найм», якщо є вільне ліжко, місце в межах ліміту і після плати на складі лишається запас їжі.
+council.hearthholm.area.people	Люди
+council.hearthholm.area.people.short	діти вчаться ремесла, тих, хто без діла, перенавчають
+council.hearthholm.area.people.tip	Кожна дитина обирає ремесло — родинне, якщо воно їй пасує, — і вдень ходить дивитися, як працює майстер. Подорослішавши, вона одразу береться за цю справу з уже набутим досвідом. Працівника, в якого півдня немає робочого місця, рада перенавчає на потрібне місту ремесло. Майстрів (з 4-го рівня) і тих, кому ви самі призначили справу за останні 3 дні, рада не чіпає.
+council.hearthholm.area.supply	Запаси
+council.hearthholm.area.supply.short	запасні інструменти, смолоскипи, їжа на всіх
+council.hearthholm.area.supply.tip	Рада тримає на складі норми: запасні інструменти для кожного ремесла, смолоскипи і по три порції їжі на жителя. Майстерні поповнюють їх, як ваші замовлення; ваше замовлення на ту саму річ завжди важливіше.
+council.hearthholm.area.trade	Торгівля
+council.hearthholm.area.trade.short	продає каравану надлишки, купує те, чого бракує
+council.hearthholm.area.trade.tip	Раз за приїзд каравану рада продає те, чого на складі з надлишком, і купує їжу, якщо її бракує, а також відсутні запасні інструменти та смолоскипи. Платить лише марками зі складу, витрачає не більше бюджету нижче і завжди лишає 20 марок про запас. Цінностей, будматеріалів під час будівництва та ваших кишень рада не чіпає.
+council.hearthholm.area.work	Робота
+council.hearthholm.area.work.short	безробітні займають вільні місця
+council.hearthholm.area.work.tip	Безробітний житель береться за місце, де ніхто не працює: поле, ліс, шахта, майстерня — те, до чого в нього більше хисту. Коли мало їжі, спершу їжа. Вартових і воїнів, як і раніше, призначаєте ви.
+council.hearthholm.area_off	%1$s: тепер уручну
+council.hearthholm.area_on	%1$s: знову вирішує рада
+council.hearthholm.build_cancel	Скасувати
+council.hearthholm.build_cancelled	%1$s: план скасовано; цю ділянку рада поки брати не буде
+council.hearthholm.build_no_builder	потрібна будівля «%1$s», але в місті немає будівельника
+council.hearthholm.build_no_materials	потрібна будівля «%1$s», але на складі бракує матеріалів
+council.hearthholm.build_no_plot	потрібна будівля «%1$s», але на території немає рівної вільної ділянки
+council.hearthholm.build_now	Почати зараз
+council.hearthholm.build_propose	закладає: %1$s біля %2$s, %3$s (%4$s); роботи почнуться через день
+council.hearthholm.build_start	починаються роботи: %1$s
+council.hearthholm.build_started_now	%1$s: роботи починаються одразу, за вашим словом
+council.hearthholm.decree_line	День %1$s: %2$s
+council.hearthholm.decrees	Останні укази
+council.hearthholm.district	засновано новий квартал — %1$s
+council.hearthholm.expedition	Роботи на всіх бракує: рада відправляє експедицію — %1$s, жителів: %2$s, шанс успіху %3$s%%
+council.hearthholm.feast	У місті смуток, а склад повний: рада влаштовує свято (на столи пішло їжі: %1$s)
+council.hearthholm.grid_off	• %1$s
+council.hearthholm.grid_on	✔ %1$s
+council.hearthholm.grown_no_place	%1$s: подорослішавши, поки не знаходить місця за ремеслом «%2$s»; рада підшукає іншу справу
+council.hearthholm.grown_trade	%1$s, подорослішавши, береться за справу, якої вчилися змалку: %2$s
+council.hearthholm.guard_post	%1$s заступає на порожній пост варти
+council.hearthholm.hire	новосел у місті — %1$s (плата: %2$s од. їжі)
+council.hearthholm.intro	Рада веде місто сама. Вимкніть те, що хочете робити вручну.
+council.hearthholm.militia_call	Нападників забагато! Рада роздає зброю зі складу і скликає ополчення (осіб: %1$s)
+council.hearthholm.militia_release	Набіг скінчився: ополченці (%1$s) повертаються до своїх справ, зброя — на склад
+council.hearthholm.mode_off	Уручну
+council.hearthholm.mode_on	Вирішує рада
+council.hearthholm.no_decrees	Указів поки немає: раді ще не було що вирішувати.
+council.hearthholm.proposal_line	Закладено: %1$s біля %2$s, %3$s — почнуть через %4$s год
+council.hearthholm.proposal_none	Закладених планів немає.
+council.hearthholm.reason.beds	бракує ліжок
+council.hearthholm.reason.leisure	де провести вечір
+council.hearthholm.reason.storage	склад майже повний
+council.hearthholm.reason.work	робота для безробітних

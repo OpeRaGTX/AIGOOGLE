@@ -17,6 +17,7 @@ public final class ModBlockEntities {
     public static BlockEntityType<TradingPostBlockEntity> TRADING_POST;
     public static BlockEntityType<io.github.operagtx.hearthholm.skills.FishingNet> FISHING_NET;
     public static BlockEntityType<io.github.operagtx.hearthholm.block.IronTrapBlockEntity> IRON_TRAP;
+    public static BlockEntityType<io.github.operagtx.hearthholm.block.SeasonCupBlockEntity> SEASON_CUP;   // SEA1
 
     private ModBlockEntities() {}
 
@@ -33,5 +34,7 @@ public final class ModBlockEntities {
                 new BlockEntityType<>(io.github.operagtx.hearthholm.skills.FishingNet::new, ModBlocks.FISHING_NET));
         IRON_TRAP = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Hearthholm.id("iron_trap"),
                 new BlockEntityType<>(io.github.operagtx.hearthholm.block.IronTrapBlockEntity::new, ModBlocks.IRON_TRAP));
+        SEASON_CUP = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, Hearthholm.id("season_cup"),
+                new BlockEntityType<>(io.github.operagtx.hearthholm.block.SeasonCupBlockEntity::new, ModBlocks.SEASON_CUPS));
     }
 }

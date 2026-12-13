@@ -1,0 +1,55 @@
+message.hearthholm.bell_placed	Дзвін тривоги повішено. Ударте в нього (ПКМ), щоб підняти або зняти тривогу.
+message.hearthholm.birth	У родині %1$s і %2$s поповнення: %3$s!
+message.hearthholm.blueprint_locked	Для «%s» потрібен рівень: %s. (Торговці інколи продають креслення раніше.)
+message.hearthholm.blueprint_scroll_only	«%s» відкривається лише сувоєм креслення (нагорода експедиції або фіналу сюжету).
+message.hearthholm.bolts_need_research	Для особливих болтів потрібне дослідження «Особливі болти» — летить звичайна стріла
+message.hearthholm.breakup	%s і %s розійшлися після важкої сварки.
+message.hearthholm.building_found	Нова будівля: %s (+%s слави)
+message.hearthholm.cannot_work	%s зараз не може працювати.
+message.hearthholm.caravan_arrived	Караван торговця прибув на ринок на один день!
+message.hearthholm.caravan_arrived_type	Караван (%s) прибув на ринок!
+message.hearthholm.caravan_left	Караван торговця зібрався й пішов.
+message.hearthholm.caravan_none	Каравану немає. Наступний прийде через днів: %s.
+message.hearthholm.caravan_rumour	Чутка каравану: %s — бачили приблизно за %s бл. %s.
+message.hearthholm.chronicle_fallen	Запис у Хроніці: прощаємося з жителем %s.
+message.hearthholm.chronicle_fallen_hero	Запис у Хроніці: загибель захисника %s! Поставте Пам'ятний камінь, щоб надихнути решту.
+message.hearthholm.companion_cannot	%s зараз не може піти з вами.
+message.hearthholm.companion_fighter	%s з вами! Ріг скликає весь загін.
+message.hearthholm.companion_full	Загін уже повний (не більше %2$s).
+message.hearthholm.companion_home_full	У жителя %s повний наплічник — іде додому розвантажуватися.
+message.hearthholm.companion_home_hurt	%s: забагато ран, іде додому.
+message.hearthholm.companion_miner	%s з вами: смолоскипи, здобич і руда тепер на шахтарі.
+message.hearthholm.companion_released	%s повертається додому.
+message.hearthholm.companion_taken	%s уже в чиємусь загоні.
+message.hearthholm.construction_done	Будівництво готове: %2$s! Будівельник — %1$s.
+message.hearthholm.contest_result	Конкурс тижня: %1$s місце (%2$s), переможець — %3$s.
+message.hearthholm.contest_won	Ваше місто перемагає в конкурсі тижня (%1$s): %2$s!
+message.hearthholm.convoy_arrived	Прибуває обоз із %1$s: %2$s.
+message.hearthholm.convoy_sent	Обоз вирушає до %1$s: %2$s. Днів у дорозі: %3$s.
+message.hearthholm.desk_grace_bar	Ратушу прибрано: поставте стіл ратуші в межах %s блоків за %s
+message.hearthholm.desk_grace_over	Час минув: ратуша більше не працює. Поставте стіл ратуші в межах поселення, щоб відновити її.
+message.hearthholm.desk_inactive	Цей стіл не належить поселенню.
+message.hearthholm.desk_moved	Стіл перенесено в нову ратушу.
+message.hearthholm.desk_relocated	Ратуша поселення %s переїхала до нового столу. Жителів, будівлі й склад збережено.
+message.hearthholm.desk_removed	Стіл ратуші прибрано! Поставте його знову всередині поселення.
+message.hearthholm.desk_removed_grace	Стіл ратуші прибрано! Поселення лишається повністю активним %s хв: поставте стіл ратуші будь-де в межах %s блоків від старої ратуші, і поселення переїде до нього.
+message.hearthholm.desk_restored	Стіл поселення %s на місці. Керування відновлено.
+message.hearthholm.desk_too_far	Задалеко від старої ратуші: ставте стіл у межах %s блоків.
+message.hearthholm.died	%s гине: %s
+message.hearthholm.dismissed	Звільнення: %s іде.
+message.hearthholm.district_founded	Засновано новий квартал — %1$s! Тепер жителів може бути до %2$s.
+message.hearthholm.district_hard_cap	Місто досягло межі жителів, заданої на сервері (%1$s).
+message.hearthholm.district_not_ready	Місто поки не готове до нового кварталу — зазирніть у вкладку «Цілі».
+message.hearthholm.dog_arrives	У скотаря %s з'являється пес-пастух %s.
+message.hearthholm.dog_hurt	Пес-пастух %s поранений і біжить додому відлежатися.
+message.hearthholm.dog_info	%s, пес скотаря %s.
+message.hearthholm.elder_became	%s отримує звання шанованого старійшини поселення!
+message.hearthholm.elder_retired	%s іде на заслужений спочинок.
+message.hearthholm.embassy_conditions_changed	Від часу пропозиції щось змінилося: нічого не відбулося.
+message.hearthholm.embassy_declined	%1$s відхиляє вашу пропозицію.
+message.hearthholm.embassy_expired	Пропозиція для %1$s минула.
+message.hearthholm.embassy_inbox_waiting	У посольстві чекають відповіді пропозицій: %1$s.
+message.hearthholm.embassy_new_proposal	%1$s надсилає пропозицію: зазирніть у посольство.
+message.hearthholm.embassy_not_yours	Це може зробити лише власник міста.
+message.hearthholm.embassy_proposal_sent	Пропозицію надіслано: %1$s.
+message.hearthholm.embassy_too_far	Підійдіть ближче до ратуші.

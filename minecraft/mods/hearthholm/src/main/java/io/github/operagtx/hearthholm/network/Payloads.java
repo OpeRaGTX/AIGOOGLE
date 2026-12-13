@@ -51,6 +51,15 @@ public final class Payloads {
         @Override public Type<TourneyAction> type() { return TYPE; }
     }
 
+    /** NEW1: the founder's path - done steps (bit mask), the step just done (-1 none, 7 = whole path) and the marks it paid. */
+    public record PathView(int done, int fresh, long marks, int daily, boolean dailyDone) implements CustomPacketPayload {
+        public static final Type<PathView> TYPE = new Type<>(Hearthholm.id("path_view"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, PathView> CODEC = StreamCodec.of(
+                (b, v) -> b.writeVarInt(v.done).writeVarInt(v.fresh).writeVarLong(v.marks).writeVarInt(v.daily).writeBoolean(v.dailyDone),
+                b -> new PathView(b.readVarInt(), b.readVarInt(), b.readVarLong(), b.readVarInt(), b.readBoolean()));
+        @Override public Type<PathView> type() { return TYPE; }
+    }
+
     public record TourneyFighter(java.util.UUID id, String name, String profession, int level, float hp, float max, boolean out) {}
 
     public record TourneySide(String player, String town, long marks, ItemStack items, long pool, List<TourneyFighter> fighters) {}
@@ -95,7 +104,7 @@ public final class Payloads {
 
     // ---- ORD1: the kingdom's order board -------------------------------------------------------------------
     public record ContractAction(int mode, long id, int count, long pay, int days) implements CustomPacketPayload {
-        public static final int VIEW = 0, CREATE = 1, TAKE = 2, DELIVER = 3, DELIVER_STORE = 4, CANCEL = 5;
+        public static final int VIEW = 0, CREATE = 1, TAKE = 2, DELIVER = 3, DELIVER_STORE = 4, CANCEL = 5, GOAL_GIVE = 6, GOAL_GIVE_STORE = 7;
         public static final Type<ContractAction> TYPE = new Type<>(Hearthholm.id("contract_action"));
         public static final StreamCodec<RegistryFriendlyByteBuf, ContractAction> CODEC = StreamCodec.composite(
                 ByteBufCodecs.VAR_INT, ContractAction::mode, ByteBufCodecs.VAR_LONG, ContractAction::id,
@@ -108,7 +117,32 @@ public final class Payloads {
     public record ContractRow(long id, ItemStack proto, int wanted, int delivered, long pay, long paid, String customer,
                               String executor, int state, int daysLeft, int days, int flags) {}
 
-    public record ContractView(long balance, long frozen, String town, String msg, List<ContractRow> rows) implements CustomPacketPayload {
+    /** QST1: the kingdom task as the order board shows it. */
+    public record GoalInfo(boolean active, ItemStack proto, int target, int delivered, int daysLeft, long reward, int mine,
+                           List<String> topNames, List<Integer> topCounts) {
+        public static final GoalInfo NONE = new GoalInfo(false, ItemStack.EMPTY, 0, 0, 0, 0, 0, List.of(), List.of());
+        static void write(RegistryFriendlyByteBuf b, GoalInfo g) {
+            b.writeBoolean(g.active);
+            ItemStack.OPTIONAL_STREAM_CODEC.encode(b, g.proto);
+            b.writeVarInt(g.target).writeVarInt(g.delivered).writeVarInt(g.daysLeft).writeVarLong(g.reward).writeVarInt(g.mine);
+            b.writeVarInt(g.topNames.size());
+            for (int i = 0; i < g.topNames.size(); i++) { b.writeUtf(g.topNames.get(i)); b.writeVarInt(g.topCounts.get(i)); }
+        }
+        static GoalInfo read(RegistryFriendlyByteBuf b) {
+            boolean active = b.readBoolean();
+            ItemStack proto = ItemStack.OPTIONAL_STREAM_CODEC.decode(b);
+            int target = b.readVarInt(), delivered = b.readVarInt(), left = b.readVarInt();
+            long reward = b.readVarLong();
+            int mine = b.readVarInt(), n = b.readVarInt();
+            if (n < 0 || n > 16) throw new IllegalArgumentException("goal top size");
+            var names = new java.util.ArrayList<String>(n);
+            var counts = new java.util.ArrayList<Integer>(n);
+            for (int i = 0; i < n; i++) { names.add(b.readUtf()); counts.add(b.readVarInt()); }
+            return new GoalInfo(active, proto, target, delivered, left, reward, mine, names, counts);
+        }
+    }
+
+    public record ContractView(long balance, long frozen, String town, String msg, List<ContractRow> rows, GoalInfo goal) implements CustomPacketPayload {
         public static final Type<ContractView> TYPE = new Type<>(Hearthholm.id("contract_view"));
         public static final StreamCodec<RegistryFriendlyByteBuf, ContractView> CODEC = StreamCodec.of((b, v) -> {
             b.writeVarLong(v.balance).writeVarLong(v.frozen);
@@ -120,6 +154,7 @@ public final class Payloads {
                 b.writeUtf(r.customer).writeUtf(r.executor);
                 b.writeVarInt(r.state).writeVarInt(r.daysLeft).writeVarInt(r.days).writeVarInt(r.flags);
             }
+            GoalInfo.write(b, v.goal);
         }, b -> {
             long balance = b.readVarLong(), frozen = b.readVarLong();
             String town = b.readUtf(), msg = b.readUtf();
@@ -129,7 +164,7 @@ public final class Payloads {
             for (int i = 0; i < n; i++) rows.add(new ContractRow(b.readVarLong(), ItemStack.STREAM_CODEC.decode(b),
                     b.readVarInt(), b.readVarInt(), b.readVarLong(), b.readVarLong(), b.readUtf(), b.readUtf(),
                     b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
-            return new ContractView(balance, frozen, town, msg, rows);
+            return new ContractView(balance, frozen, town, msg, rows, GoalInfo.read(b));
         });
         @Override public Type<ContractView> type() { return TYPE; }
     }

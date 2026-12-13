@@ -1,0 +1,65 @@
+blueprint.hearthholm.harbor	Пристань
+blueprint.hearthholm.harbor.desc	Дерев'яна пристань із причальною тумбою, будується з берега на воду. Якщо довкола відкрита вода, рибалки виходять у море на човнах, приходить торговий корабель і відкриваються морські експедиції.
+blueprint.hearthholm.herbalist_hut	Хатина травниці
+blueprint.hearthholm.herbalist_hut.desc	Стіл травниці й сушені трави за квітучим садочком. Тут знахар варить мазі.
+blueprint.hearthholm.infirmary	Лазарет
+blueprint.hearthholm.infirmary_2	Лазарет II
+blueprint.hearthholm.l_house	Г-подібний дім (2 ліжка)
+blueprint.hearthholm.library	Бібліотека
+blueprint.hearthholm.library.desc	Висока зала з книжковими шафами, кафедрою й читальними столами. Мешканці, що сплять не далі 24 блоків, отримують на 10% більше досвіду професії. Рідкісне креслення.
+blueprint.hearthholm.lighthouse	Маяк
+blueprint.hearthholm.lighthouse.desc	Велика будова: біло-червона вежа з галереєю й вогнем маяка. Набіги видно вдвічі раніше, і вони слабші.
+blueprint.hearthholm.manor	Садиба
+blueprint.hearthholm.manor.desc	Двоповерховий дім із чотирма ліжками, залою з каміном і довгим столом. Дуже затишне житло. Рідкісне креслення.
+blueprint.hearthholm.market_stall	Ринкова крамничка
+blueprint.hearthholm.mason_yard	Двір каменяра
+blueprint.hearthholm.mason_yard.desc	Кам'яна майстерня з відкритим двором: стіл каменяра, каменеріз, піч і купи каменю.
+blueprint.hearthholm.palisade_segment	Частокіл із воротами
+blueprint.hearthholm.pen_farm	Хлів
+blueprint.hearthholm.pen_farm.desc	Зрубний хлів на кам'яній основі: вісім стійл під двосхилим дахом по обидва боки відкритого проходу, сіно в годівницях у стінах, ліхтарі на балці. Тварин заведіть самі через хвіртки стійл: скотар доглядає їх із проходу через паркан і хвірток не відчиняє.
+blueprint.hearthholm.school	Школа
+blueprint.hearthholm.school.desc	Клас із партами, кафедрою, колисками й книжковими полицями. Діти, які проводять тут день, дорослішають на 20% швидше; старійшини, що навчають, вважаються наставниками.
+blueprint.hearthholm.small_house	Будиночок (1 ліжко)
+blueprint.hearthholm.smithy	Кузня
+blueprint.hearthholm.smithy.desc	Ковальський горн: піч, плавильна піч і ковадло. Плавить руду вугіллям, кує інструменти й зброю.
+blueprint.hearthholm.stable	Стайня
+blueprint.hearthholm.stable.desc	Комора з відкритими стійлами, сіном, напувалкою й міткою стада. Тут живуть коні й бойові коні.
+blueprint.hearthholm.tavern	Таверна (барило всередині)
+blueprint.hearthholm.theatre	Театр
+blueprint.hearthholm.theatre.desc	Театр: висока сцена, оксамитова завіса, скриня з костюмами за лаштунками й ряди стільців. Раз на кілька вечорів бард ставить п'єсу з двома мешканцями в костюмах, і подивитися приходить усе місто.
+blueprint.hearthholm.town_hall	Ратуша
+blueprint.hearthholm.townhouse	Міський дім (1 ліжко)
+blueprint.hearthholm.union_monument	Камінь союзу
+blueprint.hearthholm.union_monument.desc	Пам'ятник двох союзних міст, будується біля кордону. Половину матеріалів надсилає союзник, бонуси отримують обидва міста.
+blueprint.hearthholm.wall_section	Ділянка кам'яної стіни
+blueprint.hearthholm.warehouse	Склад
+blueprint.hearthholm.watchtower	Сторожова вежа
+blueprint.hearthholm.woodshed	Дровник
+blueprint.hearthholm.woodshed.desc	Відкритий навіс із дровітнями й скринями. Тут зберігається зимове паливо для будинків.
+blueprint.hearthholm.workshop	Майстерня (місце під верстат)
+boss.hearthholm.phase.1	Гнів
+boss.hearthholm.phase.2	Лють
+boss.hearthholm.phase.3	Попільна буря
+bossbar.hearthholm.raid	Наліт попільних: залишилося %s
+bossbar.hearthholm.raid_samurai	Набіг самураїв: залишилося %s
+bossbar.hearthholm.raid_warning	Наліт із %s через %s с
+bossbar.hearthholm.rift	Ядро Розлому
+bubble.hearthholm.ballad_listen.0	Браво!
+bubble.hearthholm.ballad_listen.1	Ще куплет!
+bubble.hearthholm.ballad_listen.2	Ех, аж до сліз…
+bubble.hearthholm.ballad_listen.3	Це ж про нас!
+bubble.hearthholm.ballad_listen.4	Заспівай завтра ще раз!
+bubble.hearthholm.bard_announce.0	Збирайтеся! Сьогодні нова пісня!
+bubble.hearthholm.bard_announce.1	Хто хоче баладу? Підходьте ближче!
+bubble.hearthholm.bard_announce.2	Тихіше, тихіше, починаю…
+bubble.hearthholm.bard_compose.0	Хм… що римується з «попелом»?
+bubble.hearthholm.bard_compose.1	Ця хроніка повна пісень!
+bubble.hearthholm.bard_compose.2	Ще рядок — і готово.
+bubble.hearthholm.broth_thanks.0	Гарячий бульйон... уже легше.
+bubble.hearthholm.broth_thanks.1	Дякую, юшка допомагає.
+bubble.hearthholm.broth_thanks.2	Тепер можна й одужати.
+bubble.hearthholm.chat.0	Пам'ятаєш минулий урожай?
+bubble.hearthholm.chat.1	Як твої справи вдома?
+bubble.hearthholm.chat.2	Ти завжди мене смішиш.
+bubble.hearthholm.chat.3	Давай посидимо біля вогню.
+bubble.hearthholm.chat.4	Знаєш новини?

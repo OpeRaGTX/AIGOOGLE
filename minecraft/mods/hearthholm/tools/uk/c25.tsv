@@ -1,0 +1,88 @@
+gui.hearthholm.messenger.title	Терміновий гонець
+gui.hearthholm.mine.after.tip	Що робить шахтар, коли все зафарбоване викопано: відпочиває або продовжує за авто-схемою.
+gui.hearthholm.mine.after_auto	Потім: авто-схема
+gui.hearthholm.mine.after_idle	Потім: відпочинок
+gui.hearthholm.mine.auto_note	В авто-режимі малювати не можна.
+gui.hearthholm.mine.brush_size	Пензель: %s
+gui.hearthholm.mine.clear_all	Усе порожнє
+gui.hearthholm.mine.clear_all.tip	Стирає клітинки всіх шарів.
+gui.hearthholm.mine.clear_layer	Шар порожній
+gui.hearthholm.mine.clear_layer.tip	Стирає всі клітинки лише цього шару.
+gui.hearthholm.mine.confirm	Точно?
+gui.hearthholm.mine.height	Висота: %s
+gui.hearthholm.mine.height.tip	Скільки блоків угору від шару копає зафарбована клітинка: 1-4 (2 = прохід на повний зріст). Впливає на клітинки, зафарбовані далі.
+gui.hearthholm.mine.hint	Коліщатко: масштаб. ПКМ: зсув.
+gui.hearthholm.mine.jump	До каменя
+gui.hearthholm.mine.jump.tip	Повернутися на шар каменя шахтаря.
+gui.hearthholm.mine.layer	Шар Y %s
+gui.hearthholm.mine.legend.above	Вище
+gui.hearthholm.mine.legend.below	Нижче
+gui.hearthholm.mine.legend.locked	Стоп
+gui.hearthholm.mine.legend.ore	Руда
+gui.hearthholm.mine.legend.plan	План
+gui.hearthholm.mine.plan.tip	З мапи: шахтар копає зафарбовані клітинки й сходи до них. Авто: спіраль, колодязь або тунель, як раніше.
+gui.hearthholm.mine.plan_auto	План: авто-схема
+gui.hearthholm.mine.plan_drawn	План: з мапи
+gui.hearthholm.mine.sum_cells	Клітинок: %s  Блоків: %s
+gui.hearthholm.mine.sum_time	Час: %s
+gui.hearthholm.mine.t_h	~%s год %s хв
+gui.hearthholm.mine.t_min	~%s хв
+gui.hearthholm.mine.t_s	~%s с
+gui.hearthholm.mint	Карбувати марки
+gui.hearthholm.mint_keep	 (лишає %s)
+gui.hearthholm.mint_rates	Надлишки складу → 1 марка вогнища:
+gui.hearthholm.mint_saplings	Саджанці
+gui.hearthholm.mood	Настрій
+gui.hearthholm.need_bed	Спершу потрібен будинок із вільним ліжком
+gui.hearthholm.needs_scroll	Закрито: лише сувоєм креслення
+gui.hearthholm.needs_tier	Закрито: потрібен рівень «%s»
+gui.hearthholm.neighbour_ally	%s (союзник)
+gui.hearthholm.neighbour_rel	%s (дружба %s)
+gui.hearthholm.neighbours_box	Сусіди
+gui.hearthholm.neighbours_more	%s і ще %s
+gui.hearthholm.neighbours_none	У радіусі 1200 бл. сусідів немає
+gui.hearthholm.next_steps	Що далі
+gui.hearthholm.no_bed	⚑ Немає ліжка!
+gui.hearthholm.no_buildings	Будівель поки не знайдено.
+gui.hearthholm.no_people	Тут поки ніхто не живе. Найміть першого жителя у вкладці «Найм».
+gui.hearthholm.no_relations	Поки немає близьких зв'язків
+gui.hearthholm.nobody	поки нікого
+gui.hearthholm.off_duty	Відпочиває
+gui.hearthholm.on_duty	На службі
+gui.hearthholm.open_queue_btn	Черга
+gui.hearthholm.or_wood	 (або інша деревина)
+gui.hearthholm.order_explain	Ремісники триматимуть на складі %s× %s з його сировини.
+gui.hearthholm.order_missing	Замовити відсутнє
+gui.hearthholm.order_missing.tip	Додає відсутні матеріали в замовлення майстерень, які вміють їх робити. Повторне натискання нічого не змінює.
+gui.hearthholm.order_remove	Зняти замовлення
+gui.hearthholm.order_set	Замовити
+gui.hearthholm.order_update	Змінити замовлення
+gui.hearthholm.orders	Дошка замовлень
+gui.hearthholm.orders_empty	Замовлень поки немає. Оберіть майстерню й річ праворуч, задайте кількість і натисніть «Замовити».
+gui.hearthholm.orders_hint	Без замовлень кухні кухар тримає %s страв.
+gui.hearthholm.orders_list	Тримати на складі:
+gui.hearthholm.outposts	Аванпости
+gui.hearthholm.owners.add	Додати
+gui.hearthholm.owners.co	Співвласники
+gui.hearthholm.owners.founder	Засновник: %s
+gui.hearthholm.owners.guest	Гість
+gui.hearthholm.owners.guest_tip	Гість може будувати й ламати на землі міста, але не відкривати склад і не користуватися військовим столом.
+gui.hearthholm.owners.no_online	Більше нікого немає онлайн.
+gui.hearthholm.owners.none	Співвласників поки немає.
+gui.hearthholm.owners.online	Гравці онлайн
+gui.hearthholm.owners.remove	Прибрати
+gui.hearthholm.owners.tip	Співвласники керують усім, як засновник (екрани, зони, кілки, поселенці, інвентар). Прибрати співвласників і зламати ратушу може лише засновник.
+gui.hearthholm.owners.unguest	Не гість
+gui.hearthholm.pave_trails_off	Мостити стежки: Вимк
+gui.hearthholm.pave_trails_on	Мостити стежки: Увімк
+gui.hearthholm.pave_trails_tip	Каменяр викладає протоптані доріжки й стежки, коли немає термінових замовлень.
+gui.hearthholm.perk_buy	Вивчити: %s марок
+gui.hearthholm.perk_carried	З попереднього ремесла
+gui.hearthholm.perk_locked	З %s-го рівня
+gui.hearthholm.perk_needs_prev	Спершу вміння 3-го рівня
+gui.hearthholm.perk_none	У цього ремесла поки немає вмінь для вивчення.
+gui.hearthholm.perk_owned	Вивчено
+gui.hearthholm.perk_tier	%s-й рівень
+gui.hearthholm.perks	Уміння
+gui.hearthholm.plane_cargo	Вантажний відсік
+gui.hearthholm.promote	Підвищити

@@ -1,0 +1,89 @@
+gui.hearthholm.village_next_feast	Свято в селі через %1$s дн.
+gui.hearthholm.village_not_ally	Поки не союзник: потоваришуйте й укладіть союз у старійшини
+gui.hearthholm.village_rel	Дружба: %1$s
+gui.hearthholm.war_army	Загін: %s / %s
+gui.hearthholm.war_betray_warn	Зрада: честь −30, мітка «Зрадник» на 30 днів, союз розпадається.
+gui.hearthholm.war_block_barracks	Немає казарми: збудуйте її за кресленням, щоб тримати військо
+gui.hearthholm.war_block_busy	Ваше військо вже в поході
+gui.hearthholm.war_block_far	Інший світ: армія туди не дійде
+gui.hearthholm.war_block_gone	Цього місця більше немає
+gui.hearthholm.war_block_newbie	Нове місто: захищене перші 20 днів
+gui.hearthholm.war_block_own	Обидва міста належать одному засновнику
+gui.hearthholm.war_block_rift	Відкритий Великий розлом: зараз не до війни
+gui.hearthholm.war_block_self	Це ваше місто
+gui.hearthholm.war_block_shield	Щит після набігу: поки не можна нападати
+gui.hearthholm.war_block_taken	На цю ціль уже йде інше військо
+gui.hearthholm.war_block_truce	Перемир'я: данину сплачено, нападати не можна до його кінця
+gui.hearthholm.war_cart_off	Обоз: %s
+gui.hearthholm.war_cart_on	Обоз ✔
+gui.hearthholm.war_eta	У дорозі ~%s:%s
+gui.hearthholm.war_fair	Чесний бій: честь не страждає.
+gui.hearthholm.war_food	Їжа: %s
+gui.hearthholm.war_food_need	Їжа %s / %s
+gui.hearthholm.war_honor	Честь %s
+gui.hearthholm.war_hud.assault	⚑ Штурм: %s, воїнів %s · %s
+gui.hearthholm.war_hud.assault_enemy	⚔ %s штурмує ваше місто: %s · %s · %s м, %s
+gui.hearthholm.war_hud.enemy	⚔ %s іде на вас: %s · %s · %s м, %s
+gui.hearthholm.war_hud.march	⚑ Похід на %s: воїнів %s · %s
+gui.hearthholm.war_hud.return	⚑ Додому від %s: воїнів %s · %s
+gui.hearthholm.war_incoming_row	%s іде на вас: %s воїнів, прибуття через %s:%s
+gui.hearthholm.war_ledger	Літопис
+gui.hearthholm.war_mark_traitor	ЗРАДНИК %s дн.
+gui.hearthholm.war_marks	Марки: %s
+gui.hearthholm.war_no_barracks	Збудуйте казарму за кресленням: кожна койка — місце у війську (I: 4, II: 8, III: 12).
+gui.hearthholm.war_no_soldiers	Удома немає воїнів. У похід ідуть вартові, воїни й лучники — вони мають бути в місті.
+gui.hearthholm.war_no_targets	У цьому світі поки немає інших міст і сіл.
+gui.hearthholm.war_outgoing_0	Похід на %s: %s воїнів у дорозі, лишилося %s:%s
+gui.hearthholm.war_outgoing_1	Штурм: %s, б'ються %s воїнів
+gui.hearthholm.war_outgoing_2	Військо повертається: %s, воїнів %s
+gui.hearthholm.war_outgoing_3	Похід на %s завершено
+gui.hearthholm.war_pay	Данина %s
+gui.hearthholm.war_pay_hover	Сплатити %s марок зі складу: військо поверне назад.
+gui.hearthholm.war_pay_link	[Сплатити данину]
+gui.hearthholm.war_pick	Оберіть ціль у списку вище.
+gui.hearthholm.war_places	Казарми: %s місць
+gui.hearthholm.war_quiet	На дорогах немає військ.
+gui.hearthholm.war_recall	Відкликати
+gui.hearthholm.war_relation	Ст. %s
+gui.hearthholm.war_send	Відправити військо
+gui.hearthholm.war_tag_barracks	немає казарми
+gui.hearthholm.war_tag_betray	зрада!
+gui.hearthholm.war_tag_busy	військо в поході
+gui.hearthholm.war_tag_far	інший світ
+gui.hearthholm.war_tag_gone	немає
+gui.hearthholm.war_tag_newbie	новачок %s дн.
+gui.hearthholm.war_tag_own	ваше
+gui.hearthholm.war_tag_self	своє
+gui.hearthholm.war_tag_shield	щит %s дн.
+gui.hearthholm.war_tag_taken	уже атакують
+gui.hearthholm.war_tag_traitor	зрадник
+gui.hearthholm.war_tag_truce	перемир'я
+gui.hearthholm.war_tag_weak	слабке
+gui.hearthholm.war_targets	Цілі
+gui.hearthholm.war_title	Стіл війни
+gui.hearthholm.war_title_town	Стіл війни · %s
+gui.hearthholm.war_town_sub	%s · жит. %s · честь %s
+gui.hearthholm.war_traitor_free	Зрадник: напад на нього не коштує честі.
+gui.hearthholm.war_tribute_label	Данина
+gui.hearthholm.war_tribute_none	без данини
+gui.hearthholm.war_tribute_val	%s марок
+gui.hearthholm.war_truce_label	Перемир'я
+gui.hearthholm.war_truce_val	%s дн.
+gui.hearthholm.war_village_sub	Село NPC · жителів: %s
+gui.hearthholm.war_weak_warn	Місто набагато менше за ваше: напад коштує 5 честі.
+gui.hearthholm.warehouse	Склад
+gui.hearthholm.winter_clothing	Тепле вбрання: %s/%s жителів
+gui.hearthholm.winter_food	Їжа на складі: %s / %s
+gui.hearthholm.winter_fuel	Паливо: %s / %s
+gui.hearthholm.winter_readiness	Готовність до зими
+gui.hearthholm.work_site	Місце роботи
+gui.hearthholm.worker	Працівник
+gui.hearthholm.zone.bee_limit	Бджіл до: %s
+gui.hearthholm.zone.brush_size	Пензель: %s
+gui.hearthholm.zone.cells	Зона: %s кл.
+gui.hearthholm.zone.clear	Очистити все
+gui.hearthholm.zone.clear.tip	Стирає всю зону; працівник повернеться до радіуса.
+gui.hearthholm.zone.clear_confirm	Точно? Ще раз
+gui.hearthholm.zone.cursor	X %s Z %s  клітинка %s,%s
+gui.hearthholm.zone.empty	Зону не намальовано: робота в радіусі %s
+gui.hearthholm.zone.herd_limit	Норма: %s

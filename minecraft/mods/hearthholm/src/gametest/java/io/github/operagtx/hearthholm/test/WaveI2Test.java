@@ -166,6 +166,9 @@ final class WaveI2Test {
             a.setProfession(Professions.ARCHER);
             a.setXp(Professions.ARCHER.id(), 0);
             ARCHER = a.getUUID();
+            // the guard is a night-shift trade since U1 (and the archer keeps the post's hours): the checks run at 10000, so both take the day shift
+            g.setShift(SettlerEntity.SHIFT_DAY);
+            a.setShift(SettlerEntity.SHIFT_DAY);
             // the lumberjack's forest zone covers the hall and sweeps up every drop: the loot test needs the guard to be the only collector
             for (SettlerEntity e : settlers(s)) if (e.professionId().equals(Professions.LUMBERJACK.id()) && !e.getUUID().equals(GUARD) && !e.getUUID().equals(ARCHER)) e.setProfession(Professions.UNEMPLOYED);
             for (int x = -12; x <= 50; x++) for (int z = -2; z <= 2; z++) {

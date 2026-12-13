@@ -1,0 +1,70 @@
+gui.hearthholm.tournament.begin	Турнір починається: %s проти %s!
+gui.hearthholm.tournament.bet_a	Ставка на A
+gui.hearthholm.tournament.bet_b	Ставка на B
+gui.hearthholm.tournament.bet_ok	Ставку прийнято.
+gui.hearthholm.tournament.bet_won	Ваша ставка на турнір приносить %s марок.
+gui.hearthholm.tournament.bets_refund	Ставки на турнір повернуто.
+gui.hearthholm.tournament.cancelled	Турнір скасовано: бійці вдома, ставки повернуто.
+gui.hearthholm.tournament.corner	Кут арени %s: %s.
+gui.hearthholm.tournament.err_arena	Арени немає: оператор задає її командою /hearthholm arena corner 1|2.
+gui.hearthholm.tournament.err_bets_closed	Ставки приймаються лише від виклику до початку бою.
+gui.hearthholm.tournament.err_busy	Турнір уже триває.
+gui.hearthholm.tournament.err_fighters	Бракує бійців удома: військові та знахарі, здорові й не в поході.
+gui.hearthholm.tournament.err_format	Формат: 1×1, 2×2 або 3×3.
+gui.hearthholm.tournament.err_items	Візьміть предмети ставки в основну руку.
+gui.hearthholm.tournament.err_marks	Марки: від 0 до 1000000 (ставка від 1).
+gui.hearthholm.tournament.err_money	На рахунку аукціону бракує марок.
+gui.hearthholm.tournament.err_no_match	Відкритої заявки немає.
+gui.hearthholm.tournament.err_not_yours	Це може лише той, хто оголосив турнір, або оператор.
+gui.hearthholm.tournament.err_own	Битися зі своїм містом не можна.
+gui.hearthholm.tournament.err_rift	Поки відкритий Великий розлом, турнірів немає.
+gui.hearthholm.tournament.err_same	Візьміть у руку точно такі самі предмети ставки (не менше).
+gui.hearthholm.tournament.err_side	Ставка на бік A або B.
+gui.hearthholm.tournament.err_stake	Потрібна ставка: марки та/або предмети в руці.
+gui.hearthholm.tournament.err_town	Виставити команду може лише власник або співвласник міста.
+gui.hearthholm.tournament.hint	Боєць, що вибув, лишається з 1 HP, спорядження не зношується. Переможець забирає обидві ставки.
+gui.hearthholm.tournament.info_countdown	%s проти %s — бій через %s:%s.
+gui.hearthholm.tournament.info_fight	Бій: %s (у строю %s) проти %s (у строю %s), лишилося %s:%s.
+gui.hearthholm.tournament.info_idle	Турніру немає. %s
+gui.hearthholm.tournament.info_no_arena	Арену не задано.
+gui.hearthholm.tournament.info_open	%s викликає на бій %s×%s, ставка %s — увійти можна ще %s:%s.
+gui.hearthholm.tournament.items_no	Ставка: лише марки
+gui.hearthholm.tournament.items_yes	Ставка: + предмети в руці
+gui.hearthholm.tournament.join	Прийняти виклик
+gui.hearthholm.tournament.join_hint	Щоб прийняти виклик, потрібна така сама ставка (марки й ті самі предмети в руці).
+gui.hearthholm.tournament.knocked	%s (%s) — вибуває з бою.
+gui.hearthholm.tournament.ko	поза боєм
+gui.hearthholm.tournament.last_draw	минулий бій: %s і %s, нічия
+gui.hearthholm.tournament.last_win	минулий бій: перемога %s над %s
+gui.hearthholm.tournament.marks	Марки
+gui.hearthholm.tournament.marks_label	марки
+gui.hearthholm.tournament.my_bets	Мої ставки: A %s, B %s · рахунок %s
+gui.hearthholm.tournament.no_build	На турнірній арені нічого не можна ставити й ламати.
+gui.hearthholm.tournament.no_fighters	Удома немає військових чи знахарів.
+gui.hearthholm.tournament.ok	Готово.
+gui.hearthholm.tournament.phase_countdown	%s×%s — бій через %s:%s. Ставки відкрито!
+gui.hearthholm.tournament.phase_fight	Триває бій — лишилося %s:%s.
+gui.hearthholm.tournament.phase_idle	Турніру немає. Оголосіть свій: формат, ставка, бійці.
+gui.hearthholm.tournament.phase_last	Турніру немає — %s.
+gui.hearthholm.tournament.phase_no_arena	Арени ще немає — оператор задає два кути.
+gui.hearthholm.tournament.phase_open	Відкрито виклик %s×%s: прийняти можна ще %s:%s.
+gui.hearthholm.tournament.pick_hint	Бійців: %s (обрано %s, решта — найкращі)
+gui.hearthholm.tournament.pool	Ставок на цей бік: %s
+gui.hearthholm.tournament.side_a	Бік A
+gui.hearthholm.tournament.side_b	Бік B
+gui.hearthholm.tournament.side_empty	чекаємо на команду
+gui.hearthholm.tournament.side_head	%s (%s)
+gui.hearthholm.tournament.stake_both	%s марок і %s × %s
+gui.hearthholm.tournament.stake_both_short	Ставка: %s марок + предметів %s
+gui.hearthholm.tournament.stake_items	%s × %s
+gui.hearthholm.tournament.stake_marks	%s марок
+gui.hearthholm.tournament.stake_marks_short	Ставка: %s марок
+gui.hearthholm.tournament.withdraw	Відкликати заявку
+gui.hearthholm.town_hall	Ратуша
+gui.hearthholm.trade	Караван
+gui.hearthholm.trade_buy	Продається (марки)
+gui.hearthholm.trade_fair_badge	+%s%%
+gui.hearthholm.trade_fair_tip	Бонус ярмарку: +%s%% до цін скупки
+gui.hearthholm.trade_hint	Коліщатко миші або ▲▼ — прокрутка. Купівля й продаж працюють зі складом і вашими кишенями.
+gui.hearthholm.trade_marks	Доступно марок: %s
+gui.hearthholm.trade_no_surplus	Надлишків немає: на складі зберігається запас усього.

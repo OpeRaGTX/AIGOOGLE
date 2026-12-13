@@ -1,0 +1,80 @@
+gui.hearthholm.trade_nothing	Нічого не продається.
+gui.hearthholm.trade_rate	%s: зайвих %s, %s за марку
+gui.hearthholm.trade_rate_demand_full	%s · ПОПИТ (+50%%)! Доступно: %s шт · %s шт за %s Знак(ів)
+gui.hearthholm.trade_rate_full	%s (доступно: %s шт) · %s шт за %s Знак(ів) Вогнища
+gui.hearthholm.trade_sell	Скуповує надлишки
+gui.hearthholm.trade_sell_demand_short	Попит %s→%sм (%s)
+gui.hearthholm.trade_sell_rate_short	%s шт → %sм (%s)
+gui.hearthholm.trade_spare	x%s  %s:1
+gui.hearthholm.trade_stock	У наявності: %s/%s
+gui.hearthholm.trade_stock_empty	Розпродано
+gui.hearthholm.trading_post_clear_price	Зняти ціну
+gui.hearthholm.trading_post_no_price	без ціни — не продається
+gui.hearthholm.trading_post_price	Ціна: %1$s марок
+gui.hearthholm.trading_post_put	Покласти в %1$s
+gui.hearthholm.trading_post_tip	Покладіть товар у комірки й призначте ціну: сусіди бачать лоти у своєму посольстві й купують з дому.
+gui.hearthholm.trading_post_title	Торгова контора: %1$s
+gui.hearthholm.trading_post_withdraw	Забрати
+gui.hearthholm.treasury.account	«Внести» і «Зняти» — через рахунок аукціону, «В інвентар» — марками в руки.
+gui.hearthholm.treasury.amount	Марки
+gui.hearthholm.treasury.denied	У переказі відмовлено. Перевірте баланс і права.
+gui.hearthholm.treasury.deposit	Внести
+gui.hearthholm.treasury.entry	День %s · %s · %s
+gui.hearthholm.treasury.fair_bid	Ставка на ярмарок
+gui.hearthholm.treasury.fair_prize	Приз конкурсу ярмарку
+gui.hearthholm.treasury.fair_refund	Повернення ставки ярмарку
+gui.hearthholm.treasury.fair_share	Частка господаря ярмарку
+gui.hearthholm.treasury.info	Скарбниця: %s · За день: %s · За сезон: %s
+gui.hearthholm.treasury.market	Обіг: %s · Податок: %s · Ваш рахунок: %s
+gui.hearthholm.treasury.readonly	Перекази доступні операторові та скарбникам.
+gui.hearthholm.treasury.rift_prize	Нагорода за Розлом
+gui.hearthholm.treasury.season_prize	Приз сезону
+gui.hearthholm.treasury.take	В інвентар
+gui.hearthholm.treasury.taken	Зі скарбниці видано марок: %s.
+gui.hearthholm.treasury.tax	Податок з аукціону
+gui.hearthholm.treasury.tournament_fee	Комісія тоталізатора
+gui.hearthholm.treasury.withdraw	Зняти
+gui.hearthholm.trophy_no	Трофея в ратуші немає
+gui.hearthholm.trophy_yes	Знамено Ватажка в ратуші
+gui.hearthholm.valid	✔ працює
+gui.hearthholm.village.ally_active	Союзне село
+gui.hearthholm.village.ally_active_desc	Союз укладено! Торгівля на 10% вигідніша, а союзні бійці приходять на захист ваших воріт.
+gui.hearthholm.village.ally_btn	Укласти союз (%s м)
+gui.hearthholm.village.ally_desc	Укладіть союз: −10% до цін торгівлі, позначка «союзник» у ратуші, і 2–3 бійці прийдуть на захист під час рейду.
+gui.hearthholm.village.ally_req	Потрібна дружба ≥ %s і дар %s марок.
+gui.hearthholm.village.buy_btn	Купити %s м
+gui.hearthholm.village.ex_hire	Найняти %s м
+gui.hearthholm.village.ex_need_rel	Потрібна дружба ≥ %s (зараз %s).
+gui.hearthholm.village.ex_no_res	Немає відповідних дорослих жителів.
+gui.hearthholm.village.ex_offer	Майстер села: %s (рів. 3)
+gui.hearthholm.village.ex_season_used	Цього сезону обмін уже відбувся.
+gui.hearthholm.village.ex_send_btn	Надіслати
+gui.hearthholm.village.ex_swap_btn	Обмін
+gui.hearthholm.village.ex_swap_list	Обміняти або надіслати свого жителя (+%s дружби):
+gui.hearthholm.village.marks	Марки: %s
+gui.hearthholm.village.no_settlement	Спершу закладіть поселення, щоб вести справи із сусідами.
+gui.hearthholm.village.rel_ally	Союзник
+gui.hearthholm.village.rel_cold	Холод
+gui.hearthholm.village.rel_friendly	Дружба
+gui.hearthholm.village.rel_hostile	Ворожнеча
+gui.hearthholm.village.rel_neutral	Нейтрально
+gui.hearthholm.village.relation	Стосунки: %s (%s)
+gui.hearthholm.village.req_deliver	Передати
+gui.hearthholm.village.req_desc	Принесіть %s× %s (лишилося дн.: %s)
+gui.hearthholm.village.req_none	Зараз термінових прохань немає. Зазирніть пізніше.
+gui.hearthholm.village.req_reward	Нагорода: +%s дружби, %s марок
+gui.hearthholm.village.req_reward_scroll	Нагорода: +%s дружби, %s м. + сувій креслення!
+gui.hearthholm.village.req_title	Прохання села
+gui.hearthholm.village.ruins	Це село спорожніло й стало руїнами.
+gui.hearthholm.village.sell_btn	Здати +%s м
+gui.hearthholm.village.sold_out	Немає
+gui.hearthholm.village.stock	Зал.: %s
+gui.hearthholm.village.tab.alliance	Союз
+gui.hearthholm.village.tab.exchange	Обмін
+gui.hearthholm.village.tab.requests	Прохання
+gui.hearthholm.village.tab.trade	Торгівля
+gui.hearthholm.village.trade_blocked	Село відмовляється торгувати, доки ви йому не допоможете (%s < -40).
+gui.hearthholm.village.trade_tip_buy	Віддати %s м. за %s
+gui.hearthholm.village.trade_tip_sell	Віддати %s і отримати %s м.
+gui.hearthholm.village_ally	Союзник: надсилає варту під час набігу й гостей на ваші свята
+gui.hearthholm.village_feast_today	Сьогодні свято в селі: приходьте в гості!

@@ -1,0 +1,76 @@
+story.hearthholm.ch3.title	Мапа лігва
+story.hearthholm.ch3.underway	Загін у дорозі. Дочекайтеся його повернення.
+story.hearthholm.ch4.button	Нова мапа
+story.hearthholm.ch4.desc	Лігво Ватажка Попелу — за сотні блоків від поселення. Засурміть у Ріг дружини, візьміть щонайменше трьох бійців і покладіть край набігам.
+story.hearthholm.ch4.done	Ватажок Попелу впав, і попіл над поселенням осідає
+story.hearthholm.ch4.fight	Бій триває! Тримайтеся разом із загоном.
+story.hearthholm.ch4.go	Ідіть за мапою. Ватажок прокинеться, коли поруч буде загін із 3+ бійців.
+story.hearthholm.ch4.lost	Загін розбито. Варта ватажка скоро розбредеться.
+story.hearthholm.ch4.need_tier	Поселення має вирости до рівня «Містечко»
+story.hearthholm.ch4.obj1	Знайти лігво за мапою
+story.hearthholm.ch4.obj2	Зібрати загін (Ріг дружини, 3+ бійці)
+story.hearthholm.ch4.obj3	Здолати Ватажка Попелу
+story.hearthholm.ch4.retry	Ватажок ще не оговтався: нова спроба за %s
+story.hearthholm.ch4.reward	+%s слави, трофей, титул, мир %s дн.
+story.hearthholm.ch4.subtitle	Останній похід
+story.hearthholm.ch4.title	Попелястий ватажок
+story.hearthholm.chapter_done	Розділ %s пройдено
+story.hearthholm.chapter_n	Розділ %s
+story.hearthholm.done.desc	Історію завершено.
+story.hearthholm.done.status	Ватажка Попелу повалено. Ви — Захисник Гартгольму!
+story.hearthholm.done.title	Захисник Гартгольму
+story.hearthholm.msg.compass	Знахар завершує роботу й вручає вам компас з уламка Розлому.
+story.hearthholm.msg.compass_quiet	Уламок мовчить: відкритих Розломів поруч немає.
+story.hearthholm.msg.compass_use	Уламок тремтить: найближчий Розлом за %s блоків, %s.
+story.hearthholm.msg.defeat	Загін розбито або він відступив. Ватажок повернеться на трон, а його варта розбредеться.
+story.hearthholm.msg.done	Розділ %s «%s» пройдено! Нагорода: %s
+story.hearthholm.msg.encounter	Ватажок Попелу підводиться з трону! До бою!
+story.hearthholm.msg.fallback_raid	Розвідник не помилився: на обрії здіймається дим. Попелюхи йдуть!
+story.hearthholm.msg.fallback_rift	Земля здригається: далеко від ратуші відкривається Розлом. Закрийте його мечем!
+story.hearthholm.msg.map	Загін повертається з Попелястого шраму й привозить мапу лігва ватажка!
+story.hearthholm.msg.map_use	Лігво попелюхів: приблизно %s блоків, %s.
+story.hearthholm.msg.need_party	Ватажок не з'явиться без дружини: засурміть у ріг (потрібно бійців: %s, зараз: %s)
+story.hearthholm.msg.start	Починається розділ %s: «%s»
+story.hearthholm.msg.study	Знахар бере уламок Розлому на вивчення. За добу все буде готово.
+story.hearthholm.msg.trail	До цілі: %s блоків
+story.hearthholm.name	Попіл над Гартгольмом
+story.hearthholm.progress	Сюжет
+story.hearthholm.title.defender	Захисник Гартгольму
+subtitle.hearthholm.fort_cleared	%s
+subtitle.hearthholm.village_help	%s — попелясті біля воріт
+subtitles.hearthholm.party.horn	Звучить Ріг дружини
+subtitles.hearthholm.social.bell	Дзвонить дзвін
+subtitles.hearthholm.social.festival	Грає святкова музика
+subtitles.hearthholm.social.level_up	Грають фанфари
+subtitles.hearthholm.social.murmur	Житель бурмоче
+subtitles.hearthholm.threat.alarm_bell	Б'є дзвін тривоги
+subtitles.hearthholm.threat.boss_roar	Реве Ватажок Попелу
+subtitles.hearthholm.threat.raid_horn	Сурмить ріг нападників
+subtitles.hearthholm.threat.rift_hum	Гуде Розлом
+subtitles.hearthholm.town.caravan_horn	Сурмить ріг каравану
+subtitles.hearthholm.town.quest_done	Замовлення виконано
+subtitles.hearthholm.workshop.chisel	Стукає зубило
+subtitles.hearthholm.workshop.chop	Рубає сокира
+subtitles.hearthholm.workshop.hammer	Дзвенить молот
+subtitles.hearthholm.workshop.pick	Дзвенить кайло
+subtitles.hearthholm.workshop.saw	Рипить пилка
+subtitles.hearthholm.workshop.sizzle	Шкварчить їжа
+tag.item.hearthholm.shard_repair	Лагодження спорядження уламками
+thought.hearthholm.aid_wounded	Рани після допомоги сусідам
+thought.hearthholm.ballad	Пісня барда зігріває душу (+3)
+thought.hearthholm.beautiful_street	Гарна вулиця
+thought.hearthholm.cathedral	Натхнення від собору (+6)
+thought.hearthholm.clean	Добра лазня (+6)
+thought.hearthholm.cold	Мерзне без опалення (-6)
+thought.hearthholm.comrades	Бойові товариші
+thought.hearthholm.courting	Закоханість (+3)
+thought.hearthholm.evening_lights	Затишний вечір при свічках
+thought.hearthholm.expedition_fail	Важкий похід (-4)
+thought.hearthholm.expedition_victory	Вдалий похід (+6)
+thought.hearthholm.fair	Розваги на ярмарку (+4)
+thought.hearthholm.festival	Свято на власні очі
+thought.hearthholm.festival_champion	Перемога в забігу до дзвона! (+10)
+thought.hearthholm.festival_feast	Святкова вечеря (+4)
+thought.hearthholm.festival_games	Свято: Літні ігри (+8)
+thought.hearthholm.festival_harvest	Свято: Ярмарок урожаю (+8)
+thought.hearthholm.festival_hearth	Тепла Ніч біля вогнища (+14)

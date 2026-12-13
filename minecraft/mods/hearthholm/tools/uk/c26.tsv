@@ -1,0 +1,71 @@
+gui.hearthholm.promote.cavalryman	Підвищити до кавалериста
+gui.hearthholm.promote.crossbowman	Підвищити до арбалетника
+gui.hearthholm.promote.knight	Підвищити до лицаря
+gui.hearthholm.promote_tip	Вартовий або воїн 5 рівня. Коштує 10 марок вогнища і комплект залізних обладунків зі складу. Лицар міцніший, блокує щитом удари спереду й змушує ворогів бити по ньому.
+gui.hearthholm.promote_tip.cavalryman	Воїн 5 рівня. Коштує 25 марок вогнища. Якщо в поселенні є кінь і сідло (у скрині, на коні чи в нього), він їздить верхи й таранить ворогів списом.
+gui.hearthholm.promote_tip.crossbowman	Лучник 5 рівня. Коштує 25 марок вогнища. Арбалетник стріляє з арбалета (видайте йому арбалет або залиште на складі): перезаряджається довше, б'є сильніше.
+gui.hearthholm.promote_tip.knight	Вартовий 5 рівня. Коштує 25 марок вогнища і комплект залізних обладунків зі складу. Лицар міцніший і краще захищений, тримає удар щитом і відволікає нападників на себе.
+gui.hearthholm.proposal_aid	На %1$s напали! Пошліть своїх бійців на підмогу.
+gui.hearthholm.proposal_aid_send	Послати підмогу
+gui.hearthholm.proposal_relation	%1$s (%2$s) пропонує: %3$s
+gui.hearthholm.proposal_road	%1$s (%2$s) пропонує дорогу. Ваша половина: каменю %3$s, марок %4$s.
+gui.hearthholm.proposal_student	%1$s просить узяти учня %3$s (%4$s) до вашого майстра.
+gui.hearthholm.proposal_union_work	%1$s (%2$s) пропонує разом збудувати Камінь союзу.
+gui.hearthholm.proposal_wedding	%3$s із %1$s і %4$s хочуть побратися. Потрібна згода обох міст.
+gui.hearthholm.quest.active	У процесі
+gui.hearthholm.quest.available	Доступний
+gui.hearthholm.quest.completed	✔ Виконано
+gui.hearthholm.quest.requirements	Вимоги
+gui.hearthholm.quest.reward	Нагорода: %s
+gui.hearthholm.quest.start	Узяти квест
+gui.hearthholm.quest_claim	Забрати
+gui.hearthholm.quest_claimed	Отримано
+gui.hearthholm.quest_deliver	Здати
+gui.hearthholm.quest_hunt	Полювання
+gui.hearthholm.quests_title	Квести поселення
+gui.hearthholm.queue.council	рада
+gui.hearthholm.queue.council_tip	Закладено радою. Добу чекає привидом; можна почати одразу або прибрати.
+gui.hearthholm.queue_cancel	Скасувати будівництво
+gui.hearthholm.queue_cancel_short	Скасувати
+gui.hearthholm.queue_click_hint	Натисніть на будівлю, щоб відкрити прогрес, увімк/вимк будівництво або замовити матеріали.
+gui.hearthholm.queue_down	Опустити в черзі
+gui.hearthholm.queue_empty	Черга порожня. Оберіть креслення на вкладці «Креслення» й розмістіть його Молотом будівництва (ПКМ — зафіксувати, стрілки — зсув на 1 блок, ПКМ — підтвердити).
+gui.hearthholm.queue_manage	Відкрити
+gui.hearthholm.queue_manage.tip	Відкрити прогрес, список матеріалів і кнопку замовлення відсутніх матеріалів
+gui.hearthholm.queue_paused	На паузі
+gui.hearthholm.queue_up	Підняти в черзі
+gui.hearthholm.queue_waiting	У черзі на будівництво
+gui.hearthholm.radius	Радіус
+gui.hearthholm.raid_alive	Ворогів лишилося
+gui.hearthholm.raid_eta.0	поки ні (потрібен хутір)
+gui.hearthholm.raid_eta.1	скоро
+gui.hearthholm.raid_eta.2	не скоро
+gui.hearthholm.raid_eta.3	ЗАРАЗ!
+gui.hearthholm.raid_last	Останній наліт
+gui.hearthholm.raid_next	Наступний наліт
+gui.hearthholm.raid_record	Перемог / поразок
+gui.hearthholm.raid_result.0	ще не було
+gui.hearthholm.raid_result.1	відбито
+gui.hearthholm.raid_result.2	вороги пішли
+gui.hearthholm.raid_strength	Очікується ворогів
+gui.hearthholm.raids	Нальоти попелюхів
+gui.hearthholm.refresh	Оновити
+gui.hearthholm.relation.0	незнайомці
+gui.hearthholm.relation.0.tip	Ви поки не знайомі з цим містом. Запропонуйте знайомство, щоб почати.
+gui.hearthholm.relation.1	знайомі
+gui.hearthholm.relation.1.tip	Знайомі шлють посилки, купують у торговій конторі одне одного, кличуть гостей на свята й беруть участь у тижневому конкурсі.
+gui.hearthholm.relation.2	друзі
+gui.hearthholm.relation.2.tip	Друзі можуть прокласти дорогу, укласти торговий договір, одружувати жителів і відправляти учнів до майстрів одне одного.
+gui.hearthholm.relation.3	союз
+gui.hearthholm.relation.3.tip	Союз приймає переселенців, надсилає бійців на підмогу під час набігу й може разом збудувати Камінь союзу.
+gui.hearthholm.renown	Слава %s
+gui.hearthholm.renown_next	Слава %s / %s → %s
+gui.hearthholm.request.accept_btn	Обіцяю допомогти
+gui.hearthholm.request.accept_tip	Закріпити прохання за жителем — воно не зникне, поки ви його виконуєте
+gui.hearthholm.request.block_missing	✖ Ще немає
+gui.hearthholm.request.block_ok	✔ Встановлено
+gui.hearthholm.request.complete_block_btn	Прийняти подяку
+gui.hearthholm.request.complete_item_btn	Допомогти й передати
+gui.hearthholm.request.coords_tip	Потрібно поставити в радіусі 8 блоків від (%s)
+gui.hearthholm.request.decline_btn	Відмовитися
+gui.hearthholm.request.decline_confirm	Точно відмова?

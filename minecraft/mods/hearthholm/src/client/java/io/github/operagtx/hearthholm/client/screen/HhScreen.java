@@ -48,6 +48,9 @@ public abstract class HhScreen extends Screen {
                 net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(io.github.operagtx.hearthholm.registry.ModSounds.UI_OPEN, 1.0F));
     }
 
+    /** Tests: the panel rectangle in GUI pixels (left, top, width, height). */
+    public int[] bounds() { return new int[]{left, top, panelW, panelH}; }
+
     @Override
     public boolean isPauseScreen() {
         return false;

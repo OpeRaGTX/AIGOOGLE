@@ -1,0 +1,92 @@
+golem.hearthholm.repair.pet	залізними зливками або каменем
+golem.hearthholm.repair.rift	уламками розламу, аметистом або редстоуном
+golem.hearthholm.repair.wood	колодами, дошками або палицями
+great_work.hearthholm.cathedral	Собор
+great_work.hearthholm.cathedral.effect	усі жителі натхненні, а місто щодня отримує славу
+great_work.hearthholm.great_forge	Велика кузня
+great_work.hearthholm.great_forge.effect	зношені інструменти й обладунки міста лагодяться щодня
+great_work.hearthholm.lighthouse	Маяк
+great_work.hearthholm.lighthouse.effect	набіги видно вдвічі раніше, і вони слабші
+great_work.hearthholm.monument	Пам'ятник засновнику
+great_work.hearthholm.monument.effect	жителі пишаються містом, а слава росте щодня
+gui.hearthholm.alarm_off	Відбій тривоги
+gui.hearthholm.alarm_on	Бити на сполох
+gui.hearthholm.alarm_state_off	У поселенні спокійно
+gui.hearthholm.alarm_state_on	Лунає тривога!
+gui.hearthholm.alarm_tip	Мирні жителі ховаються вдома або в ратуші, вартові та воїни збираються біля дзвона тривоги. Ворота зачиняються.
+gui.hearthholm.all_good	Усе йде своєю чергою.
+gui.hearthholm.any.bed	Будь-яке ліжко
+gui.hearthholm.any.carpet	Будь-який килим
+gui.hearthholm.any.flower	Будь-яка квітка
+gui.hearthholm.any.wool	Будь-яка вовна
+gui.hearthholm.apprentice	Учень: %1$s
+gui.hearthholm.apprentice_none	Ремесло ще не обрано
+gui.hearthholm.apprentice_progress	Вчиться ремесла «%1$s» — уже %2$s-й рівень
+gui.hearthholm.aptitude	Схильність: %s
+gui.hearthholm.auction.account	Рахунок
+gui.hearthholm.auction.all	Усі
+gui.hearthholm.auction.ask	Лот
+gui.hearthholm.auction.avg	За 7 днів у середньому: %s
+gui.hearthholm.auction.balance	Доступно: %s
+gui.hearthholm.auction.bid	Розмістити
+gui.hearthholm.auction.buy	Купити
+gui.hearthholm.auction.cancel	Скасувати
+gui.hearthholm.auction.catalog	Усі предмети
+gui.hearthholm.auction.claim	Забрати все
+gui.hearthholm.auction.count	Кількість
+gui.hearthholm.auction.denied	Відмова. Перевірте ціну, товар і рахунок.
+gui.hearthholm.auction.deposit	Внести
+gui.hearthholm.auction.empty	Пропозицій немає
+gui.hearthholm.auction.frozen	У резерві: %s
+gui.hearthholm.auction.history	Останні угоди
+gui.hearthholm.auction.list	Виставити
+gui.hearthholm.auction.mail	Стосів у скриньці: %s
+gui.hearthholm.auction.market	Ринок
+gui.hearthholm.auction.mine	Мої лоти
+gui.hearthholm.auction.order	Заявка
+gui.hearthholm.auction.pick	Оберіть предмет
+gui.hearthholm.auction.price	Ціна за шт.
+gui.hearthholm.auction.search	Пошук
+gui.hearthholm.auction.sell	У заявку
+gui.hearthholm.auction.slot	Товар
+gui.hearthholm.auction.unit	%s × %s марок
+gui.hearthholm.auction.want	Попит
+gui.hearthholm.auction.withdraw	Зняти
+gui.hearthholm.back_to_queue	← Черга
+gui.hearthholm.banner.residents	Жителів: %s
+gui.hearthholm.banner.sub	Жителів: %s · Засновник: %s
+gui.hearthholm.beds	Вільні ліжка
+gui.hearthholm.bells	Дзвонів
+gui.hearthholm.board	Дошка оголошень
+gui.hearthholm.board_empty	Сьогодні замовлень немає.
+gui.hearthholm.board_hint	Принесіть товар або позбудьтеся шкідників за нагороду.
+gui.hearthholm.board_title	%s: замовлення
+gui.hearthholm.build_off	Будівництво: ВИМК
+gui.hearthholm.build_on	Будівництво: УВІМК
+gui.hearthholm.build_toggle.tip	Призупинити або відновити будівництво цієї будівлі
+gui.hearthholm.building_info	Ліжок %s · скринь %s · затишок %s/10
+gui.hearthholm.buy_for	%s м
+gui.hearthholm.cancel	Закрити
+gui.hearthholm.cap_reached	Ліміт жителів %s досягнуто
+gui.hearthholm.caravan_box	Караван і Ярмарок
+gui.hearthholm.caravan_here_mins	Караван (%2$s): ще %1$s хв
+gui.hearthholm.caravan_locked	Караван відкривається з рівня «Хутір»
+gui.hearthholm.caravan_waiting	Караван: через %s дн. (%s)
+gui.hearthholm.cargo_item	%1$s ×%2$s
+gui.hearthholm.cargo_resident	житель
+gui.hearthholm.chest_role.all	Загальний склад (будь-які предмети)
+gui.hearthholm.chest_role.building	Будматеріали (цегла, плити, скло)
+gui.hearthholm.chest_role.desc	Категорія для автосортування жителями
+gui.hearthholm.chest_role.food	Провізія та їжа (урожай, їжа, насіння)
+gui.hearthholm.chest_role.herd	Скотарство (вовна, шкіра, пір'я)
+gui.hearthholm.chest_role.mining	Шахта й руди (руда, камінь, вугілля)
+gui.hearthholm.chest_role.parcel	Посилки (вирушають сусідам із посольства)
+gui.hearthholm.chest_role.smith	Кузня й метали (зливки, обладунки, знаряддя)
+gui.hearthholm.chest_role.title	Роль скрині
+gui.hearthholm.chest_role.wood	Ліс і деревина (колоди, дошки, саджанці)
+gui.hearthholm.child_grow_full	Дитинство: виросте через %s дн.
+gui.hearthholm.child_note	Діти граються, переймають досвід і поки не працюють.
+gui.hearthholm.child_role	Дитина · %s дн.
+gui.hearthholm.chronicle	Літопис
+gui.hearthholm.chronicle.day	День %s
+gui.hearthholm.chronicle.empty	Хроніка поселення поки порожня. Тут зберігатимуться найважливіші події та імена полеглих героїв.

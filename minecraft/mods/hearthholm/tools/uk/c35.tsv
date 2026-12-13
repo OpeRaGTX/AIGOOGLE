@@ -1,0 +1,65 @@
+item.hearthholm.shard_pickaxe	Уламкове кайло
+item.hearthholm.shard_pickaxe.desc	Розламний бур: копає 3×3 (навпочіпки — один блок); рудне чуття в камені
+item.hearthholm.shard_shovel	Уламкова лопата
+item.hearthholm.shard_shovel.desc	Копає 3×3 навпочіпки; ПКМ прокладає стежку 3×1
+item.hearthholm.shard_spirit_spawn_egg	Яйце виклику: уламковий дух
+item.hearthholm.shard_sword	Уламковий меч
+item.hearthholm.shard_sword.desc	+50% шкоди й лікування проти попелястих; ПКМ — ривок уперед (варта теж робить ривок до ворога)
+item.hearthholm.shepherd_dog_spawn_egg	Яйце виклику пса-пастуха
+item.hearthholm.smithy_goods	Підкова
+item.hearthholm.smoked_fish	Копчена риба
+item.hearthholm.steel_rod	Сталевий стрижень
+item.hearthholm.stone_golem_spawn_egg	Яйце виклику кам'яного голема
+item.hearthholm.storage_tag	Ярлик складу
+item.hearthholm.tailoring_goods	Стос одягу
+item.hearthholm.tamahagane	Тамахаґане
+item.hearthholm.tip.festive	Святкове: піднімає настрій і лікує
+item.hearthholm.tip.hearty	Ситне: насичує на 25 % більше
+item.hearthholm.town_ledger	Літопис міст
+item.hearthholm.town_ledger.desc	Усі міста світу: координати ратуші, честь, жителі, рівень, мітки.
+item.hearthholm.war_cart	Обозний віз
+item.hearthholm.war_cart.desc	Віз під тентом із мулом. Тримайте на складі: військо бере його в похід — ще 27 місць для здобичі.
+item.hearthholm.war_horn	Ріг дружини
+item.hearthholm.warm_coat	Теплий каптан
+item.hearthholm.weaving_goods	Фарбована пряжа
+item.hearthholm.wood_golem_heart	Серце дерев'яного голема
+item.hearthholm.wood_golem_heart.tip	Поставте на землю у своєму селі: підніметься дерев'яний голем. Жбурляє потвор далеко. На ньому можна їздити (ПКМ), а затиснувши й відпустивши стрибок — полетіти туди, куди дивитеся.
+item.hearthholm.wood_golem_spawn_egg	Яйце виклику: дерев'яний голем
+item.hearthholm.wool_hat	Вовняна шапка
+itemGroup.hearthholm	Hearthholm — поселення
+kingdom.hearthholm.award	Сезон %s. Місту %s надано титул «%s». Нагорода в марках: %s.
+kingdom.hearthholm.columns	Зростання / Торгівля / Війна / Події
+kingdom.hearthholm.contest_catch	Улов
+kingdom.hearthholm.contest_dish	Страва
+kingdom.hearthholm.contest_harvest	Урожай
+kingdom.hearthholm.contract_done	%s виконує замовлення: %s × %s для гравця %s (%s марок)
+kingdom.hearthholm.contract_failed	%s зриває строк: «%s» для гравця %s — честь міста падає
+kingdom.hearthholm.contract_new	%s оголошує замовлення: %s × %s за %s марок
+kingdom.hearthholm.defense	%s відступає від міста %s.
+kingdom.hearthholm.fair_announce	Завтра Королівський ярмарок у місті %s (%s, %s)!
+kingdom.hearthholm.fair_bid_closed	Ставки закрито: господаря ярмарку вже обрано.
+kingdom.hearthholm.fair_bid_line	Ставка міста %s: %s марок
+kingdom.hearthholm.fair_bid_low	Ставка має бути не меншою за %s марок у сумі.
+kingdom.hearthholm.fair_bid_money	На рахунку аукціону бракує марок (потрібно %s).
+kingdom.hearthholm.fair_bid_ok	Ставку прийнято: місто %s пропонує %s марок за право прийняти ярмарок.
+kingdom.hearthholm.fair_bid_town	Ставку може зробити лише власник міста рівня Селище або вище з ринковим прилавком.
+kingdom.hearthholm.fair_end	Королівський ярмарок у місті %s завершено. Обіг аукціону: %s марок, частка господаря: %s.
+kingdom.hearthholm.fair_enter_bad	Потрібен стос однієї культури, риба або страва.
+kingdom.hearthholm.fair_enter_ok	Заявку в конкурсі «%s» прийнято: %s очок.
+kingdom.hearthholm.fair_enter_worse	Ваша заявка в конкурсі «%s» уже краща: %s.
+kingdom.hearthholm.fair_entry_line	%s, місце %s: %s (%s)
+kingdom.hearthholm.fair_info_active	Королівський ярмарок у місті %s, лишилося %s хв. Конкурси: присядьте й натисніть на прилавок із товаром у руці.
+kingdom.hearthholm.fair_info_announced	Королівський ярмарок відкриється в місті %s приблизно через %s хв.
+kingdom.hearthholm.fair_info_idle	Цього сезону ярмарку ще не було. Власник міста може запропонувати ставку: /hearthholm fair bid <марки> (не менше %s).
+kingdom.hearthholm.fair_no_town	Міста «%s» немає.
+kingdom.hearthholm.fair_none	Королівський ярмарок зараз не триває.
+kingdom.hearthholm.fair_start	Королівський ярмарок відкрито в місті %s (%s, %s) на %s хв.: рідкісний товар, аукціон без податку, конкурси.
+kingdom.hearthholm.fair_winner	Королівський ярмарок, «%s»: місце %s у гравця %s, приз %s марок.
+kingdom.hearthholm.head	Вісті королівства
+kingdom.hearthholm.issue	Вийшов «Вісник» міста %s, випуск №%s.
+kingdom.hearthholm.leader	Новий лідер: %s.
+kingdom.hearthholm.local	Місто
+kingdom.hearthholm.raid	%s починає штурм міста %s.
+kingdom.hearthholm.rank	%s. %s — %s / %s / %s / %s
+kingdom.hearthholm.rift_announce	З неба сиплеться попіл: завтра відкриється Великий розлом. Усім містам готуватися!
+kingdom.hearthholm.rift_bar_boss	Великий розлом: Ватажок попелястих (%s хв.)

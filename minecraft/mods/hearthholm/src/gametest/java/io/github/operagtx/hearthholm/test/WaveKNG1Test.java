@@ -80,7 +80,8 @@ final class WaveKNG1Test {
             check(season.number()==2 && season.score(s,town).points()==0 && season.titles(town.id)==31, "end and titles");
             check(treasury.balance()==5 && treasury.incomeSeason()==0 && auction.balance(p.getUUID())==2595,"prizes");
             var mail = auction.mail(p.getUUID());
-            check(mail.size()==5 && mail.stream().allMatch(st -> st.has(DataComponents.BANNER_PATTERNS)), "patterned trophies");
+            check(mail.size()==6 && mail.stream().filter(st -> st.has(DataComponents.BANNER_PATTERNS)).count()==5
+                    && mail.stream().anyMatch(st -> st.is(ModBlocks.SEASON_CUP_GOLD.asItem())), "patterned trophies and the gold cup (SEA1)");
             var ops = s.registryAccess().createSerializationContext(NbtOps.INSTANCE);
             var saved = KingdomSeason.CODEC.parse(ops,KingdomSeason.CODEC.encodeStart(ops,season).getOrThrow()).getOrThrow();
             var news = KingdomNews.get(s);

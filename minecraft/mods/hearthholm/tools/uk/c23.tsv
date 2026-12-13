@@ -1,0 +1,89 @@
+gui.hearthholm.golem.desc.pet	Ваш супутник: ходить за вами, б'ється, носить речі.
+gui.hearthholm.golem.desc.rift	Тримає дистанцію і закликає уламкових духів.
+gui.hearthholm.golem.desc.wood	Жбурляє потвор далеко. На ньому можна їздити; стрибок метає вас туди, куди дивитеся.
+gui.hearthholm.golem.dormant	Розсипаний — полагодьте %s
+gui.hearthholm.golem.flowers	Садить квітку кожні ~%s с
+gui.hearthholm.golem.follow	За мною!
+gui.hearthholm.golem.health	Міцність %s / %s
+gui.hearthholm.golem.level	Рівень %s
+gui.hearthholm.golem.mode	Наказ: %s
+gui.hearthholm.golem.mode.0	патрулювати село
+gui.hearthholm.golem.mode.1	іти слідом
+gui.hearthholm.golem.mode.2	стояти тут
+gui.hearthholm.golem.patrol	Патруль
+gui.hearthholm.golem.power	Кидок: до %s блоків
+gui.hearthholm.golem.retreating	Лагодиться біля дому
+gui.hearthholm.golem.ride	Осідлати
+gui.hearthholm.golem.spirits	Духи б'ють %s раз
+gui.hearthholm.golem.stay	Стояти
+gui.hearthholm.golem.xp	Досвід %s / %s
+gui.hearthholm.golem.xp_max	Найвищий рівень
+gui.hearthholm.good_at	Сильні сторони:
+gui.hearthholm.great_works	Великі споруди
+gui.hearthholm.guide	Літопис засновника
+gui.hearthholm.guide_page	Сторінка %s із %s
+gui.hearthholm.hall	Ратуша
+gui.hearthholm.hammer_select_place	Обрати й розмістити
+gui.hearthholm.health	Здоров'я
+gui.hearthholm.heat_no	У кімнаті немає печі: плавки не буде.
+gui.hearthholm.heat_yes	Можна смажити й плавити.
+gui.hearthholm.hire	Найняти
+gui.hearthholm.hire_cost	Ціна найму: %s їжі · на складі: %s
+gui.hearthholm.hire_ready	Можна наймати · вільних ліжок: %s
+gui.hearthholm.in_stock	На складі: %s із %s
+gui.hearthholm.inbox_accept	Прийняти
+gui.hearthholm.inbox_decline	Відхилити
+gui.hearthholm.inbox_empty	Пропозицій немає.
+gui.hearthholm.inbox_expires	Лишилося %1$s дн.
+gui.hearthholm.inbox_incoming	Вхідні
+gui.hearthholm.inbox_outgoing	Надіслані
+gui.hearthholm.inbox_withdraw	Відкликати
+gui.hearthholm.inv_gear	Спорядження
+gui.hearthholm.inv_pockets	Кишені
+gui.hearthholm.inventory	Інвентар
+gui.hearthholm.inventory_tip	Кишені й спорядження поселенця. Той самий екран відкриває Shift+ПКМ по поселенцю.
+gui.hearthholm.inventory_title	Інвентар: %s
+gui.hearthholm.kit	Спорядження й кишені (Shift+ПКМ із предметом — віддати)
+gui.hearthholm.lab.assemble	Зібрати
+gui.hearthholm.lab.engineer	Інженер: %s
+gui.hearthholm.lab.no_engineer	Немає інженера — призначте в картці жителя
+gui.hearthholm.lab.not_paid	Матеріали ще не взято: інженер чекає, доки на складі буде все
+gui.hearthholm.lab.price	Ціна (зі складу):
+gui.hearthholm.lab.price_assemble	Для складання:
+gui.hearthholm.lab.queue	Черга
+gui.hearthholm.lab.queue_empty	Порожньо — оберіть дослідження або складання
+gui.hearthholm.lab.research	Дослідити
+gui.hearthholm.lab.state_done	Досліджено
+gui.hearthholm.lab.state_locked	Спершу потрібно: %s
+gui.hearthholm.lab.state_queued	У черзі
+gui.hearthholm.lab.title	Дослідницький стіл
+gui.hearthholm.land_foreign_here	Земля сусідів: зайняти не можна
+gui.hearthholm.land_help	Зелене — землі села. Зафарбуй, де село насправді: у ратуші ліміт клітинок, він росте з рангом. Червоне — землі сусідів, синє — твої квартали. Ще земля: два межові кілки в протилежних кутах, будь-де поруч, за марки вогнища.
+gui.hearthholm.land_legend_foreign	Землі сусідів
+gui.hearthholm.land_legend_land	Землі села
+gui.hearthholm.land_legend_quarter	Квартал
+gui.hearthholm.land_mode	Землі села
+gui.hearthholm.land_mode.tip	Зафарбуй, де розташоване село: жителі, будівлі й робота рахуються тільки тут.
+gui.hearthholm.land_quarter_here	Твій квартал (куплений кілками)
+gui.hearthholm.land_reset	Повернути коло
+gui.hearthholm.land_reset_confirm	Натисни ще раз: земля знову стане колом за рангом (порівну із сусідами). Квартали лишаються.
+gui.hearthholm.land_summary	Земля: %1$s / %2$s клітинок · кварталів: %3$s
+gui.hearthholm.ledger_col_hall	Ратуша
+gui.hearthholm.ledger_col_honor	Честь · мітки
+gui.hearthholm.ledger_col_owner	Засновник
+gui.hearthholm.ledger_col_res	Жит.
+gui.hearthholm.ledger_col_season	Сезон
+gui.hearthholm.ledger_col_tier	Рівень
+gui.hearthholm.ledger_col_town	Місто
+gui.hearthholm.ledger_count	Записів: %s
+gui.hearthholm.ledger_empty	Літопис порожній.
+gui.hearthholm.ledger_hint	Коліщатко — прокрутка. Честь падає за зраду й напад на слабших.
+gui.hearthholm.ledger_npc	село NPC
+gui.hearthholm.ledger_record	набіги %s · оборона %s
+gui.hearthholm.ledger_title	Літопис міст
+gui.hearthholm.legendary	Легендарний
+gui.hearthholm.legendary.tip	Рідкісний кандидат: дві риси, найкращі здібності й гучне прізвисько.
+gui.hearthholm.level	рівень %s
+gui.hearthholm.lot_buy	Купити
+gui.hearthholm.lot_buy.tip	Оплата марками з вашого складу, товар приїде обозом.
+gui.hearthholm.lot_line	%1$s — %2$s марок

@@ -67,6 +67,8 @@ public final class TournamentNet {
             case TourneyAction.BET -> Tournament.bet(p, a.side(), a.marks());
             default -> null;
         };
+        if (err == null && a.mode() != TourneyAction.VIEW && a.mode() != TourneyAction.WITHDRAW)
+            io.github.operagtx.hearthholm.town.path.FounderPath.did(p, io.github.operagtx.hearthholm.town.path.FounderPath.TOURNEY);
         send(p, a.mode() == TourneyAction.VIEW ? "" : err == null ? "ok" : err);
     }
 

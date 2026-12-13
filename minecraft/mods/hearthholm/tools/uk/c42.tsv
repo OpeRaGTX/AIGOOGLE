@@ -1,0 +1,51 @@
+message.hearthholm.harbor_no_water	Пристань збудовано, але біля причальної тумби мало відкритої води: %1$s із %2$s клітинок, глибоких — %3$s із %4$s. Ставте її на озері, широкій річці або біля моря.
+message.hearthholm.harbor_other_post	У місті вже є пристань: її тумба стоїть на %1$s %2$s %3$s.
+message.hearthholm.harbor_outside	Причальна тумба працює лише всередині вашого міста.
+message.hearthholm.harbor_ship_here	Біля пристані стоїть торговий корабель: поговоріть із морським купцем.
+message.hearthholm.harbor_ship_in	Наступний торговий корабель: через %1$s дн.
+message.hearthholm.harbor_status_no	Пристань поки не працює. Блоків пристані: %1$s із %2$s, відкритої води: %3$s із %4$s, глибокої: %5$s із %6$s.
+message.hearthholm.harbor_status_ok	Пристань працює. Човнів у морі: %1$s із %2$s.
+message.hearthholm.hired	%s приймає пропозицію і вже в дорозі!
+message.hearthholm.houses_cold	Холодно в будинках (%s): бракує %s колод для опалення!
+message.hearthholm.housewarming_done	Новосілля! Сусіди вітають %1$s з новим домом: прийшло гостей із подарунками — %2$s.
+message.hearthholm.housewarming_soon	%1$s в'їжджають у новий дім: увечері сусіди збираються на новосілля.
+message.hearthholm.infirmary_full	У лазареті немає вільної койки — врятувати жителя (%s) не вдається. Збудуйте ще лазарет.
+message.hearthholm.infirmary_head	Лазарет: поранених %s, койок %s, %s
+message.hearthholm.infirmary_healer	знахар при ділі
+message.hearthholm.infirmary_no_healer	знахаря немає
+message.hearthholm.infirmary_no_town	У вас немає міста.
+message.hearthholm.infirmary_none	У місті немає лазарету — врятувати жителя (%s) не вдається. У лазареті полеглі під час оборони виживають.
+message.hearthholm.infirmary_recovered	%s виходить із лазарету: здоров'я в порядку.
+message.hearthholm.infirmary_row	— %s: лишилося дн.: %s
+message.hearthholm.infirmary_wounded	%s — тяжке поранення, жителя несуть до лазарету: на ногах через %s дн. Обладунки й зброя лишаються на місці бою.
+message.hearthholm.lab_built_table	%s збирає: %s. Склад повний, лежить біля дослідницького столу.
+message.hearthholm.lab_built_warehouse	%s збирає: %s. Уже на складі.
+message.hearthholm.lab_queue_full	Черга досліджень заповнена.
+message.hearthholm.lab_research_done	%s завершує дослідження: %s
+message.hearthholm.land_budget	Бракує ліміту землі: %1$s із %2$s клітинок. Зітри в іншому місці або купи квартал кілками.
+message.hearthholm.land_saved	Землі села: %1$s із %2$s клітинок
+message.hearthholm.last_chance	Лікар %s в останню мить рятує жителя %s.
+message.hearthholm.left_unhappy	%s покидає поселення.
+message.hearthholm.legend_hired	%s, справжня легенда, приєднується до %s!
+message.hearthholm.level_up	%1$s досягає %3$s-го рівня (%2$s)!
+message.hearthholm.lot_bought	Куплено %1$s у %2$s за %3$s марок: приїде обозом.
+message.hearthholm.lot_changed	Лот змінився або вже проданий: подивіться ще раз.
+message.hearthholm.lot_no_marks	На складі бракує марок.
+message.hearthholm.lot_sold	%2$s купує %1$s за %3$s марок.
+message.hearthholm.master_arrived	До таверни поселення прямує рідкісний гість — %s (%s)! Зазирніть у таверну, доки гість тут.
+message.hearthholm.master_gift_claimed	%s вручає вам свій майстерний подарунок!
+message.hearthholm.master_left	Мандрівний майстер вирушає з таверни далі в путь.
+message.hearthholm.master_trained_settler	%s навчає жителя %s (+1★ до схильності й досвід)!
+message.hearthholm.masterpiece_exhibit_full	На виставці вміщується шедеврів: %1$s. Спершу приберіть якийсь.
+message.hearthholm.masterpiece_far	Підійдіть ближче до ратуші, щоб розпоряджатися скарбницею.
+message.hearthholm.masterpiece_gift_unfit	Цьому жителю така річ не пасує.
+message.hearthholm.masterpiece_gifted	%1$s отримує %2$s.
+message.hearthholm.masterpiece_inventory_full	В інвентарі немає місця.
+message.hearthholm.masterpiece_made	%1$s створює шедевр: %2$s. Він чекає в скарбниці ратуші.
+message.hearthholm.masterpiece_sell_closed	Шедеври продаються, лише поки в місті караван або ярмарок.
+message.hearthholm.masterpiece_sold	Шедевр продано, на склад надійшло марок: %1$s.
+message.hearthholm.masterpiece_treasury_full	Скарбниця ратуші повна: новий шедевр не вміститься. Заберіть, подаруйте або продайте якийсь.
+message.hearthholm.memorial_dedicated	Пам'ятний камінь присвячено жителю %s.
+message.hearthholm.memorial_dedicated_hero	Пам'ятний камінь присвячено герою %s! Усі бійці здобули бойовий дух «За полеглих товаришів».
+message.hearthholm.memorial_outside	Пам'ятний камінь потрібно встановити в межах вашого поселення.
+message.hearthholm.mentorship_grad	Наставництво дало плоди: %1$s (%2$s) досягає 2-го рівня з допомогою майстра %3$s!

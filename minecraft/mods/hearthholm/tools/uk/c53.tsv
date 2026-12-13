@@ -1,0 +1,48 @@
+request.hearthholm.fisher_lantern.thanks	Тепер поплавець видно як на долоні! Візьми копченої рибки!
+request.hearthholm.fisher_lantern.title	Вогник біля тихого причалу
+request.hearthholm.guard_banner.hint	Повісити б знамено біля мого посту — одразу інший вигляд!
+request.hearthholm.guard_banner.speech	Нести дозор — справа честі, але без знамена мій пост здається порожнім. Повісь знамено поселення чи будь-який прапор біля мого посту — одразу дух підніметься!
+request.hearthholm.guard_banner.task	Поставити будь-яке знамено за %s блоків від посту
+request.hearthholm.guard_banner.thanks	Під таким знаменом стояти — сама гордість! Я тебе не підведу!
+request.hearthholm.guard_banner.title	Знамено на посту
+request.hearthholm.hauler_leather.hint	Підошви геть протерлися, шкіри б шматочок...
+request.hearthholm.hauler_leather.speech	За день стільки кіл селом намотую, що чоботи вже просять каші! Виручиш кількома шматками шкіри на латки? Бігатиму вдвічі бадьоріше!
+request.hearthholm.hauler_leather.task	Принести %s × %s для чобіт
+request.hearthholm.hauler_leather.thanks	Чоботи як нові! Дякую, засновнику, виручаєш!
+request.hearthholm.hauler_leather.title	Міцні підошви
+request.hearthholm.healer_berries.hint	Жменю б солодких ягід для вечірнього відвару...
+request.hearthholm.healer_berries.speech	Хочу зварити м'який вечірній настій для втомлених жителів — солодкі ягоди зроблять його не лише цілющим, а й смачним. Допоможеш зібрати жменю?
+request.hearthholm.healer_berries.task	Принести %s × %s знахареві
+request.hearthholm.healer_berries.thanks	Чудові ягоди! Візьми кілька моїх найкращих цілющих мазей!
+request.hearthholm.healer_berries.title	Ягоди для запашного настою
+request.hearthholm.herder_apples.hint	Побалувати б моїх підопічних яблучками...
+request.hearthholm.herder_apples.speech	Тварини в загоні сьогодні такі лагідні! Хочу побалувати їх хрумкими яблуками. Принесеш кілька штук? Вони будуть у захваті!
+request.hearthholm.herder_apples.task	Принести %s × %s для худоби
+request.hearthholm.herder_apples.thanks	Чуєш, як хрумтять? Візьми свіжого сиру від щирого серця!
+request.hearthholm.herder_apples.title	Ласощі для улюбленців
+request.hearthholm.innkeeper_apples.hint	Свіжих би яблук для найкращого сидру в окрузі...
+request.hearthholm.innkeeper_apples.speech	Увечері зберуться гості в шинку, і мені хочеться здивувати їх свіжим домашнім сидром! Принесеш стиглих яблук? Два кухлі відкладу особисто для тебе!
+request.hearthholm.innkeeper_apples.task	Принести %s × %s до шинку
+request.hearthholm.innkeeper_apples.thanks	Гості будуть у захваті! Тримай кухлі найпершого розливу!
+request.hearthholm.innkeeper_apples.title	Домашній пряний сидр
+request.hearthholm.lumberjack_honey.hint	Ковточок би меду після важкої рубки...
+request.hearthholm.lumberjack_honey.speech	Після цілого дня із сокирою плечі гудуть, а горло дере від тирси. Пригостиш пляшечкою солодкого меду? Сили вмить повернуться!
+request.hearthholm.lumberjack_honey.task	Принести %s × %s лісорубові
+request.hearthholm.lumberjack_honey.thanks	Ах, солодкість! Наче заново на світ з'являюся — дякую, друже!
+request.hearthholm.lumberjack_honey.title	Ложка меду після рубки
+request.hearthholm.mason_bricks.hint	Рівної б цегли для гарного візерунка...
+request.hearthholm.mason_bricks.speech	Хочу викласти охайну арку для душі, але під рукою лише грубий кругляк. Принесеш трохи рівної випаленої цегли?
+request.hearthholm.mason_bricks.task	Принести %s × %s мулярові
+request.hearthholm.mason_bricks.thanks	Дзвенить чисто, жодної тріщинки! Щира дяка!
+request.hearthholm.mason_bricks.title	Цегла для тонкого візерунка
+request.hearthholm.miner_lantern.hint	Ех, із ліхтарями в шахті значно спокійніше...
+request.hearthholm.miner_lantern.speech	У сирому штреку смолоскипи чадять і раз у раз гаснуть від протягу. От би кілька міцних ліхтарів із собою в глибину — копати стало б куди веселіше!
+request.hearthholm.miner_lantern.task	Принести %s × %s для шахти
+request.hearthholm.miner_lantern.thanks	Світло як удень! Тримай зливки, відкладені з глибокої жили!
+request.hearthholm.miner_lantern.title	Тепле світло у вибої
+request.hearthholm.smith_coal.hint	Мені б щільний вугільний блок для горна...
+request.hearthholm.smith_coal.speech	Звичайне вугілля прогорає надто швидко, а мені хочеться перевірити нову тягу в горні. Принесеш цілий вугільний блок? У боргу не лишуся!
+request.hearthholm.smith_coal.task	Принести %s × %s для кузні
+request.hearthholm.smith_coal.thanks	Оце жар піде! Забирай найкращі зливки з моєї полиці!
+request.hearthholm.smith_coal.title	Білий жар горна
+request.hearthholm.smith_diamond.hint	Усього б один діамант для мого експерименту...

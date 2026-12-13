@@ -1,0 +1,95 @@
+council.hearthholm.retrain	%1$s перенавчається: %2$s → %3$s (колишнього робочого місця більше немає)
+council.hearthholm.stock	тримати на складі: %1$s — %2$s шт.
+council.hearthholm.stock_changed	нова норма: %1$s — %2$s шт.
+council.hearthholm.trade_bought	Куплено в каравану: %1$s (витрачено марок: %2$s)
+council.hearthholm.trade_budget	Бюджет на караван: %1$s марок
+council.hearthholm.trade_budget.tip	Скільки марок зі складу рада може витратити за один приїзд каравану. Натисніть, щоб змінити. 20 марок рада завжди лишає про запас.
+council.hearthholm.trade_budget_off	Бюджет на караван: рада нічого не купує
+council.hearthholm.trade_more	%1$s та інше
+council.hearthholm.trade_sold	Продано каравану: %1$s (виторг, марок: %2$s)
+council.hearthholm.work	%1$s береться за справу: %2$s
+direction.hearthholm.0	півночі
+direction.hearthholm.1	північного сходу
+direction.hearthholm.2	сходу
+direction.hearthholm.3	південного сходу
+direction.hearthholm.4	півдня
+direction.hearthholm.5	південного заходу
+direction.hearthholm.6	заходу
+direction.hearthholm.7	північного заходу
+direction.hearthholm.to.0	на північ
+direction.hearthholm.to.1	на північний схід
+direction.hearthholm.to.2	на схід
+direction.hearthholm.to.3	на південний схід
+direction.hearthholm.to.4	на південь
+direction.hearthholm.to.5	на південний захід
+direction.hearthholm.to.6	на захід
+direction.hearthholm.to.7	на північний захід
+district.hearthholm.0	Торговий ряд
+district.hearthholm.1	Заріччя
+district.hearthholm.10	Кам'яний Міст
+district.hearthholm.11	Сонячний
+district.hearthholm.2	Нагірний
+district.hearthholm.3	Ремісничий
+district.hearthholm.4	Млиновий
+district.hearthholm.5	Ліхтарний
+district.hearthholm.6	Садовий
+district.hearthholm.7	Привратний
+district.hearthholm.8	Дзвіничний
+district.hearthholm.9	Ткацький
+district.hearthholm.numbered	Квартал %1$s
+dogname.hearthholm.0	Барс
+dogname.hearthholm.1	Вулкан
+dogname.hearthholm.10	Альма
+dogname.hearthholm.11	Байкал
+dogname.hearthholm.2	Тайга
+dogname.hearthholm.3	Буран
+dogname.hearthholm.4	Лада
+dogname.hearthholm.5	Пірат
+dogname.hearthholm.6	Хуртовина
+dogname.hearthholm.7	Граф
+dogname.hearthholm.8	Серпанок
+dogname.hearthholm.9	Казбек
+effect.hearthholm.ensnared	У капкані
+entity.hearthholm.aid_helper_name	%1$s (%2$s)
+entity.hearthholm.ash_archer	Попелюх-лучник
+entity.hearthholm.ash_arsonist	Попелюх-палій
+entity.hearthholm.ash_brute	Попелюх-громило
+entity.hearthholm.ash_captain	Капітан попелястих
+entity.hearthholm.ash_chieftain	Ватажок Попелу
+entity.hearthholm.ash_raider	Попелюх-нападник
+entity.hearthholm.ballista	Баліста
+entity.hearthholm.crop_duster	Кукурузник
+entity.hearthholm.flower_golem	Квітковий голем
+entity.hearthholm.giant_golem	Голем-велетень
+entity.hearthholm.ninja	Ніндзя
+entity.hearthholm.pet_golem	Кам'яний голем-супутник
+entity.hearthholm.rift_golem	Голем розламу
+entity.hearthholm.rift_wisp	Вогник Розламу
+entity.hearthholm.samurai	Самурай
+entity.hearthholm.settler	Житель
+entity.hearthholm.shadow_clone	Тіньовий клон
+entity.hearthholm.shard_spirit	Уламковий дух
+entity.hearthholm.shepherd_dog	Пес-пастух
+entity.hearthholm.stone_golem	Кам'яний голем
+entity.hearthholm.tavern_master	Мандрівний майстер
+entity.hearthholm.trader	Торговець каравану
+entity.hearthholm.war_cart	Обозний віз
+entity.hearthholm.wood_golem	Дерев'яний голем
+expedition.hearthholm.dest.abandoned_mine	Покинута шахта
+expedition.hearthholm.dest.abandoned_mine.desc	Затоплені штреки, багаті на вугілля, залізну руду й старі кайла.
+expedition.hearthholm.dest.abandoned_mine.loot	Вугілля, руда, редстоун, марки
+expedition.hearthholm.dest.ash_camp	Попелястий табір
+expedition.hearthholm.dest.ash_camp.desc	Передовий табір попелонароджених із кованою зброєю, зливками та стрілами.
+expedition.hearthholm.dest.ash_camp.loot	Зливки, діаманти, стріли, марки
+expedition.hearthholm.dest.ash_scar	Попелястий шрам
+expedition.hearthholm.dest.ash_scar.desc	Випалена пустка, де сходяться стежки попелюхів. Небезпечний похід: наприкінці шляху лежить мапа лігва ватажка.
+expedition.hearthholm.dest.ash_scar.loot	Зливки, діаманти, уламки, марки
+expedition.hearthholm.dest.forest_shrine	Лісовий храм
+expedition.hearthholm.dest.forest_shrine.desc	Заросле мохом святилище в хащах із медом, самоцвітами та давніми реліквіями.
+expedition.hearthholm.dest.forest_shrine.loot	Смарагди, мед, яблука, марки
+expedition.hearthholm.dest.pearl_shoals	Перлинні мілини
+expedition.hearthholm.dest.pearl_shoals.desc	Мілкі рифи за день плавби під вітрилом: багатий улов і мушлі, але гострі камені й утопленики.
+expedition.hearthholm.dest.pearl_shoals.loot	Риба, призмарин, мушлі, смарагди
+expedition.hearthholm.dest.ruined_fort	Руїни форту
+expedition.hearthholm.dest.ruined_fort.desc	Стара прикордонна цитадель зі скринями обладунків, щитів і золота.
+expedition.hearthholm.dest.ruined_fort.loot	Залізні блоки, обладунки, діаманти

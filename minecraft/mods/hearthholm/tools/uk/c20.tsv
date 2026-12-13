@@ -1,0 +1,74 @@
+gui.hearthholm.chronicle.filter_all	Усі записи
+gui.hearthholm.chronicle.filter_heroes	Полеглі герої
+gui.hearthholm.chronicle.filter_songbook	Пісенник
+gui.hearthholm.chronicle.memorial_no	Без пам'ятника
+gui.hearthholm.chronicle.memorial_pos_tip	Пам'ятний камінь встановлено на (%s, %s, %s)
+gui.hearthholm.chronicle.memorial_yes	✦ Пам'ятник
+gui.hearthholm.chronicle.morale_off	Поставте пам'ятник полеглому воїнові
+gui.hearthholm.chronicle.morale_on	⚔ За полеглих: +%s%% шк., +%s об.
+gui.hearthholm.chronicle.morale_tip	Бойовий дух «За полеглих товаришів»: +%s%% до шкоди, +%s до обладунків і +%s до настрою всім бійцям
+gui.hearthholm.chronicle.no_heroes	Поки жоден житель не загинув. Хай так буде якомога довше!
+gui.hearthholm.chronicle.summary	Полеглих: %s · Пам'ятників: %s
+gui.hearthholm.close	Закрити
+gui.hearthholm.closed_mode	Закриті місця
+gui.hearthholm.closed_mode.tip	Зафарбуй місця всередині села, куди жителі не ходять.
+gui.hearthholm.companion	Зі мною!
+gui.hearthholm.companion_release	Відпустити
+gui.hearthholm.companion_release_tip	Відпустити жителя додому, до своєї роботи.
+gui.hearthholm.companion_tip_fighter	Взяти бійця із собою: йде слідом, б'ється поруч і слухається рогу разом з рештою загону.
+gui.hearthholm.companion_tip_miner	Взяти шахтаря із собою: йде слідом, ставить смолоскипи в темряві, носить здобич у наплічнику й копає руду, яку бачить. Сам іде додому, коли наплічник повний або мало здоров'я.
+gui.hearthholm.construction_menu	Будівництво
+gui.hearthholm.contest.built	найбільше будівель
+gui.hearthholm.contest.fish	найбільше риби
+gui.hearthholm.contest.harvest	найкращий урожай
+gui.hearthholm.contest.renown	найбільше слави
+gui.hearthholm.contest_none	Конкурс почнеться, коли ваше місто познайомиться хоча б з одним сусідом.
+gui.hearthholm.contest_past	Минулі тижні
+gui.hearthholm.contest_past_row	%1$s: %2$s
+gui.hearthholm.contest_row	%1$s. %2$s — %3$s
+gui.hearthholm.contest_week	Цей тиждень: %1$s, підсумки через %2$s дн.
+gui.hearthholm.contracts.account	Рахунок аукціону: %s марок, у заставі: %s
+gui.hearthholm.contracts.by	замовник: %s
+gui.hearthholm.contracts.by_for	замовник: %s, виконавець: %s
+gui.hearthholm.contracts.cancel	Скасувати
+gui.hearthholm.contracts.count	К-сть
+gui.hearthholm.contracts.create	Створити замовлення
+gui.hearthholm.contracts.days	Дні
+gui.hearthholm.contracts.deliver	Здати з рук
+gui.hearthholm.contracts.deliver_store	Здати зі складу
+gui.hearthholm.contracts.delivered	Здано: %s × %s, на рахунок аукціону — %s марок.
+gui.hearthholm.contracts.delivered_note	Надійшло %s × %s від міста %s (%s / %s) — у скриньці аукціону.
+gui.hearthholm.contracts.empty	Замовлень поки немає. Візьміть потрібний товар у руку і створіть замовлення нижче.
+gui.hearthholm.contracts.err_busy	Ваше місто вже виконує 3 замовлення.
+gui.hearthholm.contracts.err_count	Кількість: від 1 до 1728.
+gui.hearthholm.contracts.err_days	Строк: від 1 до 14 днів.
+gui.hearthholm.contracts.err_gone	Це замовлення вже недоступне.
+gui.hearthholm.contracts.err_item	Візьміть потрібний товар в основну руку (не марки).
+gui.hearthholm.contracts.err_late	Строк уже минув.
+gui.hearthholm.contracts.err_limit	У вас уже 5 відкритих замовлень.
+gui.hearthholm.contracts.err_money	На рахунку аукціону бракує марок.
+gui.hearthholm.contracts.err_no_goods	У вашому інвентарі немає цього товару.
+gui.hearthholm.contracts.err_no_goods_store	На складі міста немає цього товару.
+gui.hearthholm.contracts.err_not_yours	Це не ваше замовлення.
+gui.hearthholm.contracts.err_own	Своє замовлення місту брати не можна.
+gui.hearthholm.contracts.err_pay	Оплата: від 1 до 1000000 марок.
+gui.hearthholm.contracts.err_town	Брати замовлення може лише власник або співвласник міста.
+gui.hearthholm.contracts.failed_note	Замовлення «%s» не виконано вчасно (місто %s): на рахунок повернулося %s марок.
+gui.hearthholm.contracts.goods	%s — %s / %s
+gui.hearthholm.contracts.hint	Оплата заморожується на рахунку аукціону, товар надходить у скриньку аукціону.
+gui.hearthholm.contracts.line	№%s %s: %s × %s, здано %s, %s марок — %s %s
+gui.hearthholm.contracts.new	Товар у руці:
+gui.hearthholm.contracts.ok	Готово.
+gui.hearthholm.contracts.pay	Марки
+gui.hearthholm.contracts.pay_line	%s марок (виплачено %s)
+gui.hearthholm.contracts.state_0	Відкрите
+gui.hearthholm.contracts.state_1	У роботі
+gui.hearthholm.contracts.state_2	Виконане
+gui.hearthholm.contracts.state_3	Провалене — строк минув
+gui.hearthholm.contracts.state_4	Скасоване
+gui.hearthholm.contracts.state_5	Минуло — ніхто не взяв
+gui.hearthholm.contracts.state_left_0	відкрите, взяти можна ще %s дн.
+gui.hearthholm.contracts.state_left_1	у роботі, лишилося дн.: %s
+gui.hearthholm.contracts.take	Взяти
+gui.hearthholm.contracts.taken_note	Ваше замовлення «%s» бере місто %s.
+gui.hearthholm.contracts.town	Ваше місто: %s

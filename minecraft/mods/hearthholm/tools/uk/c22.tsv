@@ -1,0 +1,81 @@
+gui.hearthholm.expedition.journal_empty	Поки немає завершених експедицій.
+gui.hearthholm.expedition.journal_fallen	Загибель у поході: %s
+gui.hearthholm.expedition.journal_loot	Здобич:
+gui.hearthholm.expedition.journal_no_loot	без трофеїв
+gui.hearthholm.expedition.journal_party	Загін: %s (+%s досвіду)
+gui.hearthholm.expedition.need_tier	Потрібен рівень поселення %s
+gui.hearthholm.expedition.no_candidates	Немає вільних дорослих жителів поруч (діти, старійшини на спочинку, сплячі й загін рогу не йдуть).
+gui.hearthholm.expedition.no_dests	Немає доступних напрямків.
+gui.hearthholm.expedition.none_active	Зараз немає загонів в експедиції. Оберіть напрямок у вкладці «Дошка».
+gui.hearthholm.expedition.party_count	Загін %s/%s · Сила: %s
+gui.hearthholm.expedition.pick_members	Оберіть від 1 до 4 жителів
+gui.hearthholm.expedition.power_short	Сил.%s
+gui.hearthholm.expedition.res_fail	Провал
+gui.hearthholm.expedition.res_success	Успіх
+gui.hearthholm.expedition.squad_line	Учасники: %s
+gui.hearthholm.expedition.state_away	У поході
+gui.hearthholm.expedition.state_gathering	Збори
+gui.hearthholm.expedition.tab_active	У дорозі (%s)
+gui.hearthholm.expedition.tab_board	Дошка
+gui.hearthholm.expedition.tab_journal	Щоденник (%s)
+gui.hearthholm.expedition.title	Стіл картографа
+gui.hearthholm.fair_active_mins	Ярмарок (%2$s): ще %1$s хв
+gui.hearthholm.fallen_morale.badge	⚔ За полеглих
+gui.hearthholm.fallen_morale.tip	Бойовий дух «За полеглих товаришів»: +%s%% до шкоди, +%s до обладунків, +%s до настрою
+gui.hearthholm.families_summary	Родин: %s, дітей: %s
+gui.hearthholm.family.card_title	Родина · %s (вік %s дн.)
+gui.hearthholm.family.children	Діти: %s
+gui.hearthholm.family.header_line	%s · %s дн.
+gui.hearthholm.family.none	немає
+gui.hearthholm.family.parents	Батьки: %s
+gui.hearthholm.family.partner	Пара: %s
+gui.hearthholm.family.stage_age	Стадія: %s (вік %s дн.)
+gui.hearthholm.feast_active.mood	Бенкет на весь світ: ще %s дн.
+gui.hearthholm.feast_active.wedding	Весільний бенкет: ще %s дн.
+gui.hearthholm.feast_active.work	Свято праці: ще %s дн.
+gui.hearthholm.feast_kind.mood	Бенкет на весь світ
+gui.hearthholm.feast_kind.mood.tip	Утричі більше їжі: в усіх чудовий настрій %s дн. Натисни — наступний.
+gui.hearthholm.feast_kind.regular	Звичайний бенкет
+gui.hearthholm.feast_kind.regular.tip	Звичайний бенкет раз на тиждень: танці на площі й слава. Натисни, щоб обрати інший.
+gui.hearthholm.feast_kind.wedding	Весільний бенкет
+gui.hearthholm.feast_kind.wedding.tip	Утричі більше їжі: %s дн. пари одружуються швидше, а діти народжуються частіше. Натисни — наступний.
+gui.hearthholm.feast_kind.work	Свято праці
+gui.hearthholm.feast_kind.work.tip	Утричі більше їжі: %s дн. усі працюють швидше. Натисни — наступний.
+gui.hearthholm.feast_start	Почати (%s їжі)
+gui.hearthholm.fest_handin	Здати врожай
+gui.hearthholm.fest_handin_tip	Конкурс Ярмарку врожаю: забирає врожай із вашого інвентаря (пшениця, морква, картопля, буряк, гарбузи, кавуни, ягоди). Що більше й різноманітніше, то щедріша нагорода.
+gui.hearthholm.fest_in	%s через %s дн.
+gui.hearthholm.fest_need	 (потрібно жит.: %s)
+gui.hearthholm.fest_today	%s: сьогодні!
+gui.hearthholm.festival	Свято врожаю
+gui.hearthholm.festival_active	Свято триває!
+gui.hearthholm.festival_day1	Наступне свято завтра
+gui.hearthholm.festival_days	Наступне свято через %s дн.
+gui.hearthholm.festival_due	Свято опівдні (потрібно %s їжі)
+gui.hearthholm.festival_start	Почати зараз (%s їжі)
+gui.hearthholm.festival_tip	Жителі збираються біля ратуші, танцюють і отримують великий бонус настрою. Коштує 4 їжі на жителя зі складу.
+gui.hearthholm.food	Їжа
+gui.hearthholm.found_district	Заснувати квартал
+gui.hearthholm.friend	Друг
+gui.hearthholm.furnace_no	немає печі
+gui.hearthholm.furnace_yes	піч
+gui.hearthholm.gates	Воріт
+gui.hearthholm.gazette.next	Уперед
+gui.hearthholm.gazette.prev	Назад
+gui.hearthholm.goals.district_title	Наступний квартал №%1$s: «%2$s»
+gui.hearthholm.goals.districts	Засновано кварталів: %1$s. Жителів: до %2$s.
+gui.hearthholm.goals.max	Досягнуто найвищого рівня: %s
+gui.hearthholm.goals.max_tip	Відкривати більше нічого — бережіть поселення та жителів.
+gui.hearthholm.goals.none	Сервер не надіслав цілей.
+gui.hearthholm.goals.title	До рівня «%s»:
+gui.hearthholm.goals.unlocks	Відкриється:
+gui.hearthholm.golem.arrows	Лучник: стріли свої
+gui.hearthholm.golem.bag	Торба
+gui.hearthholm.golem.bag_load.0	Торба: порожня
+gui.hearthholm.golem.bag_load.1	Торба: трохи речей
+gui.hearthholm.golem.bag_load.2	Торба: наполовину повна
+gui.hearthholm.golem.bag_load.3	Торба: майже повна
+gui.hearthholm.golem.character	Характер: %s
+gui.hearthholm.golem.close	Закрити
+gui.hearthholm.golem.desc.flower	Садить квіти, дружить із бджолами, ховається від потвор і вночі.
+gui.hearthholm.golem.desc.giant	Топче ворогів; маленький лучник на спині стріляє по них.

@@ -1,0 +1,69 @@
+option.hearthholm.waste.tip	Вимк.: земля, гравій, граніт, діорит, андезит, туф і кальцит лишаються в шахті (один стос шахтар тримає для підлоги й закладання води). Кишені заповнюються рудою та кругляком, підніматися доводиться рідко. Увімк.: шахтар виносить усі блоки.
+order.hearthholm.crafting	⚒ робить %s
+order.hearthholm.needs	треба %s× %s
+order.hearthholm.needs_fuel	Потрібне паливо (вугілля, дрова)
+order.hearthholm.needs_furnace	✖ потрібна піч у майстерні
+order.hearthholm.needs_more	бракує сировини
+order.hearthholm.needs_research	Потрібне дослідження «%s» (стіл інженера)
+order.hearthholm.no_crafter	✖ немає працівника: %s
+order.hearthholm.no_recipe	✖ немає рецепта
+order.hearthholm.no_workshop	✖ немає майстерні: %s
+order.hearthholm.queued	⌛ у черзі, сировина є
+order.hearthholm.stocked	✔ на складі
+perk.hearthholm.archer_arrows	Збір стріл
+perk.hearthholm.archer_arrows.desc	Після бою збирає стріли навколо; кожен четвертий постріл не витрачає стріли. Лишається з ним і в арбалетниках.
+perk.hearthholm.builder_fast	Швидкі руки
+perk.hearthholm.builder_fast.desc	Будує на 25 % швидше.
+perk.hearthholm.builder_thrift	Ощадливість
+perk.hearthholm.builder_thrift.desc	Кожен десятий блок не витрачає матеріалу.
+perk.hearthholm.carpenter_double	Подвійний вихід
+perk.hearthholm.carpenter_double.desc	З шансом 20 % робить з однієї закладки вдвічі більше.
+perk.hearthholm.carpenter_thrift	Ощадний крій
+perk.hearthholm.carpenter_thrift.desc	З шансом 15 % зберігає частину матеріалу на кожному виробі.
+perk.hearthholm.cavalryman_banner	Прапороносець
+perk.hearthholm.cavalryman_banner.desc	Захисники поруч із ним б'ють на 20 % сильніше.
+perk.hearthholm.cook_feast	Святковий стіл
+perk.hearthholm.cook_feast.desc	Його страви піднімають настрій і трохи лікують (регенерація).
+perk.hearthholm.cook_hearty	Ситна їжа
+perk.hearthholm.cook_hearty.desc	Його страви насичують на 25 % більше.
+perk.hearthholm.crossbowman_blast	Розривний болт
+perk.hearthholm.crossbowman_blast.desc	Кожен третій болт розривається при влучанні й ранить ворогів довкола (жителів і блоки не зачіпає).
+perk.hearthholm.farmer_bounty	Щедрий урожай
+perk.hearthholm.farmer_bounty.desc	З кожної грядки з шансом 10 % збирає більше врожаю.
+perk.hearthholm.farmer_growth	Зелені руки
+perk.hearthholm.farmer_growth.desc	Посіви на його полі ростуть на 20 % швидше.
+perk.hearthholm.fisher_net	Сітка
+perk.hearthholm.fisher_net.desc	Ставить сітку у воді біля свого місця лову. Сітка ловить рибу сама, навіть поки він зайнятий; улов він відносить на склад.
+perk.hearthholm.fisher_treasure	Шукач скарбів
+perk.hearthholm.fisher_treasure.desc	Значно частіше виловлює скарби: книги, сідла, бирки, мушлі наутилуса; сміття менше.
+perk.hearthholm.guard_bodyguard	Охоронець
+perk.hearthholm.guard_bodyguard.desc	Отримує на 25 % менше шкоди, коли поруч жителі. Лишається з ним і в лицарях.
+perk.hearthholm.hauler_bag	Великий мішок
+perk.hearthholm.hauler_bag.desc	Носить на 9 стосів більше.
+perk.hearthholm.hauler_legs	Швидкі ноги
+perk.hearthholm.hauler_legs.desc	Ходить на 20 % швидше.
+perk.hearthholm.healer_last_chance	Останній шанс
+perk.hearthholm.healer_last_chance.desc	Раз на день рятує від смерті жителя поруч із собою.
+perk.hearthholm.healer_medic	Польовий медик
+perk.hearthholm.healer_medic.desc	Лікує поранених навіть посеред бою, раніше й на 50 % сильніше.
+perk.hearthholm.herder_butcher	Оббілування
+perk.hearthholm.herder_butcher.desc	Більше шкіри, пір'я, шкурок і вовни з кожної тварини.
+perk.hearthholm.herder_hunter	Мисливець
+perk.hearthholm.herder_hunter.desc	Знаходить дичину далі й приносить з кожної здобичі на шматок м'яса більше. У нього з'являється свій пес-пастух: полює разом із ним і приносить здобич просто в руки.
+perk.hearthholm.knight_oath	Клятва
+perk.hearthholm.knight_oath.desc	Раз на день смертельний удар лишає його на ногах із краплею здоров'я.
+perk.hearthholm.mason_stonecutter	Каменяр
+perk.hearthholm.mason_stonecutter.desc	Обтісує кругляк у камінь і камінь у гладкий камінь вручну, без печі й палива.
+perk.hearthholm.mason_thrift	Ощадний крій
+perk.hearthholm.mason_thrift.desc	З шансом 15 % зберігає частину матеріалу на кожному виробі.
+perk.hearthholm.smith_armorer	Зброяр
+perk.hearthholm.smith_armorer.desc	Його мечі й сокири виходять з «Гостротою I», обладунки — із «Захистом I».
+perk.hearthholm.smith_temper	Гартування
+perk.hearthholm.smith_temper.desc	Інструменти, зброя й обладунки його роботи виходять із «Міцністю I».
+perk.hearthholm.warrior_dash	Ривок
+perk.hearthholm.warrior_dash.desc	Кидається на ворога за кілька блоків і першим ударом відкидає його.
+pet.hearthholm.kind.cat	кішка
+pet.hearthholm.kind.dog	собачка
+pet.hearthholm.name.cat.0	Мурка
+pet.hearthholm.name.cat.1	Вуглик
+pet.hearthholm.name.cat.10	Муся

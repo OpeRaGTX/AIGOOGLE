@@ -1,0 +1,82 @@
+gui.hearthholm.request.decline_tip	Ввічливо відмовитися — без образ і штрафу до настрою
+gui.hearthholm.request.gift_label	Гостинець:
+gui.hearthholm.request.have_need	У вас: %s/%s
+gui.hearthholm.request.later_btn	Пізніше
+gui.hearthholm.request.open_btn	! Прохання
+gui.hearthholm.request.open_tip	Відкрити особисте прохання цього жителя
+gui.hearthholm.request.profile_btn	Профіль
+gui.hearthholm.request.profile_tip	Відкрити звичайну картку жителя (професія, характеристики, інвентар)
+gui.hearthholm.request.reward_bonus	+1 %s · +%s XP · +%s слави
+gui.hearthholm.request.reward_header	Подяка за допомогу:
+gui.hearthholm.request.reward_trait	♥ Риса «Відданий» (+10 настр., +10% праця, +2 HP)
+gui.hearthholm.request.stage.0	Особисте прохання жителя
+gui.hearthholm.request.stage.1	Ви пообіцяли допомогти — прохання закріплено
+gui.hearthholm.request.stage.2	Готово! Поговоріть, щоб завершити
+gui.hearthholm.request.task_header	Що потрібно зробити:
+gui.hearthholm.request.townhall_tip	! Особисте прохання — підійдіть до жителя
+gui.hearthholm.request.wait_block_btn	Ще не встановлено
+gui.hearthholm.request.wait_item_btn	Бракує (%s/%s)
+gui.hearthholm.request.wait_tip	Виконайте умову прохання, потім поверніться до жителя
+gui.hearthholm.reroll	Нові обличчя (4 їжі)
+gui.hearthholm.rescan	Перевірити будівлі
+gui.hearthholm.research_requirement	дослідження «%s»
+gui.hearthholm.reset_progress	Почати знову
+gui.hearthholm.resident_child_tip	Дитина
+gui.hearthholm.resident_elder_tip	Старійшина
+gui.hearthholm.resident_married_tip	У шлюбі
+gui.hearthholm.residents	Жителі
+gui.hearthholm.retire	На спочинок
+gui.hearthholm.retire_tip	Відправити на спочинок: житель покине роботу, стане старійшиною й зможе розповідати історії.
+gui.hearthholm.retired_note	Відпочиває на заслуженому спочинку й ділиться історіями біля вогнища.
+gui.hearthholm.retired_role	Старійшина · На спочинку
+gui.hearthholm.rift	Ночі Розламу
+gui.hearthholm.rift_closed	Закрито Розломів
+gui.hearthholm.rift_days	Наступний Розлом приблизно через %s дн.
+gui.hearthholm.rift_none	Розломи приходять до хуторів і більших поселень
+gui.hearthholm.rift_open	Розлом відкритий! Ядро: %s
+gui.hearthholm.rights.animals	Чіпати тварин
+gui.hearthholm.rights.build	Ламати й ставити блоки
+gui.hearthholm.rights.chests	Відкривати скрині
+gui.hearthholm.rights.doors	Відчиняти двері й хвіртки
+gui.hearthholm.rights.tip	Співвласники й гравці у творчому режимі можуть усе. Ваших жителів не може поранити ніхто.
+gui.hearthholm.rights.trade	Торгувати
+gui.hearthholm.rights_friends	Друзі й союз
+gui.hearthholm.rights_others	Усі інші
+gui.hearthholm.rights_title	Що гості можуть робити на вашій землі
+gui.hearthholm.rival	Суперник
+gui.hearthholm.road_build	Прокласти дорогу
+gui.hearthholm.road_close	Закрити дорогу
+gui.hearthholm.road_close_confirm	Закрити дорогу? Обози в дорозі однаково доїдуть. Натисніть ще раз, щоб підтвердити.
+gui.hearthholm.road_convoys	Останні обози
+gui.hearthholm.road_cost	Камінь: %1$s із %2$s, марки: %3$s із %4$s
+gui.hearthholm.road_cost.tip	Бруківка, гравій або кам'яна цегла в будь-якій суміші — зі складу цього міста.
+gui.hearthholm.road_distance	Відстань: %1$s бл.
+gui.hearthholm.road_flag_food	Обози з їжею
+gui.hearthholm.road_flag_goods	Обози з товарами й матеріалами
+gui.hearthholm.road_flag_migration	Жителі можуть переїжджати й одружуватися
+gui.hearthholm.road_half_cost	Кожне місто платить половину: каменю %1$s, марок %2$s
+gui.hearthholm.road_list_line	%1$s бл. · %2$s
+gui.hearthholm.road_neighbour_tip	Ваша половина відкладається зі складу одразу й повернеться, якщо сусід відмовиться.
+gui.hearthholm.road_path_hint	Будівельники у вільний час прокладають стежку до цього міста.
+gui.hearthholm.road_status_built	дорога є
+gui.hearthholm.road_status_far	задалеко для дороги
+gui.hearthholm.road_status_limit	у міста вже всі дороги
+gui.hearthholm.road_status_none	дороги немає
+gui.hearthholm.road_status_relocating	ратуша переноситься
+gui.hearthholm.roads_back	← Назад
+gui.hearthholm.roads_empty	Поруч поки немає ні ваших міст, ні сіл.
+gui.hearthholm.roads_open	Дороги й сусіди…
+gui.hearthholm.roads_open.tip	Прокладіть дороги до своїх міст, відправляйте обози, дивіться союзні села.
+gui.hearthholm.roads_title	Дороги: %1$s
+gui.hearthholm.roads_towns	Ваші міста
+gui.hearthholm.roads_villages	Села
+gui.hearthholm.room_rules	Кімната = стіни, дах і двері. Світло, килими й меблі додають затишку.
+gui.hearthholm.scroll_requirement	сувій креслення
+gui.hearthholm.season	Сезон
+gui.hearthholm.season_short	%s · д.%s/%s (р.%s)
+gui.hearthholm.sell_for	+%s м
+gui.hearthholm.settler	Житель
+gui.hearthholm.shift	Зміна: %s
+gui.hearthholm.shift_back	До жителів
+gui.hearthholm.shift_food	їжа в роботі %s%%
+gui.hearthholm.shift_help	Важка праця їсть більше. Подвійна зміна прискорює ремесло й подвоює голод; коли склад порожній, вона закінчується сама.

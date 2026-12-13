@@ -1,0 +1,60 @@
+message.hearthholm.war_banner_none	У вас немає війська в поході.
+message.hearthholm.war_banner_on	Військо йде далі на %s.
+message.hearthholm.war_banner_rally	Точка збору: %s %s %s.
+message.hearthholm.war_def_retreat	Захисники міста %2$s відступають: військо %1$s грабує місто!
+message.hearthholm.war_home	Військо вдома: повернулося воїнів - %s, похід на %s завершено.
+message.hearthholm.war_home_loot	Військо вдома зі здобиччю: на склад іде предметів - %s. Набіг вдається!
+message.hearthholm.war_incoming	Війна! %s відправляє на ваше місто %s воїнів. Прибуття за %s хв %s с.
+message.hearthholm.war_incoming_cart	Війна! %s відправляє на ваше місто %s воїнів і віз для здобичі. Прибуття за %s хв %s с.
+message.hearthholm.war_looted	Військо %1$s виносить здобич із %2$s. Довезіть її додому, щоб набіг зарахували!
+message.hearthholm.war_no_break	Місто в облозі: ламати можна лише двері, ворота й частокіл.
+message.hearthholm.war_no_defenders	У місті %2$s немає воїнів: військо %1$s грабує місто!
+message.hearthholm.war_no_food	На складі мало їжі: війську треба %s порцій.
+message.hearthholm.war_no_place	Місто в облозі: ставити можна лише драбини.
+message.hearthholm.war_no_soldiers	Виберіть хоча б одного воїна.
+message.hearthholm.war_no_tribute	Данини не вимагають — готуйте оборону.
+message.hearthholm.war_paid_att	%s платить данину — %s марок. Військо повертає додому. Перемир'я на %s дн.
+message.hearthholm.war_paid_def	Данину в %s марок сплачено: військо міста %s повертає додому. Перемир'я на %s дн.
+message.hearthholm.war_pay_late	Запізно: це військо вже не бере данини.
+message.hearthholm.war_pay_poor	На складі бракує марок: треба %s.
+message.hearthholm.war_recalled	Військо повертає додому від %s.
+message.hearthholm.war_repaired	Будівельники відновлюють усі двері й стіни після штурму.
+message.hearthholm.war_retreat_att	Військо %1$s втрачає забагато воїнів під стінами %2$s і відступає.
+message.hearthholm.war_retreat_time	Військо %1$s не може взяти %2$s і повертає додому.
+message.hearthholm.war_sent	Військо виступає: %s воїнів ідуть на %s. У дорозі приблизно %s хв %s с.
+message.hearthholm.war_table_outside	Стіл війни працює лише у вашому місті.
+message.hearthholm.war_traitor	Зрада! %s нападає на своїх друзів — %s. Мітка «Зрадник» тримається %s дн.: нових союзів немає, а напад на зрадника не коштує честі.
+message.hearthholm.war_traitor_no_pact	Місто з міткою «Зрадник» не укладає дружби й союзів, доки мітка не зійде.
+message.hearthholm.war_tribute	Данина, щоб повернути їх назад: %s марок (перемир'я на %s дн.).
+message.hearthholm.war_village_grudge	Це село пам'ятає ваш набіг: торгувати з вами поки не будуть.
+message.hearthholm.warehouse_ok	Склад: контейнерів — %s, їжі — %s.
+message.hearthholm.warehouse_problem	Склад не працює: %s
+message.hearthholm.warehouse_unknown	Склад ще не знайдено — перевірте будівлі в ратуші.
+message.hearthholm.wedding	%s і %s побралися!
+message.hearthholm.well_no_room	Бракує місця для криниці: потрібен вільний майданчик 3x3 і висота 3 блоки.
+message.hearthholm.whistle_creative	Свисток працює лише у творчому режимі.
+message.hearthholm.whistle_mode	Режим свистка: %s
+message.hearthholm.winter_coming	Скоро зима: запасіть %s колод палива і %s їжі.
+message.hearthholm.winter_eve	Зима близько: до зими 1 день. Паливо на складі: %s/%s колод.
+message.hearthholm.winter_eve_nosettlement	Зима близько: до зими 1 день. Запасіться дровами та їжею.
+message.hearthholm.wolf_quest_all_slain	Усіх вовків подолано! Подорожній злазить з дерева.
+message.hearthholm.wolf_quest_complete	Мандрівник %s щасливо прибуває в поселення — тепер це новий житель!
+message.hearthholm.wolf_quest_following	«Дякую тобі, пане, веди мене!» Мандрівник іде за вами в поселення.
+message.hearthholm.wolf_quest_start	Зграя лютих вовків оточила подорожнього на дереві (~100 блоків від поселення)! Сурміть у бойовий ріг і поспішайте на допомогу!
+message.hearthholm.workshop_ok	%s працює. Працівник: %s. %s
+message.hearthholm.workshop_ok_plain	%s працює. Працівник: %s.
+message.hearthholm.workshop_problem	%s не працює: %s
+message.hearthholm.zone_rejected	Правку зони відхилено (%s)
+mood.hearthholm.cozy_home	Затишна хата
+mood.hearthholm.fed	Ситість
+mood.hearthholm.field_bread	Польовий коровай: до бою готовий
+mood.hearthholm.grand_feast	Бенкет горою
+mood.hearthholm.hates_job	Не своя справа
+mood.hearthholm.hearty_meal	Ситний казан: сили на роботу
+mood.hearthholm.hungry	Голод
+mood.hearthholm.hungry_march	Голодний похід
+mood.hearthholm.hurt	Свіжа рана
+mood.hearthholm.idle	Нема чим зайнятися
+mood.hearthholm.labour_feast	Свято праці
+mood.hearthholm.loves_job	Улюблена справа
+mood.hearthholm.no_bed	Немає ліжка

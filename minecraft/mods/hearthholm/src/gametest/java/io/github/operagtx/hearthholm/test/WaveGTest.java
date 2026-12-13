@@ -66,6 +66,7 @@ final class WaveGTest {
             for (int i = 0; i < p.getInventory().getContainerSize(); i++)
                 if (p.getInventory().getItem(i).is(ModItems.FOUNDERS_CHRONICLE)) p.getInventory().setItem(i, net.minecraft.world.item.ItemStack.EMPTY);
             st.civic.guideGiven = false;   // what an old save loads as
+            io.github.operagtx.hearthholm.town.path.FounderPath.get(s).reset(p.getUUID());   // NEW1: and a player from before the per-player book
             SettlementService.openTownHall(p, DESK);
             int first = books(p);
             SettlementService.openTownHall(p, DESK);

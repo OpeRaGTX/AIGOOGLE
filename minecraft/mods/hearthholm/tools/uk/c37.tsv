@@ -1,0 +1,46 @@
+lab.hearthholm.tech.searchlight	Прожектор-маяк
+lab.hearthholm.tech.searchlight.desc	Ліхтар із лінзою. Поруч не з'являються потвори, а вночі їх видно у великому колі.
+lab.hearthholm.tech.special_bolts	Особливі болти
+lab.hearthholm.tech.special_bolts.desc	Запалювальні, розривні й ланцюгові болти для балісти (крафт на верстаку, лучники майструють їх самі). Вогонь і вибух б'ють лише ворогів і не чіпають будівель.
+lab.hearthholm.tech.whirlwind	Вихор клинків
+lab.hearthholm.tech.whirlwind.desc	Shift+ЛКМ, коли обидві руки заряджені: обидва клинки рубають усіх ворогів довкола, заряд обох рук витрачається. Оточені жителі теж крутять вихор.
+master.hearthholm.alchemist.errand	Чудовий смак! У вашого шинкаря золоті руки. Роздобудь мені трохи рідкісних інгредієнтів — у боргу не залишуся!
+master.hearthholm.alchemist.farewell	Дякую за теплий прийом! Дорога кличе — хай ваші сади квітнуть, а жителі не знають хвороб.
+master.hearthholm.alchemist.gift_summary	Мазі, медовуха й книга чарів
+master.hearthholm.alchemist.greet	Вітаю, охоронцю цього краю! З дороги хочеться зігрітися біля вогнища. Пригости мене найкращим частуванням вашої таверни — а я поділюся таємницями алхімії.
+master.hearthholm.alchemist.name	Майстриня Соленна
+master.hearthholm.alchemist.reward	Дивовижно, саме те, що потрібно для еліксирів! Що обереш: мою алхімічну скриньку з книгою чарів чи урок для одного жителя (+1★ до Розуму й Уважності)?
+master.hearthholm.alchemist.role	Мандрівна алхімікиня
+master.hearthholm.alchemist.task.glowstone	Принеси %s × %s для світного каталізатора.
+master.hearthholm.alchemist.task.honeycomb	Принеси %s × %s — найчистіший віск і мед для цілющих мазей.
+master.hearthholm.alchemist.task.redstone	Принеси %s × %s — продовжу дію еліксирів.
+master.hearthholm.alchemist.train_summary	Навчити жителя (+2 Розум і Уважність, +1★):
+master.hearthholm.architect.errand	Чудова кухня, одразу видно — місто міцне! Принеси мені кілька зразків будматеріалів, а натомість я залишу чудовий інструмент або навчу твого майстра.
+master.hearthholm.architect.farewell	Рости й будуйся, друже! Коли наступного разу моя дорога пролягатиме повз, сподіваюся побачити тут справжню столицю!
+master.hearthholm.architect.gift_summary	Зачароване кайло, камінь і +20 слави
+master.hearthholm.architect.greet	Вітаю, зодчий! Непогані дахи ти тут звів. Розділи зі мною добру трапезу в таверні — і подивимося, чим я можу допомогти твоєму місту.
+master.hearthholm.architect.name	Майстер Торвальд
+master.hearthholm.architect.reward	Добротна робота! Обирай нагороду: бери моє зачароване кайло з будматеріалами (+20 слави) або обери жителя — навчу його Спритності й Розуму (+1★)!
+master.hearthholm.architect.role	Мандрівний зодчий
+master.hearthholm.architect.task.glass	Принеси %s × %s — чисте скло для креслень вітражів.
+master.hearthholm.architect.task.lantern	Принеси %s × %s — майстрові потрібне яскраве світло в дорозі.
+master.hearthholm.architect.task.stone_bricks	Принеси %s × %s — перевірю міцність вашої кам'яної кладки.
+master.hearthholm.architect.train_summary	Навчити жителя (+2 Спритність і Розум, +1★):
+master.hearthholm.bubble.alchemist.0	У тутешніх краях дивовижний аромат трав і меду.
+master.hearthholm.bubble.alchemist.1	Хто пригостить мандрівницю гарячою вечерею?
+master.hearthholm.bubble.alchemist.2	Можу навчити вашого лікаря чи бджоляра кількох секретів.
+master.hearthholm.bubble.architect.0	Міцні балки, рівні шви — приємно глянути!
+master.hearthholm.bubble.architect.1	З дороги так і тягне на кухоль медовухи.
+master.hearthholm.bubble.architect.2	Шукаю здібного учня для кількох порад із зодчества.
+master.hearthholm.bubble.arrive	Славне село... Де тут у вас таверна?
+master.hearthholm.bubble.depart	До зустрічі, друзі! Доброго вогнища!
+master.hearthholm.bubble.errand_done	Те, що треба! Обирай нагороду!
+master.hearthholm.bubble.farewell	Дякую за прийом! Час у дорогу.
+master.hearthholm.bubble.seated	Чудове місце! Мабуть, присяду відпочити.
+master.hearthholm.bubble.trained	З %s вийде справжній майстер!
+master.hearthholm.bubble.treated	Оце частування! Вище всяких похвал!
+master.hearthholm.bubble.weaponsmith.0	Кажуть, тут подають чудовий медовий пиріг...
+master.hearthholm.bubble.weaponsmith.1	Добрий клинок починається з доброго вогню.
+master.hearthholm.bubble.weaponsmith.2	Чи є в когось справа для старого зброяра?
+master.hearthholm.farewell_walking	Я вже зібрався в дорогу, друже! Побачимося наступного разу!
+master.hearthholm.weaponsmith.errand	Оце бенкет! Давно так смачно не їв. Допоможи мені з дрібною роботою — і я щедро віддячу: подарую кований клинок або особисто навчу одного з твоїх бійців і ремісників.

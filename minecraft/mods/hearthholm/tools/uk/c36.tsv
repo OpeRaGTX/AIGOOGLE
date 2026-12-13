@@ -1,0 +1,61 @@
+kingdom.hearthholm.rift_bar_soon	Великий розлом відкриється через %s хв.
+kingdom.hearthholm.rift_boss	Ватажок Великого розламу
+kingdom.hearthholm.rift_info_active	Великий розлом відкрито біля %s, %s. Лишилося %s хв.
+kingdom.hearthholm.rift_info_announced	Великий розлом відкриється приблизно через %s хв.
+kingdom.hearthholm.rift_info_idle	Попелясті сплять. Великого розламу поки не передбачається.
+kingdom.hearthholm.rift_info_mine	Ваш внесок: %s.
+kingdom.hearthholm.rift_lost	Великий розлом закрити не вдалося. Попіл на полях на %s дн.: урожай росте на %s%% повільніше.
+kingdom.hearthholm.rift_open	Великий розлом відкрито біля %s, %s! Здолайте Ватажка попелястих за %s хв. До того часу гравці не б'ються між собою.
+kingdom.hearthholm.rift_reward	Великий розлом закрито. Ваш внесок: %s, нагорода: %s марок.
+kingdom.hearthholm.rift_won	Великий розлом закрито! %s захисників ділять %s марок.
+kingdom.hearthholm.season	Сезон королівства №%s
+kingdom.hearthholm.tab	Королівство
+kingdom.hearthholm.title0	Місто розквіту
+kingdom.hearthholm.title1	Столиця торгівлі
+kingdom.hearthholm.title2	Місто звитяги
+kingdom.hearthholm.title3	Серце держави
+kingdom.hearthholm.title4	Корона держави
+kingdom.hearthholm.top	Лідери сезону
+kingdom.hearthholm.tournament_draw	Турнір: %s і %s — нічия
+kingdom.hearthholm.tournament_expired	Виклику міста %s ніхто не приймає
+kingdom.hearthholm.tournament_open	%s викликає на турнір %s×%s, ставка %s
+kingdom.hearthholm.tournament_set	Турнір: %s проти %s, %s×%s — початок через %s хв %s с
+kingdom.hearthholm.tournament_win	Турнір: перемога %s над %s (%s×%s)
+kingdom.hearthholm.tournament_win_time	Турнір: %s сильніше за %s за підсумками часу (%s×%s)
+kingdom.hearthholm.trade	Рекордна угода: %2$s × %1$s за %3$s марок.
+kingdom.hearthholm.trophy	Сезон %s · %s · %s
+kingdom.hearthholm.victory	%s перемагає в штурмі міста %s.
+kingdom.hearthholm.wedding	Весілля в місті %s: %s і %s.
+lab.hearthholm.assemble	Складання: %s
+lab.hearthholm.branch.aviation	Повітроплавання
+lab.hearthholm.branch.martial	Ратна справа
+lab.hearthholm.branch.mechanics	Механіка
+lab.hearthholm.branch.optics	Оптика
+lab.hearthholm.branch.shadow	Мистецтво тіні
+lab.hearthholm.cost.coals	Вугілля або деревне вугілля
+lab.hearthholm.cost.fabric	Вовна або тканина
+lab.hearthholm.cost.planks	Будь-які дошки
+lab.hearthholm.tech.ballista	Баліста
+lab.hearthholm.tech.ballista.desc	Важкий лук на поворотному столі. Лучник або арбалетник сідає за неї й б'є болтами далі за будь-який лук.
+lab.hearthholm.tech.ballista_tower	Вежа балісти
+lab.hearthholm.tech.ballista_tower.desc	Відкриває креслення низької кам'яної вежі з верстатом для балісти на відкритому майданчику. На верстаті баліста нахиляється круто вниз і бачить ворогів біля підніжжя. Будівельнику для неї потрібна баліста.
+lab.hearthholm.tech.drafting	Креслярська справа
+lab.hearthholm.tech.drafting.desc	Основа інженерії: лінійки, циркулі й перші креслення. Відкриває всі гілки дерева.
+lab.hearthholm.tech.dual_wield	Подвійне володіння
+lab.hearthholm.tech.dual_wield.desc	Меч чи сокира в кожній руці, у кожної руки свій відкат: ударів удвічі більше. Бійці беруть другий клинок зі складу, у двох уламкових мечів ривки окремі.
+lab.hearthholm.tech.engine	Вугільний мотор
+lab.hearthholm.tech.engine.desc	Поршні, котел і вал гвинта: мотор на вугіллі. Потрібен, щоб піднятися в небо.
+lab.hearthholm.tech.fencing	Фехтування
+lab.hearthholm.tech.fencing.desc	Стійки, випади й правильний хват. Вартові й воїни б'ють на 10% частіше.
+lab.hearthholm.tech.lenses	Лінзи
+lab.hearthholm.tech.lenses.desc	Шліфоване скло й аметистові лінзи: основа всього, що світить і дивиться вдалину.
+lab.hearthholm.tech.ninja_mask	Маска ніндзя
+lab.hearthholm.tech.ninja_mask.desc	Маска тіньових воїнів: під час удару власник стрибає ворогові за спину. Після дослідження інженер її збирає.
+lab.hearthholm.tech.ninja_suit	Костюм ніндзя
+lab.hearthholm.tech.ninja_suit.desc	Костюм тіньових воїнів: під час удару два тіньові клони збивають ворога з пантелику. Потім інженер його збирає.
+lab.hearthholm.tech.parry	Парирування
+lab.hearthholm.tech.parry.desc	З клинком у кожній руці ПКМ у мить удару відбиває його: шкоди немає, ворог оглушений, а наступний удар сильніший у 1,5 раза. З уламковим мечем — Shift+ПКМ. Жителі парирують із певним шансом.
+lab.hearthholm.tech.plane	Кукурузник
+lab.hearthholm.tech.plane.desc	Біплан на двох із вантажним відсіком. Літає на вугіллі. Після дослідження інженер зможе його зібрати.
+lab.hearthholm.tech.samurai_blade	Клинок самурая
+lab.hearthholm.tech.samurai_blade.desc	Коваль учиться кувати клинок самурая: б'є швидше й значно міцніший за залізо. ПКМ — ривок на 4 блоки вперед, ріже всіх ворогів на шляху (раз на 15 с). Можна взяти в обидві руки. Кується лише в кузні: 6 заліза, 2 діаманти, 2 сталеві стрижні, 2 шкіри, 1 обсидіан. Жителі з клинком теж роблять ривки.

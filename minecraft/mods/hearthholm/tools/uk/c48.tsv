@@ -1,0 +1,93 @@
+mood.hearthholm.own_bed	Своє ліжко
+mood.hearthholm.protected	Під захистом
+mood.hearthholm.rested	Сон досхочу
+mood.hearthholm.starving	Голодування
+mood.hearthholm.tasty_meal	Смачний обід
+mood.hearthholm.tired	Недосип
+mood.hearthholm.warm_broth	Гарячий бульйон
+mood.hearthholm.warm_soup	Миска юшки
+mood.hearthholm.wedding_feast	Весільний бенкет
+option.hearthholm.after	Коли план виконано
+option.hearthholm.animal	Тварина
+option.hearthholm.animal.armadillo	Броненосець
+option.hearthholm.animal.axolotl	Аксолотль
+option.hearthholm.animal.bee	Бджола
+option.hearthholm.animal.camel	Верблюд
+option.hearthholm.animal.cat	Кішка
+option.hearthholm.animal.chicken	Курка
+option.hearthholm.animal.cow	Корова
+option.hearthholm.animal.donkey	Віслюк
+option.hearthholm.animal.fox	Лисиця
+option.hearthholm.animal.frog	Жаба
+option.hearthholm.animal.goat	Коза
+option.hearthholm.animal.hoglin	Гоглін
+option.hearthholm.animal.horse	Кінь
+option.hearthholm.animal.llama	Лама
+option.hearthholm.animal.panda	Панда
+option.hearthholm.animal.pig	Свиня
+option.hearthholm.animal.rabbit	Кролик
+option.hearthholm.animal.sheep	Вівця
+option.hearthholm.animal.sniffer	Нюхач
+option.hearthholm.animal.strider	Лавохід
+option.hearthholm.animal.tip	Виберіть вид тварини, щоб налаштувати норму
+option.hearthholm.animal.turtle	Черепаха
+option.hearthholm.animal.wolf	Вовк
+option.hearthholm.bee_limit	Ліміт бджіл
+option.hearthholm.bee_limit.tip	Скільки бджіл пасічник може розводити в зоні пасіки
+option.hearthholm.blueprint	Креслення
+option.hearthholm.bottom_y	Копати до Y
+option.hearthholm.branches	Гілки
+option.hearthholm.build	Почати будівництво
+option.hearthholm.crop	Культура
+option.hearthholm.crop.auto	Будь-яка
+option.hearthholm.crop.beetroot	Буряк
+option.hearthholm.crop.carrot	Морква
+option.hearthholm.crop.potato	Картопля
+option.hearthholm.crop.wheat	Пшениця
+option.hearthholm.depth	Глибина
+option.hearthholm.direction	Напрямок
+option.hearthholm.direction.all	На всі боки
+option.hearthholm.direction.back	Назад
+option.hearthholm.direction.forward	Уперед
+option.hearthholm.direction.left	Ліворуч
+option.hearthholm.direction.right	Праворуч
+option.hearthholm.direction.tip	У який бік іде тунель від драбини: уперед (куди дивиться камінь), праворуч, ліворуч, назад або на всі чотири. Драбина копається один раз і спільна.
+option.hearthholm.herd_limit	Норма
+option.hearthholm.herd_limit.tip	Скільки дорослих тварин лишати в загоні
+option.hearthholm.keep_junk	Зберігати мотлох
+option.hearthholm.length	Довжина тунелю
+option.hearthholm.log_limit	Колод, стосів
+option.hearthholm.log_limit.tip	Скільки стосів колод лишається на складі. Решту лісоруб перепалює на деревне вугілля в печі біля кілка (без печі - повільно в ямі біля кілка). Палить спершу зайвими саджанцями, потім зайвими палицями, потім колодами. 0 - не палити.
+option.hearthholm.mode	Спосіб
+option.hearthholm.mode.ladder	Шахта з драбиною
+option.hearthholm.mode.spiral	Спіраль
+option.hearthholm.mode.tip	Автоматичні схеми: спіраль, шахта з драбиною або тунель у схил.
+option.hearthholm.mode.tunnel	Тунель
+option.hearthholm.ore_sense	Нюх на руду
+option.hearthholm.ore_sense.tip	З 3-го рівня шахтар чує вугілля, залізо, мідь, редстоун і лазурит за 15 блоків, з 5-го ще діаманти, смарагди та золото. Він прокопує до жили тунель-сходи, вибирає її цілком і повертається до плану. Вимк.: копається лише план шахти.
+option.hearthholm.plan	План
+option.hearthholm.plan.auto	Авто
+option.hearthholm.plan.drawn	З мапи
+option.hearthholm.plant	Садити саджанці в зоні
+option.hearthholm.plant.tip	Якщо зону намальовано, лісоруб садить у ній саджанці (з кишень, скрині чи складу) на вільну землю.
+option.hearthholm.radius	Радіус
+option.hearthholm.replant	Садити знову
+option.hearthholm.replant.tip	Садити саджанець на місці кожного зрубаного дерева.
+option.hearthholm.seed_limit	Запас насіння
+option.hearthholm.seed_limit.tip	Скільки насіння кожного виду фермер тримає для сівби (кишені + скриня ферми). Решта йде на склад до його ліміту; понад ліміт насіння переробляється на кісткове борошно (компостер у полі) або лишається лежати на землі
+option.hearthholm.shift	Зміна
+option.hearthholm.shift.always	Завжди
+option.hearthholm.shift.day	День
+option.hearthholm.shift.night	Ніч
+option.hearthholm.shift.post	За постом
+option.hearthholm.stake	Кілок після будівництва
+option.hearthholm.stake.carry	Будівельник несе на склад
+option.hearthholm.stake.keep	Лишається на місці
+option.hearthholm.stance	Наказ
+option.hearthholm.stance.follow	Супроводжувати мене
+option.hearthholm.stance.hold	Стояти на місці
+option.hearthholm.stance.patrol	Патрулювати
+option.hearthholm.till	Орати землю
+option.hearthholm.torches	Смолоскипи
+option.hearthholm.wait	Стояти на посту, с
+option.hearthholm.waste	Нести пусту породу

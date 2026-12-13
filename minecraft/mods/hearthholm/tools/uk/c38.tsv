@@ -1,0 +1,71 @@
+master.hearthholm.weaponsmith.farewell	Славне у вас поселення, друже. Час мені знову в дорогу — хай ваші клинки не знають іржі!
+master.hearthholm.weaponsmith.gift_summary	Зачарований меч + 12 марок
+master.hearthholm.weaponsmith.greet	Добрий вечір, засновнику! Довгий шлях привів мене до вашого вогнища. Пригости старого коваля-зброяра найкращою стравою вашої таверни — і поговоримо про справу.
+master.hearthholm.weaponsmith.name	Майстер Альдрік
+master.hearthholm.weaponsmith.reward	Чудовий матеріал, аж руки сверблять до роботи! Обирай нагороду: забирай мій клинок із марками або вкажи жителя — я підніму його Силу й Витривалість (+1★)!
+master.hearthholm.weaponsmith.role	Мандрівний зброяр
+master.hearthholm.weaponsmith.task.coal	Принеси %s × %s, щоб роздути ковальський горн до білого.
+master.hearthholm.weaponsmith.task.iron	Принеси %s × %s — покажу давній секрет гартування клинка.
+master.hearthholm.weaponsmith.task.leather	Принеси %s × %s — перетягну руків'я бойового меча.
+master.hearthholm.weaponsmith.train_summary	Навчити жителя (+2 Сила й Витривалість, +1★):
+masterpiece.hearthholm.category.armor	Обладунок
+masterpiece.hearthholm.category.decor	Прикраса
+masterpiece.hearthholm.category.food	Частування
+masterpiece.hearthholm.category.tool	Інструмент
+masterpiece.hearthholm.category.weapon	Зброя
+masterpiece.hearthholm.epithet.autumn.0	Дар осені
+masterpiece.hearthholm.epithet.autumn.1	Зоря врожаю
+masterpiece.hearthholm.epithet.autumn.2	Червоний лист
+masterpiece.hearthholm.epithet.autumn.3	Міцний корінь
+masterpiece.hearthholm.epithet.autumn.4	Серце вогнища
+masterpiece.hearthholm.epithet.autumn.5	Лисячий хвіст
+masterpiece.hearthholm.epithet.spring.0	Весняний грім
+masterpiece.hearthholm.epithet.spring.1	Ранкова роса
+masterpiece.hearthholm.epithet.spring.2	Перша борозна
+masterpiece.hearthholm.epithet.spring.3	Березова пісня
+masterpiece.hearthholm.epithet.spring.4	Льодохід
+masterpiece.hearthholm.epithet.spring.5	Молодий дуб
+masterpiece.hearthholm.epithet.summer.0	Літній полудень
+masterpiece.hearthholm.epithet.summer.1	Світанок над рікою
+masterpiece.hearthholm.epithet.summer.2	Швидка ластівка
+masterpiece.hearthholm.epithet.summer.3	Золоте поле
+masterpiece.hearthholm.epithet.summer.4	Теплий вітер
+masterpiece.hearthholm.epithet.summer.5	Довгий день
+masterpiece.hearthholm.epithet.winter.0	Зимова зоря
+masterpiece.hearthholm.epithet.winter.1	Перший сніг
+masterpiece.hearthholm.epithet.winter.2	Північний вітер
+masterpiece.hearthholm.epithet.winter.3	Крижана крайка
+masterpiece.hearthholm.epithet.winter.4	Тихий вогонь
+masterpiece.hearthholm.epithet.winter.5	Голос гір
+masterpiece.hearthholm.lore_armor	Міцніший за звичайний і вдвічі довговічніший
+masterpiece.hearthholm.lore_decor	Прикраса для ратуші: виставте її
+masterpiece.hearthholm.lore_food	Лікує й захищає того, хто його з'їсть
+masterpiece.hearthholm.lore_made	%1$s, %2$s-й рік, %3$s
+masterpiece.hearthholm.lore_maker	Шедевр. Майстер: %1$s (%2$s)
+masterpiece.hearthholm.lore_tool	Працює швидше й служить утричі довше
+masterpiece.hearthholm.lore_weapon	Гостріша за звичайну і вдвічі довговічніша
+masterpiece.hearthholm.name	%1$s «%2$s»
+merchant.hearthholm.armorer	Бронник
+merchant.hearthholm.builder	Будівельник
+merchant.hearthholm.curiosity	Дивовижі
+merchant.hearthholm.farmer	Фермер
+merchant.hearthholm.grocer	Бакалійник
+message.hearthholm.aid_alert	На вашого союзника %1$s напали!
+message.hearthholm.aid_arrived	Підмога прибула: бійців із %2$s — %1$s!
+message.hearthholm.aid_back	Бійці повернулися з %2$s із трофеями: %1$s.
+message.hearthholm.aid_busy	Вашому місту самому загрожує біда: підмога не йде.
+message.hearthholm.aid_none	Немає вільних бійців, щоб послати.
+message.hearthholm.aid_sent	Бійців на підмогу до %2$s: %1$s.
+message.hearthholm.alarm_off	Відбій тривоги. Усі повертаються до справ.
+message.hearthholm.alarm_on	ТРИВОГА! Мирні жителі біжать у будинки, варта збирається біля дзвона.
+message.hearthholm.already_has_desk	Поселення %s уже має стіл ратуші.
+message.hearthholm.arrived	%s прибуває до %s.
+message.hearthholm.auction.offline	За час відсутності на рахунок аукціону зараховано %s марок після сплати податку.
+message.hearthholm.auction.sold	Продано: %1$s × %2$s за %3$s марок. Податок: %4$s.
+message.hearthholm.ballad_book_given	Ви взяли список балади «%1$s».
+message.hearthholm.ballad_book_limit	Ви вже брали список цієї балади сьогодні.
+message.hearthholm.ballista_no_arrows	Немає стріл для балісти
+message.hearthholm.ballista_seated	Миша — наведення, пробіл — постріл (стріли з інвентаря), Shift — злізти
+message.hearthholm.bard_limit	У поселенні вже є бард.
+message.hearthholm.bard_performs	Бард %1$s виконує «%2$s»
+message.hearthholm.barracks_ok	Казарма готова: поранені бійці відпочивають тут і швидше одужують. Бійців у поселенні: %s.

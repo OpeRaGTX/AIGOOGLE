@@ -1,0 +1,79 @@
+status.hearthholm.reading_gazette	Читає «Вісник»
+status.hearthholm.rearming_ballista	Ставить нову балісту на вежу
+status.hearthholm.repairing	Лагодить %s (%s)
+status.hearthholm.repairing_building	Лагодить будівлю
+status.hearthholm.repairing_golem	Лагодить кам'яного голема
+status.hearthholm.resetting_trap	Знову зводить капкан
+status.hearthholm.resting	Відпочиває
+status.hearthholm.resting_barracks	Відпочиває в казармі
+status.hearthholm.resting_wounded	Відпочиває, тяжке поранення
+status.hearthholm.retired	На спочинку
+status.hearthholm.retreating	Відходить лікуватися
+status.hearthholm.rift_duty	Б'ється з Розломом
+status.hearthholm.sea_back	Улов із моря: риби — %1$s
+status.hearthholm.sea_fishing	Рибалить у морі на човні
+status.hearthholm.sea_to_pier	Іде до човна
+status.hearthholm.sensing_ore	Чує: %s, копає туди (лишилося %s)
+status.hearthholm.setting_net	Ставить сітку
+status.hearthholm.setting_trap	Ставить капкан
+status.hearthholm.sharpening	Гострить зброю: %s
+status.hearthholm.shearing	Стриже овець
+status.hearthholm.shearing_help	Стриже овець у загоні
+status.hearthholm.sheltering	Ховається від нападу
+status.hearthholm.sleeping	Спить
+status.hearthholm.sorting	Сортує скрині: %s
+status.hearthholm.spare_resting	Переводить подих
+status.hearthholm.storage_full	Немає місця у скринях
+status.hearthholm.supplying	Несе на будову: %s
+status.hearthholm.tailor_idle	Одяг пошито
+status.hearthholm.tavern_empty	У шинку нічого подати
+status.hearthholm.tavern_prep	Наводить лад у шинку
+status.hearthholm.tavern_serving	Розливає в шинку
+status.hearthholm.tending_bees	Доглядає вулики
+status.hearthholm.tethering_horse	Прив'язує коня
+status.hearthholm.theatre_acting	Грає на сцені
+status.hearthholm.theatre_directing	Веде виставу
+status.hearthholm.theatre_dressing	Перевдягається в костюм
+status.hearthholm.theatre_watching	Дивиться виставу
+status.hearthholm.to_ballista	Іде до балісти
+status.hearthholm.unemployed	Без роботи — дайте професію
+status.hearthholm.village_ally	Союзний боєць
+status.hearthholm.village_elder	Наглядає за площею
+status.hearthholm.village_messenger	Несе термінову звістку
+status.hearthholm.village_resident	Порається по господарству
+status.hearthholm.waiting_golem	Чекає голема
+status.hearthholm.waiting_start	Чекає команди «Почати будівництво»
+status.hearthholm.waiting_support	Чекає опорний блок
+status.hearthholm.war_assault	На штурмі
+status.hearthholm.war_march	У поході
+status.hearthholm.war_return	Іде додому з походу
+status.hearthholm.weaver_idle	Тканин досить
+status.hearthholm.winter_rest	Зима: поле відпочиває
+status.hearthholm.wounded	Поранення — у лазареті (дн.: %s)
+story.hearthholm.ch1.button	Здати знаки
+story.hearthholm.ch1.desc	До воріт ледве дошкандибав поранений розвідник: «Небо на півночі горить. Попелюхи йдуть на запах багатства. Відбийте їхній набіг і принесіть їхні знаки до ратуші».
+story.hearthholm.ch1.done	Ворог отримує ім'я: попелюхи
+story.hearthholm.ch1.obj1	Відбити набіг попелюхів або здолати їх
+story.hearthholm.ch1.obj2	Здати попелясті знаки в ратуші
+story.hearthholm.ch1.reward	+%s слави, %s марок вогнища
+story.hearthholm.ch1.subtitle	Поранений розвідник приносить лихі вісті
+story.hearthholm.ch1.title	Дим на обрії
+story.hearthholm.ch2.desc	Знаки теплі й пахнуть сіркою. Розвідник певен: сила ворога тече з Розломів. Закрийте два Розломи мечем, а знахар вивчить уламок і зробить компас.
+story.hearthholm.ch2.done	Уламок стає компасом, що чує Розломи
+story.hearthholm.ch2.need_herbalist	Потрібен знахар: найміть жителя і призначте йому професію «Знахар»
+story.hearthholm.ch2.need_tier	Поселення має вирости до рівня «Селище»
+story.hearthholm.ch2.no_rift	Розломів поки немає: вони відкриваються вночі. Якщо чекати довго, Розлом відкриється сам.
+story.hearthholm.ch2.obj1	Закрити Розломи ударами меча
+story.hearthholm.ch2.obj2	Знахар вивчає уламок Розлому
+story.hearthholm.ch2.reward	+%s слави, рідкісне креслення (лазня, бібліотека, садиба, вежа) або %s марок
+story.hearthholm.ch2.studying	Знахар вивчає уламок: лишилося %s
+story.hearthholm.ch2.subtitle	Звідки попелюхи беруть силу
+story.hearthholm.ch2.title	Коріння розлому
+story.hearthholm.ch3.desc	Стежка попелюхів веде до Попелястого шраму, випаленої пустки за пагорбами. Відправте експедицію від столу картографа: її учасники принесуть мапу лігва ватажка.
+story.hearthholm.ch3.done	Мапа у вас у руках: лігво знайдено
+story.hearthholm.ch3.need_table	Потрібен стіл картографа (стіл експедицій) у поселенні
+story.hearthholm.ch3.obj1	Відправити загін у «Попелястий шрам»
+story.hearthholm.ch3.obj2	Дочекатися повернення загону з мапою
+story.hearthholm.ch3.reward	+%s слави
+story.hearthholm.ch3.send	Відправте загін у «Попелястий шрам» від столу картографа
+story.hearthholm.ch3.subtitle	Куди попелюхи несуть здобич

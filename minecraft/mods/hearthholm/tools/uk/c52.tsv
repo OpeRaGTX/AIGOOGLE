@@ -1,0 +1,46 @@
+request.hearthholm.any_cookie.title	Смак дитинства
+request.hearthholm.any_home_lantern.hint	Ліхтарик би біля хати — одразу так затишно...
+request.hearthholm.any_home_lantern.speech	Коли повертаюся додому після заходу сонця, біля дверей зовсім темно — того й дивись спіткнешся. Поставиш ліхтар біля моєї хати? Одразу стане так затишно!
+request.hearthholm.any_home_lantern.task	Поставити ліхтар за %s блоків від хати жителя
+request.hearthholm.any_home_lantern.thanks	Як тепло й світло! Тепер хата зустрічає як рідна!
+request.hearthholm.any_home_lantern.title	Теплий ліхтар біля ґанку
+request.hearthholm.archer_feathers.hint	Мені б рівного пір'я для нових стріл...
+request.hearthholm.archer_feathers.speech	На вітрі звичайні стріли трохи зносить убік. Принеси мені кілька рівних пір'їн — змайструю власний сагайдак для найвлучніших пострілів!
+request.hearthholm.archer_feathers.task	Принести %s × %s для оперення
+request.hearthholm.archer_feathers.thanks	Пір'їнка до пір'їнки! Візьми частину моїх найкращих стріл!
+request.hearthholm.archer_feathers.title	Рівне оперення для стріл
+request.hearthholm.beekeeper_campfire.hint	Багаття б на пасіку, щоб бджілки не хвилювалися...
+request.hearthholm.beekeeper_campfire.speech	Бджілки сьогодні трохи тривожні — з тихим димком від багаття вони вмить заспокоюються. Принесеш мені багаття для пасіки? Я поділюся найкращою медовухою!
+request.hearthholm.beekeeper_campfire.task	Принести %s × %s для пасіки
+request.hearthholm.beekeeper_campfire.thanks	Одразу тихіше дзижчать! Пригощайся медовухою, друже!
+request.hearthholm.beekeeper_campfire.title	Тихий димок для вуликів
+request.hearthholm.block_ready_bubble	Ого, яка краса! Підійди, хочу віддячити!
+request.hearthholm.builder_paper.hint	Ех, чистого паперу б для нових ескізів...
+request.hearthholm.builder_paper.speech	У голові крутяться начерки гарних дахів та арок, а записати нема на чому! Принесеш кілька аркушів чистого паперу? Збудую наше місто ще гарнішим!
+request.hearthholm.builder_paper.task	Принести %s × %s будівельникові
+request.hearthholm.builder_paper.thanks	Те, що треба! Тепер жодна ідея не пропаде!
+request.hearthholm.builder_paper.title	Папір для нових креслень
+request.hearthholm.carpenter_honeycomb.hint	Пару б стільників — натерти різьбу до блиску...
+request.hearthholm.carpenter_honeycomb.speech	Шкатулка з найкращого дерева вже вирізана — лишилося натерти її бджолиним воском, щоб засяяла теплим золотом. Знайдеться пара стільників?
+request.hearthholm.carpenter_honeycomb.task	Принести %s × %s для полірування
+request.hearthholm.carpenter_honeycomb.thanks	Сяє, як бурштин! Щиро дякую, друже!
+request.hearthholm.carpenter_honeycomb.title	Бджолиний віск для різьби
+request.hearthholm.cook_cocoa.hint	Ех, от би роздобути какао для фірмового пирога...
+request.hearthholm.cook_cocoa.speech	Засновнику, є хвилинка? Давно мрію спекти фірмовий солодкий пиріг з ароматом какао, та в цих краях боби не ростуть... Принесеш кілька? Перший гарячий пиріг — твій!
+request.hearthholm.cook_cocoa.task	Принести %s × %s особисто кухареві
+request.hearthholm.cook_cocoa.thanks	Аромат просто диво! Тримай свіжі пироги — я цього не забуду!
+request.hearthholm.cook_cocoa.title	Фірмовий пиріг з какао
+request.hearthholm.cook_pumpkin.hint	Один би стиглий гарбуз для фірмового пирога...
+request.hearthholm.cook_pumpkin.speech	Запахло осінню, і руки самі тягнуться замісити тісто! Бракує лише одного стиглого гарбуза для мого фірмового пирога. Потішиш кухаря?
+request.hearthholm.cook_pumpkin.task	Принести %s × %s особисто кухареві
+request.hearthholm.cook_pumpkin.thanks	Який красень! Пригощайся пирогом, від щирого серця!
+request.hearthholm.cook_pumpkin.title	Осінній гарбузовий пиріг
+request.hearthholm.declined_bubble	Нічого страшного, якось іншим разом!
+request.hearthholm.farmer_flower.hint	Поставити б квітковий ящик біля грядок — яка краса!
+request.hearthholm.farmer_flower.speech	Пшениця росте славно, але душі хочеться трохи краси поруч із полем! Постав квітковий ящик або вазон із квіткою біля моєї ферми — погляд відпочиватиме!
+request.hearthholm.farmer_flower.task	Поставити квітковий ящик або вазон за %s бл. від ферми
+request.hearthholm.farmer_flower.thanks	Очей не відвести! Ось, тримай теплі булочки до чаю!
+request.hearthholm.farmer_flower.title	Квіти біля рідної грядки
+request.hearthholm.fisher_lantern.hint	Ліхтарик би біля води поставити — кльов на зорі краще видно...
+request.hearthholm.fisher_lantern.speech	Найкращий кльов — на світанку й у сутінках, та поплавець у тіні погано видно. Постав ліхтар біля мого місця риболовлі — улов піде вдвічі багатший!
+request.hearthholm.fisher_lantern.task	Поставити ліхтар за %s блоків від місця риболовлі

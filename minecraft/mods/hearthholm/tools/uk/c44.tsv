@@ -1,0 +1,56 @@
+message.hearthholm.promote_not_ready	%s має бути вартовим, лучником або воїном %s рівня, щоб отримати підвищення.
+message.hearthholm.promoted	%s тепер лицар!
+message.hearthholm.promoted.cavalryman	%s тепер кавалерист!
+message.hearthholm.promoted.crossbowman	%s тепер арбалетник!
+message.hearthholm.promoted.knight	%s тепер лицар!
+message.hearthholm.promoted_level	%s починає новий шлях (%s) з 1-го рівня.
+message.hearthholm.protected	Це земля %s: змінювати тут можуть лише господарі та гості.
+message.hearthholm.quarter_already_owned	Усе це вже землі села.
+message.hearthholm.quarter_bought	Квартал %1$s × %2$s куплено за %3$s марок: тепер це земля села %4$s.
+message.hearthholm.quarter_far	Задалеко від ратуші: квартал має бути не далі за %s блоків.
+message.hearthholm.quarter_first	Перший кут кварталу для %s. Постав другий кілок у протилежному куті.
+message.hearthholm.quarter_foreign	Це земля села %s.
+message.hearthholm.quarter_info	Квартал %1$s × %2$s села %3$s. Shift+ПКМ двічі — відмовитися від нього.
+message.hearthholm.quarter_need_marks	Бракує марок вогнища: треба %1$s, є %2$s.
+message.hearthholm.quarter_no_town	Немає села, для якого можна розмітити квартал.
+message.hearthholm.quarter_none_here	Тут немає кварталу. Два кілки в протилежних кутах розмічають новий.
+message.hearthholm.quarter_offer	Квартал %1$s × %2$s (%3$s нових блоків). Ціна: %4$s марок вогнища (у тебе %5$s на складі й у кишенях). ПКМ по кілку — купити.
+message.hearthholm.quarter_overlaps	Квартал заходить на землі села %s.
+message.hearthholm.quarter_release_confirm	Ще раз Shift+ПКМ — відмовитися від кварталу (марки не повернуться).
+message.hearthholm.quarter_released	Від кварталу %1$s × %2$s відмовилися.
+message.hearthholm.quarter_too_big	Квартал %1$s × %2$s завеликий: сторона — не більше %3$s блоків.
+message.hearthholm.quarter_too_small	Замало: постав другий кілок далі від першого.
+message.hearthholm.quarter_wait_second	Постав другий кілок у протилежному куті кварталу.
+message.hearthholm.quest_accepted	Квест узято: %s! Рецепт доступний у кузні.
+message.hearthholm.quest_done	Замовлення виконано: %s. Заберіть нагороду на дошці.
+message.hearthholm.quest_masters_pickaxe_done	Квест виконано: Інструмент майстра! Поселення отримує +30 слави.
+message.hearthholm.quest_reward	Нагорода: %s
+message.hearthholm.queue_added	«%s» додано до черги будівництва (%s/%s).
+message.hearthholm.queue_cancelled	«%s» вилучено з черги будівництва.
+message.hearthholm.queue_full	У черзі вже максимум %s будівель!
+message.hearthholm.raid_retreat	Уцілілі попелюхи йдуть у ніч зі здобиччю.
+message.hearthholm.raid_retreat_samurai	Самураї мовчки відходять. Вони ще повернуться.
+message.hearthholm.raid_start	Попелюхи атакують з %s!
+message.hearthholm.raid_start_samurai	Самураї атакують з %s! Стережися їхніх ривків.
+message.hearthholm.raid_warning	Роги попелюхів з %s! Нападуть за %s секунд. Б'є дзвін тривоги.
+message.hearthholm.raid_warning_samurai	Бойові барабани з %s — загін самураїв! Нападуть за %s секунд. Б'є дзвін тривоги.
+message.hearthholm.raid_won	Ми вистояли! Полеглих попелюхів: %s. +%s слави, %s марок на склад.
+message.hearthholm.raid_won_samurai	Самураїв розбито! Полеглих ворогів: %s. +%s слави, %s марок на склад.
+message.hearthholm.relation_down	%1$s знижує стосунки до рівня: %2$s.
+message.hearthholm.relation_up	Ви з %1$s тепер: %2$s!
+message.hearthholm.rescanned	Будівлі перевірено: знайдено приміщень — %s.
+message.hearthholm.resident_expedition	%s зараз в експедиції.
+message.hearthholm.resident_far	Цей житель задалеко.
+message.hearthholm.rift_closed	Розлом закрито. Від нього лишилися уламки: %s (+30 слави).
+message.hearthholm.rift_faded	Розлом згас сам.
+message.hearthholm.rift_hit	Ядро Розлому: %s / %s
+message.hearthholm.rift_open	Біля межі з %s відкрився Розлом! Бийте його ядро мечем, щоб закрити.
+message.hearthholm.road_built	Дорогу до %1$s прокладено. Тепер можуть ходити обози.
+message.hearthholm.road_closed	Дорогу до %1$s закрито.
+message.hearthholm.road_cost_missing	На складі бракує матеріалів для дороги: треба каменю %1$s і марок %2$s.
+message.hearthholm.road_far	Підійдіть ближче до ратуші, щоб керувати дорогами.
+message.hearthholm.road_limit	У міста може бути не більше доріг: %1$s.
+message.hearthholm.road_neighbour_built	Дорога з'єднує ваше місто з %1$s.
+message.hearthholm.road_neighbour_refund	Ваша половина ціни дороги повертається на склад.
+message.hearthholm.road_not_yours	Дороги можна прокладати лише між вашими містами.
+message.hearthholm.road_too_far	Це місто задалеко для дороги.

@@ -83,33 +83,34 @@ final class WaveFTest {
             if (!back || oldFlag) throw new AssertionError("guide flag codec");
         });
         ctx.runOnClient(mc -> {
-            JsonObject en = lang("en_us"), ru = lang("ru_ru");
-            int maxEn = 0, maxRu = 0, keys = 0;
-            for (int c = 1; c <= ChronicleScreen.CHAPTERS; c++) {
-                for (String k : new String[]{"title", "p1", "p2"}) {
-                    String key = "guide.hearthholm.ch" + c + "." + k;
-                    if (!en.has(key) || !ru.has(key)) throw new AssertionError("missing guide text " + key);
-                    keys++;
-                    if (k.equals("title")) continue;
-                    int w = ChronicleScreen.PANEL_W - ChronicleScreen.LIST_W - 30;
-                    maxEn = Math.max(maxEn, mc.font.split(Component.literal(en.get(key).getAsString()), w).size());
-                    maxRu = Math.max(maxRu, mc.font.split(Component.literal(ru.get(key).getAsString()), w).size());
+            JsonObject en = lang("en_us"), ru = lang("ru_ru"), uk = lang("uk_ua");
+            int arts = 0;
+            for (var c : ChronicleScreen.chapters()) {
+                arts += c.arts().size();
+                for (JsonObject l : new JsonObject[]{en, ru, uk}) {
+                    if (!l.has("chr.hearthholm.ch." + c.id()) || !l.has("chr.hearthholm.ch." + c.id() + ".intro"))
+                        throw new AssertionError("missing chapter text " + c.id());
+                    for (var a : c.arts()) if (!l.has("chr.hearthholm.a." + a.id() + ".text")) throw new AssertionError("missing article text " + a.id());
                 }
             }
-            log("GUIDE text keys=" + keys + " (EN+RU) longest page lines EN=" + maxEn + " RU=" + maxRu);
-            if (maxEn > 15 || maxRu > 15) throw new AssertionError("guide page too long: " + maxEn + "/" + maxRu);
+            java.util.List<String> over = new java.util.ArrayList<>();
+            for (JsonObject l : new JsonObject[]{en, ru, uk})
+                over.addAll(ChronicleScreen.overflowing(mc.font, k -> l.has(k) ? l.get(k).getAsString() : k));
+            log("GUIDE chapters=" + ChronicleScreen.chapters().size() + " articles=" + arts + " spreads=" + ChronicleScreen.spreads() + " overflowing=" + over);
+            if (ChronicleScreen.chapters().size() < 11 || arts < 80) throw new AssertionError("chronicle too short");
+            if (!over.isEmpty()) throw new AssertionError("chronicle text too long: " + over);
             ChronicleItem.OPENER.run();   // what right-clicking the book does on the client
         });
         ctx.waitForScreen(ChronicleScreen.class);
         ctx.waitTicks(5);
-        log("GUIDE opened via item, page=" + ((ChronicleScreen) ctxScreen(ctx)).page());
+        log("GUIDE opened via item, spread=" + ((ChronicleScreen) ctxScreen(ctx)).spread());
         ctx.takeScreenshot("hh_f1_guide_founding");
         ctx.setScreen(() -> null);
-        ctx.runOnClient(mc -> ChronicleScreen.open(5, 1));   // "Tiers and blueprints", second page
+        ctx.runOnClient(mc -> ChronicleScreen.openChapter(2));   // "Work stakes": title and article list
         ctx.waitForScreen(ChronicleScreen.class);
         ctx.waitTicks(5);
         ctx.takeScreenshot("hh_f2_guide_tiers");
-        log("GUIDE second screenshot page=" + ((ChronicleScreen) ctxScreen(ctx)).page());
+        log("GUIDE second screenshot spread=" + ((ChronicleScreen) ctxScreen(ctx)).spread());
         ctx.setScreen(() -> null);
 
         // ---- 2. decor blocks are in the carpenter / mason / smith catalogues, each with a usable recipe

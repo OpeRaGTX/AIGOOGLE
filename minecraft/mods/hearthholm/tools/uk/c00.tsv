@@ -1,0 +1,74 @@
+ballad.hearthholm.book_author	%1$s, бард із %2$s
+ballad.hearthholm.book_footer	Заспівано в %1$s, день %2$s.
+ballad.hearthholm.defenders	захисники
+ballad.hearthholm.district.0.0	За крайнім парканом був луг та бур'ян,
+ballad.hearthholm.district.0.1	Тепер там %3$s — і дахи, і дим.
+ballad.hearthholm.district.0.2	Нові двері, сусіди, вогні —
+ballad.hearthholm.district.0.3	І все це %1$s, куди не поглянь.
+ballad.hearthholm.district.0.title	Пісня про квартал %3$s
+ballad.hearthholm.district.1.0	Закладено перший камінь біля повороту доріг,
+ballad.hearthholm.district.1.1	І ім'я йому — %3$s, новий наш куточок.
+ballad.hearthholm.district.1.2	Де дім піднявся, там вогнище горить,
+ballad.hearthholm.district.1.3	І %1$s росте, мов добрий сон.
+ballad.hearthholm.district.1.title	Вулиця без кінця
+ballad.hearthholm.expedition.0.0	Пішли за пагорби, де не ступала нога,
+ballad.hearthholm.expedition.0.1	Крізь бурі, болота, крізь лід і сніги.
+ballad.hearthholm.expedition.0.2	Веде їх %2$s — туди і назад,
+ballad.hearthholm.expedition.0.3	І ось вони вдома, і кожен багатий!
+ballad.hearthholm.expedition.0.title	Пісня про далекий похід
+ballad.hearthholm.expedition.1.0	Дорога довга, і торба порожня,
+ballad.hearthholm.expedition.1.1	Та вабить у дорогу чужа сторона.
+ballad.hearthholm.expedition.1.2	Вернувся загін, і в %1$s — бенкет:
+ballad.hearthholm.expedition.1.3	Їм є що розповісти про широкий світ!
+ballad.hearthholm.expedition.1.title	Пісня мандрівника
+ballad.hearthholm.fallen_hero.0.0	Є ім'я, що співають біля вогнища:
+ballad.hearthholm.fallen_hero.0.1	«%2$s» — і здригнеться попільний ворог.
+ballad.hearthholm.fallen_hero.0.2	Пішло в легенду, в камінь і в наспів,
+ballad.hearthholm.fallen_hero.0.3	Та в %1$s живе, не згасаючи.
+ballad.hearthholm.fallen_hero.0.title	Пам'ять: %2$s
+ballad.hearthholm.fallen_hero.1.0	Спи, маля, за стіною тепло —
+ballad.hearthholm.fallen_hero.1.1	Це хоробре серце нас усіх вберегло.
+ballad.hearthholm.fallen_hero.1.2	Ім'я — %2$s. Запам'ятай його:
+ballad.hearthholm.fallen_hero.1.3	Поки його пам'ятають, не страшно нічого.
+ballad.hearthholm.fallen_hero.1.title	Колискова про хоробре серце
+ballad.hearthholm.festival.0.0	Гримить барабан, і танцює народ,
+ballad.hearthholm.festival.0.1	Сьогодні — %3$s, веселощі йдуть!
+ballad.hearthholm.festival.0.2	У кухлях медовуха, на скатертині — сир,
+ballad.hearthholm.festival.0.3	Увесь %1$s сьогодні — один великий бенкет!
+ballad.hearthholm.festival.0.title	Пісня зі свята
+ballad.hearthholm.festival.1.0	Взялися за руки — і в коло, і в танок,
+ballad.hearthholm.festival.1.1	Місяць над %1$s дивиться на нас.
+ballad.hearthholm.festival.1.2	Хай рік був важким — сьогодні не в рахунок:
+ballad.hearthholm.festival.1.3	Сьогодні — %3$s, і серце співає!
+ballad.hearthholm.festival.1.title	Хоровод
+ballad.hearthholm.fort.0.0	На пагорбі стояв чорний попільний форт,
+ballad.hearthholm.fort.0.1	І пишався ним попільний лорд.
+ballad.hearthholm.fort.0.2	Та %2$s із загоном прийшли завзятим —
+ballad.hearthholm.fort.0.3	І тепер там лише вітер і дим.
+ballad.hearthholm.fort.0.title	Пісня про взяту фортецю
+ballad.hearthholm.fort.1.0	За ґратами нудьгували у форті друзі,
+ballad.hearthholm.fort.1.1	Та сидіти склавши руки було не можна.
+ballad.hearthholm.fort.1.2	Впали ворота від удару плечем —
+ballad.hearthholm.fort.1.3	І бранці вийшли, і все дарма.
+ballad.hearthholm.fort.1.title	Пісня про визволених
+ballad.hearthholm.founded.0.0	Глухі краї — ні доріг, ні житла,
+ballad.hearthholm.founded.0.1	Та %2$s розпалює вогнище — і оживає земля.
+ballad.hearthholm.founded.0.2	Де вітер вив і нишпорив лісовий звір,
+ballad.hearthholm.founded.0.3	Тепер %1$s стоїть, наш рідний дім.
+ballad.hearthholm.founded.0.title	Пісня про заснування: %1$s
+ballad.hearthholm.founded.1.0	Одна лише іскра, ніч і тиша —
+ballad.hearthholm.founded.1.1	Та %2$s її береже — і ось уже не одна.
+ballad.hearthholm.founded.1.2	Відтоді біля вогнища нас усе більше довкола,
+ballad.hearthholm.founded.1.3	І кожен у %1$s — сусід і друг.
+ballad.hearthholm.founded.1.title	Перше вогнище
+ballad.hearthholm.founder_fallback	засновник
+ballad.hearthholm.generic.0.0	Є на світі %1$s — невеликий, та живий,
+ballad.hearthholm.generic.0.1	Де дим із комина і вогнище золоте,
+ballad.hearthholm.generic.0.2	Де кожен знає сусіда в обличчя
+ballad.hearthholm.generic.0.3	І пісня летить на будь-який ґанок.
+ballad.hearthholm.generic.0.title	Пісня про %1$s
+ballad.hearthholm.great_work.0.0	Камінь на камінь, колода за колодою,
+ballad.hearthholm.great_work.0.1	Рік ми трудилися і вночі, і вдень.
+ballad.hearthholm.great_work.0.2	Над %1$s тепер — %3$s до небес,
+ballad.hearthholm.great_work.0.3	Хай же дивуються і люди, і ліс!
+ballad.hearthholm.great_work.0.title	Пісня про велику будову

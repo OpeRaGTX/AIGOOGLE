@@ -62,6 +62,11 @@ public final class ServerConfig {
      *  the spectators' bet fee in percent and the winners' rewards. */
     public static int tournamentCountdown = 300, tournamentFight = 300, tournamentWait = 1800, tournamentFee = 5,
             tournamentRenown = 20, tournamentXp = 50, tournamentPoints = 15;
+    /** NEW1: marks from the treasury for each founder's path step and for the whole path. */
+    public static int pathStepMarks = 25, pathBonusMarks = 150;
+    public static int seasonSilverMarks = 300, seasonBronzeMarks = 150;   // SEA1: marks for places 2 and 3 (place 1 takes kingdomPrizeMarks)
+    /** QST1: the task of the day - marks from the treasury and season "events" points for the home town. */
+    public static int dailyMarks = 20, dailyPoints = 5;
     public static int riftAshPercent = 80;
     public static int riftMinDistance = 200;
     public static int riftMaxDistance = 1500;
@@ -99,7 +104,7 @@ public final class ServerConfig {
     public static final String[] KEYS = {"maxResidentsPerTown", "maxTownsPerPlayer", "pathSearchesPerTick", "pathMsPerTick", "pathMaxWaitTicks", "aiFarDistance",
             "auctionTaxPercent", "auctionLotDays", "auctionMaxLots", "auctionMaxOrders", "auctionMaxPrice",
             "kingdomSeasonDays", "kingdomPrizeMarks", "kingdomGrowthPoints", "kingdomTradeDivisor", "kingdomAttackPoints", "kingdomDefensePoints",
-            "eventHourFrom", "eventHourTo", "royalFairMinutes", "royalFairBid", "royalFairPrize", "royalFairShare", "royalFairRenown", "riftMinutes", "riftWaveMinutes", "riftPrizePool", "riftAshDays", "riftAshPercent", "riftMinDistance", "riftMaxDistance", "infirmaryDays", "infirmaryHealerDays", "tournamentCountdown", "tournamentFight", "tournamentWait", "tournamentFee", "tournamentRenown", "tournamentXp", "tournamentPoints"};
+            "eventHourFrom", "eventHourTo", "royalFairMinutes", "royalFairBid", "royalFairPrize", "royalFairShare", "royalFairRenown", "riftMinutes", "riftWaveMinutes", "riftPrizePool", "riftAshDays", "riftAshPercent", "riftMinDistance", "riftMaxDistance", "infirmaryDays", "infirmaryHealerDays", "tournamentCountdown", "tournamentFight", "tournamentWait", "tournamentFee", "tournamentRenown", "tournamentXp", "tournamentPoints", "pathStepMarks", "pathBonusMarks", "dailyMarks", "dailyPoints", "seasonSilverMarks", "seasonBronzeMarks"};
 
     public static int get(String key) {
         return switch (key) {
@@ -140,6 +145,12 @@ public final class ServerConfig {
             case "tournamentRenown" -> tournamentRenown;
             case "tournamentXp" -> tournamentXp;
             case "tournamentPoints" -> tournamentPoints;
+            case "pathStepMarks" -> pathStepMarks;
+            case "seasonSilverMarks" -> seasonSilverMarks;
+            case "seasonBronzeMarks" -> seasonBronzeMarks;
+            case "pathBonusMarks" -> pathBonusMarks;
+            case "dailyMarks" -> dailyMarks;
+            case "dailyPoints" -> dailyPoints;
             case "riftAshPercent" -> riftAshPercent;
             case "riftMinDistance" -> riftMinDistance;
             case "riftMaxDistance" -> riftMaxDistance;
@@ -187,6 +198,12 @@ public final class ServerConfig {
             case "tournamentRenown" -> tournamentRenown = clamp(v, 0, 1000);
             case "tournamentXp" -> tournamentXp = clamp(v, 0, 10000);
             case "tournamentPoints" -> tournamentPoints = clamp(v, 0, 1000);
+            case "pathStepMarks" -> pathStepMarks = clamp(v, 0, 100000);
+            case "seasonSilverMarks" -> seasonSilverMarks = clamp(v, 0, 100000000);
+            case "seasonBronzeMarks" -> seasonBronzeMarks = clamp(v, 0, 100000000);
+            case "pathBonusMarks" -> pathBonusMarks = clamp(v, 0, 1000000);
+            case "dailyMarks" -> dailyMarks = clamp(v, 0, 100000);
+            case "dailyPoints" -> dailyPoints = clamp(v, 0, 1000);
             case "riftAshPercent" -> riftAshPercent = clamp(v, 0, 100);
             case "riftMinDistance" -> riftMinDistance = clamp(v, 32, 4000);
             case "riftMaxDistance" -> riftMaxDistance = clamp(v, 64, 20000);

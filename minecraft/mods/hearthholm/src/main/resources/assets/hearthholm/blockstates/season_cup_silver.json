@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/season_cup_silver",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "hearthholm:block/season_cup_silver",
+      "y": 270
+    },
+    "facing=south": {
+      "model": "hearthholm:block/season_cup_silver"
+    },
+    "facing=west": {
+      "model": "hearthholm:block/season_cup_silver",
+      "y": 90
+    }
+  }
+}

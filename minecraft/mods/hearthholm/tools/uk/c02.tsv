@@ -1,0 +1,79 @@
+block.hearthholm.hunt_marker	Мисливський знак
+block.hearthholm.iron_trap	Залізний капкан
+block.hearthholm.iron_trap.tip	Ловить лише ворожих мобів: спійманий не може ні рухатися, ні бити і потроху стікає кров'ю. Вартові ставлять капкани там, де бродять монстри.
+block.hearthholm.lamp_post	Ліхтарний стовп
+block.hearthholm.lighthouse_fire	Вогонь маяка
+block.hearthholm.long_table	Довгий стіл
+block.hearthholm.loom_station	Ткацький верстат
+block.hearthholm.market_stall	Ринкова крамничка
+block.hearthholm.mason_table	Стіл каменяра
+block.hearthholm.memorial_stone	Пам'ятний камінь
+block.hearthholm.mine_marker	Камінь шахтаря
+block.hearthholm.mug	Кухоль
+block.hearthholm.notice_board	Дошка вістей
+block.hearthholm.order_board	Дошка замовлень
+block.hearthholm.palisade	Частокіл
+block.hearthholm.palisade_gate	Ворота частоколу
+block.hearthholm.patrol_post	Пост варти
+block.hearthholm.plate_bread	Тарілка з хлібом
+block.hearthholm.plate_fish	Тарілка з рибою
+block.hearthholm.plate_roast	Тарілка з печенею
+block.hearthholm.research_table	Дослідницький стіл
+block.hearthholm.rift_core	Ядро Розлому
+block.hearthholm.rift_lantern	Ліхтар Розлому
+block.hearthholm.round_table	Круглий стіл
+block.hearthholm.rug_blue	Синій килимок
+block.hearthholm.rug_red	Червоний килимок
+block.hearthholm.searchlight	Прожектор-маяк
+block.hearthholm.settlement_banner	Стяг поселення
+block.hearthholm.sign_carpenter	Вивіска теслі
+block.hearthholm.sign_cook	Вивіска кухаря
+block.hearthholm.sign_mason	Вивіска каменяра
+block.hearthholm.sign_smith	Вивіска коваля
+block.hearthholm.sign_tavern	Вивіска таверни
+block.hearthholm.signpost	Покажчик
+block.hearthholm.smith_anvil	Ковадло коваля
+block.hearthholm.state_treasury	Головна скарбниця держави
+block.hearthholm.stool	Табурет
+block.hearthholm.tailor_table	Стіл кравця
+block.hearthholm.tavern_keg	Барило таверни
+block.hearthholm.territory_banner	Камінь воїна
+block.hearthholm.theatre_curtain	Театральна завіса
+block.hearthholm.tournament_table	Турнірний стіл
+block.hearthholm.town_hall_desk	Стіл ратуші
+block.hearthholm.trading_post	Торгова контора
+block.hearthholm.union_stone	Камінь союзу
+block.hearthholm.village_banner_fishing	Стяг рибальського села
+block.hearthholm.village_banner_forest	Стяг лісового села
+block.hearthholm.village_banner_mining	Стяг гірничого села
+block.hearthholm.wall_shelf	Настінна полиця
+block.hearthholm.war_table	Стіл війни
+block.hearthholm.warehouse_ledger	Книга складу
+block.hearthholm.weapon_rack	Збройна стійка
+block.hearthholm.well	Криниця
+block.hearthholm.well_part	Криниця
+blueprint.hearthholm.bakery	Пекарня
+blueprint.hearthholm.bakery.desc	Робоче місце кухаря: плита, піч і коптильня, прилавок із хлібом.
+blueprint.hearthholm.ballista_tower	Вежа балісти
+blueprint.hearthholm.barracks	Казарма I
+blueprint.hearthholm.barracks_2	Казарма II
+blueprint.hearthholm.barracks_3	Казарма III
+blueprint.hearthholm.bathhouse	Лазня
+blueprint.hearthholm.bathhouse.desc	Кам'яна лазня з басейном і казанами. Мешканці, що зайшли сюди, раз на день почуваються чистими й задоволеними. Рідкісне креслення: рівень «містечко» або сувій із походу.
+blueprint.hearthholm.bee_farm	Бджолина ферма
+blueprint.hearthholm.carpenter_shop	Столярна майстерня
+blueprint.hearthholm.carpenter_shop.desc	Верстат теслі зі стелажами для дощок, ящиками й пиляльним столом. Надворі — склад деревини.
+blueprint.hearthholm.cathedral	Собор
+blueprint.hearthholm.cathedral.desc	Велика будова: дві вежі, неф із контрфорсами й вітражами, лави та соборний вівтар. Усі мешканці натхненні, місто щодня отримує славу.
+blueprint.hearthholm.chapel	Каплиця
+blueprint.hearthholm.chapel.desc	Невелика кам'яна каплиця: пам'ятний камінь замість вівтаря, свічки й лави. На заході сонця мешканці поруч моляться й веселішають.
+blueprint.hearthholm.cottage	Котедж (1 ліжко)
+blueprint.hearthholm.family_house	Сімейний дім (2 ліжка)
+blueprint.hearthholm.farmhouse	Фермерський дім (2 ліжка)
+blueprint.hearthholm.fisher_hut	Хатина рибалки (1 ліжко)
+blueprint.hearthholm.founder_monument	Пам'ятник засновнику
+blueprint.hearthholm.founder_monument.desc	Велика будова: мідний засновник із піднятим ліхтарем на постаменті посеред круглої площі. Мешканці пишаються містом, слава щодня.
+blueprint.hearthholm.great_forge	Велика кузня
+blueprint.hearthholm.great_forge.desc	Велика будова: кам'яно-дерев'яна зала з двома трубами, плавильнями й великим ковадлом. Щодня зношені інструменти й броня міста лагодяться.
+blueprint.hearthholm.greenhouse	Теплиця
+blueprint.hearthholm.greenhouse.desc	Скляний дім із двома грядками, водою й міткою ферми. Під склом посіви ростуть і взимку, вдвічі повільніше.

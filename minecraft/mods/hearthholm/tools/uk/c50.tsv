@@ -1,0 +1,79 @@
+pet.hearthholm.name.cat.11	Маркіза
+pet.hearthholm.name.cat.2	Пушинка
+pet.hearthholm.name.cat.3	Димка
+pet.hearthholm.name.cat.4	Плюшка
+pet.hearthholm.name.cat.5	Рудик
+pet.hearthholm.name.cat.6	Кузя
+pet.hearthholm.name.cat.7	Барсик
+pet.hearthholm.name.cat.8	Василина
+pet.hearthholm.name.cat.9	Тимоша
+pet.hearthholm.name.dog.0	Сірко
+pet.hearthholm.name.dog.1	Дружок
+pet.hearthholm.name.dog.10	Пірат
+pet.hearthholm.name.dog.11	Лайка
+pet.hearthholm.name.dog.2	Полкан
+pet.hearthholm.name.dog.3	Бровко
+pet.hearthholm.name.dog.4	Жучка
+pet.hearthholm.name.dog.5	Найда
+pet.hearthholm.name.dog.6	Рудий
+pet.hearthholm.name.dog.7	Буян
+pet.hearthholm.name.dog.8	Вірний
+pet.hearthholm.name.dog.9	Барбос
+play.hearthholm.ash_crown.0	Трагедія. Король, жадібний до влади, уклав угоду з Попелястим володарем...
+play.hearthholm.ash_crown.1	Я дам тобі корону, що не тьмяніє. Натомість — лише твоє місто.
+play.hearthholm.ash_crown.2	Моє місто? Що ж... місто можна відбудувати. Давай корону!
+play.hearthholm.ash_crown.3	І корона засяяла... а вулиці спорожніли.
+play.hearthholm.ash_crown.4	Де мої люди? Чий я тепер король?
+play.hearthholm.ash_crown.5	Попелу, ваша величносте. Лише попелу.
+play.hearthholm.ash_crown.6	Забери свою корону! Поверни мені сміх дітей на площі!
+play.hearthholm.ash_crown.7	Запізно... Угоду з попелом не скасувати.
+play.hearthholm.ash_crown.8	Тоді хай моя історія стане уроком іншим.
+play.hearthholm.ash_crown.9	Пам'ятайте: місто — це люди, а не корони. Уклін.
+play.hearthholm.ash_crown.title	Корона з попелу
+play.hearthholm.jester_knight.0	Комедія! Якось блазень знайшов у зброярні старі обладунки...
+play.hearthholm.jester_knight.1	Ого! Тепер я лицар! Тремтіть, дракони й комарі!
+play.hearthholm.jester_knight.2	Гей, це мої обладунки! Знімай негайно!
+play.hearthholm.jester_knight.3	Нізащо! Спершу я зроблю подвиг. Наприклад, обід.
+play.hearthholm.jester_knight.4	Подвиг — це битися зі злом, а не з пирогом!
+play.hearthholm.jester_knight.5	Пиріг був дуже злий. І він програв.
+play.hearthholm.jester_knight.6	І тут до зали вдерлася... курка!
+play.hearthholm.jester_knight.7	До зброї! ...Де мій меч? Блазню, де мій меч?!
+play.hearthholm.jester_knight.8	Не бійся, друже! Я дав їй крихт — тепер вона за нас!
+play.hearthholm.jester_knight.9	Так блазень і лицар урятували бенкет. Оплески!
+play.hearthholm.jester_knight.title	Блазень в обладунках
+play.hearthholm.king_jester.0	Жив-був король, і був при ньому блазень — єдиний, хто смів казати правду.
+play.hearthholm.king_jester.1	Блазню! Чому ніхто не сміється на моєму бенкеті?
+play.hearthholm.king_jester.2	Бо бенкет — твій, ваша величносте, а хліб був їхній.
+play.hearthholm.king_jester.3	Зухвалість! Я накажу кинути тебе до в'язниці!
+play.hearthholm.king_jester.4	А хто тоді скаже тобі, що корона сидить криво?
+play.hearthholm.king_jester.5	Король замислився... і зняв корону.
+play.hearthholm.king_jester.6	Відчинити комори! Хай їсть усе місто!
+play.hearthholm.king_jester.7	Ось тепер сміються, чуєш? І не з мене!
+play.hearthholm.king_jester.8	Блазню, ти мудріший за всіх моїх радників.
+play.hearthholm.king_jester.9	Мораль проста: корону тримає не голова, а серце. Уклін!
+play.hearthholm.king_jester.title	Король і блазень
+play.hearthholm.knight_ash.0	Давним-давно, у краї біля тихої річки, жив відважний лицар...
+play.hearthholm.knight_ash.1	Я стережу цей край! Ані кроку далі, темряво!
+play.hearthholm.knight_ash.2	Ха! Мій попіл засипле ваші поля й вогнища!
+play.hearthholm.knight_ash.3	І попіл поповз до хат, і згасли вікна...
+play.hearthholm.knight_ash.4	Поки горить хоч одне вогнище — я не відступлю!
+play.hearthholm.knight_ash.5	Одне вогнище? Я задму його, як свічку!
+play.hearthholm.knight_ash.6	Та жителі винесли до воріт свої ліхтарі...
+play.hearthholm.knight_ash.7	Бачиш, володарю? Нас багато, і кожен із нас — світло!
+play.hearthholm.knight_ash.8	Ні... надто яскраво... я розсипаюся на попіл!
+play.hearthholm.knight_ash.9	Так скінчилася темрява. Уклін, друзі!
+play.hearthholm.knight_ash.title	Лицар і Попелястий володар
+problem.hearthholm.blocked	Поруч немає вільного місця
+problem.hearthholm.no_containers	Немає скринь чи бочок
+problem.hearthholm.no_door	Немає дверей
+problem.hearthholm.open	Приміщення не закрите
+problem.hearthholm.roofless	Немає даху
+problem.hearthholm.too_big	Приміщення завелике
+profession.hearthholm.archer	Лучник
+profession.hearthholm.bard	Бард
+profession.hearthholm.bard.desc	Складає балади за хронікою і співає їх увечері в шинку.
+profession.hearthholm.beekeeper	Пасічник
+profession.hearthholm.beekeeper.desc	Доглядає вулики, збирає стільники, розводить бджіл за допомогою квітів і пришвидшує ріст урожаю поруч.
+profession.hearthholm.builder	Будівельник
+profession.hearthholm.carpenter	Тесляр
+profession.hearthholm.cavalryman	Кавалерист

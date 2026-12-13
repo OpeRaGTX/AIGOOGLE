@@ -1,0 +1,18 @@
+worksite.hearthholm.construction	Кілок будівництва
+worksite.hearthholm.construction.hint	Будівельник зводить вибране креслення перед кілком (у бік, куди ви дивилися, коли ставили його). Матеріали бере зі складу. Візьміть у руку будь-який предмет мода, щоб побачити контур.
+worksite.hearthholm.farm	Поле
+worksite.hearthholm.farm.hint	Фермер оре землю навколо мітки, сіє і збирає врожай. Потрібна вода поруч і насіння у скрині чи на складі.
+worksite.hearthholm.fishing	Рибне місце
+worksite.hearthholm.fishing.hint	Ставте біля води. Рибалці потрібна вудка.
+worksite.hearthholm.forest	Ліс
+worksite.hearthholm.forest.hint	ПКМ по колоді відкриває мапу: намалюйте зону лісоруба. Скриня поруч із колодою — його: туди йдуть колоди й саджанці. Без зони він працює в радіусі.
+worksite.hearthholm.herd	Пасовище
+worksite.hearthholm.herd.hint	ПКМ по снопу сіна відкриває мапу: намалюйте загін для тварин. Скотар годує худобу, стриже овець і забиває зайвих понад норму.
+worksite.hearthholm.hunt	Мисливські угіддя
+worksite.hearthholm.hunt.hint	ПКМ по мисливському знаку — намалювати угіддя на мапі (до 128 × 128 блоків). Скотарі полюють на дичину лише там і ніколи на чужій землі; без угідь не полюють зовсім.
+worksite.hearthholm.mine	Шахта
+worksite.hearthholm.mine.hint	ПКМ по каменю відкриває мапу: малюйте план розкопок по шарах (клітинка 2x2 блоки), шахтар сам прорубає до них сходи. Скриня поруч із каменем — його.
+worksite.hearthholm.patrol	Пост варти
+worksite.hearthholm.patrol.hint	Вартові обходять усі пости по черзі й б'ють монстрів у поселенні.
+worksite.hearthholm.territory	Територія
+worksite.hearthholm.territory.hint	Воїни охороняють ділянку навколо знамена, стоять на місці або супроводжують вас.

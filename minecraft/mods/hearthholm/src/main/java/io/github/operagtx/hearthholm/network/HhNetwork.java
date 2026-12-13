@@ -14,6 +14,7 @@ public final class HhNetwork {
         Net.clientbound(Payloads.TreasuryView.TYPE, Payloads.TreasuryView.CODEC);
         Net.clientbound(Payloads.ContractView.TYPE, Payloads.ContractView.CODEC);   // ORD1
         Net.clientbound(Payloads.TourneyView.TYPE, Payloads.TourneyView.CODEC);   // TRN1
+        Net.clientbound(Payloads.PathView.TYPE, Payloads.PathView.CODEC);   // NEW1
         Net.serverbound(Payloads.TourneyAction.TYPE, Payloads.TourneyAction.CODEC);
         Net.receive(Payloads.TourneyAction.TYPE, (p, ctx) -> ctx.server().execute(() ->
                 io.github.operagtx.hearthholm.town.tournament.TournamentNet.handle(ctx.player(), p)));

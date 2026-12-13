@@ -1,0 +1,65 @@
+profession.hearthholm.cook	Кухар
+profession.hearthholm.crossbowman	Арбалетник
+profession.hearthholm.engineer	Учений-інженер
+profession.hearthholm.engineer.desc	Вивчає нові машини за дослідницьким столом і збирає їх: балісти, прожектори, кукурудзник.
+profession.hearthholm.farmer	Фермер
+profession.hearthholm.fisher	Рибалка
+profession.hearthholm.guard	Вартовий
+profession.hearthholm.hauler	Носій
+profession.hearthholm.healer	Знахар
+profession.hearthholm.herder	Скотар
+profession.hearthholm.herder.desc	Розводить худобу, стриже овець і регулює поголів'я в загоні.
+profession.hearthholm.innkeeper	Шинкар
+profession.hearthholm.knight	Лицар
+profession.hearthholm.lumberjack	Лісоруб
+profession.hearthholm.mason	Муляр
+profession.hearthholm.miner	Шахтар
+profession.hearthholm.smith	Коваль
+profession.hearthholm.tailor	Кравець
+profession.hearthholm.unemployed	Без роботи
+profession.hearthholm.village_elder	Староста
+profession.hearthholm.village_messenger	Гонець
+profession.hearthholm.warrior	Воїн
+profession.hearthholm.weaver	Ткач
+quest.hearthholm.bring	Принесіть %s x %s
+quest.hearthholm.dialog.accept	Звісно, допоможу!
+quest.hearthholm.dialog.back	Назад
+quest.hearthholm.dialog.info	Що треба зробити?
+quest.hearthholm.dialog.later	Пізніше...
+quest.hearthholm.kill	Проженіть %s x %s поруч: %s
+quest.hearthholm.masters_pickaxe.desc	Шахтар скаржиться, що кайла тупляться. Коваль знайшов спосіб гартувати залізо в лаві з домішкою обсидіану.
+quest.hearthholm.masters_pickaxe.dialog.details	Ковалеві для кування знадобляться: 2 палиці, відро лави та 2 зливки заліза. Щойно ти погодишся, у кузні одразу з'явиться цей рецепт! Нам дуже потрібен цей інструмент.
+quest.hearthholm.masters_pickaxe.dialog.story	Гей, мандрівнику! Нарешті, а то ми вже давно на тебе чекаємо. Наші кайла тупляться об міцну породу в глибоких вибоях за лічені хвилини... Але наш коваль знайшов спосіб: якщо загартувати сталь у розпеченій лаві з обсидіановою крихтою, вийде інструмент небаченої міцності! Допоможеш нам налагодити кування?
+quest.hearthholm.masters_pickaxe.miner_complete	Оце міць! З таким кайлом гори зверну!
+quest.hearthholm.masters_pickaxe.miner_waiting	Чекаю нове кайло з кузні!
+quest.hearthholm.masters_pickaxe.reward	Обсидіанове кайло, +30 слави, настрій
+quest.hearthholm.masters_pickaxe.title	Інструмент майстра, загартований у вогні та сталі
+quest.hearthholm.req.guards_or_warriors	Вартові або воїни: %s/%s
+quest.hearthholm.req.miner_level	Шахтар рів. %s+ (зараз рів. %s)
+quest.hearthholm.req.smith	Коваль у поселенні
+quest.hearthholm.requirements_not_met	Вимоги квесту ще не виконано!
+quest.hearthholm.reward.gift	Подарунок: %s x %s
+quest.hearthholm.reward.marks	Марок вогнища: %s
+quest.hearthholm.reward.renown	Слави: %s
+quest.hearthholm.speaker.foreman	Бригадир
+quest.hearthholm.speaker.miner	%s (Шахтар)
+quest.hearthholm.speaker.wanderer	Мандрівник (%s)
+quest.hearthholm.town	місто
+quest.hearthholm.wolf_madness.desc	Дозорець помітив мандрівника, якого зграя вовків загнала на дерево. Зберіть загін вартових і врятуйте його!
+quest.hearthholm.wolf_madness.dialog.accept	Ласкаво просимо до нашого поселення!
+quest.hearthholm.wolf_madness.dialog.details	Я майстер багатьох ремесел і ніколи не забуду вашої доброти. Дозвольте мені стати частиною вашого народу!
+quest.hearthholm.wolf_madness.dialog.story	Дякую за порятунок! Зграя погналася за мною під час моїх мандрів світом... Мої рідні землі поневолили загарбники з попелястих військ, мені нікуди йти. Чи приймете ви мене до свого поселення?
+quest.hearthholm.wolf_madness.dialog.thank_you	Дякую тобі, пане, веди мене!
+quest.hearthholm.wolf_madness.reward	Обдарований житель (4 професії 5 зірок, вдячність)
+quest.hearthholm.wolf_madness.title	Вовче божевілля
+quest.hearthholm.wolf_madness.waypoint	Врятуйте мандрівника!
+request.hearthholm.accepted_bubble	Дякую! Чекатиму, не поспішай.
+request.hearthholm.any_book.hint	Почитати б цікаву книжку ввечері біля вогнища...
+request.hearthholm.any_book.speech	Після роботи так приємно посидіти біля теплого вогнища з доброю книгою... Не знайдеться в тебе однієї зайвої? Я берегтиму її як зіницю ока!
+request.hearthholm.any_book.task	Принести %s × %s жителю
+request.hearthholm.any_book.thanks	Справжній скарб! Дякую тобі від щирого серця!
+request.hearthholm.any_book.title	Книга для тихого вечора
+request.hearthholm.any_cookie.hint	Ех, зараз би хрумкого печива до чаю...
+request.hearthholm.any_cookie.speech	Смішно зізнатися, але з самого дитинства обожнюю хрумке печиво... Якщо раптом знайдеться кілька штук — зробиш мій день найщасливішим!
+request.hearthholm.any_cookie.task	Принести %s × %s жителю
+request.hearthholm.any_cookie.thanks	Ммм, точнісінько як у дитинстві! Кращого засновника годі шукати!

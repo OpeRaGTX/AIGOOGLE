@@ -1,0 +1,61 @@
+message.hearthholm.migrant_arrived	%1$s приїжджає з %2$s і лишається жити в нас.
+message.hearthholm.migrant_left	%1$s переїжджає до %2$s: там є ліжко й робота.
+message.hearthholm.miner_approaching	Шахтар %s поспішає до вас на розмову!
+message.hearthholm.mint_no_warehouse	Для карбування потрібен робочий склад.
+message.hearthholm.mint_nothing	Нічого карбувати: на складі мало надлишків (див. підказку кнопки).
+message.hearthholm.minted	Викарбувано марок вогнища: %s (з: %s).
+message.hearthholm.neighbour_guests_arrived	На свято прийшли гості з %2$s: %1$s.
+message.hearthholm.no_free_bed	Немає вільного ліжка. Збудуйте будинок: закрита кімната, двері й ліжко.
+message.hearthholm.not_enough_food	Бракує їжі: потрібно %s ситості (склад + ваш інвентар).
+message.hearthholm.not_owner	Це поселення належить гравцю %s.
+message.hearthholm.oath_saved	Клятва тримає лицаря %s на ногах!
+message.hearthholm.order_blocker.list_full	список замовлень повний
+message.hearthholm.order_blocker.no_building	немає майстерні
+message.hearthholm.order_blocker.no_crafter	немає майстра
+message.hearthholm.order_blocker.no_heat	немає печі в кімнаті
+message.hearthholm.order_blocker.no_recipe	немає рецепта
+message.hearthholm.order_blocker.no_workshop_kind	сировина
+message.hearthholm.order_missing_already	Уже в замовленнях: %s.
+message.hearthholm.order_missing_done	Передано майстрам у замовлення (%s): %s.
+message.hearthholm.order_missing_none	Усе для цього креслення вже є на складі.
+message.hearthholm.order_missing_refused	Майстри не можуть зробити: %s.
+message.hearthholm.outside	Це за межами поселення.
+message.hearthholm.owner_added	%s тепер співвласник поселення.
+message.hearthholm.owner_founder_only	Прибирати співвласників може лише засновник.
+message.hearthholm.owner_removed	Співвласника видалено.
+message.hearthholm.owner_you_added	Ви тепер співвласник поселення %s.
+message.hearthholm.owner_you_removed	Ви більше не співвласник поселення %s.
+message.hearthholm.parcel_arrived	Посилка з %1$s: %2$s і %3$s марок.
+message.hearthholm.parcel_delivered	Посилка дійшла до %1$s: %2$s і %3$s марок.
+message.hearthholm.parcel_sent	Посилка до %1$s: %2$s і %3$s марок.
+message.hearthholm.parried	Парировано! Наступний удар — у відповідь
+message.hearthholm.party_called	Ріг сурмить! До дружини вступило бійців: %s. Ще раз у ріг — і вони повернуться додому.
+message.hearthholm.party_dismissed	Дружину розпущено: бійців відправлено додому: %s.
+message.hearthholm.party_empty	У вашій дружині нікого немає.
+message.hearthholm.party_none	Поруч (48 блоків) немає ваших вартових, воїнів, лучників чи лицарів.
+message.hearthholm.party_summoned	Ріг скликає дружину: до вас поспішають бійці (%s).
+message.hearthholm.pen_farm_zone	Хлів готовий: зона пасовища охоплює всі вісім стійл. Заведіть тварин через хвіртки.
+message.hearthholm.perk_bought	%s вивчає вміння «%s».
+message.hearthholm.perk_need_level	%s: для цього потрібен %s-й рівень у ремеслі.
+message.hearthholm.perk_need_marks	Уміння коштує %s марок вогнища на складі (знайдено: %s).
+message.hearthholm.perk_ready	%s може вивчити вміння «%s» за %s марок: відкрийте картку жителя.
+message.hearthholm.personal_request_done	Ви допомогли жителю %1$s! Отримано рису «Відданий» (+1 %2$s) і гостинець: %3$s × %4$s.
+message.hearthholm.personal_request_new	%1$s %2$s хоче попросити вас про невелику особисту послугу (шукайте золотий «!»).
+message.hearthholm.personal_request_ready	%s помічає вашу допомогу й чекає, щоб віддячити!
+message.hearthholm.pet_adopted	До родини %1$s прибилася безпритульна %3$s і лишилася. Її звати %2$s.
+message.hearthholm.pet_fed	Сьогодні нагодована.
+message.hearthholm.pet_golem_made	Поруч із вами підводиться %s — ваш власний кам'яний голем!
+message.hearthholm.pet_hungry	Сьогодні на складі для неї немає корму.
+message.hearthholm.pet_info	%1$s, %2$s родини %3$s. %4$s
+message.hearthholm.pet_lost	Улюбленця родини %2$s, %1$s, більше немає. Родина сумує.
+message.hearthholm.pet_new_family	%1$s лишається біля дому і тепер живе з родиною %2$s.
+message.hearthholm.plane_controls	Миша — куди летіти, W/S — газ, A/D — крен, Shift — вийти
+message.hearthholm.plane_fuel	Паливо: %s%%
+message.hearthholm.plane_no_fuel	Бак порожній: ПКМ по літаку вугіллям
+message.hearthholm.plane_out_of_fuel	Паливо скінчилося — плануємо донизу!
+message.hearthholm.plane_repaired	Полагоджено: %s/%s
+message.hearthholm.plane_tank_full	Бак повний.
+message.hearthholm.pop_cap	Досягнуто ліміту жителів (%s). Набирайте славу, щоб рости.
+message.hearthholm.profession_set	%s тепер: %s
+message.hearthholm.promote_need_armor	На складі потрібні залізні обладунки: немає предмета «%s».
+message.hearthholm.promote_need_marks	Підвищення коштує %s марок вогнища на складі (знайдено: %s).

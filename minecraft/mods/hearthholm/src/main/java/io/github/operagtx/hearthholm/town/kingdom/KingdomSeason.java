@@ -30,7 +30,7 @@ public final class KingdomSeason extends SavedData {
     public static final Codec<KingdomSeason> CODEC = CompoundTag.CODEC.xmap(KingdomSeason::new, s -> s.data.copy());
     private static final SavedDataType<KingdomSeason> TYPE = new SavedDataType<>(Hearthholm.id("kingdom_season"),
             () -> new KingdomSeason(new CompoundTag()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
-    private final CompoundTag data;
+    final CompoundTag data;
 
     private KingdomSeason(CompoundTag data) {
         this.data = data;
@@ -207,6 +207,7 @@ public final class KingdomSeason extends SavedData {
             }
             award(s,scores.getFirst().town,4);
         }
+        SeasonRewards.award(s, this, scores);   // SEA1: cups, marks for 2-3, titles, the gilded desk
         data.putInt("number",number()+1);
         data.putLong("start",System.currentTimeMillis());
         data.remove("leader");
@@ -214,5 +215,6 @@ public final class KingdomSeason extends SavedData {
         StateTreasury.get(s).newSeason();
         KingdomNews.announce(s,"season",number());
         setDirty();
+        SeasonRewards.refreshAll(s);
     }
 }

@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,gilded=false": {
       "model": "hearthholm:block/town_hall_desk",
       "y": 180
     },
-    "facing=east": {
+    "facing=east,gilded=false": {
       "model": "hearthholm:block/town_hall_desk",
       "y": 270
     },
-    "facing=south": {
+    "facing=south,gilded=false": {
       "model": "hearthholm:block/town_hall_desk"
     },
-    "facing=west": {
+    "facing=west,gilded=false": {
       "model": "hearthholm:block/town_hall_desk",
+      "y": 90
+    },
+    "facing=north,gilded=true": {
+      "model": "hearthholm:block/town_hall_desk_gilded",
+      "y": 180
+    },
+    "facing=east,gilded=true": {
+      "model": "hearthholm:block/town_hall_desk_gilded",
+      "y": 270
+    },
+    "facing=south,gilded=true": {
+      "model": "hearthholm:block/town_hall_desk_gilded"
+    },
+    "facing=west,gilded=true": {
+      "model": "hearthholm:block/town_hall_desk_gilded",
       "y": 90
     }
   }

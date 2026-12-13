@@ -1,0 +1,106 @@
+trade.hearthholm.blueprint	Креслення: %s
+trade.hearthholm.caravan_title	Караван: %s
+trade.hearthholm.collector_egg	Рідкість: %s
+trade.hearthholm.hire	Рідкісний кандидат у жителі
+trade.hearthholm.item	%s x %s
+trade.hearthholm.ship_title	Торговий корабель
+trade.hearthholm.vendor_title	Ярмарок: %s
+trait.hearthholm.brave	Сміливець
+trait.hearthholm.brave.desc	Не тікає від монстрів, +25% у бою.
+trait.hearthholm.cheerful	Веселун
+trait.hearthholm.cheerful.desc	Настрій завжди вищий.
+trait.hearthholm.coward	Боягуз
+trait.hearthholm.coward.desc	Швидко бігає, погано б'ється.
+trait.hearthholm.devoted	Відданість
+trait.hearthholm.devoted.desc	Щира прихильність до вас після особистої допомоги (+10 до настрою, +10% до швидкості роботи, +2 HP, +1 до удачі, не йде з поселення).
+trait.hearthholm.frugal	Невибагливість
+trait.hearthholm.frugal.desc	Потрібно на 30% менше їжі.
+trait.hearthholm.glutton	Ненажера
+trait.hearthholm.glutton.desc	Їсть у півтора раза більше.
+trait.hearthholm.grumpy	Буркотун
+trait.hearthholm.grumpy.desc	Вічно бурчить, але працює трохи старанніше.
+trait.hearthholm.hardworking	Трудяга
+trait.hearthholm.hardworking.desc	Працює на 15% швидше, але швидше голодніє.
+trait.hearthholm.lazy	Ледар
+trait.hearthholm.lazy.desc	Працює на 15% повільніше, зате не сумує.
+trait.hearthholm.lifelong_gratitude	Довічна вдячність
+trait.hearthholm.lifelong_gratitude.desc	Вічна вдячність за порятунок від певної загибелі (+20 до настрою, +15% до швидкості роботи).
+trait.hearthholm.lucky	Щасливчик
+trait.hearthholm.lucky.desc	Кращий улов, трохи веселіше.
+trait.hearthholm.night_owl	Сова
+trait.hearthholm.night_owl.desc	Лягає спати пізніше.
+trait.hearthholm.nimble	Моторність
+trait.hearthholm.nimble.desc	Ходить на 15% швидше.
+trait.hearthholm.sturdy	Міцняк
+trait.hearthholm.sturdy.desc	+6 до здоров'я.
+village.hearthholm.kind.village_fishing	Рибальське село
+village.hearthholm.kind.village_forest	Лісове село
+village.hearthholm.kind.village_mining	Гірницьке село
+village.hearthholm.name.0	Вільшанка
+village.hearthholm.name.1	Кам'яний Брід
+village.hearthholm.name.10	Бурштиновий Бір
+village.hearthholm.name.11	Підгірне
+village.hearthholm.name.12	Листвянка
+village.hearthholm.name.13	Студений Яр
+village.hearthholm.name.14	Озерне
+village.hearthholm.name.15	Дубовий Кут
+village.hearthholm.name.16	Ялинова Падь
+village.hearthholm.name.17	Золотопілля
+village.hearthholm.name.18	Срібний Струмок
+village.hearthholm.name.19	Крутий Берег
+village.hearthholm.name.2	Сосновий Мис
+village.hearthholm.name.20	Заріччя
+village.hearthholm.name.21	Високий Пагорб
+village.hearthholm.name.22	Очеретянка
+village.hearthholm.name.23	Стара Гавань
+village.hearthholm.name.24	Малинівка
+village.hearthholm.name.25	Суходіл
+village.hearthholm.name.26	Темний Бір
+village.hearthholm.name.27	Світлий Лог
+village.hearthholm.name.28	Буревал
+village.hearthholm.name.29	Білий Камінь
+village.hearthholm.name.3	Тиха Затока
+village.hearthholm.name.30	Червонолісся
+village.hearthholm.name.31	Вороновий Мис
+village.hearthholm.name.32	Туманний Брід
+village.hearthholm.name.33	Залізний Увал
+village.hearthholm.name.34	Кленовий Лог
+village.hearthholm.name.35	Галявина
+village.hearthholm.name.36	Глибока Затока
+village.hearthholm.name.37	Ракитне
+village.hearthholm.name.38	Холодне Джерело
+village.hearthholm.name.39	Плавні
+village.hearthholm.name.4	Рудне Джерело
+village.hearthholm.name.40	Вітрянка
+village.hearthholm.name.41	Лугове
+village.hearthholm.name.42	Соколиний Яр
+village.hearthholm.name.43	Піщана Коса
+village.hearthholm.name.44	Дзвінкий Бір
+village.hearthholm.name.45	Сутінковий Струмок
+village.hearthholm.name.46	Добросілля
+village.hearthholm.name.47	Ранковий Діл
+village.hearthholm.name.5	Березівка
+village.hearthholm.name.6	Ведмежий Лог
+village.hearthholm.name.7	Світлоріччя
+village.hearthholm.name.8	Зелений Діл
+village.hearthholm.name.9	Рибна Слобода
+war.hearthholm.form.column	колона
+war.hearthholm.form.line	шеренга
+war.hearthholm.form.wedge	клин
+whistle.hearthholm.calm	припинити всі загрози
+whistle.hearthholm.chieftain	викликати Ватажка Попелу
+whistle.hearthholm.raid	напад (10 с на збори)
+whistle.hearthholm.rift	відкрити Розлом
+workshop.hearthholm.barracks	Казарма
+workshop.hearthholm.carpentry	Столярня
+workshop.hearthholm.herbalism	Знахарня
+workshop.hearthholm.kitchen	Кухня
+workshop.hearthholm.laboratory	Лабораторія
+workshop.hearthholm.masonry	Каменярня
+workshop.hearthholm.smithy	Кузня
+workshop.hearthholm.tailoring	Кравецька
+workshop.hearthholm.tavern	Шинок
+workshop.hearthholm.theatre	Театр
+workshop.hearthholm.weaving	Ткацька
+worksite.hearthholm.apiary	Пасіка
+worksite.hearthholm.apiary.hint	ПКМ по кілку пасіки відкриває мапу 50x50: позначте територію пасіки. Пасічник обережно збирає стільники, розводить бджіл квітами зі складу, а вулики пришвидшують ріст урожаю поруч.

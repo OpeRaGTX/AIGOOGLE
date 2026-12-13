@@ -1,0 +1,52 @@
+message.hearthholm.road_wedding	Весілля на дорозі: %1$s і %2$s беруть шлюб і житимуть у %3$s.
+message.hearthholm.samurai_dojo	Розвідники доповідають: табір самураїв приблизно за %s блоків, з боку %s — додзьо за воротами-торії. Його варта носить рідкісні тамахаґане та тіньовий шовк частіше, ніж нападники.
+message.hearthholm.samurai_dojo_cleared	Табір самураїв розгромлено! Новий самураї поставлять не раніше ніж за %s дн.
+message.hearthholm.samurai_trophy	Самураїв відбито! Інженер вивчає кинуте ними спорядження — на столі досліджень відкривається прихована гілка «Мистецтво тіні».
+message.hearthholm.samurai_war	Самураї дізнаються, що хтось викрав їхнє таємне мистецтво меча. Відчувши загрозу, вони присягаються знищити поселення! Чекай їхніх набігів раз на десять днів.
+message.hearthholm.scroll_already_open	Креслення %s уже відкрите (+%s м.).
+message.hearthholm.scroll_no_settlement	Підійдіть до поселення або керуйте ним, щоб вивчити сувій креслення.
+message.hearthholm.scroll_unlocked	Відкрито креслення: %s!
+message.hearthholm.season_festival_hint	Свято сезону: «%s» на %s-й день (потрібні Хутір і не менше %s жит.).
+message.hearthholm.season_join	Сезон: %s, день %s з %s
+message.hearthholm.season_subtitle	День %s з %s
+message.hearthholm.season_tip.autumn	Осінь: запасайте дрова та їжу, скоро зима.
+message.hearthholm.season_tip.spring	Весна: сійте, усе росте швидше.
+message.hearthholm.season_tip.summer	Літо: теплий час. Будуйтеся, розширюйте поля й наповнюйте склад.
+message.hearthholm.season_tip.winter	Зима: посіви під відкритим небом не ростуть, хати треба топити.
+message.hearthholm.season_title	%s — рік %s
+message.hearthholm.shift_no_food	Для подвійної зміни замало їжі: на складі треба хоча б %s.
+message.hearthholm.shift_off	Подвійну зміну для професії «%s» завершено.
+message.hearthholm.shift_on	Подвійна зміна для професії «%s»: робота швидша, їжі вдвічі більше.
+message.hearthholm.shift_stopped	Склад порожніє: усі подвійні зміни завершено.
+message.hearthholm.ship_arrived	До пристані причалює торговий корабель! Морський купець із заморськими товарами простоїть день.
+message.hearthholm.ship_left	Торговий корабель іде в море.
+message.hearthholm.site_added	Мітку додано: %s. ПКМ — налаштувати.
+message.hearthholm.site_outside	Мітка поза поселенням: поставте її ближче до ратуші.
+message.hearthholm.story_has_map	У вас уже є мапа лігва.
+message.hearthholm.story_map_blank	Мапа порожня: лігво ще не знайдено.
+message.hearthholm.story_no_sigils	У вас немає попелястих знаків (треба ще: %s). Їх гублять попелюхи; вартові могли віднести їх на склад.
+message.hearthholm.student_arrived	До вашого майстра приходить учень із %1$s.
+message.hearthholm.student_back	%1$s повертається з навчання: +%2$s досвіду.
+message.hearthholm.student_back_empty	%1$s повертається раніше строку й без нових навичок.
+message.hearthholm.student_sent	%1$s іде вчитися до %2$s на %3$s дн.
+message.hearthholm.tavern_ok	Шинок готовий: увечері жителі збираються тут, а шинкар подає їжу зі складу.
+message.hearthholm.territory_far	Підійдіть ближче до ратуші, щоб правити мапу території.
+message.hearthholm.territory_saved	Мапу території збережено: ліжок у рахунок %1$s, у закритих місцях %2$s.
+message.hearthholm.tgolem_crumbled	%1$s розсипається на %2$s %3$s %4$s (купа світиться крізь стіни). Полагодьте %5$s — або коваль принесе їх сам.
+message.hearthholm.tgolem_dormant	%s лежить купою: спершу полагодьте.
+message.hearthholm.tgolem_levelup	%s досягає %s-го рівня!
+message.hearthholm.tgolem_made	%s підводиться й оглядає село.
+message.hearthholm.tgolem_need_town	Це серце озивається лише на землі вашого села.
+message.hearthholm.tgolem_no_room	Тут голему ніде стати.
+message.hearthholm.tgolem_not_yours	Цей голем вас не слухається.
+message.hearthholm.theatre_curtain_up	Завісу піднято: «%1$s». У ролях: %2$s і %3$s.
+message.hearthholm.theatre_done	«%1$s» зіграно: глядачів — %2$s, слави +%3$s.
+message.hearthholm.theatre_info	Театр: місць %1$s/%2$s. Наступна вистава — «%3$s» за %4$s дн. %5$s
+message.hearthholm.theatre_info_tonight	Театр: місць %1$s/%2$s. Сьогодні ввечері — «%3$s»! %5$s
+message.hearthholm.theatre_need_bard	Потрібен бард, щоб ставити п'єси.
+message.hearthholm.theatre_need_seats	Потрібно хоча б %1$s місць для глядачів.
+message.hearthholm.theatre_none	Скриня має стояти в закритій кімнаті (справжній будівлі).
+message.hearthholm.theatre_ready	Усе готово до вистави.
+message.hearthholm.theatre_tonight	Сьогодні ввечері в театрі %1$s — «%2$s»!
+message.hearthholm.tier_max	Це найвищий рівень: поселення стає легендою.
+message.hearthholm.tier_next	Наступна мета - «%s»: слава %s, робочі ратуша і склад.

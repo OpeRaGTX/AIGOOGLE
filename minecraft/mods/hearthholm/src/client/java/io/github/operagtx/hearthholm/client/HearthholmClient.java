@@ -52,6 +52,8 @@ public final class HearthholmClient {
                 io.github.operagtx.hearthholm.client.screen.StateTreasuryScreen.show(p)));
         ClientNet.receive(Payloads.ContractView.TYPE, (p, ctx) -> ctx.client().execute(() ->   // ORD1
                 io.github.operagtx.hearthholm.client.screen.ContractBoardScreen.show(p)));
+        ClientNet.receive(Payloads.PathView.TYPE, (p, ctx) -> ctx.client().execute(() ->   // NEW1
+                io.github.operagtx.hearthholm.client.path.FounderPathClient.receive(p)));
         ClientNet.receive(Payloads.TourneyView.TYPE, (p, ctx) -> ctx.client().execute(() ->   // TRN1
                 io.github.operagtx.hearthholm.client.screen.TournamentScreen.show(p)));
         ClientNet.receive(Payloads.AuctionView.TYPE, (p, ctx) -> ctx.client().execute(() -> {

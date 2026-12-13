@@ -1,0 +1,79 @@
+gui.hearthholm.convoy_line_arrived	%1$s → %2$s: %3$s (прибув, день %4$s)
+gui.hearthholm.convoy_line_transit	%1$s → %2$s: %3$s (у дорозі, днів: %4$s)
+gui.hearthholm.convoy_none	Обозів поки не було. Вони їдуть, коли одному місту бракує того, що в іншого з надлишком.
+gui.hearthholm.defenders	Вартові й воїни
+gui.hearthholm.defense	Оборона
+gui.hearthholm.defense_tip	Багатство вабить нападників. Будуйте частокіл із воротами, вішайте дзвін, наймайте варту.
+gui.hearthholm.devoted_tip	♥ Відданий житель
+gui.hearthholm.dir.e	схід
+gui.hearthholm.dir.n	північ
+gui.hearthholm.dir.ne	північний схід
+gui.hearthholm.dir.nw	північний захід
+gui.hearthholm.dir.s	південь
+gui.hearthholm.dir.se	південний схід
+gui.hearthholm.dir.sw	південний захід
+gui.hearthholm.dir.w	захід
+gui.hearthholm.dismiss	Звільнити
+gui.hearthholm.dismiss_confirm	Точно? Ще раз
+gui.hearthholm.duty_count	%s на службі, %s відпочивають
+gui.hearthholm.embassy_confirm_lower	Підтвердити пониження
+gui.hearthholm.embassy_cooldown	Нова пропозиція — через %1$s дн.
+gui.hearthholm.embassy_discount	Знижка за договором: %1$s%%
+gui.hearthholm.embassy_discount.tip	Ваші ціни для цього сусіда: ціна, за якою купує караван, з надбавкою і мінус ця знижка.
+gui.hearthholm.embassy_empty	У цьому світі поки немає міст інших гравців.
+gui.hearthholm.embassy_flag_auto_aid	Допомагати під час набігу без запиту
+gui.hearthholm.embassy_flag_export_food	Продавати надлишки їжі
+gui.hearthholm.embassy_flag_export_goods	Продавати надлишки товарів
+gui.hearthholm.embassy_flag_feasts	Кликати на свята
+gui.hearthholm.embassy_flag_migrants	Приймати переселенців
+gui.hearthholm.embassy_flag_students	Приймати учнів
+gui.hearthholm.embassy_locked	Відкриється на рівні «%1$s»
+gui.hearthholm.embassy_lower	Понизити до: %1$s
+gui.hearthholm.embassy_lower_confirm	Понизити стосунки до «%1$s»? Інше місто дізнається про це, половина дружби зникне.
+gui.hearthholm.embassy_need_points	Потрібно дружби: %1$s
+gui.hearthholm.embassy_need_tier	Обидва поселення мають бути не менші за сільце
+gui.hearthholm.embassy_open	Посольство…
+gui.hearthholm.embassy_open.tip	Міста інших гравців: стосунки, торгівля, гості та допомога.
+gui.hearthholm.embassy_owner	Власник: %1$s
+gui.hearthholm.embassy_parcel	Надіслати посилку
+gui.hearthholm.embassy_parcel.tip	Усе зі скринь із роллю «Посилки» поїде сусідові обозом разом із марками нижче.
+gui.hearthholm.embassy_parcel_empty	Скрині «Посилки» порожні.
+gui.hearthholm.embassy_parcel_marks	Марок: %1$s
+gui.hearthholm.embassy_pending	Пропозицію надіслано, чекаємо відповіді
+gui.hearthholm.embassy_points	Дружба: %1$s із %2$s
+gui.hearthholm.embassy_points.tip	Дружба росте від торгівлі, посилок, візитів на свята, навчання, весіль і допомоги під час набігу.
+gui.hearthholm.embassy_propose	Запропонувати: %1$s
+gui.hearthholm.embassy_relation	Стосунки: %1$s
+gui.hearthholm.embassy_road	Дорога
+gui.hearthholm.embassy_road_built	Ваші міста з'єднані дорогою.
+gui.hearthholm.embassy_road_none	Дороги між вами поки немає.
+gui.hearthholm.embassy_road_propose	Запропонувати дорогу
+gui.hearthholm.embassy_settings	Ваше місто до них
+gui.hearthholm.embassy_shop	Крамниця сусіда
+gui.hearthholm.embassy_shop_none	У сусіда немає торгової контори чи лотів.
+gui.hearthholm.embassy_student	Надіслати учня
+gui.hearthholm.embassy_student.tip	Учень проведе там %1$s дн. за %2$s марок і повернеться значно досвідченішим.
+gui.hearthholm.embassy_student_none	Жоден ваш учень не має тут майстра тієї самої справи.
+gui.hearthholm.embassy_sub_cfg	Налаштування
+gui.hearthholm.embassy_sub_deal	Справи й крамниця
+gui.hearthholm.embassy_sub_rel	Стосунки
+gui.hearthholm.embassy_tab_contest	Конкурс
+gui.hearthholm.embassy_tab_inbox	Пропозиції
+gui.hearthholm.embassy_tab_inbox_n	Пропозиції (%1$s)
+gui.hearthholm.embassy_tab_rights	Права гостей
+gui.hearthholm.embassy_tab_towns	Міста
+gui.hearthholm.embassy_title	Посольство: %1$s
+gui.hearthholm.embassy_town_line	%1$s · %2$s · %3$s бл.
+gui.hearthholm.embassy_union	Камінь союзу
+gui.hearthholm.embassy_union_agreed	Домовилися: будуйте Камінь союзу біля кордону з боку сусіда. Половину матеріалів надішле сусід.
+gui.hearthholm.embassy_union_propose	Запропонувати будувати разом
+gui.hearthholm.embassy_union_stands	Камінь союзу стоїть: бонуси в обох міст.
+gui.hearthholm.exhibit_help	Шедеври на виставці тішать жителів і щодня додають слави.
+gui.hearthholm.exhibited_count	На виставці: %1$s із %2$s
+gui.hearthholm.expedition.chance	Шанс успіху: %s%% (мета %s)
+gui.hearthholm.expedition.dest_meta	%s дн. · Сила: %s
+gui.hearthholm.expedition.dispatch_btn	Відправити загін
+gui.hearthholm.expedition.eta_dh	%s д %s год
+gui.hearthholm.expedition.eta_h	%s год
+gui.hearthholm.expedition.eta_line	Повернеться через: %s
+gui.hearthholm.expedition.header_info	Загони: %s/%s · Оновл.: %s дн.

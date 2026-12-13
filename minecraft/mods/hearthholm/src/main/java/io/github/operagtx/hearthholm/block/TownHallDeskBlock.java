@@ -21,9 +21,19 @@ import org.jetbrains.annotations.Nullable;
 /** The heart of a settlement: placing it founds one, using it opens the town hall screen. */
 public class TownHallDeskBlock extends FacingEntityBlock {
     private static final VoxelShape SHAPE = box(0, 0, 0, 16, 14, 16);
+    /** SEA1: the season winner's desk is gilded for the next season. */
+    public static final net.minecraft.world.level.block.state.properties.BooleanProperty GILDED =
+            net.minecraft.world.level.block.state.properties.BooleanProperty.create("gilded");
 
     public TownHallDeskBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(GILDED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(GILDED);
     }
 
     @Override

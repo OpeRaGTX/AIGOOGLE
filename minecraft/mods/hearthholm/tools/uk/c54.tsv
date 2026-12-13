@@ -1,0 +1,90 @@
+request.hearthholm.smith_diamond.speech	Слухай, мені вже тиждень спати не дає одна ідея: хочу спробувати загартувати різець з алмазною гранню! Лише один діамант для досліду — і я навіки в боргу перед тобою!
+request.hearthholm.smith_diamond.task	Принести %s × %s для експерименту
+request.hearthholm.smith_diamond.thanks	Оце довіра! Не підведу — тримай марки на знак вдячності!
+request.hearthholm.smith_diamond.title	Сміливий ковальський експеримент
+request.hearthholm.warrior_leather.hint	Руків'я геть протерлося, шкіри б трохи...
+request.hearthholm.warrior_leather.speech	Руків'я мого клинка геть протерлося від тренувань і патрулів. Не знайдеться кількох шматків м'якої шкіри? Перетягну сам — і в бою триматиму меч удвічі міцніше!
+request.hearthholm.warrior_leather.task	Принести %s × %s для руків'я
+request.hearthholm.warrior_leather.thanks	Чудова вичинка! Тепер клинок лежить у руці як влитий!
+request.hearthholm.warrior_leather.title	Нове обмотування руків'я
+season.hearthholm.autumn	Осінь
+season.hearthholm.spring	Весна
+season.hearthholm.summer	Літо
+season.hearthholm.winter	Зима
+settlement.hearthholm.default_name	Нове поселення
+settler.hearthholm.title.0	Каменолом
+settler.hearthholm.title.1	Невтомний
+settler.hearthholm.title.2	Орлине Око
+settler.hearthholm.title.3	Хранитель Вогнища
+settler.hearthholm.title.4	Прудконогий
+settler.hearthholm.title.5	Залізна Рука
+settler.hearthholm.title.6	Золотоустий
+settler.hearthholm.title.7	Мудрий
+stat.hearthholm.dexterity	Спритність
+stat.hearthholm.dexterity.short	СПР
+stat.hearthholm.endurance	Витривалість
+stat.hearthholm.endurance.short	ВИТ
+stat.hearthholm.perception	Пильність
+stat.hearthholm.perception.short	ПИЛ
+stat.hearthholm.strength	Сила
+stat.hearthholm.strength.short	СИЛ
+stat.hearthholm.wits	Кмітливість
+stat.hearthholm.wits.short	КМТ
+status.hearthholm.apprentice	Навчається: %1$s
+status.hearthholm.apprentice_watch	Дивиться, як працює майстер: %1$s
+status.hearthholm.arriving	Іде до поселення
+status.hearthholm.at_tavern	Вечір у шинку
+status.hearthholm.at_the_bell	Стоїть на посту біля дзвона
+status.hearthholm.bard_composing	Складає баладу
+status.hearthholm.bard_singing	Співає в шинку
+status.hearthholm.bed_taken	Ліжко зайняте
+status.hearthholm.breeding	Розводить худобу
+status.hearthholm.breeding_bees	Розводить бджіл
+status.hearthholm.brewing	Варить цілющу мазь
+status.hearthholm.building	Будує (%s%%)
+status.hearthholm.chatting	Балакає з другом
+status.hearthholm.child_playing	Грається
+status.hearthholm.chopping	Рубає дерево
+status.hearthholm.clearing	Розчищає ділянку (%s%%)
+status.hearthholm.collecting	Збирає здобуте
+status.hearthholm.collecting_loot	Збирає трофеї
+status.hearthholm.companion_loot	Підбирає здобич
+status.hearthholm.companion_ore	Копає: %s
+status.hearthholm.composting	Завантажує компостер
+status.hearthholm.crafting	Робить: %s (%s/%s)
+status.hearthholm.culling	Контролює поголів'я
+status.hearthholm.delivering_goods	Відносить товар на склад
+status.hearthholm.delivering_lunch	Несе обід: %s
+status.hearthholm.depositing	Розвантажується
+status.hearthholm.depositing_site	Розвантажується в скриню біля кілка
+status.hearthholm.eating	Їсть
+status.hearthholm.emptying_net	Вибирає улов із сітки
+status.hearthholm.engineer_idle	Обмірковує нові креслення
+status.hearthholm.escorting	Супроводжує %s
+status.hearthholm.evening	Вечірній відпочинок
+status.hearthholm.expedition_away	В експедиції: %s, повернеться за %s
+status.hearthholm.expedition_away_short	В експедиції
+status.hearthholm.expedition_gathering	Збирається в похід
+status.hearthholm.fair	Гуляє на ярмарку
+status.hearthholm.farming	Працює в полі
+status.hearthholm.fertilizing	Удобрює грядки
+status.hearthholm.festival	Святкує врожай
+status.hearthholm.festival_day	Святкує на площі
+status.hearthholm.fetching_armor	Вдягає обладунки
+status.hearthholm.fetching_arrows	Бере стріли зі складу
+status.hearthholm.fetching_bolt_parts	Бере матеріали для болтів
+status.hearthholm.fetching_bolts	Бере болти зі складу
+status.hearthholm.fetching_feed	Бере корм зі складу
+status.hearthholm.fetching_filler	Бере кругляк
+status.hearthholm.fetching_fletching	Бере кремінь, палиці й пір'я
+status.hearthholm.fetching_flint	Бере кремінь для гостріння
+status.hearthholm.fetching_flowers	Бере квіти зі складу
+status.hearthholm.fetching_food	Іде по їжу
+status.hearthholm.fetching_golem_repair	Несе залізо й камінь для голема
+status.hearthholm.fetching_herbs	Несе трави й флакони
+status.hearthholm.fetching_ingredients	Несе сировину для: %s
+status.hearthholm.fetching_ladders	Бере драбини
+status.hearthholm.fetching_lead	Іде по повідець
+status.hearthholm.fetching_materials	Несе матеріали
+status.hearthholm.fetching_mend_mat	Бере тканину для штопання
+status.hearthholm.fetching_repair	Бере матеріал, щоб полагодити %s (%s)

@@ -1,0 +1,92 @@
+gazette.hearthholm.headline.festival	Свято «%3$s» вдалося на славу
+gazette.hearthholm.headline.fort	Попелястий форт упав!
+gazette.hearthholm.headline.founded	Запалено нове вогнище: засновано поселення %1$s!
+gazette.hearthholm.headline.great_work	Добудовано! %3$s — гордість міста
+gazette.hearthholm.headline.grown	Учора дитина — сьогодні працівник: %2$s
+gazette.hearthholm.headline.housewarming	Новосілля в %1$s: ласкаво просимо, %2$s!
+gazette.hearthholm.headline.master	Новий майстер своєї справи: %2$s
+gazette.hearthholm.headline.masterpiece	Створено шедевр: %2$s
+gazette.hearthholm.headline.masterpiece_gift	Місто дарує шедевр: %2$s
+gazette.hearthholm.headline.masterpiece_sold	На торгах продано шедевр у %1$s
+gazette.hearthholm.headline.migrant	Дорогою до %1$s прибув житель: %2$s
+gazette.hearthholm.headline.quiet	Тихий тиждень: у %1$s усе спокійно
+gazette.hearthholm.headline.raid_lost	Чорний день: набіг завдав місту шкоди
+gazette.hearthholm.headline.raid_won	Набіг відбито! Захисники втримали ворота
+gazette.hearthholm.headline.repair	Майстри залатали рани міста
+gazette.hearthholm.headline.road	Нова дорога з'єднала %1$s і %3$s
+gazette.hearthholm.headline.theatre	Аншлаг! У театрі — «%3$s»
+gazette.hearthholm.headline.tier	%1$s росте: тепер це %3$s!
+gazette.hearthholm.headline.union	%1$s і %3$s піднімають Камінь союзу
+gazette.hearthholm.headline.village	Друзі за лісом: союз із селом %3$s
+gazette.hearthholm.headline.wedding	Весілля! %2$s і %3$s сказали «так»
+gazette.hearthholm.issue	Випуск %1$s · день %2$s
+gazette.hearthholm.masthead	Вісник: %1$s
+gazette.hearthholm.news_line	День %1$s. %2$s
+gazette.hearthholm.no_issue	Перший випуск вийде наприкінці тижня.
+gazette.hearthholm.no_news	Цього тижня нічого такого, на що варто витрачати чорнило.
+gazette.hearthholm.section.ads	Оголошення
+gazette.hearthholm.section.almanac	Календар
+gazette.hearthholm.section.gossip	Чутки біля криниці
+gazette.hearthholm.section.headline	Головне
+gazette.hearthholm.section.news	Новини тижня
+goal.hearthholm.district_beds	Готові ліжка для новоселів
+goal.hearthholm.district_beds_tip	Спершу збудуйте будинки: рахуються всі ліжка міста, а новий квартал приведе ще %1$s жителів.
+goal.hearthholm.district_full	Місто заповнене
+goal.hearthholm.district_full_tip	Новий квартал закладають, коли старі заповнені.
+goal.hearthholm.renown	Слава
+goal.hearthholm.residents	Жителі (ліміт нового рівня)
+goal.hearthholm.residents_tip	Для зростання не обов'язково: новий рівень лише піднімає ліміт жителів.
+goal.hearthholm.unlock.blueprints	Нові креслення: %s
+goal.hearthholm.unlock.blueprints_more	Нові креслення: %s і ще %s
+goal.hearthholm.unlock.cap	Ліміт жителів: %s → %s
+goal.hearthholm.unlock.district	Жителів +%1$s, радіус території +%2$s блоків
+goal.hearthholm.unlock.district_maxradius	Жителів +%1$s (територія вже гранично широка)
+goal.hearthholm.unlock.radius	Радіус території: %s → %s блоків
+golem.hearthholm.character.brave	Хоробрий
+golem.hearthholm.character.cheerful	Веселун
+golem.hearthholm.character.grumpy	Буркун
+golem.hearthholm.character.poet	Поет
+golem.hearthholm.character.sleepy	Соня
+golem.hearthholm.character.wise	Мудрець
+golem.hearthholm.name.flower.0	Ромашка
+golem.hearthholm.name.flower.1	Конюшина
+golem.hearthholm.name.flower.2	Незабудка
+golem.hearthholm.name.flower.3	Жовтець
+golem.hearthholm.name.flower.4	Волошка
+golem.hearthholm.name.flower.5	Мак
+golem.hearthholm.name.flower.6	Дзвоник
+golem.hearthholm.name.flower.7	Півонія
+golem.hearthholm.name.giant.0	Колос
+golem.hearthholm.name.giant.1	Ковадло
+golem.hearthholm.name.giant.2	Бастіон
+golem.hearthholm.name.giant.3	Скеля
+golem.hearthholm.name.giant.4	Мідяк
+golem.hearthholm.name.giant.5	Вал
+golem.hearthholm.name.giant.6	Таран
+golem.hearthholm.name.giant.7	Гора
+golem.hearthholm.name.pet.0	Бруківець
+golem.hearthholm.name.pet.1	Гранітик
+golem.hearthholm.name.pet.2	Кремінь
+golem.hearthholm.name.pet.3	Валун
+golem.hearthholm.name.pet.4	Щебінь
+golem.hearthholm.name.pet.5	Галька
+golem.hearthholm.name.pet.6	Камінчик
+golem.hearthholm.name.pet.7	Базальт
+golem.hearthholm.name.rift.0	Уламок
+golem.hearthholm.name.rift.1	Мерехтіння
+golem.hearthholm.name.rift.2	Луна
+golem.hearthholm.name.rift.3	Призма
+golem.hearthholm.name.rift.4	Присмерк
+golem.hearthholm.name.rift.5	Грань
+golem.hearthholm.name.rift.6	Шепіт
+golem.hearthholm.name.rift.7	Іскра
+golem.hearthholm.name.wood.0	Пеньок
+golem.hearthholm.name.wood.1	Сучок
+golem.hearthholm.name.wood.2	Дубок
+golem.hearthholm.name.wood.3	Корінь
+golem.hearthholm.name.wood.4	Березич
+golem.hearthholm.name.wood.5	Корч
+golem.hearthholm.name.wood.6	Поліно
+golem.hearthholm.name.wood.7	Ясен
+golem.hearthholm.repair.flower	кістковим борошном, квітами або землею
+golem.hearthholm.repair.giant	залізними чи мідними зливками або блоком заліза

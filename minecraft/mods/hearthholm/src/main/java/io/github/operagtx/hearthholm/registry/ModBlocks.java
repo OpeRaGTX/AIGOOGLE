@@ -69,6 +69,8 @@ public final class ModBlocks {
     public static Block CATHEDRAL_ALTAR, LIGHTHOUSE_FIRE, GREAT_ANVIL, FOUNDER_PLINTH;
     /** R6: the guard's iron trap. */
     public static Block FISHING_NET, IRON_TRAP;
+    public static Block SEASON_CUP_GOLD, SEASON_CUP_SILVER, SEASON_CUP_BRONZE;   // SEA1
+    public static Block[] SEASON_CUPS;
     /** Wave W1: the engineer's research table (laboratory anchor) and the searchlight. */
     public static WorkshopBlock RESEARCH_TABLE;
     public static Block SEARCHLIGHT;
@@ -230,6 +232,13 @@ public final class ModBlocks {
                 .mapColor(MapColor.WOOD).strength(0.4f).sound(SoundType.WOOD).noOcclusion().noCollision());   // wave W4
         IRON_TRAP = register("iron_trap", io.github.operagtx.hearthholm.block.IronTrapBlock::new, BlockBehaviour.Properties.of()
                 .mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.CHAIN).noOcclusion().noCollision());
+        SEASON_CUP_GOLD = register("season_cup_gold", io.github.operagtx.hearthholm.block.SeasonCupBlock::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.GOLD).strength(1f, 6f).sound(SoundType.METAL).noOcclusion());
+        SEASON_CUP_SILVER = register("season_cup_silver", io.github.operagtx.hearthholm.block.SeasonCupBlock::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL).strength(1f, 6f).sound(SoundType.METAL).noOcclusion());
+        SEASON_CUP_BRONZE = register("season_cup_bronze", io.github.operagtx.hearthholm.block.SeasonCupBlock::new, BlockBehaviour.Properties.of()
+                .mapColor(MapColor.TERRACOTTA_ORANGE).strength(1f, 6f).sound(SoundType.METAL).noOcclusion());
+        SEASON_CUPS = new Block[] {SEASON_CUP_GOLD, SEASON_CUP_SILVER, SEASON_CUP_BRONZE};
         initCozy();
     }
 

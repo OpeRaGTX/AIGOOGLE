@@ -55,7 +55,11 @@ public final class AuctionActions {
             case CLAIM -> { market.claim(p); yield true; }
             default -> false;
         };
-        if (accepted && (a.action() == LIST || a.action() == SELL)) slot.set(ItemStack.EMPTY);
+        if (accepted && a.action() == BUY) io.github.operagtx.hearthholm.town.path.FounderPath.did(p, io.github.operagtx.hearthholm.town.path.FounderPath.BUY);
+        if (accepted && (a.action() == LIST || a.action() == SELL)) {
+            slot.set(ItemStack.EMPTY);
+            io.github.operagtx.hearthholm.town.path.FounderPath.did(p, io.github.operagtx.hearthholm.town.path.FounderPath.AUCTION);
+        }
         m.broadcastChanges();
         Net.send(p, view(p, m, market, state, accepted));
         return accepted;

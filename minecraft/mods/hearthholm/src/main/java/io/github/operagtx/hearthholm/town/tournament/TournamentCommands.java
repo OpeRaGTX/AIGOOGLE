@@ -44,7 +44,7 @@ final class TournamentCommands {
                                     String side = StringArgumentType.getString(c, "side").toLowerCase(java.util.Locale.ROOT);
                                     int s = side.equals("a") || side.equals("1") ? Tournament.A : side.equals("b") || side.equals("2") ? Tournament.B : -9;
                                     String err = Tournament.bet(p, s, IntegerArgumentType.getInteger(c, "marks"));
-                                    if (err == null) { c.getSource().sendSuccess(() -> Tournament.text("bet_ok").copy().withStyle(ChatFormatting.GOLD), false); return 1; }
+                                    if (err == null) { io.github.operagtx.hearthholm.town.path.FounderPath.did(p, io.github.operagtx.hearthholm.town.path.FounderPath.TOURNEY); c.getSource().sendSuccess(() -> Tournament.text("bet_ok").copy().withStyle(ChatFormatting.GOLD), false); return 1; }
                                     c.getSource().sendFailure(Tournament.text(err));
                                     return 0;
                                 })))))));

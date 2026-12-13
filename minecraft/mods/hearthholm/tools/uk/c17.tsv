@@ -1,0 +1,62 @@
+expedition.hearthholm.dest.shipwreck	Розбитий галеон
+expedition.hearthholm.dest.shipwreck.desc	Галеон, розбитий об скелі. У трюмах ще лежить вантаж, якщо корпус витримає, поки пірнаєте.
+expedition.hearthholm.dest.shipwreck.loot	Золото, залізо, мапи, Серце моря
+expedition.hearthholm.dest.smugglers_isle	Острів контрабандистів
+expedition.hearthholm.dest.smugglers_isle.desc	Скелястий острів, де контрабандисти ховають товар. Охороняють його добре й ділитися не люблять.
+expedition.hearthholm.dest.smugglers_isle.loot	Золото, діаманти, прянощі, підзорна труба
+expedition.hearthholm.dest.sunken_catacombs	Затоплені катакомби
+expedition.hearthholm.dest.sunken_catacombs.desc	Небезпечні підводні склепіння з давніми уламками та морськими реліквіями.
+expedition.hearthholm.dest.sunken_catacombs.loot	Уламки, діаманти, Серце моря
+expedition.hearthholm.event.ambush.bad	%s потрапляє в засідку й отримує поранення.
+expedition.hearthholm.event.ambush.good	%s помічає засідку й відбиває атаку ворогів.
+expedition.hearthholm.event.cache.bad	%s розкриває схованку, але скриня порожня.
+expedition.hearthholm.event.cache.good	%s розкриває запечатану скриню зі здобиччю.
+expedition.hearthholm.event.collapse.bad	%s потрапляє під обвал каміння й забиває плече.
+expedition.hearthholm.event.collapse.good	%s зміцнює склепіння й відкриває багату жилу.
+expedition.hearthholm.event.guardian.bad	%s насилу стримує натиск вартового зали.
+expedition.hearthholm.event.guardian.good	%s розбиває вартового зали в чесному бою.
+expedition.hearthholm.event.rest.bad	%s проводить холодну ніч у дозорі без сну.
+expedition.hearthholm.event.rest.good	%s розпалює багаття — загін перев'язує рани.
+expedition.hearthholm.event.ritual.bad	%s зачіпає печать і послаблює весь загін.
+expedition.hearthholm.event.ritual.good	%s розшифровує руни біля вівтаря до скарбів.
+expedition.hearthholm.event.trader.bad	%s знаходить лише спалені вози біля шляху.
+expedition.hearthholm.event.trader.good	%s вигідно міняється із зустрічним купцем.
+expedition.hearthholm.event.trap.bad	%s зачіпає плиту й потрапляє в пастку.
+expedition.hearthholm.event.trap.good	%s спритно знешкоджує стару розтяжку.
+festival.hearthholm.games	Літні ігри
+festival.hearthholm.harvest	Ярмарок урожаю
+festival.hearthholm.hearth	Ніч біля вогнища
+festival.hearthholm.sowing	День сівби
+fort.hearthholm.ash_camp	Стоянка попелястих
+fort.hearthholm.ash_fort	Попелястий форт
+fort.hearthholm.ash_warcamp	Військовий табір попелястих
+fort.hearthholm.samurai_dojo	Табір самураїв
+gazette.hearthholm.ad.beds	Ратуша оголошує: вільних ліжок для новоселів — %1$s.
+gazette.hearthholm.ad.caravan	Караван очікується через %1$s дн.
+gazette.hearthholm.ad.goods	На складі продається: %1$s.
+gazette.hearthholm.ad.lacks	%1$s шукає: %2$s. Питати в майстерні.
+gazette.hearthholm.ad.request	%1$s просить допомогти: %2$s.
+gazette.hearthholm.almanac.festival	До свята «%1$s» — %2$s дн.
+gazette.hearthholm.almanac.season	Сезон: %1$s, день %2$s із %3$s.
+gazette.hearthholm.almanac.weather.clear	Очікується ясна погода.
+gazette.hearthholm.almanac.weather.rain	Беріть плащі: ідуть дощі.
+gazette.hearthholm.almanac.weather.snow	Сніг на дахах — паліть печі.
+gazette.hearthholm.archive	Минулі випуски
+gazette.hearthholm.footer	Висить на дошці вістей біля ратуші. Ціна — одна усмішка.
+gazette.hearthholm.gossip.0	Кажуть, %1$s і %2$s дедалі частіше сидять поруч у таверні. Неспроста?
+gazette.hearthholm.gossip.1	%1$s і %2$s знову щось не поділили біля криниці. Сусідам довелося розбороняти.
+gazette.hearthholm.gossip.2	Хтось бачив, як %1$s нишком підгодовує безпритульного кота за складом.
+gazette.hearthholm.gossip.3	Ходять чутки, що в %1$s найсмачніший пиріг в окрузі. Але %2$s має щодо цього власну думку.
+gazette.hearthholm.gossip.4	%1$s присягається, що минулої ночі біля старих руїн горіли вогні.
+gazette.hearthholm.gossip.5	%1$s співає за роботою так голосно, що %2$s скаржиться сусідам.
+gazette.hearthholm.gossip.6	%2$s вчить %1$s тонкощів ремесла. Чи перевершить учень учителя?
+gazette.hearthholm.gossip.7	%1$s годинами дивиться на зорі. Мріє про далекі дороги?
+gazette.hearthholm.headline.ballad	Нова пісня! Бард склав «%3$s»
+gazette.hearthholm.headline.birth	Ласкаво просимо у світ, %2$s!
+gazette.hearthholm.headline.contest	%1$s перемагає в конкурсі тижня
+gazette.hearthholm.headline.convoy	Багаті обози йдуть між %1$s і %3$s
+gazette.hearthholm.headline.district	%1$s росте: засновано новий квартал — %3$s!
+gazette.hearthholm.headline.expedition	Експедиція повернулася: %3$s
+gazette.hearthholm.headline.fair	Ярмарок: підсумки й переможці
+gazette.hearthholm.headline.fallen	Сумна звістка: %2$s — тепер лише в нашій пам'яті
+gazette.hearthholm.headline.fallen_hero	Місто сумує за героєм: %2$s

@@ -193,6 +193,8 @@ public final class SettlementService {
                 desk.setSettlementId(near.id);
                 near.rescan(level);
                 m.setDirty();
+                if (io.github.operagtx.hearthholm.town.kingdom.SeasonRewards.gildedFor(level.getServer(), near))   // SEA1: the champion's desk keeps its gold
+                    io.github.operagtx.hearthholm.town.kingdom.SeasonRewards.gild(level.getServer(), near, true);
                 say(player, moved ? "desk_relocated" : "desk_restored", near.displayName());
                 level.playSound(null, pos, ModSounds.BELL, SoundSource.BLOCKS, 2f, 1f);
                 return;
@@ -222,17 +224,15 @@ public final class SettlementService {
         player.sendSystemMessage(Component.translatable("message.hearthholm.founded").withStyle(ChatFormatting.GOLD));
         player.sendSystemMessage(Component.translatable("message.hearthholm.founded_hint").withStyle(ChatFormatting.GRAY));
         giveGuide(player, s);
+        io.github.operagtx.hearthholm.town.path.FounderPath.did(player, io.github.operagtx.hearthholm.town.path.FounderPath.FOUND);
     }
 
     /** Hands the guide book to the founder, once per settlement (persisted flag). Returns whether it was given now. */
     public static boolean giveGuide(ServerPlayer player, Settlement s) {
         if (s.civic.guideGiven) return false;
         s.civic.guideGiven = true;
-        ItemStack book = new ItemStack(ModItems.FOUNDERS_CHRONICLE);
-        if (!player.getInventory().add(book)) player.spawnAtLocation((ServerLevel) player.level(), book);
-        player.sendSystemMessage(Component.translatable("message.hearthholm.guide_given").withStyle(ChatFormatting.GOLD));
         manager((ServerLevel) player.level()).setDirty();
-        return true;
+        return io.github.operagtx.hearthholm.town.path.FounderPath.giveBook(player);   // NEW1: one book per player, first login
     }
 
     public static void onDeskRemoved(ServerLevel level, BlockPos pos, UUID id) {
@@ -443,6 +443,7 @@ public final class SettlementService {
         SettlerProfile profile = e.profile();
         if (profile.legendary()) player.sendSystemMessage(Component.translatable("message.hearthholm.legend_hired", profile.fullName(), s.displayName()).withStyle(ChatFormatting.GOLD));
         player.sendSystemMessage(Component.translatable("message.hearthholm.hired", profile.name()).withStyle(ChatFormatting.GREEN));
+        io.github.operagtx.hearthholm.town.path.FounderPath.did(player, io.github.operagtx.hearthholm.town.path.FounderPath.HIRE);
     }
 
     public static BlockPos arrivalSpot(ServerLevel level, Settlement s) {
@@ -550,6 +551,7 @@ public final class SettlementService {
         w.setSettlementId(s.id);
         manager(level).setDirty();
         if (player != null) {
+            io.github.operagtx.hearthholm.town.path.FounderPath.did(player, io.github.operagtx.hearthholm.town.path.FounderPath.STAKE);
             player.sendSystemMessage(Component.translatable("message.hearthholm.site_added", w.type().label()).withStyle(ChatFormatting.GREEN));
             player.sendSystemMessage(w.type().hint().copy().withStyle(ChatFormatting.GRAY));
         }

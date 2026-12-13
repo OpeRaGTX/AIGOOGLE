@@ -1,0 +1,54 @@
+message.hearthholm.tier_next_renown	Наступна мета - «%s»: слава %s.
+message.hearthholm.tier_up	Поселення росте: тепер це %s!
+message.hearthholm.too_close	Надто близько до поселення %s.
+message.hearthholm.town_famine	Село %1$s (%2$s) голодує: склад порожній. Допоможи їжею — посилкою або договором по дорозі.
+message.hearthholm.town_limit	Ваших міст: %s - це межа сервера, нове заснувати не можна.
+message.hearthholm.town_woke	%s прокидається після %s дн. сну: поки господарів немає в грі, час у селі стоїть.
+message.hearthholm.town_woke_goods	%s прокидається після %s дн. сну. Поки господарів немає в грі, місто працює вдесятеро повільніше: на складі %s нових товарів.
+message.hearthholm.trade_animal	Куплено: %s — прив'язано біля торгової крамниці!
+message.hearthholm.trade_animal_cap	Караван продає не більше %s тварин за візит.
+message.hearthholm.trade_animal_failed	Для тварини не знайшлося місця, марки не списано.
+message.hearthholm.trade_hire	%s, мандрівник із рідкісними талантами, тепер у списку кандидатів.
+message.hearthholm.trade_no_marks	На складі треба марок вогнища: %s.
+message.hearthholm.trade_sold_out	Це вже продано.
+message.hearthholm.trading_post_other	У місті вже є торгова контора.
+message.hearthholm.trading_post_outside	Торгова контора працює лише всередині вашого міста.
+message.hearthholm.treaty_bought	Обоз із %1$s за договором: %2$s за %3$s марок.
+message.hearthholm.treaty_no_marks	На складі немає марок, щоб заплатити %1$s за договором: обоз не їде.
+message.hearthholm.treaty_paid	%1$s платить за договором: %2$s марок.
+message.hearthholm.treaty_sent	Обоз до %1$s за договором: %2$s за %3$s марок.
+message.hearthholm.unhappy	%s нудьгує й думає піти. Перевірте їжу та житло.
+message.hearthholm.union_need	Камінь союзу: збудовано %1$s з %2$s блоків.
+message.hearthholm.union_stone_done	Камінь союзу з %1$s стоїть! Ним пишаються обидва міста.
+message.hearthholm.union_stone_far	Камінь союзу має стояти біля межі з боку союзника: зараз %1$s бл., можна не далі за %2$s.
+message.hearthholm.union_stone_lost	Каменя союзу більше немає: його бонуси зникли.
+message.hearthholm.union_stone_no_pact	Спершу домовтеся про Камінь союзу із союзником у посольстві.
+message.hearthholm.village_alliance_broken	Союз із селом %s розпався.
+message.hearthholm.village_alliance_formed	Укладено союз із селом %s!
+message.hearthholm.village_allies_arrived	Союзники з %s (%s бійців) прибувають до воріт!
+message.hearthholm.village_exchange_hired	Майстер (%s) з %s прямує до %s!
+message.hearthholm.village_famine	У селі %1$s голод! Староста просить %2$s × %3$s і платить %4$s марок вогнища. Допомогу запам'ятають.
+message.hearthholm.village_feast_invite	Село %1$s кличе вас сьогодні на свято. Ідіть за міткою!
+message.hearthholm.village_feast_visited	Старійшина села %1$s дякує за візит і дарує марок: %2$s.
+message.hearthholm.village_guests_arrived	На свято приходять гості із села %1$s: %2$s.
+message.hearthholm.village_help_accepted	Ви пообіцяли допомогти %s! Ідіть за міткою до села.
+message.hearthholm.village_help_call	%s просить допомоги! Попелясті біля воріт (~%s бл. %s).
+message.hearthholm.village_help_lost	Село %s зазнає втрат без допомоги (%s до дружби).
+message.hearthholm.village_help_refused	Ви відмовили селу %s (%s до дружби).
+message.hearthholm.village_help_won	Ви відбили атаку на %s! (+%s дружби, +%s слави, +%s марок)
+message.hearthholm.village_need_items	В інвентарі недостатньо потрібних предметів.
+message.hearthholm.village_need_marks	Недостатньо марок вогнища.
+message.hearthholm.village_no_beds	У поселенні немає вільних ліжок чи місць.
+message.hearthholm.village_req_done	Прохання %s виконано (+%s дружби, +%s марок).
+message.hearthholm.village_req_expired	Прохання від %s прострочене (-5 дружби).
+message.hearthholm.village_resident_left_to_village	%s їде жити до %s.
+message.hearthholm.village_resident_sent	%s переїжджає жити до %s (+%s дружби).
+message.hearthholm.village_ruined	Село %s розорено дощенту, воно спорожніле.
+message.hearthholm.village_trade_ok	Обмін із %s завершено.
+message.hearthholm.village_wedding	%1$s із села %3$s і %2$s з вашого міста справляють весілля. %1$s переїжджає до вас.
+message.hearthholm.war_army_lost	Похід %1$s на %2$s завершено: військо гине повністю.
+message.hearthholm.war_arrived	Військо міста %1$s під стінами міста %2$s: воїнів %3$s!
+message.hearthholm.war_banner_attack	Воїнів в атаці: %s. Ціль: %s.
+message.hearthholm.war_banner_form	Стрій: %s
+message.hearthholm.war_banner_help	Знамено: блок - точка збору, істота - атака, присісти - стрій.
+message.hearthholm.war_banner_no_attack	Атакувати нікому: воїни далеко, або ціль - людина.

@@ -85,6 +85,10 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_ORD1") != null) { sp.getConnection().waitForChunksRender(); WaveORD1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_TRN1") != null) { sp.getConnection().waitForChunksRender(); WaveTRN1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_TRN2") != null) { sp.getConnection().waitForChunksRender(); WaveTRN2Test.run(ctx, sp); log("DONE"); return; }
+            if (System.getenv("HH_FAST_NEW1") != null) { sp.getConnection().waitForChunksRender(); WaveNEW1Test.run(ctx, sp); log("DONE"); return; }
+            if (System.getenv("HH_FAST_QST1") != null) { sp.getConnection().waitForChunksRender(); WaveQST1Test.run(ctx, sp); log("DONE"); return; }
+            if (System.getenv("HH_FAST_SEA1") != null) { sp.getConnection().waitForChunksRender(); WaveSEA1Test.run(ctx, sp); log("DONE"); return; }
+            if (System.getenv("HH_FAST_CHRSHOT") != null) { sp.getConnection().waitForChunksRender(); WaveCHRShotTest.run(ctx, sp); log("DONE"); return; }   // CHR: chronicle pictures
             if (System.getenv("HH_FAST_EVT1") != null) { sp.getConnection().waitForChunksRender(); WaveEVT1Test.run(ctx, sp); log("DONE"); return; }   // EVT1: royal fair
             if (System.getenv("HH_FAST_EVT2") != null) { sp.getConnection().waitForChunksRender(); WaveEVT2Test.run(ctx, sp); log("DONE"); return; }   // EVT2: great rift
             if (System.getenv("HH_FAST_KNG1") != null) { sp.getConnection().waitForChunksRender(); WaveKNG1Test.run(ctx, sp); log("DONE"); return; }

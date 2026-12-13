@@ -1,0 +1,66 @@
+bubble.hearthholm.work_warrior.2	За %1$s!
+bubble.hearthholm.work_warrior.3	Тримайся рівно й міцно.
+bubble.hearthholm.work_weaver.0	Нитка до нитки, основа до піткання.
+bubble.hearthholm.work_weaver.1	Добра м'яка вовна дає рівну тканину.
+bubble.hearthholm.work_weaver.2	Швидкий човник, щільне полотно.
+building.hearthholm.hall	Ратуша
+building.hearthholm.house	Будинок
+building.hearthholm.warehouse	Склад
+chronicle.hearthholm.aid	Підмога з %1$s: бійців — %2$s, разом проти набігу
+chronicle.hearthholm.aid_given	Наші бійці допомагають %1$s відбити набіг
+chronicle.hearthholm.birth	У родині %1$s і %2$s народилася дитина — %3$s.
+chronicle.hearthholm.cause.drown	у воді
+chronicle.hearthholm.cause.expedition	у поході
+chronicle.hearthholm.cause.expedition_at	у поході («%s»)
+chronicle.hearthholm.cause.explosion	від вибуху
+chronicle.hearthholm.cause.fall	падіння з висоти
+chronicle.hearthholm.cause.fire	у вогні
+chronicle.hearthholm.cause.generic	на службі
+chronicle.hearthholm.cause.mob	у сутичці з %s
+chronicle.hearthholm.cause.projectile	від стріли
+chronicle.hearthholm.cause.raid_mob	у бою з ворогом (%s)
+chronicle.hearthholm.contest	Тижневий конкурс: %1$s місце (%2$s)
+chronicle.hearthholm.convoy	Обоз із %1$s до %2$s: %3$s
+chronicle.hearthholm.devoted	%1$s (%2$s) — тепер відданий друг поселення.
+chronicle.hearthholm.district	Засновано новий квартал — %1$s. Тепер у місті може жити %2$s осіб.
+chronicle.hearthholm.expedition_lost	Загін відступає з «%s» (повернулося: %s, трофеїв: %s).
+chronicle.hearthholm.expedition_won	Загін повертається з перемогою з «%s» (вижило: %s, трофеїв: %s).
+chronicle.hearthholm.fair_ended	У поселенні відбувся веселий ярмарок (+%s слави).
+chronicle.hearthholm.fallen_civilian	Загибель жителя: %1$s (%2$s, рів. %3$s) — %4$s.
+chronicle.hearthholm.fallen_hero	Загибель на посту: %1$s (%2$s, рів. %3$s) — %4$s.
+chronicle.hearthholm.festival.games	Відбулися Літні ігри: забіг до дзвона (+%s слави).
+chronicle.hearthholm.festival.harvest	Відбувся Ярмарок урожаю: найкращий урожай сезону (+%s слави).
+chronicle.hearthholm.festival.hearth	Ніч біля вогнища: багаття на площі й подарунки кожному (+%s слави).
+chronicle.hearthholm.festival.sowing	Відсвяткували День сівби: перше насіння й нові пари (+%s слави).
+chronicle.hearthholm.fort_captured	Зайнято аванпост: %s
+chronicle.hearthholm.fort_cleared	Зачищено: %s
+chronicle.hearthholm.founded	Засновано поселення «%s».
+chronicle.hearthholm.great_work	Місто звело велику споруду: %s.
+chronicle.hearthholm.grown_up	%s дорослішає і тепер може працювати.
+chronicle.hearthholm.harbor_built	Місто збудувало пристань: у море вийшли перші човни.
+chronicle.hearthholm.harbor_first_ship	До пристані причалив перший торговий корабель.
+chronicle.hearthholm.housewarming	Новосілля: %1$s в'їжджають у новий дім
+chronicle.hearthholm.master_visit	У таверні гостює %s і ділиться майстерністю.
+chronicle.hearthholm.masterpiece	%1$s (%2$s) створює шедевр: %3$s
+chronicle.hearthholm.masterpiece_gift	%1$s отримує в дар від міста шедевр %2$s
+chronicle.hearthholm.masterpiece_sold	Шедевр %1$s іде до купця (виторг, марок: %2$s)
+chronicle.hearthholm.memorial_dedicated	Зведено пам'ятний камінь на честь жителя %1$s (%2$s).
+chronicle.hearthholm.memorial_dedicated_hero	Зведено пам'ятний камінь на честь героя %1$s (%2$s).
+chronicle.hearthholm.mentorship_grad	%1$s: 2-й рівень (%2$s) під керівництвом майстра %3$s.
+chronicle.hearthholm.migrant	%1$s переїжджає до нас із %2$s
+chronicle.hearthholm.parcel	Посилка з %1$s: %2$s
+chronicle.hearthholm.pet	Родина %1$s прихистила улюбленця: %3$s на ім'я %2$s
+chronicle.hearthholm.plane_built	%s збирає кукурузник. Місто здіймається в небо!
+chronicle.hearthholm.raid_lost	Набіг Попелонароджених відступив. Втрати села: %s.
+chronicle.hearthholm.raid_lost_samurai	Самураї відступають. Втрати села: %s.
+chronicle.hearthholm.raid_won	Набіг Попелонароджених відбито! Переможено ворогів: %s.
+chronicle.hearthholm.raid_won_samurai	Набіг самураїв відбито! Переможено ворогів: %s.
+chronicle.hearthholm.relation	Ми з %1$s тепер: %2$s
+chronicle.hearthholm.repaired	%s %s — лагодження будівель (%s бл.)
+chronicle.hearthholm.repaired_explosion	%s %s: після вибуху відновлено блоків — %s.
+chronicle.hearthholm.repaired_fire	%s %s: після пожежі відновлено блоків — %s.
+chronicle.hearthholm.repaired_mob	%s %s: після нападу ворогів відновлено блоків — %s.
+chronicle.hearthholm.research	%s завершує дослідження: %s.
+chronicle.hearthholm.road_built	Прокладено дорогу до %1$s
+chronicle.hearthholm.road_wedding	%1$s і %2$s беруть шлюб на дорозі й оселяються в %3$s
+chronicle.hearthholm.samurai_war	Самураї присягаються знищити поселення за викрадене мистецтво меча.

@@ -1,0 +1,87 @@
+ballad.hearthholm.great_work.1.0	Співали пилки, дзвенів молоток,
+ballad.hearthholm.great_work.1.1	Кожен приніс хоч одну цеглинку.
+ballad.hearthholm.great_work.1.2	І ось стоїть %3$s — гордість і честь:
+ballad.hearthholm.great_work.1.3	Знай, подорожній, у %1$s майстри є!
+ballad.hearthholm.great_work.1.title	Хвала майстрам
+ballad.hearthholm.raid_lost.0.0	Був чорним день: ішов попіл, мов сніг,
+ballad.hearthholm.raid_lost.0.1	Горіли дахи, і не спав ніхто з усіх.
+ballad.hearthholm.raid_lost.0.2	Та %1$s підніметься — так бувало й колись:
+ballad.hearthholm.raid_lost.0.3	Ми знову збудуємо, що вогнем забрав ворог.
+ballad.hearthholm.raid_lost.0.title	Плач про попільний день
+ballad.hearthholm.raid_lost.1.0	Згорів амбар, обвуглилась стіна,
+ballad.hearthholm.raid_lost.1.1	Та не згоріли в нас ні дружба, ні весна.
+ballad.hearthholm.raid_lost.1.2	Та ось %2$s береться за сокиру —
+ballad.hearthholm.raid_lost.1.3	І %1$s відбудовується відтоді.
+ballad.hearthholm.raid_lost.1.title	Пісня про те, що не згоріло
+ballad.hearthholm.raid_won.0.0	З Розлому повзли попіл і дим,
+ballad.hearthholm.raid_won.0.1	Та %1$s стояв — і стояв не один.
+ballad.hearthholm.raid_won.0.2	%2$s — біля самих воріт до зорі,
+ballad.hearthholm.raid_won.0.3	Поки не згасли їхні злі вогнища.
+ballad.hearthholm.raid_won.0.title	Балада про попільну ніч
+ballad.hearthholm.raid_won.1.0	Сурмив попільний ріг, і тремтіла земля,
+ballad.hearthholm.raid_won.1.1	Та міцнішою за вогонь виявилась родина.
+ballad.hearthholm.raid_won.1.2	Пліч-о-пліч стояв біля стін народ,
+ballad.hearthholm.raid_won.1.3	А попереду — %2$s, і ворог не пройшов.
+ballad.hearthholm.raid_won.1.title	Пісня про захисників: %1$s
+ballad.hearthholm.village.0.0	За лісом і річкою — сусідній народ,
+ballad.hearthholm.village.0.1	Прийшли вони в гості, і бенкет біля воріт.
+ballad.hearthholm.village.0.2	%1$s і %3$s — віднині одна родина:
+ballad.hearthholm.village.0.3	У біді й на святі — поруч друзі.
+ballad.hearthholm.village.0.title	Пісня про дружбу сусідів
+ballad.hearthholm.village.1.0	Прибіг гонець: «Допоможіть, біда!»
+ballad.hearthholm.village.1.1	І %1$s відповів: «Звісно! Завжди!»
+ballad.hearthholm.village.1.2	Відтоді між нами — відкрите вогнище,
+ballad.hearthholm.village.1.3	І спільний наш ворог — лише попільна імла.
+ballad.hearthholm.village.1.title	Пісня про гінця
+ballad.hearthholm.wedding.0.0	Дзвони, дзвоне, на всю округу:
+ballad.hearthholm.wedding.0.1	%2$s і %3$s знайшли одне одного!
+ballad.hearthholm.wedding.0.2	Хай дім їхній буде повний тепла,
+ballad.hearthholm.wedding.0.3	А в печі — хліба, а в серці — добра.
+ballad.hearthholm.wedding.0.title	Весільна пісня
+ballad.hearthholm.wedding.1.0	Два вогники горіли окремо,
+ballad.hearthholm.wedding.1.1	Та разом яскравіше — так повелося.
+ballad.hearthholm.wedding.1.2	%2$s і %3$s — тепер одна родина,
+ballad.hearthholm.wedding.1.3	Гуляй же, %1$s, шумуйте, друзі!
+ballad.hearthholm.wedding.1.title	Пісня про два вогнища
+block.hearthholm.alarm_bell	Дзвін тривоги
+block.hearthholm.apiary_marker	Кілочок пасіки
+block.hearthholm.ash_brazier	Попільна жаровня
+block.hearthholm.ash_war_banner	Бойовий стяг попільних
+block.hearthholm.auction_table	Стіл аукціону
+block.hearthholm.ballista_mount	Верстат балісти
+block.hearthholm.barrel_rack	Стелаж із бочками
+block.hearthholm.bench	Лава
+block.hearthholm.bottles	Пляшки
+block.hearthholm.boundary_stake	Межовий кілочок
+block.hearthholm.bulletin_board	Дошка оголошень
+block.hearthholm.candles	Свічки
+block.hearthholm.candlestick	Свічник
+block.hearthholm.carpenter_bench	Верстат теслі
+block.hearthholm.cathedral_altar	Соборний вівтар
+block.hearthholm.chair	Стілець
+block.hearthholm.charred_log	Обвуглена колода
+block.hearthholm.charred_planks	Обвуглені дошки
+block.hearthholm.chieftain_banner	Стяг Вождя
+block.hearthholm.chimney_cap	Вихід димаря
+block.hearthholm.construction_stake	Кілочок будівництва
+block.hearthholm.contract_board	Дошка замовлень королівства
+block.hearthholm.cook_stove	Кухонна плита
+block.hearthholm.costume_trunk	Скриня з костюмами
+block.hearthholm.counter	Прилавок
+block.hearthholm.cradle	Колиска
+block.hearthholm.crate	Ящик
+block.hearthholm.expedition_table	Стіл картографа
+block.hearthholm.farm_marker	Бочка з добривами
+block.hearthholm.firewood_pile	Дровітня
+block.hearthholm.fishing_marker	Відро з рибою
+block.hearthholm.fishing_net	Рибальська сітка
+block.hearthholm.flower_box	Квітковий ящик
+block.hearthholm.forest_marker	Колода лісоруба
+block.hearthholm.founder_plinth	Постамент засновника
+block.hearthholm.great_anvil	Велике ковадло
+block.hearthholm.hanging_herbs	Підвісні трави
+block.hearthholm.hanging_lantern	Підвісний ліхтар
+block.hearthholm.harbor_post	Причальна тумба
+block.hearthholm.hearth_banner	Стяг Гартгольму
+block.hearthholm.herbalist_table	Стіл знахаря
+block.hearthholm.herd_marker	Сніп сіна

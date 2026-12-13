@@ -1,0 +1,82 @@
+gui.hearthholm.shift_now	Зміна цього посту: %s
+gui.hearthholm.shift_off	Подвійна зміна: вимк
+gui.hearthholm.shift_on	Подвійна зміна: УВІМК
+gui.hearthholm.shift_row_off	Подвійна зміна: швидкість %s%%, удвічі більше їжі в робочі години.
+gui.hearthholm.shift_row_on	Працюють зі швидкістю %s%% і їдять удвічі більше. Натисни, щоб зупинити.
+gui.hearthholm.shift_stock	Склад: %1$s їжі · змінам потрібно %2$s
+gui.hearthholm.shift_tab	Подвійні зміни...
+gui.hearthholm.shift_tip	Подвійна зміна: ремесло працює швидше, але в робочі години їсть удвічі більше.
+gui.hearthholm.shop_crafters	Майстрів: %s
+gui.hearthholm.shop_missing	✖ %s: не збудовано
+gui.hearthholm.shop_ok	✔ %s: готово
+gui.hearthholm.slot.chest	Нагрудник
+gui.hearthholm.slot.feet	Черевики
+gui.hearthholm.slot.head	Шолом
+gui.hearthholm.slot.legs	Поножі
+gui.hearthholm.slot.mainhand	Основна рука (інструмент або зброя)
+gui.hearthholm.slot.offhand	Друга рука
+gui.hearthholm.sold_out_short	Немає
+gui.hearthholm.songbook.empty	Бард ще не склав жодної балади.
+gui.hearthholm.songbook.take	Взяти список
+gui.hearthholm.stage.adult	Дорослий
+gui.hearthholm.stage.child	Дитина
+gui.hearthholm.stage.elder	Старійшина
+gui.hearthholm.stage.retired	На спочинку
+gui.hearthholm.stat.crafted	Зроблено товарів
+gui.hearthholm.stat.crops	Зібрано врожаю
+gui.hearthholm.stat.fish	Спіймано риби
+gui.hearthholm.stat.logs	Зрубано колод
+gui.hearthholm.stat.mined	Видобуто блоків
+gui.hearthholm.stat.placed	Збудовано блоків
+gui.hearthholm.stats	Здібності
+gui.hearthholm.stealth.badge	◈ Невидимість
+gui.hearthholm.stealth.tip	Здібність 3+ рівня: ворожі моби зовсім не помічають стрільця, а гравець бачить його напівпрозорим (50%)
+gui.hearthholm.story.locked	Сюжет почнеться, коли табір стане хутором (слава, ратуша й склад).
+gui.hearthholm.story.of	Розділ %s із 4
+gui.hearthholm.story.reward	Нагорода: %s
+gui.hearthholm.story.tab_side	Завдання
+gui.hearthholm.story.tab_story	Сюжет
+gui.hearthholm.story.title_line	Титул: %s
+gui.hearthholm.student_pick_next	Учень: %1$s
+gui.hearthholm.tab.blueprints	Креслення
+gui.hearthholm.tab.buildings	Будівлі
+gui.hearthholm.tab.chronicle	Хроніка
+gui.hearthholm.tab.council	Рада
+gui.hearthholm.tab.defense	Оборона
+gui.hearthholm.tab.goals	Цілі
+gui.hearthholm.tab.hire	Найм
+gui.hearthholm.tab.overview	Огляд
+gui.hearthholm.tab.owners	Права
+gui.hearthholm.tab.people	Жителі
+gui.hearthholm.tab.quests	Квести
+gui.hearthholm.tab.queue	Черга (%s/%s)
+gui.hearthholm.tavern_clear	Прибрати замовлення
+gui.hearthholm.tavern_explain	Шинкар готуватиме «%2$s», доки запас на складі не сягне %1$s шт.
+gui.hearthholm.tavern_in_stock	На складі: %s
+gui.hearthholm.tavern_innkeepers	Шинкарів: %s
+gui.hearthholm.tavern_menu	Меню таверни
+gui.hearthholm.tavern_not_ordered	Не замовлено
+gui.hearthholm.tavern_recipe.ale	Рецепт: Пляшечка + Пшениця + Цукор
+gui.hearthholm.tavern_recipe.cider	Рецепт: Пляшечка + Яблуко + Цукор
+gui.hearthholm.tavern_recipe.herbal_tea	Рецепт: Пляшечка + Трави
+gui.hearthholm.tavern_recipe.honey_bun	Рецепт: Пшениця + Пляшечка меду
+gui.hearthholm.tavern_recipe.honey_pie	Рецепт: Стільники + Пшениця + Яйце
+gui.hearthholm.tavern_recipe.mead	Рецепт: Пляшечка + Пляшечка меду
+gui.hearthholm.tavern_stock_list	Запаси таверни на складі
+gui.hearthholm.territory_beds_tip	Ліжок у рахунок: %1$s, у закритих місцях: %2$s (див. мапу території)
+gui.hearthholm.territory_clear	Відкрити все
+gui.hearthholm.territory_clear_confirm	Відкрити всі закриті місця? Натисніть ще раз, щоб підтвердити.
+gui.hearthholm.territory_closed_site	Цей робочий майданчик стоїть у закритому місці: сюди ніхто не прийде працювати. Відкрийте місце на мапі території в ратуші.
+gui.hearthholm.territory_help	Червоним позначено закриті місця. Там ліжка не рахуються, рада не будує, скрині не рахуються складом, а жителі туди не заходять (бійці однаково наздоганяють там ворогів). Зафарбовуйте пензлем або прямокутником, стирайте гумкою.
+gui.hearthholm.territory_legend_bed	ліжко в рахунок
+gui.hearthholm.territory_legend_bed_closed	ліжко в закритому місці
+gui.hearthholm.territory_legend_chest	скриня складу
+gui.hearthholm.territory_legend_hall	ратуша
+gui.hearthholm.territory_map	Мапа території
+gui.hearthholm.territory_map.tip	Позначте місця, яких жителі не мають чіпати: ваш дім, ферму, особистий склад.
+gui.hearthholm.territory_outside	За межами земель села: закриті місця діють лише на землі
+gui.hearthholm.territory_summary	Ліжок у рахунок: %1$s, у закритих місцях: %2$s; закрито клітинок: %3$s
+gui.hearthholm.territory_title	Територія: %1$s
+gui.hearthholm.tournament.announce	Оголосити турнір
+gui.hearthholm.tournament.arena_ok	Арена готова: %s × %s блоків. Кути задаються стоячи на підлозі арени.
+gui.hearthholm.tournament.arena_small	Арена %s × %s замала: потрібно щонайменше 8 × 5 блоків.
