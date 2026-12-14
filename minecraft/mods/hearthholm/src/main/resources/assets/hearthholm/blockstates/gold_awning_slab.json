@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "hearthholm:block/gold_awning_slab"
+    },
+    "type=top": {
+      "model": "hearthholm:block/gold_awning_slab_top"
+    },
+    "type=double": {
+      "model": "hearthholm:block/gold_awning_full"
+    }
+  }
+}

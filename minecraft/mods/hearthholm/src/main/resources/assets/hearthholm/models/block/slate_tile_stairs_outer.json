@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "hearthholm:block/slate_tiles",
+    "top": "hearthholm:block/slate_tiles",
+    "side": "hearthholm:block/slate_tiles"
+  }
+}

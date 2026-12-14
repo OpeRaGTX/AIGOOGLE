@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "hearthholm:timber_brace_left"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:timber_brace_right"
+  }
+}

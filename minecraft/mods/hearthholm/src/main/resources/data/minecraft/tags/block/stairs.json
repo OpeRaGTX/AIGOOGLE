@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "hearthholm:royal_tile_stairs",
+    "hearthholm:slate_tile_stairs",
+    "hearthholm:blue_awning_stairs",
+    "hearthholm:gold_awning_stairs"
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "S": "minecraft:stick",
+    "B": "minecraft:blue_wool",
+    "G": "minecraft:gold_ingot"
+  },
+  "pattern": [
+    "SSS",
+    "BGB",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:royal_tapestry"
+  }
+}

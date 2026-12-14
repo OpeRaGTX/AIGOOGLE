@@ -10,6 +10,10 @@
     "hearthholm:village_banner_mining",
     "hearthholm:notice_board",
     "hearthholm:costume_trunk",
-    "hearthholm:theatre_curtain"
+    "hearthholm:theatre_curtain",
+    "hearthholm:timber_cross",
+    "hearthholm:timber_brace_left",
+    "hearthholm:timber_brace_right",
+    "hearthholm:race_gate"
   ]
 }

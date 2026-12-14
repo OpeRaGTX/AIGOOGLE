@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "hearthholm:block/gold_awning",
+    "top": "hearthholm:block/gold_awning",
+    "side": "hearthholm:block/gold_awning"
+  }
+}

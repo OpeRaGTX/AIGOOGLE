@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "T": "minecraft:polished_deepslate",
+    "F": "minecraft:flint"
+  },
+  "pattern": [
+    "TF",
+    "FT"
+  ],
+  "result": {
+    "count": 4,
+    "id": "hearthholm:slate_tiles"
+  }
+}

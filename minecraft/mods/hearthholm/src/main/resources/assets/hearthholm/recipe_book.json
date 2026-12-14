@@ -156,6 +156,36 @@
     ]
   },
   {
+    "id": "blue_awning_slab",
+    "count": 6,
+    "kind": "shaped",
+    "w": 3,
+    "h": 1,
+    "grid": [
+      "minecraft:white_wool",
+      "minecraft:blue_wool",
+      "minecraft:white_wool"
+    ]
+  },
+  {
+    "id": "blue_awning_stairs",
+    "count": 4,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:white_wool",
+      null,
+      null,
+      "minecraft:blue_wool",
+      "minecraft:white_wool",
+      null,
+      "minecraft:white_wool",
+      "minecraft:blue_wool",
+      "minecraft:white_wool"
+    ]
+  },
+  {
     "id": "bottles",
     "count": 3,
     "kind": "shapeless",
@@ -844,6 +874,36 @@
     ]
   },
   {
+    "id": "gold_awning_slab",
+    "count": 6,
+    "kind": "shaped",
+    "w": 3,
+    "h": 1,
+    "grid": [
+      "minecraft:white_wool",
+      "minecraft:yellow_wool",
+      "minecraft:white_wool"
+    ]
+  },
+  {
+    "id": "gold_awning_stairs",
+    "count": 4,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:white_wool",
+      null,
+      null,
+      "minecraft:yellow_wool",
+      "minecraft:white_wool",
+      null,
+      "minecraft:white_wool",
+      "minecraft:yellow_wool",
+      "minecraft:white_wool"
+    ]
+  },
+  {
     "id": "golem_heart",
     "count": 1,
     "kind": "shaped",
@@ -1416,6 +1476,19 @@
     ]
   },
   {
+    "id": "plaster",
+    "count": 4,
+    "kind": "shaped",
+    "w": 2,
+    "h": 2,
+    "grid": [
+      "#minecraft:sand",
+      "minecraft:bone_meal",
+      "minecraft:bone_meal",
+      "#minecraft:sand"
+    ]
+  },
+  {
     "id": "plate_bread",
     "count": 1,
     "kind": "shaped",
@@ -1463,6 +1536,21 @@
       null,
       null,
       null,
+      null
+    ]
+  },
+  {
+    "id": "race_gate",
+    "count": 1,
+    "kind": "shaped",
+    "w": 2,
+    "h": 3,
+    "grid": [
+      "minecraft:white_wool",
+      "minecraft:black_wool",
+      "minecraft:black_wool",
+      "minecraft:white_wool",
+      "minecraft:stick",
       null
     ]
   },
@@ -1554,6 +1642,67 @@
       "minecraft:stick",
       "minecraft:stick",
       "minecraft:stick"
+    ]
+  },
+  {
+    "id": "royal_tapestry",
+    "count": 1,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "minecraft:stick",
+      "minecraft:stick",
+      "minecraft:stick",
+      "minecraft:blue_wool",
+      "minecraft:gold_ingot",
+      "minecraft:blue_wool",
+      "minecraft:blue_wool",
+      "minecraft:blue_wool",
+      "minecraft:blue_wool"
+    ]
+  },
+  {
+    "id": "royal_tile_slab",
+    "count": 6,
+    "kind": "shaped",
+    "w": 3,
+    "h": 1,
+    "grid": [
+      "hearthholm:royal_tiles",
+      "hearthholm:royal_tiles",
+      "hearthholm:royal_tiles"
+    ]
+  },
+  {
+    "id": "royal_tile_stairs",
+    "count": 4,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:royal_tiles",
+      null,
+      null,
+      "hearthholm:royal_tiles",
+      "hearthholm:royal_tiles",
+      null,
+      "hearthholm:royal_tiles",
+      "hearthholm:royal_tiles",
+      "hearthholm:royal_tiles"
+    ]
+  },
+  {
+    "id": "royal_tiles",
+    "count": 4,
+    "kind": "shaped",
+    "w": 2,
+    "h": 2,
+    "grid": [
+      "minecraft:blue_terracotta",
+      "minecraft:blue_terracotta",
+      "minecraft:blue_terracotta",
+      "minecraft:blue_terracotta"
     ]
   },
   {
@@ -1876,6 +2025,49 @@
     ]
   },
   {
+    "id": "slate_tile_slab",
+    "count": 6,
+    "kind": "shaped",
+    "w": 3,
+    "h": 1,
+    "grid": [
+      "hearthholm:slate_tiles",
+      "hearthholm:slate_tiles",
+      "hearthholm:slate_tiles"
+    ]
+  },
+  {
+    "id": "slate_tile_stairs",
+    "count": 4,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:slate_tiles",
+      null,
+      null,
+      "hearthholm:slate_tiles",
+      "hearthholm:slate_tiles",
+      null,
+      "hearthholm:slate_tiles",
+      "hearthholm:slate_tiles",
+      "hearthholm:slate_tiles"
+    ]
+  },
+  {
+    "id": "slate_tiles",
+    "count": 4,
+    "kind": "shaped",
+    "w": 2,
+    "h": 2,
+    "grid": [
+      "minecraft:polished_deepslate",
+      "minecraft:flint",
+      "minecraft:flint",
+      "minecraft:polished_deepslate"
+    ]
+  },
+  {
     "id": "smith_anvil",
     "count": 1,
     "kind": "shaped",
@@ -2045,6 +2237,78 @@
       "minecraft:red_wool",
       "minecraft:red_wool",
       "minecraft:red_wool"
+    ]
+  },
+  {
+    "id": "timber_brace_left",
+    "count": 6,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:plaster",
+      "hearthholm:plaster",
+      "minecraft:stick",
+      "hearthholm:plaster",
+      "minecraft:stick",
+      "hearthholm:plaster",
+      "minecraft:stick",
+      "hearthholm:plaster",
+      "hearthholm:plaster"
+    ]
+  },
+  {
+    "id": "timber_brace_left",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:timber_brace_right",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "id": "timber_brace_right",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:timber_brace_left",
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "id": "timber_cross",
+    "count": 5,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:plaster",
+      "minecraft:stick",
+      "hearthholm:plaster",
+      "minecraft:stick",
+      "hearthholm:plaster",
+      "minecraft:stick",
+      "hearthholm:plaster",
+      "minecraft:stick",
+      "hearthholm:plaster"
     ]
   },
   {

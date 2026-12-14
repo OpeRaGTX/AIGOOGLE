@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "W": "minecraft:white_wool",
+    "K": "minecraft:black_wool",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "WK",
+    "KW",
+    "S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:race_gate"
+  }
+}

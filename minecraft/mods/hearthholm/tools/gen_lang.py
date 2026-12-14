@@ -2147,6 +2147,10 @@ import onb_texts   # ONB (Claude): founder's path, kingdom tasks, season rewards
 for _k, _v in onb_texts.TEXTS.items():
     T[_k] = (_v[0], _v[1])
     UK[_k] = _v[2]
+import spn_texts   # SPN (Claude): the royal capital (server spawn)
+for _k, _v in spn_texts.TEXTS.items():
+    T[_k] = (_v[0], _v[1])
+    UK[_k] = _v[2]
 import chr_book   # CHR (Claude): the new Founder's Chronicle - chapters and articles
 for _k, _v in chr_book.TEXTS.items():
     T[_k] = (_v[0], _v[1])

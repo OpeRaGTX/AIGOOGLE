@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/race_gate"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/race_gate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/race_gate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/race_gate",
+      "y": 270
+    }
+  }
+}

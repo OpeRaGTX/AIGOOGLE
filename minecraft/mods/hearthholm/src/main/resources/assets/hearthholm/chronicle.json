@@ -709,6 +709,46 @@
       "hearthholm:well"
      ],
      "title": true
+    },
+    {
+     "id": "roofs",
+     "items": [
+      "hearthholm:royal_tiles",
+      "hearthholm:royal_tile_stairs",
+      "hearthholm:royal_tile_slab",
+      "hearthholm:slate_tiles",
+      "hearthholm:slate_tile_stairs",
+      "hearthholm:slate_tile_slab"
+     ],
+     "title": true
+    },
+    {
+     "id": "timber",
+     "items": [
+      "hearthholm:plaster",
+      "hearthholm:timber_cross",
+      "hearthholm:timber_brace_left",
+      "hearthholm:timber_brace_right"
+     ],
+     "title": true
+    },
+    {
+     "id": "awnings",
+     "items": [
+      "hearthholm:blue_awning_stairs",
+      "hearthholm:blue_awning_slab",
+      "hearthholm:gold_awning_stairs",
+      "hearthholm:gold_awning_slab"
+     ],
+     "title": true
+    },
+    {
+     "id": "regalia",
+     "items": [
+      "hearthholm:royal_tapestry",
+      "hearthholm:race_gate"
+     ],
+     "title": true
     }
    ]
   }

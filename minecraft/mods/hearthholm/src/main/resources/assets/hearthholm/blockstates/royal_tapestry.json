@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/royal_tapestry"
+    },
+    "facing=east": {
+      "model": "hearthholm:block/royal_tapestry",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/royal_tapestry",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/royal_tapestry",
+      "y": 270
+    }
+  }
+}

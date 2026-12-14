@@ -17,6 +17,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -80,6 +81,10 @@ public final class ModBlocks {
     public static Block CONTRACT_BOARD;   // ORD1: the kingdom's order board (operator block)
     public static Block TOURNAMENT_TABLE;   // TRN1: the tournament table (operator block, one per server)
     public static Block STATE_TREASURY, AUCTION_TABLE, TRADING_POST, UNION_STONE;
+    // SPN1: the royal capital's building blocks (models/recipes: tools/spn_assets.py, textures: tools/gen_spn_tex.py)
+    public static Block ROYAL_TILES, ROYAL_TILE_STAIRS, ROYAL_TILE_SLAB, SLATE_TILES, SLATE_TILE_STAIRS, SLATE_TILE_SLAB;
+    public static Block PLASTER, TIMBER_CROSS, TIMBER_BRACE_LEFT, TIMBER_BRACE_RIGHT;
+    public static Block BLUE_AWNING_STAIRS, BLUE_AWNING_SLAB, GOLD_AWNING_STAIRS, GOLD_AWNING_SLAB, ROYAL_TAPESTRY, RACE_GATE;
 
     private ModBlocks() {}
 
@@ -302,5 +307,37 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0f).sound(SoundType.WOOD).noOcclusion());
         UNION_STONE = register("union_stone", io.github.operagtx.hearthholm.block.UnionStoneBlock::new,   // wave V1
                 BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(3.0f).sound(SoundType.STONE).noOcclusion());
+        initCapital();
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState BLUE_AWNING_BASE() { return Blocks.WOOL.blue().defaultBlockState(); }
+    private static net.minecraft.world.level.block.state.BlockState GOLD_AWNING_BASE() { return Blocks.WOOL.yellow().defaultBlockState(); }
+
+    /** SPN1: roof tiles, half-timbering, striped awnings, the royal tapestry and the race gate. */
+    private static void initCapital() {
+        var tiles = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(2f, 6f).sound(SoundType.DECORATED_POT).requiresCorrectToolForDrops();
+        ROYAL_TILES = register("royal_tiles", Block::new, tiles);
+        ROYAL_TILE_STAIRS = register("royal_tile_stairs", p -> new net.minecraft.world.level.block.StairBlock(ROYAL_TILES.defaultBlockState(), p), tiles);
+        ROYAL_TILE_SLAB = register("royal_tile_slab", net.minecraft.world.level.block.SlabBlock::new, tiles);
+        var slate = BlockBehaviour.Properties.of().mapColor(MapColor.DEEPSLATE).strength(2f, 6f).sound(SoundType.DEEPSLATE_TILES).requiresCorrectToolForDrops();
+        SLATE_TILES = register("slate_tiles", Block::new, slate);
+        SLATE_TILE_STAIRS = register("slate_tile_stairs", p -> new net.minecraft.world.level.block.StairBlock(SLATE_TILES.defaultBlockState(), p), slate);
+        SLATE_TILE_SLAB = register("slate_tile_slab", net.minecraft.world.level.block.SlabBlock::new, slate);
+        var plaster = BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.2f, 4f).sound(SoundType.CALCITE);
+        PLASTER = register("plaster", Block::new, plaster);
+        var timber = BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(1.5f, 4f).sound(SoundType.WOOD);
+        TIMBER_CROSS = register("timber_cross", Block::new, timber);
+        TIMBER_BRACE_LEFT = register("timber_brace_left", Block::new, timber);
+        TIMBER_BRACE_RIGHT = register("timber_brace_right", Block::new, timber);
+        var cloth = BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.8f).sound(SoundType.WOOL).ignitedByLava();
+        BLUE_AWNING_STAIRS = register("blue_awning_stairs", p -> new net.minecraft.world.level.block.StairBlock(BLUE_AWNING_BASE(), p), cloth);
+        BLUE_AWNING_SLAB = register("blue_awning_slab", net.minecraft.world.level.block.SlabBlock::new, cloth);
+        var gold = BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(0.8f).sound(SoundType.WOOL).ignitedByLava();
+        GOLD_AWNING_STAIRS = register("gold_awning_stairs", p -> new net.minecraft.world.level.block.StairBlock(GOLD_AWNING_BASE(), p), gold);
+        GOLD_AWNING_SLAB = register("gold_awning_slab", net.minecraft.world.level.block.SlabBlock::new, gold);
+        ROYAL_TAPESTRY = register("royal_tapestry", p -> new FacingShapeBlock(p, new double[]{1, 0, 15, 15, 16, 16}),
+                BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.8f).sound(SoundType.WOOL).noOcclusion().noCollision().ignitedByLava());
+        RACE_GATE = register("race_gate", p -> new FacingShapeBlock(p, new double[]{6, 0, 6, 10, 16, 10}),
+                BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
     }
 }

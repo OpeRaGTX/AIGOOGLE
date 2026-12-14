@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "W": "minecraft:white_wool",
+    "C": "minecraft:yellow_wool"
+  },
+  "pattern": [
+    "W  ",
+    "CW ",
+    "WCW"
+  ],
+  "result": {
+    "count": 4,
+    "id": "hearthholm:gold_awning_stairs"
+  }
+}

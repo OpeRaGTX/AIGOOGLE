@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "hearthholm:plaster",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PSP",
+    "SPS",
+    "PSP"
+  ],
+  "result": {
+    "count": 5,
+    "id": "hearthholm:timber_cross"
+  }
+}

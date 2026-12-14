@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "hearthholm:plaster",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PPS",
+    "PSP",
+    "SPP"
+  ],
+  "result": {
+    "count": 6,
+    "id": "hearthholm:timber_brace_left"
+  }
+}

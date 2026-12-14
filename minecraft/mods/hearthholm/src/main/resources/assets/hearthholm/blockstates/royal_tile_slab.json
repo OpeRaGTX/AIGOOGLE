@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "hearthholm:block/royal_tile_slab"
+    },
+    "type=top": {
+      "model": "hearthholm:block/royal_tile_slab_top"
+    },
+    "type=double": {
+      "model": "hearthholm:block/royal_tiles"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "hearthholm:block/blue_awning",
+    "top": "hearthholm:block/blue_awning",
+    "side": "hearthholm:block/blue_awning"
+  }
+}

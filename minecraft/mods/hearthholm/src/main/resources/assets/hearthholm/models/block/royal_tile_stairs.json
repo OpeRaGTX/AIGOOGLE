@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "hearthholm:block/royal_tiles",
+    "top": "hearthholm:block/royal_tiles",
+    "side": "hearthholm:block/royal_tiles"
+  }
+}
