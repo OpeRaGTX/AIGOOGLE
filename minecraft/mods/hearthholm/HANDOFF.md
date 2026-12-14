@@ -145,6 +145,19 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   no article overflows in any language. New mod item -> add an article to chr_book.py, rerun it and gen_lang.py.
 - Mod HUD layers hide with F1 (`HudLayers` wraps each layer in `hud.isHidden()`).
 
+## Royal capital = server spawn (SPN1-SPN4, 2026-12-14, see docs/design/SPN.md)
+- Op command `/hearthholm spawn build [force]` at the player's feet (plaza centre), `info | cancel | tp |
+  protect on|off`. Plan from `tools/gen_capital.py` -> `data/hearthholm/capital/capital.bin` + `capital_marks.json`
+  (rerun the script after changing the city; `--preview png` draws it from above). `world/capital/Capital` builds it
+  over ticks (30 ms budget, forced chunks, 12-block blend ring, shape pass, marks), resumes after a restart.
+- `CapitalGuard`: PROT1 treats players in the capital as allies (no build/break/chests; creative ops free), no hostile
+  spawns, explosions break nothing, PvP only on the arena, an arena death heals and sends to spawn (keeps items).
+- `CapitalFolk`: 36 folk on marks + 4 wall guards (tags `hh_capital_*`, `FolkActivity` in `SettlerBrain`),
+  invulnerable, bubbles, right click = a hint. `CapitalGames`: hall of fame (armor stands with heads: current season
+  top 3 + past podiums from `SeasonRewards.award`), archery (lectern, 40 s), horse race (gates), signposts list towns.
+- 16 new blocks (royal/slate tiles, plaster, timber, awnings, tapestry, race gate): `tools/spn_assets.py`,
+  `tools/gen_spn_tex.py`, texts `tools/spn_texts.py`. Wave `HH_FAST_SPN` (~15 min: chunk rendering is slow).
+
 ## Status (waves A-F built, tested headless, pushed)
 - **Base v0.1**: town hall desk, hiring (food + bed + renown), rooms/houses auto-detect, warehouse, stats/traits,
   builder (blueprints + free mode), miner (spiral/tunnel/shaft), lumberjack, farmer, fisher, guard, warrior, zone markers.

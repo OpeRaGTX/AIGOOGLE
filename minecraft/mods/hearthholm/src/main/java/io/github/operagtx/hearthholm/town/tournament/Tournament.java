@@ -199,6 +199,17 @@ public final class Tournament extends SavedData {
         return box != null && level.dimension().equals(arenaDim) && box.inflate(0, 2, 0).contains(Vec3.atCenterOf(pos));
     }
 
+    /** SPN2: the royal capital sets its arena directly; false while a tournament runs. */
+    public boolean setArena(ResourceKey<Level> dim, BlockPos a, BlockPos b, @Nullable GlobalPos tablePos) {
+        if (phase != IDLE) return false;
+        arenaDim = dim;
+        c1 = a.immutable();
+        c2 = b.immutable();
+        if (tablePos != null) table = tablePos;
+        setDirty();
+        return true;
+    }
+
     public void corner(ServerPlayer p, int which) {
         if (phase != IDLE) { p.sendSystemMessage(text("err_busy").copy().withStyle(ChatFormatting.RED)); return; }
         if (arenaDim != null && !arenaDim.equals(p.level().dimension())) { c1 = null; c2 = null; }
@@ -638,6 +649,12 @@ public final class Tournament extends SavedData {
         }
         homes.remove(id.toString());
         setDirty();
+    }
+
+    /** Where a placed fighter goes back after the match (null when not on the arena). */
+    public @Nullable BlockPos homeOf(UUID id) {
+        CompoundTag h = homes.getCompoundOrEmpty(id.toString());
+        return h.isEmpty() ? null : BlockPos.of(h.getLongOr("pos", 0));
     }
 
     /** Gives back both stakes and all bets (cancelled or unanswered match). */

@@ -25,6 +25,7 @@ public final class SettlerBrain {
                 new io.github.operagtx.hearthholm.town.tournament.TournamentActivity(settler),   // TRN1: on the arena
                 new LeaveActivity(settler),
                 new ArriveActivity(settler),
+                new io.github.operagtx.hearthholm.world.capital.CapitalFolk.FolkActivity(settler),   // SPN3: folk of the royal capital
                 new io.github.operagtx.hearthholm.world.village.ForeignVillageActivity(settler),
                 new QuestActivity(settler),
                 new io.github.operagtx.hearthholm.town.war.MarchActivity(settler),   // wave WAR2: raid campaign

@@ -715,6 +715,10 @@ public final class SettlementService {
     public static void interactSettler(ServerPlayer player, SettlerEntity e, InteractionHand hand) {
         Settlement s = e.settlement();
         if (s == null) {
+            if (io.github.operagtx.hearthholm.world.capital.CapitalFolk.is(e)) {   // SPN3
+                io.github.operagtx.hearthholm.world.capital.CapitalFolk.onInteract(player, e);
+                return;
+            }
             if (io.github.operagtx.hearthholm.town.diplomacy.Aid.isHelper(e)
                     || io.github.operagtx.hearthholm.town.diplomacy.NeighbourFeasts.isGuest(e)) {
                 return;

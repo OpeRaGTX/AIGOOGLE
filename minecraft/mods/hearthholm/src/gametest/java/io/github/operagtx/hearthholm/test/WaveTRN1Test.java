@@ -163,7 +163,6 @@ final class WaveTRN1Test {
             // the challenger's fighter is weak, ours carries a sword worth checking
             var mine = (SettlerEntity) l.getEntity(ours.get(0));
             var foeF = (SettlerEntity) l.getEntity(t.sides[1].fighters.getFirst());
-            homes[0] = mine.position(); homes[1] = foeF.position();
             foeId[0] = foeF.getUUID();
             mine.getMainHandItem().setDamageValue(3);
             foeF.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
@@ -174,6 +173,9 @@ final class WaveTRN1Test {
             var t = Tournament.get(s);
             var l = s.overworld();
             check(t.placed && t.phase == Tournament.COUNTDOWN, "teams on the arena before the start");
+            // settlers stroll during the countdown: home is where each stood when teleported
+            homes[0] = net.minecraft.world.phys.Vec3.atBottomCenterOf(t.homeOf(ours.get(0)));
+            homes[1] = net.minecraft.world.phys.Vec3.atBottomCenterOf(t.homeOf(foeId[0]));
             var box = t.box();
             for (var side : t.sides) for (UUID id : side.fighters) {
                 var e = (SettlerEntity) l.getEntity(id);
@@ -225,7 +227,7 @@ final class WaveTRN1Test {
             var foeF = (SettlerEntity) l.getEntity(foeId[0]);
             var box = Tournament.get(s).box();
             check(mine != null && mine.isAlive() && !Tournament.fighter(mine) && !box.contains(mine.position())
-                    && mine.position().distanceTo(homes[0]) < 10, "our fighter home");
+                    && mine.position().distanceTo(homes[0]) < 10, "our fighter home " + (mine == null ? "null" : mine.isAlive() + " " + Tournament.fighter(mine) + " " + box.contains(mine.position()) + " " + mine.position() + " vs " + homes[0]));
             check(foeF != null && foeF.isAlive() && !Tournament.fighter(foeF) && foeF.position().distanceTo(homes[1]) < 10,
                     "knocked-out fighter alive and home " + (foeF == null ? "null" : foeF.isAlive() + " " + Tournament.fighter(foeF) + " " + foeF.position() + " vs " + homes[1]));
             check(foeF.getHealth() == foeF.getMaxHealth(), "healed at home");

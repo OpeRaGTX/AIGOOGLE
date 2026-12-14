@@ -79,6 +79,9 @@ public final class Hearthholm {
         io.github.operagtx.hearthholm.town.orders.KingdomOrders.init();   // ORD1
         io.github.operagtx.hearthholm.town.tournament.Tournament.init();   // TRN1/TRN2
         io.github.operagtx.hearthholm.town.path.FounderPath.init();   // NEW1
+        io.github.operagtx.hearthholm.world.capital.Capital.init();   // SPN2: the royal capital
+        io.github.operagtx.hearthholm.world.capital.CapitalGuard.init();   // SPN3: its protection and arena PvP
+        io.github.operagtx.hearthholm.world.capital.CapitalGames.init();   // SPN4: hall of fame, archery, races, signposts
         io.github.operagtx.hearthholm.town.auction.TreasuryCommands.init();
         io.github.operagtx.hearthholm.town.kingdom.KingdomSeason.init();
         io.github.operagtx.hearthholm.town.kingdom.SeasonRewards.init();   // SEA1

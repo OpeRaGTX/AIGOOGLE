@@ -91,6 +91,7 @@ public final class SeasonRewards {
             for (var c : town.civic.coOwners) if (!players.contains(c.id().toString())) players.putInt(c.id().toString(), place);
             names.add(town.displayName());
         }
+        io.github.operagtx.hearthholm.world.capital.CapitalGames.onPodium(s, number, ranking);   // SPN4: the hall of fame
         CompoundTag podium = new CompoundTag();
         podium.putInt("season", number);
         podium.put("players", players);

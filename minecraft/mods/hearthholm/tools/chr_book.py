@@ -436,6 +436,14 @@ CHAPTERS = [
    ("Sign your fighters up for bouts and bet on the outcome. Wins bring season points.",
     "Записывайте бойцов на поединки и ставьте на исход. Победы приносят очки сезона.",
     "Записуйте бійців на поєдинки й ставте на результат. Перемоги приносять очки сезону.")),
+  ("capital", ["minecraft:target", "minecraft:saddle"], None,
+   ("The royal capital", "Королевская столица", "Королівська столиця"),
+   ("The server spawn, shared by all: no building there, PvP only on the arena and a loss costs nothing. Exchange, "
+    "hall of fame, archery, horse races; the folk show the way, a signpost lists the towns.",
+    "Спавн сервера, общий для всех: строить нельзя, PvP только на арене, поражение ничего не стоит. Биржа, Зал "
+    "славы, стрельбище, скачки; жители подскажут дорогу, указатель покажет города.",
+    "Спавн сервера, спільний для всіх: будувати не можна, PvP лише на арені, поразка нічого не коштує. Біржа, Зала "
+    "слави, стрільбище, перегони; жителі підкажуть дорогу, дороговказ покаже міста.")),
   ("season", ["season_cup_gold", "season_cup_silver", "season_cup_bronze"], "podium",
    ("Season rewards", "Награды сезона", "Нагороди сезону"),
    ("At the season's end the three best towns get cups, marks and a title in chat; the winner's town hall desk "

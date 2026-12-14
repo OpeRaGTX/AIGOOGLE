@@ -74,6 +74,8 @@ public final class Protection {
     public static Land land(Level level, @Nullable Player p, BlockPos pos) {
         if (!(level instanceof ServerLevel sl) || p == null || p.isCreative() || p.isSpectator() || p instanceof FakePlayer) return FREE;
         var server = sl.getServer();
+        if (io.github.operagtx.hearthholm.world.capital.CapitalGuard.protects(sl, pos))   // SPN3: the royal capital
+            return new Land(Role.ALLY, io.github.operagtx.hearthholm.world.capital.CapitalGuard.name(), null);
         Settlement s = SettlementManager.get(server).at(sl.dimension(), pos);
         if (s != null) {
             if (io.github.operagtx.hearthholm.town.war.Assault.against(server, s.id) != null) return FREE;
@@ -140,7 +142,8 @@ public final class Protection {
         return b instanceof DoorBlock || b instanceof FenceGateBlock || b instanceof TrapDoorBlock
                 || b instanceof MarketStallBlock || b instanceof TradingPostBlock || b instanceof AuctionTableBlock || b instanceof StateTreasuryBlock || b instanceof BulletinBoardBlock
                 || b instanceof NoticeBoardBlock || b instanceof OrderBoardBlock || b instanceof SeatBlock
-                || b instanceof MemorialStoneBlock || b instanceof TownHallDeskBlock || b instanceof SettlementBannerBlock;
+                || b instanceof MemorialStoneBlock || b instanceof TownHallDeskBlock || b instanceof SettlementBannerBlock
+                || b instanceof io.github.operagtx.hearthholm.block.TournamentTableBlock || b instanceof net.minecraft.world.level.block.LecternBlock;
     }
 
     /** Extra blocks for players of an allied town. */

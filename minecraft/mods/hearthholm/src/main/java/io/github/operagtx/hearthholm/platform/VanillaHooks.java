@@ -39,6 +39,10 @@ public final class VanillaHooks {
         Mob self = e.getEntity();
         if (e.getSpawnType() != EntitySpawnReason.NATURAL || !(self instanceof Enemy) || Hearthholm.RIFT_LANTERN_POI == null) return;
         if (!(e.getLevel() instanceof ServerLevel server)) return;
+        if (io.github.operagtx.hearthholm.world.capital.CapitalGuard.protects(server, self.blockPosition())) {   // SPN3
+            e.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
+            return;
+        }
         PoiManager poi = server.getPoiManager();
         if (poi.getCountInRange(h -> h.value() == Hearthholm.RIFT_LANTERN_POI, self.blockPosition(), RiftLanternBlock.RADIUS, PoiManager.Occupancy.ANY) > 0
                 || Hearthholm.SEARCHLIGHT_POI != null && poi.getCountInRange(h -> h.value() == Hearthholm.SEARCHLIGHT_POI, self.blockPosition(),

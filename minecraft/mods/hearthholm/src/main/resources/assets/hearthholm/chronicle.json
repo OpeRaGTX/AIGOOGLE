@@ -489,6 +489,14 @@
      ]
     },
     {
+     "id": "capital",
+     "items": [
+      "minecraft:target",
+      "minecraft:saddle"
+     ],
+     "title": true
+    },
+    {
      "id": "season",
      "items": [
       "hearthholm:season_cup_gold",
