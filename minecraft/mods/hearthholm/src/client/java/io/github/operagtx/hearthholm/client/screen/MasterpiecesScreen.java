@@ -191,7 +191,7 @@ public final class MasterpiecesScreen extends HhScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == 0 && !giftMode && !data.items().isEmpty()) {
+        if (event.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && !giftMode && !data.items().isEmpty()) {
             double mx = event.x();
             double my = event.y();
             int gx0 = left + GX + (GW - (GRID_COLS * CELL + (GRID_COLS - 1) * GAP)) / 2;

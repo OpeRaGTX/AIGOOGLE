@@ -133,7 +133,7 @@ final class WaveSPNTest {
         shot(ctx, sp, "hall", 6, 15, -4, 30, 4, -35);
         shot(ctx, sp, "castle", 48, 30, -50, 84, 16, -87);
         shot(ctx, sp, "race", 76, 24, 98, 87, 0, 26);
-        shot(ctx, sp, "folk", 6, 3, 16, -2, 2, 8);
+        shot(ctx, sp, "folk", 0, 3.5, 46, 0, 1.8, 56);   // gate guards at the south gate
         shot(ctx, sp, "gate_out", 0, 8, 100, 0, 6, 60);
         shot(ctx, sp, "street", 30, 2, 6, 0, 3, 6);
         log("SPN ok");

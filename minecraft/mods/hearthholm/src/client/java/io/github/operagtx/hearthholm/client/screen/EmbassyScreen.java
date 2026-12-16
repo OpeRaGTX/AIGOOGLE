@@ -537,7 +537,7 @@ public final class EmbassyScreen extends HhScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
-        if (tab == 0 && e.button() == 0 && inside(e.x(), e.y(), left + LX, top + LY, LW, LH) && !data.neighbours().isEmpty()) {
+        if (tab == 0 && e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && inside(e.x(), e.y(), left + LX, top + LY, LW, LH) && !data.neighbours().isEmpty()) {
             int relY = (int) e.y() - (top + LY + 4);
             if (relY >= 0) {
                 int idx = listScroll + relY / ROW_H;

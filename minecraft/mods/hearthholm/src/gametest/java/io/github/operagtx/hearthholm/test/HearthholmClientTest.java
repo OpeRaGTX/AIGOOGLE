@@ -89,6 +89,7 @@ public final class HearthholmClientTest implements ClientGameTest {
             if (System.getenv("HH_FAST_QST1") != null) { sp.getConnection().waitForChunksRender(); WaveQST1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_SEA1") != null) { sp.getConnection().waitForChunksRender(); WaveSEA1Test.run(ctx, sp); log("DONE"); return; }
             if (System.getenv("HH_FAST_CHRSHOT") != null) { sp.getConnection().waitForChunksRender(); WaveCHRShotTest.run(ctx, sp); log("DONE"); return; }   // CHR: chronicle pictures
+            if (System.getenv("HH_FAST_CHRCLICK") != null) { WaveCHRClickTest.run(ctx, sp); log("DONE"); return; }   // CHR: real clicks in the chronicle
             if (System.getenv("HH_FAST_SPN") != null) { sp.getConnection().waitForChunksRender(); WaveSPNTest.run(ctx, sp); log("DONE"); return; }   // SPN2: the royal capital
             if (System.getenv("HH_FAST_EVT1") != null) { sp.getConnection().waitForChunksRender(); WaveEVT1Test.run(ctx, sp); log("DONE"); return; }   // EVT1: royal fair
             if (System.getenv("HH_FAST_EVT2") != null) { sp.getConnection().waitForChunksRender(); WaveEVT2Test.run(ctx, sp); log("DONE"); return; }   // EVT2: great rift

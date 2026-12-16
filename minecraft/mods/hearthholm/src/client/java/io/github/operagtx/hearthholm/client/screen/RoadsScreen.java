@@ -266,7 +266,7 @@ public final class RoadsScreen extends HhScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
-        if (e.button() == 0 && inside(e.x(), e.y(), left + LX, top + LY, LW, LH)) {
+        if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && inside(e.x(), e.y(), left + LX, top + LY, LW, LH)) {
             List<ListRow> rows = buildRows();
             int maxVis = LH / ROW_H;
             int relY = (int) e.y() - (top + LY + 4);

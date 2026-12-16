@@ -143,6 +143,7 @@ No PR unless asked. Stop hook demands commit+push before ending a turn.
   `assets/hearthholm/chronicle.json` + lang keys. Pictures `textures/gui/chronicle/<name>[_<lang>].png` are made by
   wave `HH_FAST_CHRSHOT` + `tools/chr_shots.py <shots dir> <log>` (crop, 480x270, 128 colours). Wave F checks that
   no article overflows in any language. New mod item -> add an article to chr_book.py, rerun it and gen_lang.py.
+- **26.x mouse buttons: `InputConstants.MOUSE_BUTTON_LEFT == 1` (not 0).** Never compare `button()` with a number; use the constants. Wave `HH_FAST_CHRCLICK` clicks the chronicle with a real mouse (arrows, bookmarks, keys, wheel).
 - Mod HUD layers hide with F1 (`HudLayers` wraps each layer in `hud.isHidden()`).
 
 ## Royal capital = server spawn (SPN1-SPN4, 2026-12-14, see docs/design/SPN.md)

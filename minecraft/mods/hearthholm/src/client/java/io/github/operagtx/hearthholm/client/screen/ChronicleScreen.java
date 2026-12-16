@@ -214,7 +214,7 @@ public final class ChronicleScreen extends HhScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
-        if (e.button() == 0) {
+        if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             if (zoom != null) {
                 zoom = null;
                 return true;

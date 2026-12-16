@@ -55,6 +55,7 @@
 
 ## Снимки (волна SPN, тестовый плоский мир)
 ![Вид со спавна](../screenshots/spn/spawn.jpg) ![Южные ворота снаружи](../screenshots/spn/gate_out.jpg)
+![Стража у южных ворот](../screenshots/spn/folk.jpg)
 ![Сверху](../screenshots/spn/aerial_top.jpg) ![Площадь](../screenshots/spn/plaza.jpg)
 ![Арена](../screenshots/spn/arena.jpg) ![Рынок](../screenshots/spn/market.jpg)
 ![Таверна](../screenshots/spn/tavern.jpg) ![Зал славы](../screenshots/spn/hall.jpg)

@@ -136,7 +136,7 @@ public final class TradingPostScreen extends HhScreen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
-        if (e.button() == 0) {
+        if (e.button() == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
             int x0 = left + GX + 5;
             int y0 = top + GY + 5;
             for (int i = 0; i < 9; i++) {
