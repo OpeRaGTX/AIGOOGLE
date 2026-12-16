@@ -1,6 +1,5 @@
 package io.github.operagtx.hearthholm.world.capital;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import io.github.operagtx.hearthholm.core.Professions;
@@ -21,13 +20,10 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
+import java.util.function.BiConsumer;
 
 /**
  * SPN3: the people of the royal capital - merchants at their stalls, patrons in the tavern, townsfolk strolling the
@@ -61,27 +57,29 @@ public final class CapitalFolk {
         return null;
     }
 
-    /** Replaces the folk of an earlier build, then spawns everyone on their marks. */
-    static void spawnAll(ServerLevel level, BlockPos origin, JsonObject marks, Function<JsonElement, BlockPos> world) {
-        AABB box = new AABB(origin).inflate(120, 80, 120);
-        for (SettlerEntity old : level.getEntities(ModEntities.SETTLER, box, CapitalFolk::is)) old.discard();
-        RandomSource rnd = RandomSource.create(origin.asLong());
-        int i = 0;
-        for (JsonElement e : marks.getAsJsonArray("npc")) {
+    /** Queue the cast by chunk: a crowded market must not create every NPC on one server tick. */
+    static void plan(ServerLevel level, CapitalMap map, int generation, BiConsumer<BlockPos, Runnable> enqueue) {
+        RandomSource rnd = RandomSource.create(map.origin.asLong());
+        int index = 0;
+        for (JsonElement e : map.marks.getAsJsonArray("npc")) {
             JsonObject o = e.getAsJsonObject();
-            spawn(level, o.get("kind").getAsString(), world.apply(o.get("pos")), rnd, i++);
+            BlockPos at = map.world(o.get("pos"));
+            String kind = o.get("kind").getAsString();
+            int id = index++;
+            enqueue.accept(at, () -> spawn(level, kind, at, rnd, id, generation));
         }
-        // four guards walk the wall-walk, one per side
-        JsonArray path = marks.getAsJsonArray("guard_path");
-        if (path != null && !path.isEmpty())
-            for (int k = 0; k < 4; k++) spawn(level, WALL_GUARD, world.apply(path.get(k * path.size() / 4)), rnd, i++);
+        for (int k = 0; k < 4; k++) {
+            BlockPos at = map.wall.get(k * map.wall.size() / 4);
+            int id = index++;
+            enqueue.accept(at, () -> spawn(level, WALL_GUARD, at, rnd, id, generation));
+        }
     }
 
     private static final Identifier[] MERCHANTS = {Professions.COOK.id(), Professions.FARMER.id(), Professions.FISHER.id(), Professions.SMITH.id(), Professions.BEEKEEPER.id()};
     private static final Identifier[] PATRONS = {Professions.BARD.id(), Professions.CARPENTER.id(), Professions.MASON.id(), Professions.HAULER.id()};
     private static final Identifier[] TOWN = {Professions.FARMER.id(), Professions.CARPENTER.id(), Professions.HERDER.id(), Professions.HEALER.id(), Professions.LUMBERJACK.id()};
 
-    private static void spawn(ServerLevel level, String kind, BlockPos pos, RandomSource rnd, int i) {
+    private static void spawn(ServerLevel level, String kind, BlockPos pos, RandomSource rnd, int i, int generation) {
         SettlerEntity s = ModEntities.SETTLER.create(level, EntitySpawnReason.EVENT);
         if (s == null) return;
         s.setup(SettlerProfile.random(rnd, false), null);
@@ -102,7 +100,7 @@ public final class CapitalFolk {
         s.addTag(KIND + kind);
         s.addTag(POST + pos.getX() + "," + pos.getY() + "," + pos.getZ());
         s.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, rnd.nextFloat() * 360f, 0f);
-        level.addFreshEntity(s);
+        CapitalActors.add(level, s, generation);
     }
 
     /** A right click: a useful word about the capital, by kind. */
@@ -112,31 +110,13 @@ public final class CapitalFolk {
         e.showBubble(Capital.text("hint." + n), 120);
     }
 
-    private static List<BlockPos> wallPath(ServerLevel level) {
-        CapitalState st = CapitalState.get(level.getServer());
-        List<BlockPos> out = new ArrayList<>();
-        if (st.origin == null) return out;
-        if (WALL == null) {
-            try {
-                WALL = CapitalData.loadMarks().getAsJsonArray("guard_path");
-            } catch (Exception ex) {
-                WALL = new JsonArray();
-            }
-        }
-        for (JsonElement e : WALL) {
-            JsonArray a = e.getAsJsonArray();
-            out.add(st.origin.offset(a.get(0).getAsInt(), a.get(1).getAsInt(), a.get(2).getAsInt()));
-        }
-        return out;
-    }
-
-    private static @Nullable JsonArray WALL;
-
     /** The settler brain's activity for capital folk (sits right after arrival in the priority list). */
     public static final class FolkActivity implements Activity {
         private final SettlerEntity s;
         private @Nullable MoveTo walk;
         private int wait;
+        private @Nullable BlockPos home;
+        private @Nullable String role;
 
         public FolkActivity(SettlerEntity s) { this.s = s; }
 
@@ -153,8 +133,11 @@ public final class CapitalFolk {
         public boolean tick() {
             if (!(s.level() instanceof ServerLevel sl)) return true;
             s.setFood(SettlerEntity.MAX_FOOD);
-            String kind = kind(s);
-            BlockPos post = post(s);
+            // These tags are immutable for the lifetime of a capital actor.
+            if (home == null) home = post(s);
+            if (role == null) role = kind(s);
+            BlockPos post = home;
+            String kind = role;
             if (post == null) return true;
             s.setStatus("capital_" + kind);
             Player near = sl.getNearestPlayer(s, 6.0);
@@ -178,11 +161,11 @@ public final class CapitalFolk {
         }
 
         private @Nullable BlockPos nextOnWall(ServerLevel sl) {
-            List<BlockPos> path = wallPath(sl);
-            if (path.isEmpty()) return null;
+            CapitalMap map = CapitalState.get(sl.getServer()).map();
+            if (map == null) return null;
             BlockPos best = null;
             double bd = Double.MAX_VALUE;
-            for (BlockPos p : path) {   // a random point 8..24 blocks along the wall
+            for (BlockPos p : map.wall) {   // a random point 8..24 blocks along the wall
                 double d = p.distSqr(s.blockPosition());
                 if (d < 64 || d > 576) continue;
                 double score = d + s.getRandom().nextInt(200);

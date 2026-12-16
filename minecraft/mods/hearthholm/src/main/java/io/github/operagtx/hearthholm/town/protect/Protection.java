@@ -6,9 +6,12 @@ import io.github.operagtx.hearthholm.settlement.Settlement;
 import io.github.operagtx.hearthholm.settlement.SettlementManager;
 import io.github.operagtx.hearthholm.town.diplomacy.DiplomacyState;
 import io.github.operagtx.hearthholm.town.diplomacy.Diplomacy;
+import io.github.operagtx.hearthholm.world.capital.CapitalGames;
+import io.github.operagtx.hearthholm.world.capital.CapitalGuard;
 import io.github.operagtx.hearthholm.world.village.NeighbourState;
 import io.github.operagtx.hearthholm.world.village.VillageData;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -72,10 +75,14 @@ public final class Protection {
     }
 
     public static Land land(Level level, @Nullable Player p, BlockPos pos) {
-        if (!(level instanceof ServerLevel sl) || p == null || p.isCreative() || p.isSpectator() || p instanceof FakePlayer) return FREE;
+        if (!(level instanceof ServerLevel sl) || p == null || p.isSpectator()) return FREE;
+        if (CapitalGuard.protects(sl, pos)) {
+            if (p.isCreative() && p instanceof ServerPlayer sp && !(p instanceof FakePlayer)
+                    && Commands.LEVEL_GAMEMASTERS.check(sp.permissions())) return FREE;
+            return new Land(Role.ALLY, CapitalGuard.name(), null);
+        }
+        if (p.isCreative() || p instanceof FakePlayer) return FREE;
         var server = sl.getServer();
-        if (io.github.operagtx.hearthholm.world.capital.CapitalGuard.protects(sl, pos))   // SPN3: the royal capital
-            return new Land(Role.ALLY, io.github.operagtx.hearthholm.world.capital.CapitalGuard.name(), null);
         Settlement s = SettlementManager.get(server).at(sl.dimension(), pos);
         if (s != null) {
             if (io.github.operagtx.hearthholm.town.war.Assault.against(server, s.id) != null) return FREE;
@@ -139,7 +146,8 @@ public final class Protection {
     /** Blocks every visitor may use: doors and gates, trade, boards, seats. */
     public static boolean publicBlock(BlockState st) {
         Block b = st.getBlock();
-        return b instanceof DoorBlock || b instanceof FenceGateBlock || b instanceof TrapDoorBlock
+        return b == io.github.operagtx.hearthholm.registry.ModBlocks.SIGNPOST
+                || b instanceof DoorBlock || b instanceof FenceGateBlock || b instanceof TrapDoorBlock
                 || b instanceof MarketStallBlock || b instanceof TradingPostBlock || b instanceof AuctionTableBlock || b instanceof StateTreasuryBlock || b instanceof BulletinBoardBlock
                 || b instanceof NoticeBoardBlock || b instanceof OrderBoardBlock || b instanceof SeatBlock
                 || b instanceof MemorialStoneBlock || b instanceof TownHallDeskBlock || b instanceof SettlementBannerBlock
@@ -228,7 +236,11 @@ public final class Protection {
     }
 
     private static void onUseEntity(PlayerInteractEvent.EntityInteract e) {
-        if (e.getLevel().isClientSide() || mayTouch(e.getEntity(), e.getTarget())) return;
+        if (e.getLevel().isClientSide()) return;
+        // Guests may ride the capital's public horses, not handle other livestock or access tack by sneaking.
+        if (CapitalGames.isRaceHorse(e.getTarget()) && !e.getEntity().isSecondaryUseActive()
+                && e.getItemStack().isEmpty()) return;
+        if (mayTouch(e.getEntity(), e.getTarget())) return;
         e.setCanceled(true);
         e.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
     }

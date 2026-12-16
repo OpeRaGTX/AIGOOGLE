@@ -85,6 +85,7 @@ public final class ModBlocks {
     public static Block ROYAL_TILES, ROYAL_TILE_STAIRS, ROYAL_TILE_SLAB, SLATE_TILES, SLATE_TILE_STAIRS, SLATE_TILE_SLAB;
     public static Block PLASTER, TIMBER_CROSS, TIMBER_BRACE_LEFT, TIMBER_BRACE_RIGHT;
     public static Block BLUE_AWNING_STAIRS, BLUE_AWNING_SLAB, GOLD_AWNING_STAIRS, GOLD_AWNING_SLAB, ROYAL_TAPESTRY, RACE_GATE;
+    public static Block LEADED_WINDOW, ROYAL_FLOWER_BOX;
 
     private ModBlocks() {}
 
@@ -339,5 +340,9 @@ public final class ModBlocks {
                 BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(0.8f).sound(SoundType.WOOL).noOcclusion().noCollision().ignitedByLava());
         RACE_GATE = register("race_gate", p -> new FacingShapeBlock(p, new double[]{6, 0, 6, 10, 16, 10}),
                 BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5f).sound(SoundType.WOOD).noOcclusion());
+        LEADED_WINDOW = register("leaded_window", p -> new WallDecorBlock(p, new double[]{0, 0, 0, 16, 16, 16}),
+                BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).strength(0.8f).sound(SoundType.GLASS).lightLevel(s -> 12));
+        ROYAL_FLOWER_BOX = register("royal_flower_box", RoyalFlowerBoxBlock::new,
+                BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.8f).sound(SoundType.WOOD).noOcclusion());
     }
 }

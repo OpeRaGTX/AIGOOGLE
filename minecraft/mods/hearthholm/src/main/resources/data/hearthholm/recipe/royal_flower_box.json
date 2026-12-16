@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "hearthholm:flower_box",
+    "#minecraft:small_flowers",
+    "#minecraft:small_flowers",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "count": 1,
+    "id": "hearthholm:royal_flower_box"
+  }
+}

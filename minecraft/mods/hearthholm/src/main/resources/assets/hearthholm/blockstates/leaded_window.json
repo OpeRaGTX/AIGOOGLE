@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/leaded_window",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hearthholm:block/leaded_window",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/leaded_window",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/leaded_window",
+      "y": 270
+    }
+  }
+}

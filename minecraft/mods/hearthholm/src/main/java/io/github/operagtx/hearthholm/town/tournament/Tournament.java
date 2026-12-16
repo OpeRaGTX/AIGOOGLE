@@ -320,7 +320,7 @@ public final class Tournament extends SavedData {
         var server = p.level().getServer();
         var t = get(server);
         if (!t.arenaSet()) return "err_arena";
-        if (t.phase != IDLE) return "err_busy";
+        if (t.phase != IDLE || io.github.operagtx.hearthholm.world.capital.Capital.building()) return "err_busy";
         if (GreatRift.active(server)) return "err_rift";
         if (n < 1 || n > 3) return "err_format";
         if (marks < 0 || marks > 1_000_000) return "err_marks";

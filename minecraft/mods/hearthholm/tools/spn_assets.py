@@ -174,10 +174,61 @@ w(f"assets/{NS}/blockstates/race_gate.json", {"variants": {
 item("race_gate"); loot("race_gate")
 shaped("race_gate", ["WK", "KW", "S "], {"W": "minecraft:white_wool", "K": "minecraft:black_wool", "S": "minecraft:stick"})
 
+# ---- Amber leaded windows and rose boxes. Front = north; a solid wall sits just beyond z=16.
+# Vanilla cube faces cull against adjacent walls. The two panes look out into the street and into the room.
+pane = f"{NS}:block/leaded_window"
+wood = f"{NS}:block/table_wood_dark"
+w(f"assets/{NS}/models/block/leaded_window.json", {"parent": "minecraft:block/cube",
+  "textures": {"particle": wood, "north": pane, "south": pane, "east": wood, "west": wood, "up": wood, "down": wood}})
+
+
+def box_part(lo, hi, texture, uv=None, omit=(), top=None):
+    faces = {}
+    for side in ("north", "south", "east", "west", "up", "down"):
+        if side in omit:
+            continue
+        face = {"texture": texture}
+        if uv is not None:
+            face["uv"] = uv
+        if top and side == "up":
+            face = {"texture": top}
+        if side == "south" and hi[2] == 16:
+            face["cullface"] = "south"
+        faces[side] = face
+    return {"from": lo, "to": hi, "faces": faces}
+
+
+# One low-poly planter, a lip, a leafy centre and three flower heads in a stepped silhouette.
+# The flower atlas has four 8x8 tiles. No cutout layers, block entities, animated meshes or ticking.
+w(f"assets/{NS}/models/block/royal_flower_box.json", {
+    "parent": "minecraft:block/block",
+    "textures": {"particle": "#box", "box": f"{NS}:block/royal_flower_box", "wood": f"{NS}:block/flower_box_wood",
+                 "leaves": f"{NS}:block/royal_foliage", "roses": f"{NS}:block/royal_blooms"},
+    "elements": [
+        box_part([0.5, 0, 8], [15.5, 5, 16], "#box", omit=("up",)),
+        box_part([0, 5, 7], [16, 7, 16], "#box", top="#wood"),
+        box_part([0.5, 7, 7.5], [15.5, 10, 15.5], "#leaves", omit=("down",)),
+        box_part([1, 10, 9], [6, 15, 14], "#roses", [0, 0, 8, 8], omit=("down",)),
+        box_part([6, 10, 8], [10, 13.5, 12], "#roses", [8, 0, 16, 8], omit=("down",)),
+        box_part([10.5, 10, 9], [15, 14, 13.5], "#roses", [0, 8, 8, 16], omit=("down",)),
+        box_part([6.5, 10, 12.5], [10, 14.5, 15.5], "#roses", [8, 8, 16, 16], omit=("down",)),
+    ],
+    "display": {"gui": {"rotation": [24, 210, 0], "translation": [1, -0.5, 0], "scale": [0.8, 0.8, 0.8]}}
+})
+for name in ("leaded_window", "royal_flower_box"):
+    w(f"assets/{NS}/blockstates/{name}.json", {"variants": {
+        f"facing={d}": {"model": f"{NS}:block/{name}", "y": r} for d, r in STD.items()}})
+    item(name)
+    loot(name)
+shaped("leaded_window", ["PGP", "GTG", "PGP"],
+       {"P": "#minecraft:planks", "G": "minecraft:glass_pane", "T": "minecraft:torch"}, 4)
+shapeless("royal_flower_box", [f"{NS}:flower_box", "#minecraft:small_flowers", "#minecraft:small_flowers", "minecraft:gold_nugget"])
+
 # ---- tags
 PICK = ["royal_tiles", "royal_tile_stairs", "royal_tile_slab", "slate_tiles", "slate_tile_stairs", "slate_tile_slab", "plaster"]
 tag("block/mineable/pickaxe", PICK)
-tag("block/mineable/axe", ["timber_cross", "timber_brace_left", "timber_brace_right", "race_gate"])
+tag("block/mineable/axe", ["timber_cross", "timber_brace_left", "timber_brace_right", "race_gate",
+                           "leaded_window", "royal_flower_box"])
 STAIRS = ["royal_tile_stairs", "slate_tile_stairs", "blue_awning_stairs", "gold_awning_stairs"]
 SLABS = ["royal_tile_slab", "slate_tile_slab", "blue_awning_slab", "gold_awning_slab"]
 for kind in ("block", "item"):

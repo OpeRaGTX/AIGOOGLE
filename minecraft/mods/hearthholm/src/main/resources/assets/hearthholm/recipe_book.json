@@ -1167,6 +1167,24 @@
     ]
   },
   {
+    "id": "leaded_window",
+    "count": 4,
+    "kind": "shaped",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "#minecraft:planks",
+      "minecraft:glass_pane",
+      "#minecraft:planks",
+      "minecraft:glass_pane",
+      "minecraft:torch",
+      "minecraft:glass_pane",
+      "#minecraft:planks",
+      "minecraft:glass_pane",
+      "#minecraft:planks"
+    ]
+  },
+  {
     "id": "lighthouse_fire",
     "count": 1,
     "kind": "shaped",
@@ -1642,6 +1660,24 @@
       "minecraft:stick",
       "minecraft:stick",
       "minecraft:stick"
+    ]
+  },
+  {
+    "id": "royal_flower_box",
+    "count": 1,
+    "kind": "shapeless",
+    "w": 3,
+    "h": 3,
+    "grid": [
+      "hearthholm:flower_box",
+      "#minecraft:small_flowers",
+      "#minecraft:small_flowers",
+      "minecraft:gold_nugget",
+      null,
+      null,
+      null,
+      null,
+      null
     ]
   },
   {

@@ -59,7 +59,9 @@ public final class HearthholmClientTest implements ClientGameTest {
             log("DONE");
             return;
         }
-        try (TestSingleplayerContext sp = ctx.worldBuilder().create()) {
+        var builder = ctx.worldBuilder();
+        if (System.getenv("HH_FAST_SPN") != null) builder.adjustSettings(ui -> ui.setAllowCommands(true));
+        try (TestSingleplayerContext sp = builder.create()) {
             sp.getConnection().waitForChunksRender();
             io.github.operagtx.hearthholm.core.Balance.BUILD_DELAY_TICKS = 4;      // test-only acceleration, see DEF_*
             io.github.operagtx.hearthholm.core.Balance.BREAK_PACE_PERCENT = 50;

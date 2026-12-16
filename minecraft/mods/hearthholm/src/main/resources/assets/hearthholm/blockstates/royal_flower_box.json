@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "hearthholm:block/royal_flower_box",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "hearthholm:block/royal_flower_box",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "hearthholm:block/royal_flower_box",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "hearthholm:block/royal_flower_box",
+      "y": 270
+    }
+  }
+}

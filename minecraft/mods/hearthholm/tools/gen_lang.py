@@ -2148,7 +2148,8 @@ for _k, _v in onb_texts.TEXTS.items():
     T[_k] = (_v[0], _v[1])
     UK[_k] = _v[2]
 import spn_texts   # SPN (Claude): the royal capital (server spawn)
-for _k, _v in spn_texts.TEXTS.items():
+import capital_props_texts
+for _k, _v in (spn_texts.TEXTS | capital_props_texts.TEXTS).items():
     T[_k] = (_v[0], _v[1])
     UK[_k] = _v[2]
 import chr_book   # CHR (Claude): the new Founder's Chronicle - chapters and articles

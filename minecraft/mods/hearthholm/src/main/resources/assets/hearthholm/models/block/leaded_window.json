@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "hearthholm:block/table_wood_dark",
+    "north": "hearthholm:block/leaded_window",
+    "south": "hearthholm:block/leaded_window",
+    "east": "hearthholm:block/table_wood_dark",
+    "west": "hearthholm:block/table_wood_dark",
+    "up": "hearthholm:block/table_wood_dark",
+    "down": "hearthholm:block/table_wood_dark"
+  }
+}

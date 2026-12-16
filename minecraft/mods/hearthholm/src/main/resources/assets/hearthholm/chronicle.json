@@ -757,6 +757,14 @@
       "hearthholm:race_gate"
      ],
      "title": true
+    },
+    {
+     "id": "royal_windows",
+     "items": [
+      "hearthholm:leaded_window",
+      "hearthholm:royal_flower_box"
+     ],
+     "title": true
     }
    ]
   }

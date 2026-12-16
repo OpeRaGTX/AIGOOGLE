@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""SPN2: the royal capital (server spawn), 224x224 blocks, drawn block by block.
+"""Royal capital • The Fountain Court. A 224×224 city, its marches and tournament grounds.
 
 Writes src/main/resources/data/hearthholm/capital/capital.bin (gzip: palette + RLE of the voxels + the design
 surface) and capital_marks.json (spawn point, arena, NPC spots, plinths, race gates, ...). The mod pastes it with
-/hearthholm spawn build (CapitalJob), blending the outer ring into the landscape around it.
+/hearthholm spawn build (Capital.Job), blending the outer ring into the landscape around it.
 Run from tools/: python3 gen_capital.py [--preview]   (--preview writes a top-down map to the scratchpad)
 
 Local coordinates: x east, z south, both -112..111; y = 0 is the ground level, the box spans y -12..59.
@@ -26,7 +26,7 @@ YB = -12           # lowest y of the box
 H = 72             # box height
 HALF = W // 2
 MARGIN = 12        # outer ring blended into the landscape by the mod
-rnd = random.Random(1914)
+rnd = random.Random(72419)
 
 # ------------------------------------------------------------------ voxels and palette
 PALETTE = ["minecraft:air"]
@@ -59,8 +59,9 @@ def inside(x, y, z):
 
 
 def setb(x, y, z, state):
-    if inside(x, y, z):
-        G[x + HALF, y - YB, z + HALF] = pid(state)
+    if not inside(x, y, z):
+        raise ValueError(f'outside capital: {(x, y, z)} {state}')
+    G[x + HALF, y - YB, z + HALF] = pid(state)
 
 
 def getb(x, y, z):
@@ -75,10 +76,8 @@ def isair(x, y, z):
 
 def fill(x0, y0, z0, x1, y1, z1, state):
     xa, xb = sorted((x0, x1)); ya, yb = sorted((y0, y1)); za, zb = sorted((z0, z1))
-    xa, za = max(xa, -HALF), max(za, -HALF); xb, zb = min(xb, HALF - 1), min(zb, HALF - 1)
-    ya, yb = max(ya, YB), min(yb, YB + H - 1)
-    if xa > xb or ya > yb or za > zb:
-        return
+    if not (inside(xa, ya, za) and inside(xb, yb, zb)):
+        raise ValueError(f"outside capital: {(xa, ya, za)}..{(xb, yb, zb)}")
     G[xa + HALF:xb + HALF + 1, ya - YB:yb - YB + 1, za + HALF:zb + HALF + 1] = pid(state)
 
 
@@ -112,6 +111,8 @@ def rot_state(s, n):
         k, v = kv.split("=")
         if k == "facing" and v in DIRS:
             v = turn(v, n)
+        elif k in DIRS:
+            k = turn(k, n)
         elif k == "axis" and v in ("x", "z") and n % 2:
             v = "z" if v == "x" else "x"
         out[k] = v
@@ -155,8 +156,8 @@ class Frame:
 
 # ------------------------------------------------------------------ materials
 def paving():
-    return pick((st("stone_bricks"), 40), (st("polished_andesite"), 22), (st("andesite"), 10), (st("cracked_stone_bricks"), 7),
-                (st("tuff_bricks"), 8), (st("cobblestone"), 6), (st("mossy_stone_bricks"), 3))
+    return pick((st("stone_bricks"), 45), (st("polished_andesite"), 32), (st("andesite"), 8),
+                (st("cracked_stone_bricks"), 4), (st("smooth_stone"), 16))
 
 
 def wall_stone():
@@ -194,59 +195,136 @@ ROOFS = {
 }
 
 
-# ------------------------------------------------------------------ terrain
+
+# The 12-block grading band is terrain only. No building, NPC or checkpoint is
+# placed there: its columns can move independently when the operator builds.
+WALL = 64
+PLAZA_R = 27
+KEEP = (71, -87, 9)
+STONE = st("stone_bricks")
+CAP = st("chiseled_stone_bricks")
+BAND = st("polished_andesite")
+WHITE = st("smooth_stone")
+BLUE = st("blue_concrete")
+GOLD = st("yellow_concrete")
+GILT = st("gold_block")
+TIMBER = st("spruce_planks")
+DARK = st("dark_oak_planks")
+POST = st("dark_oak_fence")
+CHAIN = st("iron_chain", axis="y", waterlogged=False)
+WATER = st("water", level=0)
+BRICK = st("deepslate_bricks")
+EDGE = slab("stone_brick_slab")
+CRATE = st("hh:crate")
+BALE = st("hay_block", axis="y")
+LEAF = st("oak_leaves", persistent=True, distance=1, waterlogged=False)
+BLOSSOM = st("flowering_azalea_leaves", persistent=True, distance=1, waterlogged=False)
+FLOWERS = ("red_tulip", "poppy", "white_tulip", "cornflower", "oxeye_daisy", "orange_tulip")
+SIDES = (-1, 1)
+
+
+def up(x, z, low, high, state):
+    if low <= high:
+        fill(x, low, z, x, high, z, state)
+
+
+def mark(kind, x, z, y=1):
+    MARKS["npc"].append({"kind": kind, "pos": [x, y, z]})
+
+
+def pennant(x, y, z, colour="blue"):
+    # Banner designs/patterns require block-entity data and are placed in post().
+    MARKS["banners"].append({"pos": [x, y, z], "color": colour, "wall": False})
+
+
+def signpost(x, z, facing, y=1):
+    setb(x, y, z, st("hh:signpost", facing=facing))
+    MARKS.setdefault("signposts", []).append([x, y, z])
+
+
+def lantern(x, top, z, drop=1):
+    """Suspended fixture, 'top' is the lowest full block in the supporting beam."""
+    up(x, z, top - drop + 1, top - 1, CHAIN)
+    setb(x, top - drop, z, LANTERN_H)
+
+
 def river_z(x):
-    # bends south under the castle bluff, so the castle stays clear of the blend ring on the north edge
-    return -70 + 5 * math.sin(x / 23.0) + 2 * math.sin(x / 9.0) - 3 * math.exp(-((x - 56) / 8.0) ** 2) + 10 * math.exp(-((x - 94) / 16.0) ** 2)
-
-
-HILL = (84, -87, 14, 12)   # castle hill: centre x, z, plateau half-size, height
+    return -76 + 2.1 * math.sin(x / 13) + 5.3 * math.exp(-((x - 73) / 19) ** 2)
 
 
 def hill_h(x, z):
-    """A square plateau with rounded corners and soft grassy slopes (11 blocks) all round."""
-    cx, cz, r, h = HILL
-    ax, az = max(0, abs(x - cx) - r + 4), max(0, abs(z - cz) - r + 4)
-    d = math.hypot(ax, az) - 4
-    if d <= 0:
-        return h
-    f = 11.0
-    if d >= f:
-        return 0
-    return int(round(h * math.cos(d / f * math.pi / 2) ** 2))
+    cx, cz, h = KEEP
+    # A low, rocky bluff; the south retaining wall keeps the reach below it clear.
+    dx, dz = max(0, abs(x - cx) - 9), max(0, abs(z - cz) - 9)
+    slope = max(0, math.hypot(dx, dz) - 3)
+    return round(h * max(0, 1 - slope / 12))
 
 
 def terrain():
-    stone, deep = pid(st("stone")), pid(st("deepslate"))
+    G[:, :4, :] = pid(st("deepslate"))
+    G[:, 4:-YB - 3, :] = pid(st("stone"))
     for x in range(-HALF, HALF):
         for z in range(-HALF, HALF):
             ix, iz = x + HALF, z + HALF
             top = hill_h(x, z)
-            dz = abs(z - river_z(x))
-            water = dz < 5
-            bed = -4 if dz < 3 else -3 if dz < 5 else None
-            if water:
-                top = -2 if dz < 3 else -2
-            G[ix, 0:4, iz] = deep
-            G[ix, 4:top - YB - 3, iz] = stone
-            G[ix, max(4, top - YB - 3):top - YB, iz] = pid(DIRT)
-            G[ix, top - YB, iz] = pid(GRASS)
-            if water:
-                floor = bed
-                G[ix, 4:floor - YB, iz] = stone
-                G[ix, floor - YB, iz] = pid(pick((st("gravel"), 3), (st("sand"), 2), (st("clay"), 1)))
-                G[ix, floor - YB + 1:0 - YB, iz] = pid(st("water", level="0"))
+            # Both river heads close *before* the blend ring, even on a cliff.
+            off = math.hypot(z - river_z(x), max(0, abs(x) - 92))
+            width = 4.65 + math.sin(x / 11) - (1.3 if x >= 54 else 0)
+            if off < width and (z >= -74 or x < 54):
+                bed = -4 if off + 1.4 < width else -3
+                up(x, z, -8, bed - 1, st("stone"))
+                setb(x, bed, z, pick((st("gravel"), 4), (st("sand"), 2), (st("clay"), 1)))
+                up(x, z, bed + 1, -1, WATER)
                 top = -1
-            elif dz < 7:      # sandy banks
-                G[ix, top - YB, iz] = pid(pick((st("sand"), 2), (st("gravel"), 1), (GRASS, 2)))
+            else:
+                if top:
+                    up(x, z, -8, top - 3, st("stone"))
+                up(x, z, top - 2, top - 1, DIRT)
+                bank = off < width + 1.5
+                setb(x, top, z, pick((st("gravel"), 1), (st("sand"), 2), (GRASS, 3)) if bank else GRASS)
             SURF[ix, iz] = top
 
 
-def is_river(x, z, pad=0):
-    return abs(z - river_z(x)) < 5 + pad
+def road(x0, z0, x1, z1, material=None):
+    for x in range(min(x0, x1), max(x0, x1) + 1):
+        for z in range(min(z0, z1), max(z0, z1) + 1):
+            setb(x, 0, z, material or paving())
 
 
-# ------------------------------------------------------------------ small furniture
+def streets():
+    # Cathedral walk and plaza are deliberately broad. The two northern gates and
+    # the dividing street leave a sightline to the river on either side of the clock.
+    for x in range(-68, 69):
+        for z in range(-68, 69):
+            ax, az = abs(x), abs(z)
+            rim = max(ax, az)
+            if 57 <= rim <= 60 or (ax <= 11 and 19 <= z <= 56):
+                setb(x, 0, z, paving())
+            if (ax <= 5 and z >= 17) or (az <= 5 and ax >= 16):
+                dist, length = (ax, az) if z >= 17 else (az, ax)
+                s = (BRICK if dist == 5 else WHITE if dist == 4 else
+                     CAP if dist == 0 and length % 5 == 0 else paving())
+                setb(x, 0, z, s)
+            if -68 <= z <= -16:
+                c = min(14, round(8 + (-z - 16) * 0.25))
+                if abs(ax - c) <= 4:
+                    setb(x, 0, z, BAND if abs(ax - c) == 4 else paving())
+    for d in SIDES:
+        # Open lanes connect each district to the ring road and to the plaza.
+        road(d * 7, -23, d * 58, -18)
+        road(d * 54, -56, d * 58, 56)
+        road(d * 26, 5, d * 29, 57)
+        road(d * 7, 28, d * 56, 30)
+        road(d * 8, 43, d * 57, 46)
+        road(d * 19, -55, d * 55, -54)
+        road(d * 19, -56, d * 21, -23)
+        road(d * 7, 7, d * 53, 10)
+        road(d * 29, 18, d * 56, 20)
+        road(d * 20, 19, d * 24, 54)
+    road(-16, -58, 16, -52)
+
+
+# ---------------------------------------------------------------------------- detail kit
 def lamp(x, z, y=1, facing="south"):
     setb(x, y, z, st("hh:lamp_post", facing=facing, lit="true"))
 
@@ -268,966 +346,1209 @@ def tree(x, z, y=1, kind="oak", r=2.6, trunk=4):
     setb(x, cy, z, st(logs[kind], axis="y"))
 
 
-def planter(x0, z0, x1, z1, y=1):
-    """A raised flower bed with a stone kerb, a hedge rim and flowers."""
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            edge = x in (x0, x1) or z in (z0, z1)
-            if edge:
-                setb(x, y, z, st("stone_brick_slab", type="bottom", waterlogged="false"))
+
+def lamp_standard(x, z, y=1):
+    """Tall corner beacon; small street lights use the existing iron lamp model."""
+    setb(x, y, z, CAP)
+    up(x, z, y + 1, y + 3, POST)
+    setb(x, y + 4, z, LANTERN)
+
+
+def planter(x, z, east_west=True, size=5, tree_kind=None):
+    """Low curbed island with colour at knee-height, not a solid wall of foliage."""
+    for u in range(-(size // 2), size // 2 + 1):
+        for v in (-1, 0, 1):
+            xx, zz = (x + u, z + v) if east_west else (x + v, z + u)
+            if abs(u) == size // 2 or v:
+                setb(xx, 1, zz, EDGE)
             else:
-                setb(x, y - 1, z, GRASS)
-                setb(x, y, z, pick((st("red_tulip"), 3), (st("poppy"), 3), (st("cornflower"), 2), (st("oxeye_daisy"), 2),
-                                   (st("azure_bluet"), 2), (st("short_grass"), 2), (st("azalea_leaves", distance="1", persistent="true", waterlogged="false"), 2)))
+                setb(xx, 0, zz, GRASS)
+                setb(xx, 1, zz, st(rnd.choice(FLOWERS)))
+    if tree_kind:
+        tree(x, z, kind=tree_kind, r=2.35, trunk=5)
 
 
 def bench(x, z, facing, y=1):
     setb(x, y, z, st("hh:bench", facing=facing))
 
 
-# ------------------------------------------------------------------ houses
-def window(f, u, y, v, tall=2):
-    for dy in range(tall):
-        f.set(u, y + dy, v, st("glass_pane", north="false", south="false", east="false", west="false", waterlogged="false"))
+def terrace_table(x, z, dish="plate_bread", y=1):
+    setb(x, y, z, st("hh:round_table"))
+    setb(x, y + 1, z, st("hh:" + dish, facing="north", count=1, on_table=True))
+    bench(x - 1, z, "east", y)
+    bench(x + 1, z, "west", y)
 
 
-def house(ox, oz, facing, w=7, d=7, floors=2, roof="royal", style=None, sign=None, door_u=None, interior="home"):
-    """A half-timbered town house. (ox, oz) is the front-left corner seen from the street; the front faces `facing`.
-    Ground floor: stone; upper floors: plaster in a dark timber frame with crosses and braces; gable roof along u."""
-    f = Frame(ox, oz, facing)
-    style = style if style is not None else rnd.randrange(3)
-    door_u = door_u if door_u is not None else w // 2
-    fh = 4                                    # floor height
-    top = fh * floors                         # last wall row y
-    # clear and foundation
-    f.fill(-1, 1, -1, w, top + w // 2 + 6, d, AIR)
-    for u in range(w):
-        for v in range(d):
-            f.set(u, 0, v, foundation_stone() if u in (0, w - 1) or v in (0, d - 1) else st("spruce_planks"))
-    # walls
-    for fl in range(floors):
-        y0 = 1 + fl * fh
-        for y in range(y0, y0 + fh):
-            for u in range(w):
-                for v in range(d):
-                    edge_u, edge_v = u in (0, w - 1), v in (0, d - 1)
-                    if not (edge_u or edge_v):
-                        continue
-                    corner = edge_u and edge_v
-                    if fl == 0:
-                        s = st("stone_bricks") if corner else wall_stone()
-                    else:
-                        beam_row = y == y0
-                        post = corner or (edge_v and u % 3 == 0) or (edge_u and v % 3 == 0)
-                        if beam_row:
-                            s = LOG_X if edge_v and not corner else LOG_Z if edge_u and not corner else LOG_Y
-                        elif post:
-                            s = LOG_Y
-                        else:
-                            panel = (u if edge_v else v) // 3
-                            mid = y == y0 + 2
-                            if style == 0 and mid and panel % 2 == 1:
-                                s = st("hh:timber_cross")
-                            elif style == 1 and y == y0 + 1:
-                                s = st("hh:timber_brace_left") if (u if edge_v else v) % 3 == 1 else st("hh:timber_brace_right")
-                            else:
-                                s = PLASTER
-                    f.set(u, y, v, s)
-            # floor of the next storey
-        if fl > 0:
-            for u in range(1, w - 1):
-                for v in range(1, d - 1):
-                    f.set(u, y0, v, st("spruce_planks"))
-    # windows: ground floor every third block, upper floors in the plaster panels, with flower boxes outside
-    for fl in range(floors):
-        y = 2 + fl * fh
-        for u in range(2, w - 2, 2 if w <= 7 else 3):
-            if fl == 0 and abs(u - door_u) <= 1:
-                continue
-            window(f, u, y, 0)
-            window(f, u, y, d - 1)
-            if fl > 0:
-                f.set(u, y - 1, -1, st("hh:flower_box", facing="north"))
-        for v in range(2, d - 2, 3):
-            window(f, 0, y, v); window(f, w - 1, y, v)
-    # door, step, lantern and an optional shop sign
-    f.set(door_u, 1, 0, st("spruce_door", facing="south", half="lower", hinge="left", open="false", powered="false"))
-    f.set(door_u, 2, 0, st("spruce_door", facing="south", half="upper", hinge="left", open="false", powered="false"))
-    f.set(door_u, 0, -1, stairs("stone_brick_stairs", "south"))
-    f.set(door_u + 1, 3, -1, st("lantern", hanging="false", waterlogged="false"))
-    f.set(door_u + 1, 2, -1, st("spruce_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
-    if sign:
-        f.set(door_u - 1, 3, -1, st(sign, facing="north"))
-    # gable roof along u (ridge parallel to the street), 1 block overhang on all sides
-    sm, sl, sb = ROOFS[roof]
-    span = d + 2
-    rise = (span + 1) // 2
-    for i in range(rise):
-        y = top + 1 + i
-        for u in range(-1, w + 1):
-            vf, vb = -1 + i, d - i
-            if vf < vb:
-                f.set(u, y, vf, stairs(sm, "south"))
-                f.set(u, y, vb, stairs(sm, "north"))
-            if vf + 1 == vb - 1:
-                f.set(u, y, vf + 1, slab(sl, "bottom") if True else sb)
-            if u in (-1, w):
-                continue
-            for v in range(vf + 1, vb):
-                if u in (0, w - 1):          # gable ends: plaster in a timber frame
-                    f.set(u, y, v, LOG_Y if v == d // 2 else PLASTER)
-    if span % 2 == 1:
-        for u in range(-1, w + 1):
-            f.set(u, top + rise, d // 2, slab(sl))
-    else:
-        pass
-    # chimney on the back slope
-    cu = w - 2
-    for y in range(1, top + rise + 2):
-        f.set(cu, y, d - 2, st("bricks") if y > top else f.get(cu, y, d - 2) if y <= top and f.get(cu, y, d - 2) != AIR else st("bricks"))
-    f.set(cu, top + rise + 2, d - 2, st("campfire", facing="north", lit="true", signal_fire="false", waterlogged="false"))
-    # interior: lanterns on each floor, a bed upstairs, a table and chairs below
-    for fl in range(floors):
-        y = 1 + fl * fh + (0 if fl == 0 else 1)
-        f.set(w // 2, 1 + fl * fh + fh - 1, d // 2, LANTERN_H)
-        if interior == "home":
-            if fl == floors - 1 and floors > 1:
-                f.set(1, y, d - 2, st("red_bed", facing="north", part="head", occupied="false"))
-                f.set(1, y, d - 3, st("red_bed", facing="north", part="foot", occupied="false"))
-                f.set(w - 2, y, 1, st("barrel", facing="up", open="false"))
-            elif fl == 0:
-                f.set(w // 2, y, d // 2 + 1, st("hh:round_table"))
-                f.set(w // 2 - 1, y, d // 2 + 1, st("hh:chair", facing="east"))
-                f.set(w // 2 + 1, y, d // 2 + 1, st("hh:chair", facing="west"))
-    # a ladder to the upper floors in the back right corner
-    for y in range(1, top + 1):
-        f.set(w - 2, y, d - 2, st("ladder", facing="north", waterlogged="false"))
-    for fl in range(1, floors):
-        f.set(w - 2, 1 + fl * fh, d - 2, st("ladder", facing="north", waterlogged="false"))
-    return f
+def flower_box(f, u, y, v, facing):
+    f.set(u, y, v, st("hh:royal_flower_box", facing=facing))
 
 
-# ------------------------------------------------------------------ town layout
-TOWN = 60          # walls at x, z = +-TOWN
-PLAZA_R = 21
-AVE = 3            # avenue half width
+def tapestry(f, u, y, v, outward="north"):
+    # The two-block custom model extends into the cell below its anchor.
+    f.set(u, y, v, st("hh:royal_tapestry", facing=outward))
 
 
-def road(x0, z0, x1, z1, y=0):
-    for x in range(min(x0, x1), max(x0, x1) + 1):
-        for z in range(min(z0, z1), max(z0, z1) + 1):
-            setb(x, y, z, paving())
-            for yy in range(1, 6):
-                if getb(x, yy, z).startswith("minecraft:short_grass") or getb(x, yy, z).endswith("leaves"):
-                    setb(x, yy, z, AIR)
+def wagon(x, z, facing, goods=BALE):
+    f = Frame(x, z, facing)
+    for u in (-1, 1):
+        f.fill(u, 1, -2, u, 1, 0, st("spruce_fence"))
+        for v in (0, 3):
+            f.set(2 * u, 1, v, st("stripped_spruce_log", axis="x"))
+            f.set(2 * u, 2, v, slab("dark_oak_slab"))
+    f.fill(-1, 1, 0, 1, 1, 3, TIMBER)
+    for u in (-1, 0, 1):
+        for v in (0, 1, 2, 3):
+            f.set(u, 2, v, goods)
+    for v in (1, 2):
+        f.set(0, 3, v, goods)
+    for u in SIDES:
+        for v in (1, 2):
+            f.set(u, 3, v, slab("spruce_slab"))
+
+
+# ---------------------------------------------------------------------------- Fountain Court
+def fountain():
+    """Eight piers sit *off* the axes, so the water stays visible from all four streets."""
+    piers = [(a * x, b * z) for a in SIDES for b in SIDES for x, z in ((7, 3), (3, 7))]
+    for x in range(-10, 11):
+        for z in range(-10, 11):
+            a, b = sorted((abs(x), abs(z)), reverse=True)
+            octagon = max(a, (a + b) / 1.4)
+            if octagon < 8.5:
+                setb(x, 0, z, BAND if octagon > 7.5 else WHITE)
+            if octagon <= 3.65:
+                setb(x, 0, z, st("prismarine_bricks"))
+                if octagon > 2.4:
+                    setb(x, 1, z, CAP if (a, b) == (3, 0) else STONE)
+                else:
+                    setb(x, 1, z, WATER)
+            # Carved skirt under the eaves with an exposed annular timber beam.
+            if 6.2 <= octagon <= 8.2:
+                setb(x, 7, z, LOG_X if abs(z) > abs(x) else LOG_Z)
+            if 7.25 < octagon <= 9.3:
+                setb(x, 8, z, GILT if b in (0, 4) and a == 9 else CAP if b == 3 else STONE)
+            # Closed lap seams and a low, deeply projecting tiled roof. Only the
+            # first and last courses are filled; the rest is hollow, not solid ore.
+            for i, radius in enumerate((9.4, 8.0, 6.8, 5.5, 4.5, 3.6, 2.55, 1.5)):
+                d = radius - octagon
+                if d < 0 or (i not in (0, 7) and d > 2.7):
+                    continue
+                y = 9 + i
+                fc = ("west" if x > 0 else "east") if abs(x) >= abs(z) else ("north" if z > 0 else "south")
+                tile = stairs("hh:royal_tile_stairs", fc) if d < 1 else st("hh:royal_tiles")
+                setb(x, y, z, tile)
+    for x, z in piers:
+        xnorm, znorm = (1 if x > 0 else -1), (1 if z > 0 else -1)
+        dx, dz = (xnorm, 0) if abs(x) > abs(z) else (0, znorm)
+        fc = ("east" if dx > 0 else "west") if dx else ("south" if dz > 0 else "north")
+        for y, material in enumerate((STONE, CAP, LOG_Y, LOG_Y, LOG_Y, GILT, LOG_Y, CAP), start=1):
+            setb(x, y, z, material)
+        for u, v, facing in ((1, 0, "west"), (-1, 0, "east"), (0, -1, "south"), (0, 1, "north")):
+            setb(x + u, 1, z + v, stairs("stone_brick_stairs", facing))
+            setb(x + u, 6, z + v, stairs("dark_oak_stairs", facing, "top"))
+        setb(x + dx, 5, z + dz, st("hh:royal_tapestry", facing=fc))
+        setb(x + 2 * dx, 8, z + 2 * dz, GILT)
+        lantern(x - dx * 2, 9, z - dz * 2, 4)
+    for x, z in ((0, 7), (0, -7), (7, 0), (-7, 0)):
+        lantern(x, 7, z, 2)
+    # Luminous inlaid basin. The water's four orthogonal neighbours are solid;
+    # the spring has no free source at the top that could spill into the court.
+    setb(0, 1, 0, st("sea_lantern"))
+    setb(0, 2, 0, st("prismarine_wall"))
+    setb(0, 3, 0, st("sea_lantern"))
+    for dx, dz in DV.values():
+        setb(dx, 3, dz, slab("prismarine_brick_slab", "top"))
+    setb(0, 4, 0, GILT)
+    lantern(0, 9, 0, 3)
+    up(0, 0, 16, 17, GILT)
+    up(0, 0, 18, 19, POST)
+    setb(0, 20, 0, GILT)
+    setb(0, 21, 0, st("end_rod", facing="up"))
+
+
+def stall(x, z, facing, blue, index):
+    """Front centre (x,z). Each counter leaves an unobstructed staffed bay behind."""
+    f = Frame(x, z, facing)
+    shade = "hh:blue_awning" if blue else "hh:gold_awning"
+    f.fill(-3, 0, -1, 3, 0, 3, BAND)
+    for u in range(-3, 4):
+        for v in range(-1, 4):
+            if v == -1:
+                s = stairs(shade + "_stairs" if u % 2 else "quartz_stairs", "south")
+            elif v in (0, 3):
+                s = st("blue_wool" if blue else "yellow_wool") if u % 2 else st("white_wool")
+            else:
+                s = slab(shade + "_slab" if u % 2 else "quartz_slab")
+            f.set(u, 4 if v not in (1, 2) else 5, v, s)
+            if v in (1, 2):
+                f.set(u, 4, v, LOG_X)
+    for u in SIDES:
+        for v in (0, 3):
+            f.fill(u * 3, 1, v, u * 3, 3, v, POST)
+        f.set(u * 2, 1, 0, CRATE if (index + u) % 3 else BALE)
+        f.set(u, 1, 0, st("hh:counter", facing="north"))
+        item = ("plate_bread", "bottles", "mug", "plate_roast", "plate_fish")[(index + u) % 5]
+        f.set(u, 2, 0, st("hh:" + item, count=1, facing="north", on_table=True))
+        f.set(u * 2, 3, 1, LANTERN_H)
+    f.set(0, 1, 0, st("hh:market_stall", facing="north"))
+    f.set(-2, 1, 3, CRATE)
+    f.set(2, 1, 3, st("hh:barrel_rack", facing="north"))
+    mark("merchant", *f.w(0, 1))
 
 
 def plaza():
-    blue, gold = st("blue_concrete"), st("yellow_concrete")
-    for x in range(-PLAZA_R - 1, PLAZA_R + 2):
-        for z in range(-PLAZA_R - 1, PLAZA_R + 2):
+    for x in range(-PLAZA_R, PLAZA_R + 1):
+        for z in range(-PLAZA_R, PLAZA_R + 1):
             r = math.hypot(x, z)
             if r > PLAZA_R + 0.5:
                 continue
-            s = paving()
-            if 15.0 <= r < 16.0:
-                a = math.atan2(z, x)
-                s = blue if int((a + math.pi) / (2 * math.pi) * 96) % 2 == 0 else gold
-            elif 9.0 <= r < 9.8 or 16.6 <= r < 17.4:
-                s = st("polished_andesite")
-            elif r < 9.0:
-                s = pick((st("smooth_stone"), 3), (st("polished_andesite"), 2), (st("stone_bricks"), 2))
-            setb(x, 0, z, s)
-    # gazebo: 8 timber pillars on a stone ring, a blue tiled dome with a gold spire, the well in the middle
-    R = 6
-    pillars = [(round(R * math.cos(a)), round(R * math.sin(a))) for a in [i * math.pi / 4 for i in range(8)]]
-    for x in range(-R - 1, R + 2):
-        for z in range(-R - 1, R + 2):
-            r = math.hypot(x, z)
-            if r <= R + 0.6:
-                setb(x, 0, z, st("polished_andesite") if r > R - 0.6 else st("smooth_stone"))
-                setb(x, 1, z, AIR)
-    for (x, z) in pillars:
-        for y in range(1, 6):
-            setb(x, y, z, LOG_Y)
-        setb(x, 1, z, st("stone_bricks"))
-        setb(x, 5, z, st("chiseled_stone_bricks"))
-    # ring beam
-    for a in range(0, 360, 3):
-        x, z = round(R * math.cos(math.radians(a))), round(R * math.sin(math.radians(a)))
-        setb(x, 6, z, LOG_Y if (x, z) in pillars else st("spruce_planks"))
-    # dome: a cone of royal tile stairs facing outwards, stepped in from radius R+1 to the spire
-    for layer in range(0, 8):
-        rr = R + 1.2 - layer * 0.95
-        y = 6 + layer
-        if rr < 0.8:
-            break
-        for x in range(-R - 2, R + 3):
-            for z in range(-R - 2, R + 3):
-                r = math.hypot(x, z)
-                if rr - 1.0 < r <= rr:
-                    # face away from the centre on the dominant axis
-                    if abs(x) >= abs(z):
-                        fc = "west" if x > 0 else "east"
-                    else:
-                        fc = "north" if z > 0 else "south"
-                    setb(x, y, z, stairs("hh:royal_tile_stairs", fc))
-                elif r <= rr - 1.0:
-                    setb(x, y, z, st("hh:royal_tiles"))
-    top_y = 6 + 7
-    for y in range(top_y - 1, top_y + 3):
-        setb(0, y, 0, st("gold_block") if y < top_y + 1 else st("lightning_rod", facing="up", powered="false", waterlogged="false"))
-    setb(0, top_y + 3, 0, st("end_rod", facing="up"))
-    # golden trim on the dome's lowest ring
-    for (x, z) in pillars:
-        sx, sz = int(math.copysign(1, x)) if x else 0, int(math.copysign(1, z)) if z else 0
-        setb(x + sx, 6, z + sz, st("hh:gold_awning_slab", type="top", waterlogged="false"))
-    # hanging lanterns under the ring and tapestries on four pillars
-    for (x, z) in pillars:
-        setb(int(x * 0.66), 5, int(z * 0.66), LANTERN_H)
-    # the well: a stone ring with water and a little roof of its own is under the dome already
-    for x in range(-2, 3):
-        for z in range(-2, 3):
-            r = math.hypot(x, z)
-            if r <= 2.2:
-                setb(x, 0, z, st("stone_bricks"))
-                setb(x, 1, z, st("stone_brick_wall", up="true", north="none", south="none", east="none", west="none", waterlogged="false") if r > 1.2 else AIR)
-            if r <= 1.2:
-                setb(x, 0, z, st("water", level="0"))
-                setb(x, -1, z, st("water", level="0"))
-                setb(x, -2, z, st("stone_bricks"))
-    for (x, z) in [(-1, -2), (1, -2), (-1, 2), (1, 2)]:
-        pass
-    # benches and planters around the plaza, eight lamp posts
-    for i in range(8):
-        a = i * math.pi / 4 + math.pi / 8
-        cx, cz = round(12.5 * math.cos(a)), round(12.5 * math.sin(a))
-        planter(cx - 2, cz - 2, cx + 2, cz + 2)
-        tree(cx, cz, y=1, kind="oak", r=2.4, trunk=4)
-        # two benches facing the centre beside each planter
-        fx = "west" if cx > 0 else "east"
-        fz = "north" if cz > 0 else "south"
-        bench(cx + (3 if cx > 0 else -3), cz, fx)
-        bench(cx, cz + (3 if cz > 0 else -3), fz)
-    for i in range(8):
-        a = i * math.pi / 4
-        lamp(round(19 * math.cos(a)) + (2 if i % 2 == 0 and False else 0), round(19 * math.sin(a)))
-
-
-def town_walls():
-    t = TOWN
-    for x in range(-t, t + 1):
-        for z in range(-t, t + 1):
-            on = max(abs(x), abs(z))
-            if on < t - 2:
-                continue
-            for y in range(1, 9):
-                setb(x, y, z, wall_stone())
-            setb(x, 0, z, st("stone_bricks"))
-            # walkway on top; crenellations on the outer edge
-            if on == t:
-                if (x + z) % 2 == 0:
-                    setb(x, 9, z, st("stone_bricks"))
-                    setb(x, 10, z, slab("stone_brick_slab"))
-                else:
-                    setb(x, 9, z, slab("stone_brick_slab"))
-            elif on == t - 2:
-                setb(x, 9, z, st("stone_brick_wall", up="true", north="none", south="none", east="none", west="none", waterlogged="false"))
-    # a band of darker stone at the base on the outer face
-    for i in range(-t, t + 1):
-        for (x, z) in ((i, -t), (i, t), (-t, i), (t, i)):
-            setb(x, 1, z, st("mossy_stone_bricks") if rnd.random() < 0.3 else st("cobblestone"))
-            setb(x, 2, z, st("stone_bricks"))
-    # lanterns on the walkway every 8 blocks
-    for i in range(-t + 4, t - 3, 8):
-        for (x, z) in ((i, -t + 2), (i, t - 2), (-t + 2, i), (t - 2, i)):
-            setb(x, 10, z, LANTERN)
-            MARKS["guard_path"].append([x, 9, z])
-    # stairs up to the walkway beside each gate (inside)
-    for side in DIRS:
-        dx, dz = DV[side]
-        for k in range(8):
-            # run along the wall, starting 8 blocks east/south of the gate
-            if side in ("north", "south"):
-                x, z = 9 + k, (t - 3) * dz
-                fc = "west"
-                setb(x, 1 + k, z, stairs("stone_brick_stairs", fc))
-                for y in range(1, 1 + k):
-                    setb(x, y, z, st("stone_bricks"))
+            a = math.atan2(z, x)
+            ax, az = sorted((abs(x), abs(z)))
+            if 14.65 <= r < 15.7:
+                # Court colours alternate in measured runs, not voxel noise.
+                stone = BLUE if math.cos(16 * a) > -0.28 else GOLD
+            elif 13.5 <= r < 14.65 or 15.7 <= r < 16.45:
+                stone = WHITE
+            elif 9.3 <= r < 10.3 or 24.5 <= r < 25.45:
+                stone = BAND
+            elif ax + abs(az - 12) <= 2:
+                stone = CAP if ax == 0 and az == 12 else GOLD if ax == 0 else st("smooth_sandstone")
+            elif az - ax <= 1 and 10 < r < 14:
+                stone = st("smooth_sandstone")
+            elif r < 13.5:
+                stone = WHITE if (ax + az) % 5 else BAND
             else:
-                x, z = (t - 3) * dx, 9 + k
-                fc = "north"
-                setb(x, 1 + k, z, stairs("stone_brick_stairs", fc))
-                for y in range(1, 1 + k):
-                    setb(x, y, z, st("stone_bricks"))
+                stone = paving()
+            setb(x, 0, z, stone)
+    fountain()
+    for a in SIDES:
+        for b in SIDES:
+            # Four curved garden islands. Keep axes and both diagonal shopping
+            # approaches open, and keep crowns behind the benches and the roof.
+            for u in range(8, 18):
+                for v in range(8, 18):
+                    r = math.hypot(u, v)
+                    if not 17.3 <= r <= 20.5:
+                        continue
+                    x, z = a * u, b * v
+                    if u in (8, 17) or v in (8, 17) or r < 18 or r > 19.7:
+                        setb(x, 1, z, EDGE)
+                    else:
+                        setb(x, 0, z, GRASS)
+                        setb(x, 1, z, st(rnd.choice(FLOWERS)) if u % 3 else LEAF)
+            tree(a * 13, b * 13, r=2.3, trunk=5)
+            for k in (9, 10, 11):
+                bench(a * k, b * 13, "north" if b > 0 else "south")
+                bench(a * 13, b * k, "west" if a > 0 else "east")
+            lamp_standard(a * 16, b * 7)
+            lamp_standard(a * 7, b * 16)
+            stall(a * 22, b * 9, "west" if a > 0 else "east", a != b, a + b + 3)
+        stall(a * 12, 22, "north", a > 0, a + 2)
+        planter(a * 6, 25, east_west=False, size=7)
+        for z in (22, 28):
+            setb(a * 6, 1, z, CAP)
+            setb(a * 6, 2, z, LANTERN)
+        for x in (-3, 3):
+            bench(x, a * 20, "north" if a == 1 else "south")
+    MARKS["plaza"] = [0, 1, 10]
+    for x, z in ((-4, 11), (5, 12), (10, 2), (-11, -3), (12, -4), (-5, -10)):
+        mark("townsfolk", x, z)
+    signpost(4, 23, "south")
+    MARKS["signpost"] = MARKS["signposts"][0]
 
 
-def round_tower(cx, cz, r=5, height=16, roof_h=9, flag=True):
-    for x in range(cx - r - 1, cx + r + 2):
-        for z in range(cz - r - 1, cz + r + 2):
-            d = math.hypot(x - cx, z - cz)
-            if d <= r + 0.5:
-                setb(x, 0, z, st("stone_bricks"))
-                for y in range(1, height + 1):
-                    setb(x, y, z, wall_stone() if d > r - 0.7 else AIR)
-                setb(x, 8, z, st("spruce_planks") if d <= r - 0.7 else getb(x, 8, z))
-                setb(x, height, z, st("spruce_planks") if d <= r - 0.7 else getb(x, height, z))
-            if r + 0.5 < d <= r + 1.5:   # corbelled parapet ring
-                setb(x, height, z, st("stone_brick_stairs", facing=("west" if x > cx else "east") if abs(x - cx) >= abs(z - cz) else ("north" if z > cz else "south"),
-                                       half="top", shape="straight", waterlogged="false"))
-    # arrow slits
-    for y in (4, 11):
-        for (dx, dz) in ((r, 0), (-r, 0), (0, r), (0, -r)):
-            setb(cx + dx, y, cz + dz, st("iron_bars", north="false", south="false", east="false", west="false", waterlogged="false"))
-            setb(cx + dx, y + 1, cz + dz, st("iron_bars", north="false", south="false", east="false", west="false", waterlogged="false"))
-    # cone roof
-    for layer in range(roof_h):
-        rr = r + 1.3 - layer * (r + 1.3) / roof_h
-        y = height + 1 + layer
-        for x in range(cx - r - 2, cx + r + 3):
-            for z in range(cz - r - 2, cz + r + 3):
-                d = math.hypot(x - cx, z - cz)
-                if rr - 1.0 < d <= rr:
-                    fc = ("west" if x > cx else "east") if abs(x - cx) >= abs(z - cz) else ("north" if z > cz else "south")
-                    setb(x, y, z, stairs("hh:royal_tile_stairs", fc))
-                elif d <= rr - 1.0:
-                    setb(x, y, z, st("hh:royal_tiles"))
-    ty = height + roof_h + 1
-    setb(cx, ty - 1, cz, st("hh:royal_tiles"))
-    setb(cx, ty, cz, st("gold_block"))
-    if flag:
-        for y in range(ty + 1, ty + 5):
-            setb(cx, y, cz, st("dark_oak_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
-        MARKS["banners"].append({"pos": [cx, ty + 5, cz], "color": "blue", "wall": False})
-    # lantern inside
-    setb(cx, height - 1, cz, LANTERN_H)
+def arrival():
+    """The parade arch is a raised overlook, not an empty spawn at the end of a street."""
+    for z in range(31, 42):
+        h = min(3, z - 30, 42 - z)
+        for x in range(-8, 9):
+            up(x, z, 1, h - 1, STONE)
+            if 34 <= z <= 38:
+                s = (BLUE if abs(x) in (4, 5) else GILT if abs(x) == 3 else
+                     CAP if (abs(x) + abs(z - 36)) % 4 == 0 else WHITE)
+            else:
+                fc = "south" if z < 36 else "north"
+                s = stairs("hh:royal_tile_stairs" if abs(x) == 4 else "stone_brick_stairs", fc)
+            setb(x, h, z, s)
+            if abs(x) in (7, 8):
+                setb(x, h, z, STONE)
+                setb(x, h + 1, z, EDGE if abs(x) == 7 else LEAF)
+    for a in SIDES:
+        x = a * 7
+        fill(x - 1, 4, 35, x + 1, 12, 37, STONE)
+        for u in (-1, 0, 1):
+            for z in (35, 37):
+                up(x + u, z, 5, 11, LOG_Y if u else PLASTER)
+                setb(x + u, 12, z, CAP)
+        for z, fc in ((34, "north"), (38, "south")):
+            setb(x, 11, z, st("hh:royal_tapestry", facing=fc))
+            setb(x, 8, z, GILT)
+            lantern(x, 8, z, 2)
+        for z in (31, 41):
+            setb(x, 2, z, CAP)
+            setb(x, 3, z, LANTERN)
+        for u in range(3):
+            for z in range(35, 38):
+                setb(a * (5 - u), 10 + u, z, stairs("dark_oak_stairs", "east" if a > 0 else "west", "top"))
+                up(a * (5 - u), z, 11 + u, 12, TIMBER)
+    fill(-8, 13, 35, 8, 13, 37, LOG_X)
+    for v in range(4):
+        for a in SIDES:
+            for x in range(-9, 10):
+                setb(x, 14 + v, 36 + a * (3 - v), stairs("hh:slate_tile_stairs", "north" if a > 0 else "south")
+                     if v < 3 else slab("hh:slate_tile_slab"))
+            if v < 3:
+                fill(-8, 14 + v, 34 + v, 8, 14 + v, 38 - v, DARK)
+    for x in (-7, 7):
+        setb(x, 17, 36, GILT)
+        up(x, 36, 18, 19, POST)
+        pennant(x, 20, 36)
+    for x in (-3, 3):
+        lantern(x, 13, 36, 3)
+    MARKS["spawn"] = {"pos": [0, 4, 36], "yaw": 180.0}
 
 
-def gatehouse(side):
-    """Twin towers and an arch over the avenue at the middle of a wall side; tapestries on the outer face."""
-    t = TOWN
-    dx, dz = DV[side]
-    along = (1, 0) if side in ("north", "south") else (0, 1)
-    out = (dx, dz)
+# ---------------------------------------------------------------------------- street frontages
+def house(x, z, facing, w=9, d=8, floors=2, roof="slate", trade=None, smoking=False):
+    """A street-facing gable, deep eaves, supported flower boxes and furnished floors.
 
-    def P(a, b):   # a along the wall, b outwards
-        return along[0] * a + out[0] * b + t * dx, along[1] * a + out[1] * b + t * dz
-    # open the gate passage (5 wide, 6 high) through the wall
-    for a in range(-3, 4):
-        for b in range(-4, 3):
-            x, z = P(a, b)
-            setb(x, 0, z, paving())
-            for y in range(1, 7):
-                setb(x, y, z, AIR)
-            setb(x, 7, z, wall_stone() if abs(a) < 3 else getb(x, 7, z))
-    # pointed arch: stairs on the corners
-    for b in range(-4, 3):
-        for a, fc_local in ((-3, 1), (3, -1)):
-            x, z = P(a, b)
-            setb(x, 6, z, stairs("stone_brick_stairs", "east" if (along[0] * fc_local) > 0 else "west" if along[0] else ("south" if fc_local > 0 else "north"), half="top"))
-    # twin towers
-    for a in (-7, 7):
-        x, z = P(a, 1)
-        round_tower(x, z, r=3, height=13, roof_h=7)
-    # portcullis teeth at the top of the arch, outer face
-    for a in range(-2, 3):
-        x, z = P(a, 2)
-        setb(x, 6, z, st("iron_bars", north="false", south="false", east="false", west="false", waterlogged="false"))
-    # tapestries on the outer face beside the arch and a lantern on each side
-    for a in (-4, 4):
-        x, z = P(a, 3)
-        MARKS["lights"].append([x, 5, z])
-        setb(x, 8, z, st("hh:royal_tapestry", facing=side))
-        setb(x, 3, z, st("wall_torch", facing=side) if False else AIR)
-    for a in (-4, 4):
-        x, z = P(a, -3)
-        setb(x, 8, z, st("hh:royal_tapestry", facing=turn(side, 2)))
-
-
-def avenues():
-    t = TOWN
-    for side in DIRS:
-        dx, dz = DV[side]
-        if side in ("north", "south"):
-            road(-AVE, PLAZA_R * dz, AVE, (t + 4) * dz)
-        else:
-            road(PLAZA_R * dx, -AVE, (t + 4) * dx, AVE)
-    # inner lanes in the quadrants (more frontage for houses)
-    for (x0, z0, x1, z1) in ((37, 13, 39, TOWN - 4), (13, -TOWN + 4, 15, -52), (-TOWN + 4, 40, -6, 42), (-TOWN + 4, 13, -6, 14)):
-        road(x0, z0, x1, z1)
-    # ring road just inside the walls (3 wide) and a ring around the plaza is the plaza itself
-    for i in range(-t + 3, t - 2):
-        for w_ in range(3):
-            for (x, z) in ((i, -t + 3 + w_), (i, t - 3 - w_), (-t + 3 + w_, i), (t - 3 - w_, i)):
-                setb(x, 0, z, paving())
-
-
-# ------------------------------------------------------------------ districts
-def arena():
-    """NW: the tournament arena - a sand oval inside a stone barrier, stands with awnings on the long sides."""
-    cx, cz, a, b = -31, -30, 16, 11
-    lo = [cx - a, 1, cz - b]
-    hi = [cx + a, 7, cz + b]
-    for x in range(cx - a - 8, cx + a + 9):
-        for z in range(cz - b - 8, cz + b + 9):
-            e = ((x - cx) / a) ** 2 + ((z - cz) / b) ** 2
-            e2 = ((x - cx) / (a + 7)) ** 2 + ((z - cz) / (b + 7)) ** 2
-            if e <= 1.0:
-                setb(x, 0, z, st("sand") if rnd.random() < 0.85 else st("smooth_sandstone"))
-                for y in range(1, 12):
-                    setb(x, y, z, AIR)
-            elif e2 <= 1.0:
-                # stands: tiers rising away from the arena
-                k = int((math.sqrt(e) - 1.0) / (math.sqrt(1.0 * ((a + 7) / a) ** 2) - 1.0) * 6)
-                tier = min(5, max(0, int(round((math.sqrt(e) - 1.0) * 9))))
-                for y in range(1, 12):
-                    setb(x, y, z, AIR)
-                setb(x, 0, z, st("stone_bricks"))
-                if tier == 0:
-                    setb(x, 1, z, st("polished_andesite_wall", up="true", north="none", south="none", east="none", west="none", waterlogged="false") if False else st("stone_bricks"))
-                    setb(x, 2, z, st("dark_oak_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
+    The frame is centred on the front door. Facades rhythmically reveal stone,
+    honey plaster and crossed timber behind the lower coloured window boxes.
+    """
+    assert w % 2 and w >= 7 and d >= 6
+    f = Frame(x, z, facing)
+    radius, top = w // 2, floors * 4
+    f.fill(-radius, 0, 0, radius, 0, d - 1, TIMBER)
+    for u in range(-radius, radius + 1):
+        for v in range(d):
+            across, end = abs(u) == radius, v in (0, d - 1)
+            if not (across or end):
+                continue
+            p = u if end else v
+            post = (across and end) or (not end and v % 4 == 0) or (end and (abs(u) == 1 or abs(u) % 4 == 0))
+            f.set(u, 0, v, STONE)
+            for y in range(1, top + 1):
+                if y == 1:
+                    s = CAP if post else foundation_stone()
+                elif y % 4 == 0:
+                    s = LOG_X if end else LOG_Z
+                elif post:
+                    s = LOG_Y
+                elif y % 4 == 1:
+                    s = st("hh:timber_brace_left" if p % 2 else "hh:timber_brace_right")
+                elif y % 4 == 2 and (p + v) % 3 == 0:
+                    s = st("hh:timber_cross")
                 else:
-                    for y in range(1, tier + 1):
-                        setb(x, y, z, st("stone_bricks"))
-                    # seats: spruce stairs facing the arena on the dominant axis
-                    dxr, dzr = (x - cx) / a, (z - cz) / b
-                    fc = ("west" if dxr > 0 else "east") if abs(dxr) > abs(dzr) else ("north" if dzr > 0 else "south")
-                    setb(x, tier + 1, z, stairs("spruce_stairs", fc))
-                    if tier == 5:
-                        setb(x, tier + 1, z, st("stone_bricks"))
-                        setb(x, tier + 2, z, st("stone_brick_wall", up="true", north="none", south="none", east="none", west="none", waterlogged="false"))
-    # entrance from the plaza side (south-east of the oval), gate posts, banners, the tournament table
-    for k in range(-1, 2):
-        for d in range(0, 9):
-            x, z = cx + a - 2 + d, cz + b - 2 + d + k
-            setb(x, 0, z, paving())
-            for y in range(1, 9):
-                setb(x, y, z, AIR)
-    gx, gz = cx + a + 6, cz + b + 7
-    setb(gx + 2, 1, gz - 1, st("hh:tournament_table", facing="south"))
-    MARKS["arena"] = {"lo": lo, "hi": hi, "table": [gx + 2, 1, gz - 1]}
-    # awnings over the north and south stands, striped blue and gold, on dark oak posts
-    for side in (-1, 1):
-        zz = cz + side * (b + 7)
-        for x in range(cx - a + 2, cx + a - 1):
-            for y in range(1, 11):
-                pass
-            colour = "hh:blue_awning_slab" if (x // 3) % 2 == 0 else "hh:gold_awning_slab"
-            for dz_ in range(0, 6):
-                z = zz - side * dz_
-                e = ((x - cx) / a) ** 2 + ((z - cz) / b) ** 2
-                if e > 1.25:
-                    setb(x, 11 - dz_ // 2, z, st(colour[3:] if False else colour, type="bottom", waterlogged="false"))
-        for x in range(cx - a + 2, cx + a - 1, 6):
-            for y in range(1, 11):
-                setb(x, y, zz, st("dark_oak_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
-            MARKS["banners"].append({"pos": [x, 12, zz], "color": "blue" if (x // 6) % 2 else "yellow", "wall": False})
-    # lamps around the arena floor
-    for i in range(10):
-        ang = i * 2 * math.pi / 10
-        x, z = round(cx + (a + 1) * math.cos(ang)), round(cz + (b + 1) * math.sin(ang))
-        setb(x, 3, z, LANTERN)
+                    s = PLASTER
+                f.set(u, y, v, s)
+    for level in range(floors):
+        base = level * 4
+        if level:
+            f.fill(-radius + 1, base, 1, radius - 1, base, d - 2, TIMBER)
+        for u in SIDES:
+            if radius >= 6:
+                windows = (2, 3, 5)
+            elif radius >= 4:
+                windows = (2, 3)
+            else:
+                windows = (2,)
+            for j, width in enumerate(windows):
+                for v, direction in ((0, "north"), (d - 1, "south")):
+                    # Lit street pairs, with some clear rear and side glass.
+                    s = st("hh:leaded_window", facing=direction) if v == 0 else st("glass_pane")
+                    f.fill(u * width, base + 2, v, u * width, base + 3, v, s)
+                if level == 0 or j % 2 == 0:
+                    flower_box(f, u * width, base + 1, -1, "north")
+            for v in range(2, d - 2, 3):
+                outward = "east" if u > 0 else "west"
+                f.fill(u * radius, base + 2, v, u * radius, base + 3, v,
+                       st("hh:leaded_window", facing=outward) if v == 2 else st("glass_pane"))
+                flower_box(f, u * (radius + 1), base + 1, v, outward)
+        # A real beam over the light, even on a single-storey house.
+        f.fill(-radius + 1, base + 4, d // 2, radius - 1, base + 4, d // 2, LOG_X)
+        f.set(0, base + 3, d // 2, LANTERN_H)
+    for y, half in ((1, "lower"), (2, "upper")):
+        f.set(0, y, 0, st("spruce_door", facing="south", half=half, hinge="left", powered=False, open=False))
+    f.set(0, 0, -1, CAP)
+    f.set(0, 0, -2, BAND)
+    for u in range(-radius, radius + 1):
+        f.set(u, 4, -1, LOG_X)
+        if abs(u) in (radius, 1):
+            f.set(u, 3, -1, stairs("dark_oak_stairs", "south", "top"))
+    f.set(0, 3, -1, LANTERN_H)
+    if trade in ("cook", "smith", "carpenter", "mason", "tavern"):
+        f.set(1, 3, -1, st("hh:sign_" + trade, facing="north"))
+    elif trade == "exchange":
+        tapestry(f, 0, 7, -1)
+    elif floors > 1:
+        f.fill(0, 6, 0, 0, 7, 0, st("hh:timber_cross"))
+    # Slatted eaves, dark bargeboards and exposed central ridge beam.
+    sm, sl, _ = ROOFS[roof]
+    for k in range(radius + 2):
+        y = top + 1 + k
+        a = radius + 1 - k
+        for v in (-1, d):
+            for u in range(-a + 1, a):
+                if abs(u) == a - 1:
+                    f.set(u, y, v, stairs("dark_oak_stairs", "west" if u < 0 else "east", "top"))
+        for v in (0, d - 1):
+            for u in range(-a + 1, a):
+                wall = LOG_Y if u == 0 else st("hh:timber_cross") if y == top + 1 else PLASTER
+                if abs(u) == a - 1 and u:
+                    wall = st("hh:timber_brace_left" if u < 0 else "hh:timber_brace_right")
+                f.set(u, y, v, wall)
+        for v in range(-1, d + 1):
+            if a:
+                for u in SIDES:
+                    stairs_kind = "dark_oak_stairs" if v in (-1, d) else sm
+                    f.set(a * u, y, v, stairs(stairs_kind, "west" if u == 1 else "east"))
+            else:
+                f.set(0, y, v, slab(sl))
+                f.set(0, y - 1, v, LOG_Z)
+    for u in SIDES:
+        if radius >= 4:
+            f.set(u, top + 2, 0, st("hh:leaded_window", facing="north"))
+        f.set(radius * u, top, -1, LOG_Z)
+    # Upstairs rooms have a ladder backed by solid planks, never a window.
+    if floors > 1:
+        u = radius - 1
+        f.fill(u, 1, d - 1, u, top, d - 1, LOG_Y)
+        f.fill(u, 1, d - 2, u, top - 1, d - 2, st("ladder", facing="north", waterlogged=False))
+        for y in range(5, top, 4):
+            f.set(-radius + 1, y, 1, st("hh:crate"))
+            f.set(-radius + 1, y, 2, st("bookshelf"))
+            for v, part in ((d - 2, "head"), (d - 3, "foot")):
+                f.set(-radius + 1, y, v, st("blue_bed", facing="south", part=part, occupied=False))
+            f.set(1, y, 2, st("hh:round_table"))
+            f.set(0, y, 2, st("hh:chair", facing="east"))
+            f.set(1, y + 1, 2, st("hh:candles", facing="south", count=1, on_table=True))
+    # Brick flues are offset from the ladder; smoke is reserved for active hearths.
+    cu, cv = -radius + 2, d - 3
+    f.fill(cu, top + 1, cv, cu, top + radius + 2, cv, st("bricks"))
+    f.set(cu, top + radius + 3, cv, st("campfire", facing="north", lit=True, signal_fire=False, waterlogged=False)
+          if smoking else st("hh:chimney_cap", facing="north"))
+    if trade not in ("tavern", "exchange"):
+        for v in range(2, d - 2):
+            f.set(-radius + 1, 1, v, st("hh:counter", facing="east"))
+        f.set(-radius + 1, 2, 2, st("hh:plate_bread", count=1, facing="east", on_table=True))
+        f.set(1, 1, d // 2, st("hh:round_table"))
+        f.set(1, 1, d // 2 - 1, st("hh:chair", facing="south"))
+        f.set(1, 1, d // 2 + 1, st("hh:chair", facing="north"))
+        f.set(-radius + 1, 1, d - 2, st("hh:firewood_pile", facing="north"))
+        f.set(0, 1, d - 2, st("bookshelf") if trade is None else st("hh:barrel_rack", facing="north"))
+    return f
 
 
-def market():
-    """SW: the market - two rows of stalls with striped awnings, carts and crates, and the royal exchange hall."""
-    stalls = []
-    for row, z in enumerate((22, 34)):
-        for i, x in enumerate(range(-50, -10, 8)):
-            stalls.append((x, z, "south" if row == 0 else "north", (i + row) % 2))
-    for (x, z, fc, col) in stalls:
-        # 5 wide stall: counter (market_stall block) in the middle, fence posts, an awning sloping to the front
-        aw_st = "hh:blue_awning_stairs" if col else "hh:gold_awning_stairs"
-        aw_sl = "hh:blue_awning_slab" if col else "hh:gold_awning_slab"
-        f = Frame(x, z, fc)
-        for u in range(0, 5):
-            for v in range(0, 3):
-                f.set(u, 0, v, paving())
-        for u in (0, 4):
-            for y in (1, 2, 3):
-                f.set(u, y, 2, st("dark_oak_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
-                f.set(u, y, 0, st("dark_oak_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
-        for u in range(0, 5):
-            f.set(u, 4, 0, stairs(aw_st, "north"))
-            f.set(u, 4, 1, slab(aw_sl, "top"))
-            f.set(u, 4, 2, slab(aw_sl, "top"))
-        f.set(2, 1, 0, st("hh:market_stall", facing="north"))
-        f.set(1, 1, 0, pick((st("barrel", facing="up", open="false"), 2), (st("hh:crate"), 2), (st("hay_block", axis="y"), 1)))
-        f.set(3, 1, 0, pick((st("hh:crate"), 2), (st("composter", level="7"), 1), (st("barrel", facing="up", open="true"), 1)))
-        f.set(2, 3, 1, LANTERN_H)
-        MARKS["npc"].append({"kind": "merchant", "pos": list(f.w(2, 1)) [:1] + [1] + list(f.w(2, 1))[1:]})
-    # paving between the rows
-    for x in range(-52, -8):
-        for z in range(26, 34):
-            setb(x, 0, z, paving())
-    # a hay cart and a fountain-trough in the middle of the market lane
-    for (x, z) in ((-45, 29), (-19, 30)):
-        setb(x, 1, z, st("hay_block", axis="x")); setb(x + 1, 1, z, st("hay_block", axis="x"))
-        setb(x, 2, z, st("hay_block", axis="y"))
-        setb(x - 1, 1, z, st("spruce_trapdoor", facing="west", half="bottom", open="true", powered="false", waterlogged="false"))
-    lamp(-32, 30); lamp(-12, 30, facing="west")
-    # the royal exchange: auction table, contract board and the state treasury in a stone hall facing the avenue
-    f = house(-15, 46, "east", w=11, d=9, floors=2, roof="royal", style=0, door_u=5, interior="hall")
-    # f's front faces east: local (u, v) - place the service blocks inside along the back wall
-    f.set(3, 1, 6, st("hh:auction_table", facing="north"))
-    f.set(5, 1, 7, st("hh:contract_board", facing="north"))
-    f.set(7, 1, 6, st("hh:state_treasury", facing="north"))
-    f.set(5, 1, 3, st("hh:round_table"))
-    MARKS["exchange"] = [list(f.w(5, 2))[0], 1, list(f.w(5, 2))[1]]
-
-
-def tavern():
-    """SE: the tavern "The Golden Lily" with a stage, and a beer garden under lanterns."""
-    f = house(6, 26, "west", w=17, d=11, floors=3, roof="slate", style=1, door_u=8, sign="hh:sign_tavern", interior="tavern")
-    # ground floor: kegs on the back wall, long tables with benches, a stage with curtains on the far end
-    for u in range(2, 15, 3):
+def districts():
+    # Pre-planned footprints keep both frontages and alleys accessible. The eaves
+    # of neighbouring houses never occupy a gate, a service block or an NPC stand.
+    for a in SIDES:
+        fc = "west" if a > 0 else "east"
+        for b in SIDES:
+            front = "north" if b > 0 else "south"
+            house(a * 33, b * 9, front, 11, 8, trade="cook" if a == b else "carpenter", smoking=a == b)
+            house(a * 49, b * 9, front, 11, 8, trade="mason" if b < 0 else "smith")
+            planter(a * 41, b * 8, east_west=False, tree_kind="oak")
+            lamp(a * 28, b * 5, facing=front)
+            lamp(a * 38, b * 5, facing=front)
+            lamp(a * 49, b * 5, facing=front)
+            mark("townsfolk", a * 35, b * 5)
+        # The row of lodges behind the stalls has its own front door and side lane.
+        house(a * 17, 26, fc, 9, 8, floors=2, trade="smith" if a < 0 else "cook")
+        house(a * 11, 54, fc, 7, 9, floors=2, trade="mason" if a > 0 else None)
+        house(a * 33, 48, "north", 11, 8, floors=2)
+        house(a * 48, 48, "north", 11, 8, floors=2, smoking=a > 0)
+        planter(a * 41, 51, east_west=False, size=7, tree_kind="birch")
+        lamp(a * 8, 49, facing=fc)
+        planter(a * 7, 53, east_west=False, size=5)
+        for x in (24, 30, 51):
+            lamp(a * x, 45, facing="north")
+        for x in (28, 50):
+            lamp(a * x, -19, facing="south")
+        for z in (-29, -39, -49):
+            lamp(a * 9, z, facing="east" if a > 0 else "west")
+        for z in (31, 44):
+            lamp(a * 10, z, facing=fc)
+        signpost(a * 49, 3, fc)
+        mark("townsfolk", a * 11, 44)
+    # The exchange and inn are both street-facing through a clear central aisle.
+    f = house(-13, 39, "east", 13, 11, 2, trade="exchange")
+    for u, name in ((-4, "auction_table"), (0, "contract_board"), (4, "state_treasury")):
+        f.set(u, 1, 8, st("hh:" + name, facing="north"))
+        f.set(u, 3, 9, st("hh:royal_tapestry", facing="north"))
+    for u in (-4, 4):
+        for v in range(2, 6):
+            f.set(u, 1, v, st("hh:counter", facing="east" if u < 0 else "west"))
+        f.set(u, 2, 4, st("hh:bottles", count=2, on_table=True, facing="north"))
+    MARKS["exchange"] = [-16, 1, 39]
+    f = house(13, 39, "west", 13, 11, 2, trade="tavern", smoking=True)
+    for u in (-4, -2, 2, 4):
         f.set(u, 1, 9, st("hh:tavern_keg", facing="north"))
-    for row in (3, 6):
-        for u in range(2, 12):
-            f.set(u, 1, row, st("hh:long_table", axis="x", a="false", b="false"))
-            f.set(u, 1, row - 1, st("hh:bench", facing="south"))
-            f.set(u, 1, row + 1, st("hh:bench", facing="north"))
-    for v in range(1, 10):
-        f.set(14, 1, v, st("spruce_planks")); f.set(15, 1, v, st("spruce_planks"))
-    for v in range(2, 9):
-        f.set(15, 2, v, st("hh:theatre_curtain", facing="west", bottom="true"))
-        f.set(15, 3, v, st("hh:theatre_curtain", facing="west", bottom="false"))
-    MARKS["tavern"] = [list(f.w(8, 5))[0], 1, list(f.w(8, 5))[1]]
-    for u in (4, 8, 12):
-        MARKS["npc"].append({"kind": "patron", "pos": [list(f.w(u, 2))[0], 1, list(f.w(u, 2))[1]]})
-    # beer garden in front: tables, lanterns on posts, a hedge
-    for x in range(6, 19):
-        for z in range(29, 40):
-            setb(x, 0, z, st("spruce_planks") if (x + z) % 5 else st("stripped_spruce_log", axis="z"))
-            for y in range(1, 6):
-                setb(x, y, z, AIR)
-    for x in (8, 12, 16):
-        for z in (31, 35):
-            setb(x, 1, z + 1, st("hh:round_table")); setb(x - 1, 1, z + 1, st("hh:stool", facing="east")); setb(x + 1, 1, z + 1, st("hh:stool", facing="west"))
-    for (x, z) in ((6, 29), (18, 29), (6, 39), (18, 39)):
-        for y in (1, 2, 3):
-            setb(x, y, z, st("dark_oak_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
-        setb(x, 4, z, LANTERN)
-    for x in range(7, 18):
-        setb(x, 1, 39, st("oak_leaves", distance="1", persistent="true", waterlogged="false"))
-    # a notice board by the door
-    setb(5, 1, 19, st("hh:notice_board", facing="west"))
+    for u in (-3, 3):
+        for v in (3, 6):
+            f.set(u, 1, v, st("hh:round_table"))
+            f.set(u, 2, v, st("hh:plate_roast" if v == 3 else "hh:mug", count=1, facing="north", on_table=True))
+            for off in SIDES:
+                f.set(u + off, 1, v, st("hh:bench", facing="west" if off > 0 else "east"))
+    for u, v in ((-4, 4), (3, 4), (2, 7)):
+        mark("patron", *f.w(u, v))
+    MARKS["tavern"] = [16, 1, 39]
+    setb(11, 1, 42, st("hh:notice_board", facing="west"))
+    # West grain exchange and covered market.
+    road(-55, 19, -28, 42)
+    for n, x in enumerate((-50, -41, -32)):
+        stall(x, 23, "south", n % 2, n + 7)
+        stall(x, 38, "north", (n + 1) % 2, n + 9)
+    wagon(-49, 30, "north")
+    wagon(-34, 31, "south", CRATE)
+    for x in (-54, -45, -37, -28):
+        lamp_standard(x, 26)
+        lamp_standard(x, 35)
+    for dx in SIDES:
+        planter(-41 + dx * 3, 30, east_west=False, size=5)
+        bench(-41 + dx, 30, "east" if dx < 0 else "west")
+    mark("townsfolk", -47, 27)
+    mark("townsfolk", -37, 33)
+    # East: the summer theatre. A horseshoe of tables faces the proscenium;
+    # the riser, both side approaches and the area behind the curtains are walkable.
+    road(28, 19, 55, 42)
+    fill(29, 0, 26, 50, 0, 41, TIMBER)
+    for x in (30, 36, 42, 48):
+        for z in (30, 35, 40):
+            terrace_table(x, z, "plate_bread" if x % 4 else "mug")
+    fill(30, 1, 20, 49, 1, 25, DARK)
+    fill(31, 2, 20, 48, 6, 20, LOG_X)
+    for x in range(31, 49):
+        setb(x, 1, 26, stairs("spruce_stairs", "north"))
+        setb(x, 6, 24, LOG_X)
+        for z in range(20, 26):
+            setb(x, 7, z, st("blue_wool") if x % 4 <= 1 else st("yellow_wool"))
+        if x < 35 or x > 44:
+            for y in range(2, 6):
+                setb(x, y, 21, st("hh:theatre_curtain", facing="south", bottom=y % 2 == 0))
+    for x in (31, 48):
+        up(x, 24, 2, 6, LOG_Y)
+    for x in (34, 39, 44):
+        lantern(x, 6, 24)
+    for x in (28, 51):
+        for z in (28, 36, 42):
+            lamp_standard(x, z)
+    for x in (32, 46):
+        mark("patron", x, 32)
+    MARKS["stage"] = [39, 2, 23]
+
+
+# ---------------------------------------------------------------------------- competitive quarter
+def arena():
+    """All spectator seating is outside the exact rectangular PvP bounds."""
+    x0, x1, z0, z1 = -52, -22, -50, -28
+    cx, cz = (x0 + x1) // 2, (z0 + z1) // 2
+    for x in range(x0 - 5, x1 + 5):
+        for z in range(z0 - 6, z1 + 7):
+            dx, dz = abs(x - cx), abs(z - cz)
+            if x0 <= x <= x1 and z0 <= z <= z1:
+                material = (st("smooth_sandstone") if dx == 15 or dz == 11 or dx + dz == 5 else
+                            st("sandstone") if x == cx or dz == 0 else st("sand"))
+                setb(x, 0, z, material)
+                continue
+            # Four unobstructed entrances. Grandstands are stepped and have
+            # dedicated access stairs on either side of their centre aisles.
+            if dz <= 1 or dx <= 1:
+                setb(x, 0, z, paving())
+                continue
+            distance = max(dx - 15, dz - 11)
+            setb(x, 0, z, STONE)
+            if distance == 1:
+                setb(x, 1, z, CAP if (x + z) % 4 == 0 else STONE)
+                setb(x, 2, z, POST)
+            elif distance <= 5:
+                north_south = dz - 11 >= dx - 15
+                fc = ("north" if z < cz else "south") if north_south else ("west" if x < cx else "east")
+                aisle = dx in (2, 3, 12) if north_south else dz in (2, 3)
+                tier = distance - 1
+                up(x, z, 1, tier - 1, STONE)
+                setb(x, tier, z, stairs("stone_brick_stairs" if aisle else "spruce_stairs", fc))
+            else:
+                up(x, z, 1, 4, STONE)
+                setb(x, 5, z, st("stone_brick_wall"))
+    for side in SIDES:
+        for zoff in (-2, 2):
+            x, z = cx + side * 16, cz + zoff
+            up(x, z, 1, 4, CAP)
+            setb(x, 5, z, LANTERN)
+        for off in (-2, 2):
+            x, z = cx + off, cz + 12 * side
+            up(x, z, 1, 4, CAP)
+            setb(x, 5, z, LANTERN)
+        # Four striped canopies. Full beams beneath every hoist, not a floating
+        # row of half slabs. The centre passages are 3 blocks wide throughout.
+        for s in SIDES:
+            for i in range(3, 17):
+                x = cx + s * i
+                for j in range(13, 18):
+                    z = cz + side * j
+                    y = 8 + (j - 13) // 2
+                    fabric = "hh:blue_awning_slab" if i % 6 < 3 else "hh:gold_awning_slab"
+                    setb(x, y, z, slab(fabric, "top" if j % 2 == 0 else "bottom"))
+                if i in (3, 9, 16):
+                    z = cz + 17 * side
+                    up(x, z, 5, 10, LOG_Y)
+                    pennant(x, 11, z, "blue" if i % 2 else "yellow")
+                    for j in range(13, 17):
+                        setb(x, 7 + (j - 13) // 2, cz + side * j, LOG_Z)
+                    lantern(x, 7, cz + side * 13, 1)
+    tx, tz = -17, -26
+    road(-20, -28, -15, -23)
+    setb(tx, 1, tz, st("hh:tournament_table", facing="south"))
+    for x in (tx - 2, tx + 2):
+        lamp(x, tz, facing="south")
+    MARKS["arena"] = {"lo": [x0, 1, z0], "hi": [x1, 8, z1], "table": [tx, 1, tz]}
 
 
 def hall_of_fame():
-    """NE: the Hall of Fame - a temple on a stepped base with stone columns, a podium with the season cups and plinths."""
-    x0, z0, x1, z1 = 16, -50, 44, -20
-    for x in range(x0 - 2, x1 + 3):
-        for z in range(z0 - 2, z1 + 3):
-            for y in range(1, 22):
-                setb(x, y, z, AIR)
-            step = min(x - (x0 - 2), (x1 + 2) - x, z - (z0 - 2), (z1 + 2) - z)
-            setb(x, 0, z, st("polished_andesite"))
-            if step >= 1:
-                setb(x, 1, z, st("smooth_stone") if step >= 2 else slab("smooth_stone_slab"))
-    floor = 2
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            setb(x, floor - 1, z, st("polished_diorite") if (x + z) % 2 else st("smooth_stone"))
-    # columns on the perimeter every 4 blocks, entablature, a low hipped roof of royal tiles
-    for x in range(x0, x1 + 1, 4):
-        for z in (z0, z1):
-            for y in range(floor, floor + 9):
-                setb(x, y, z, st("quartz_pillar", axis="y") if y > floor else st("chiseled_stone_bricks"))
-    for z in range(z0, z1 + 1, 4):
-        for x in (x0, x1):
-            for y in range(floor, floor + 9):
-                setb(x, y, z, st("quartz_pillar", axis="y") if y > floor else st("chiseled_stone_bricks"))
-    # back and side walls (open front facing the avenue on the west)
-    for x in range(x0, x1 + 1):
-        for y in range(floor, floor + 9):
-            if getb(x, y, z0) == AIR:
-                setb(x, y, z0, st("smooth_stone") if y % 4 else st("polished_andesite"))
-            if getb(x, y, z1) == AIR:
-                setb(x, y, z1, st("smooth_stone") if y % 4 else st("polished_andesite"))
-    for z in range(z0, z1 + 1):
-        for y in range(floor, floor + 9):
-            if getb(x1, y, z) == AIR:
-                setb(x1, y, z, st("smooth_stone") if y % 4 else st("polished_andesite"))
-    for x in range(x0 - 1, x1 + 2):
+    """Vaulted gallery, looking from the western colonnade towards the podium."""
+    x0, x1, z0, z1 = 22, 54, -54, -26
+    mid = (z0 + z1) // 2
+    for x in range(x0 - 2, x1 + 2):
         for z in range(z0 - 1, z1 + 2):
-            setb(x, floor + 9, z, st("chiseled_stone_bricks") if (x in (x0 - 1, x1 + 1) or z in (z0 - 1, z1 + 1)) and (x + z) % 4 == 0 else st("smooth_stone"))
-    # hip roof
-    for k in range(0, 9):
-        y = floor + 10 + k
-        xa, xb, za, zb = x0 - 1 + k, x1 + 1 - k, z0 - 1 + k, z1 + 1 - k
-        if xa > xb or za > zb:
-            break
-        for x in range(xa, xb + 1):
-            setb(x, y, za, stairs("hh:royal_tile_stairs", "south"))
-            setb(x, y, zb, stairs("hh:royal_tile_stairs", "north"))
-        for z in range(za + 1, zb):
-            setb(xa, y, z, stairs("hh:royal_tile_stairs", "east"))
-            setb(xb, y, z, stairs("hh:royal_tile_stairs", "west"))
-        for x in range(xa + 1, xb):
-            for z in range(za + 1, zb):
-                setb(x, y, z, st("hh:royal_tiles"))
-    # podium with the three season cups at the back (east), tapestries behind it
-    px, pz = x1 - 3, (z0 + z1) // 2
-    for dz, h, cup in ((0, 3, "gold"), (-2, 2, "silver"), (2, 1, "bronze")):
-        for y in range(floor, floor + h):
-            setb(px, y, pz + dz, st("polished_andesite") if y < floor + h - 1 else st("gold_block") if cup == "gold" else st("iron_block") if cup == "silver" else st("copper_block"))
-        setb(px, floor + h, pz + dz, st(f"hh:season_cup_{cup}", facing="west"))
-    for dz in (-4, 4):
-        setb(x1 - 1, floor + 6, pz + dz, st("hh:royal_tapestry", facing="west"))
-    # plinths for the heroes (armor stands with heads are set by the mod): two rows facing the aisle
-    for x in range(x0 + 4, x1 - 5, 4):
-        for z, fc in ((z0 + 4, "south"), (z1 - 4, "north")):
-            setb(x, floor, z, st("polished_andesite"))
-            setb(x, floor + 1, z, st("chiseled_stone_bricks"))
-            MARKS["plinths"].append({"pos": [x, floor + 2, z], "facing": fc})
-            setb(x, floor + 5, z, LANTERN)
-    for x in range(x0 + 2, x1 - 1, 5):
-        setb(x, floor + 8, (z0 + z1) // 2, LANTERN_H)
-    MARKS["hall"] = [x0 + 2, floor, (z0 + z1) // 2]
-
-
-PAVING_NAMES = ("stone_bricks", "polished_andesite", "andesite", "cracked_stone_bricks", "tuff_bricks", "cobblestone", "mossy_stone_bricks")
-
-
-def is_paved(x, z):
-    n = getb(x, 0, z).split(":")[1].split("[")[0]
-    return n in PAVING_NAMES and isair(x, 1, z)
-
-
-def free_lot(f, w, d):
-    for u in range(-1, w + 1):
-        for v in range(0, d + 1):
-            x, z = f.w(u, v)
-            if max(abs(x), abs(z)) > TOWN - 6:
-                return False
-            if getb(x, 0, z) != GRASS:
-                return False
-            for y in range(1, 16):
-                if not isair(x, y, z):
-                    return False
-    return True
-
-
-def fill_houses():
-    """Town houses fronting every street: each grass cell beside a paved cell is a candidate front; the widest house
-    whose lot (plus a one-block alley on each side) is still free goes there. Centre first, so the plaza fills best."""
-    cands = []
-    for x in range(-TOWN + 4, TOWN - 3):
-        for z in range(-TOWN + 4, TOWN - 3):
-            if getb(x, 0, z) != GRASS or not isair(x, 1, z):
+            setb(x, 0, z, STONE)
+            if x < x0:
+                setb(x, 1, z, stairs("stone_brick_stairs", "east") if x == x0 - 1 else AIR)
                 continue
-            for side in DIRS:
-                dx, dz = DV[side]
-                if is_paved(x + dx, z + dz):
-                    cands.append((math.hypot(x, z) + rnd.random(), x, z, side))
-    cands.sort()
-    n = 0
-    for _, x, z, side in cands:
-        if getb(x, 0, z) != GRASS:
-            continue
-        for w in (9, 8, 7, 6):
-            d = 7 if w < 9 else 8
-            # the candidate cell is the front-left corner; try it also as the front-right corner
-            placed = False
-            for shift in (0, -(w - 1)):
-                f = Frame(x, z, side)
-                ox, oz = f.w(shift, 0)
-                f = Frame(ox, oz, side)
-                if free_lot(f, w, d):
-                    floors = 3 if rnd.random() < 0.3 else 2
-                    house(ox, oz, side, w=w, d=d, floors=floors, roof=pick(("royal", 5), ("slate", 4)), style=n % 3)
-                    if n % 3 == 0:
-                        MARKS["npc"].append({"kind": "townsfolk", "pos": [Frame(ox, oz, side).w(w // 2, -2)[0], 1, Frame(ox, oz, side).w(w // 2, -2)[1]]})
-                    n += 1
-                    placed = True
-                    break
-            if placed:
-                break
-    print("houses", n)
-
-
-def greenery_in_town():
-    for x in range(-TOWN + 6, TOWN - 5, 3):
-        for z in range(-TOWN + 6, TOWN - 5, 3):
-            if getb(x, 0, z) == GRASS and all(getb(x + a, 1, z + b) == AIR for a in (-2, 0, 2) for b in (-2, 0, 2)) \
-                    and all(getb(x + a, 0, z + b) == GRASS for a in (-2, 0, 2) for b in (-2, 0, 2)):
-                r = rnd.random()
-                if r < 0.22:
-                    tree(x, z, kind=pick(("oak", 5), ("birch", 2), ("cherry", 1)), r=rnd.uniform(2.0, 2.8), trunk=rnd.randint(3, 5))
-                elif r < 0.5:
-                    setb(x, 1, z, pick((st("short_grass"), 4), (st("poppy"), 1), (st("dandelion"), 1), (st("cornflower"), 1)))
-    # lamp posts along the avenues every 9 blocks
-    for k in range(PLAZA_R + 5, TOWN - 4, 9):
-        for (x, z, fc) in ((AVE + 1, k, "west"), (-AVE - 1, -k, "east"), (k, -AVE - 1, "south"), (-k, AVE + 1, "north"),
-                           (-AVE - 1, k, "east"), (AVE + 1, -k, "west"), (k, AVE + 1, "north"), (-k, -AVE - 1, "south")):
-            if getb(x, 1, z) == AIR:
-                lamp(x, z, facing=fc)
-
-
-# ------------------------------------------------------------------ outside the walls
-def bridge():
-    """North avenue continues over the river on a stone arch bridge with lamp posts."""
-    zc = int(round(river_z(0)))
-    road(-AVE, -TOWN - 4, AVE, -HALF + MARGIN)
-    for z in range(zc - 9, zc + 10):
-        for x in range(-AVE - 1, AVE + 2):
-            arch = int(3 * math.cos((z - zc) / 9 * math.pi / 2))
-            yb = 0 + (1 if abs(z - zc) < 6 else 0)
-            for y in range(-3, yb + 1):
-                if y >= yb - 0 or abs(x) == AVE + 1:
-                    setb(x, y, z, st("stone_bricks") if y < yb else paving())
-            for y in range(-3, -3 + 3 - arch + 1):
-                pass
-            if abs(x) == AVE + 1:
-                setb(x, yb + 1, z, st("stone_brick_wall", up="true", north="none", south="none", east="none", west="none", waterlogged="false"))
+            dz = abs(z - mid)
+            surface = (GOLD if dz == 3 else BLUE if dz < 3 else
+                       BAND if dz in (6, 11) or x % 6 == 0 else WHITE)
+            setb(x, 1, z, surface)
+    for z in (z0, z1):
+        for x in range(x0, x1 + 1):
+            up(x, z, 2, 9, LOG_Y if (x - 2) % 4 == 0 else PLASTER)
+            if (x - 2) % 4 in (1, 2):
+                up(x, z, 4, 7, st("hh:leaded_window", facing="north" if z == z0 else "south"))
             else:
-                for y in range(-4, yb):
-                    if is_river(x, z) and y < yb - 1 and y >= -3 and abs(z - zc) < 3:
-                        setb(x, y, z, st("water", level="0") if y < -1 else AIR if y < yb - 1 else st("stone_bricks"))
-    for z in (zc - 6, zc + 6):
-        for x in (-AVE - 1, AVE + 1):
-            lamp(x, z, y=2)
+                setb(x, 3, z, st("hh:timber_cross"))
+            setb(x, 10, z, LOG_X)
+    for z in range(z0, z1 + 1):
+        up(x1, z, 2, 10, WHITE if z % 4 else st("quartz_pillar", axis="y"))
+        for x in (x0, x1):
+            setb(x, 11, z, CAP if z % 4 == 0 else STONE)
+    # Four bays and a broad centre opening. Brass trim echoes the fountain.
+    for z in (z0, z0 + 5, z0 + 10, z1 - 10, z1 - 5, z1):
+        for x in (x0, x0 + 1):
+            up(x, z, 2, 10, st("quartz_pillar", axis="y"))
+            setb(x, 2, z, CAP)
+            setb(x, 9, z, GILT)
+            setb(x, 10, z, CAP)
+        setb(x0 - 1, 8, z, st("hh:royal_tapestry", facing="west"))
+    for x in range(x0, x1 - 1, 8):
+        fill(x, 10, z0, x, 10, z1, LOG_Z)
+        for dz in (-6, 0, 6):
+            lantern(x, 10, mid + dz, 2 if dz else 4)
+    # Crown of the gallery. A shallow hip, solid ceiling and a central lantern
+    # strip avoid filling several thousand hidden blocks with solid roof tiles.
+    fill(x0 - 1, 11, z0 - 1, x1 + 1, 11, z1 + 1, TIMBER)
+    for i in range(8):
+        y = 12 + i
+        a, b = x0 - 1 + i, x1 + 1 - i
+        c, d = z0 - 1 + i, z1 + 1 - i
+        for x in range(a, b + 1):
+            for z in range(c, d + 1):
+                edge = min(x - a, b - x, z - c, d - z)
+                if edge == 0:
+                    fc = "south" if z == c else "north" if z == d else "east" if x == a else "west"
+                    setb(x, y, z, stairs("hh:royal_tile_stairs", fc))
+                elif edge == 1 or i == 7:
+                    setb(x, y, z, st("hh:royal_tiles"))
+    for dz in (-3, 3):
+        fill(32, 20, mid + dz, 44, 20, mid + dz, LOG_X)
+    fill(32, 20, mid - 2, 44, 20, mid + 2, st("glass"))
+    fill(32, 21, mid, 44, 21, mid, slab("hh:royal_tile_slab"))
+    for dz, h, cup in ((0, 3, "gold"), (-3, 2, "silver"), (3, 1, "bronze")):
+        x, z = x1 - 4, mid + dz
+        up(x, z, 2, h + 1, BAND)
+        setb(x, h + 1, z, GILT if cup == "gold" else st("iron_block") if cup == "silver" else st("copper_block"))
+        setb(x, h + 2, z, st(f"hh:season_cup_{cup}", facing="west"))
+    for dz in (-5, 0, 5):
+        setb(x1 - 1, 8, mid + dz, st("hh:royal_tapestry", facing="west"))
+    for x in range(27, 48, 4):
+        for z, fc in ((z0 + 5, "south"), (z1 - 5, "north")):
+            setb(x, 2, z, BAND)
+            setb(x, 3, z, CAP)
+            MARKS["plinths"].append({"pos": [x, 4, z], "facing": fc})
+            setb(x, 10, z, LOG_X)
+            lantern(x, 10, z, 3)
+    MARKS["hall"] = [x0 + 2, 2, mid]
+
+
+def clock_court():
+    # A central bell tower on the island between the two river roads. Open air
+    # gallery at grade: no opaque wall on the line of sight beyond the fountain.
+    road(-8, -55, 8, -21)
+    for x in (-4, 4):
+        for z in (-46, -38):
+            up(x, z, 1, 8, STONE)
+            setb(x, 1, z, CAP)
+            setb(x, 7, z, GILT)
+        for z in (-33, -51):
+            planter(x, z, size=5, tree_kind="birch")
+    fill(-5, 8, -47, 5, 8, -37, LOG_X)
+    for a in SIDES:
+        for s in SIDES:
+            lantern(a * 3, 8, -42 + s * 3, 3)
+    for x in range(-4, 5):
+        for z in range(-46, -37):
+            if max(abs(x), abs(z + 42)) == 4:
+                up(x, z, 9, 17, LOG_Y if abs(x) == abs(z + 42) else PLASTER)
+    for side in DIRS:
+        dx, dz = DV[side]
+        f = Frame(4 * dx, -42 + 4 * dz, side)
+        for u in range(-3, 4):
+            for v in range(-3, 4):
+                r = math.hypot(u, v)
+                if r <= 3.5:
+                    tile = DARK if r > 2.55 else st("smooth_sandstone")
+                    if (abs(u) == 3 and not v) or (abs(v) == 3 and not u):
+                        tile = GILT
+                    if (u == 0 and v >= 0) or (v == 0 and u in (1, 2)):
+                        tile = BRICK
+                    f.set(u, 13 + v, 0, tile)
+        f.set(0, 13, -1, GILT)
+        f.set(0, 9, -1, stairs("dark_oak_stairs", "south", "top"))
+        f.set(0, 10, -1, LANTERN)
+    fill(-5, 18, -47, 5, 18, -37, LOG_X)
+    for x in (-3, 3):
+        for z in (-45, -39):
+            up(x, z, 19, 21, LOG_Y)
+    fill(-3, 22, -45, 3, 22, -39, LOG_X)
+    up(0, -42, 20, 21, GILT)
+    hipped_cap(0, -42, 23, 4, "slate")
+    pennant(0, 29, -42)
+    signpost(4, -26, "south")
+
+
+# ---------------------------------------------------------------------------- fortifications
+def hipped_cap(x, z, base, r, kind="royal"):
+    sm, _, block = ROOFS[kind]
+    for k in range(r + 1):
+        a, y = r - k, base + k
+        if a == 0:
+            setb(x, y, z, GILT)
+            break
+        for u in range(-a, a + 1):
+            for v in range(-a, a + 1):
+                dist = max(abs(u), abs(v))
+                if dist == a:
+                    face = ("north" if v > 0 else "south") if abs(v) >= abs(u) else ("west" if u > 0 else "east")
+                    setb(x + u, y, z + v, stairs(sm, face))
+                elif k == 0 or dist == a - 1:
+                    setb(x + u, y, z + v, st(block))
+    setb(x, base + r + 1, z, POST)
+
+
+def bastion(x, z, radius, gallery, base=0, roof="slate"):
+    """Chamfered stone tower with corbelled open lantern gallery and signal flag."""
+    for dx in range(-radius, radius + 1):
+        for dz in range(-radius, radius + 1):
+            a, b = sorted((abs(dx), abs(dz)), reverse=True)
+            if b == radius:
+                continue
+            xx, zz = x + dx, z + dz
+            setb(xx, base, zz, STONE)
+            shell = a == radius or b == radius - 1
+            for y in range(1, gallery + 1):
+                material = wall_stone() if shell else AIR
+                if y in (1, 2, 8, gallery):
+                    material = BRICK if y == 1 else CAP if y == 2 and b == 1 else STONE
+                if b == 0 and a == radius and y in (4, 5, 11, 12):
+                    material = st("iron_bars")
+                setb(xx, base + y, zz, material)
+    deck = base + gallery
+    for u in SIDES:
+        for v in SIDES:
+            up(x + u * (radius - 1), z + v * (radius - 1), deck + 1, deck + 4, LOG_Y)
+        for i in range(-radius + 1, radius):
+            setb(x + u * radius, deck + 1, z + i, POST)
+            setb(x + i, deck + 1, z + u * radius, POST)
+        setb(x, deck + 2, z + radius * u, LANTERN)
+        setb(x + radius * u, deck + 2, z, LANTERN)
+    fill(x - radius, deck + 5, z - radius, x + radius, deck + 5, z + radius, DARK)
+    lantern(x, deck + 5, z, 2)
+    hipped_cap(x, z, deck + 6, radius + 1, roof)
+    tip = deck + radius + 8
+    setb(x, tip + 1, z, POST)
+    pennant(x, tip + 2, z)
+
+
+def gate(x, z, facing):
+    f = Frame(x, z, facing)
+    for u in (-8, 8):
+        tx, tz = f.w(u, 2)
+        bastion(tx, tz, 3, 12)
+        tapestry(f, u, 7, -2)
+        tapestry(f, u, 7, 6, "south")
+        for k in (-1, 1):
+            f.set(u + k, 3, -2, stairs("stone_brick_stairs", "south", "top"))
+            f.set(u + k, 4, -2, LANTERN)
+        mark("gate_guard", *f.w(5 * (1 if u > 0 else -1), 7))
+    for v in range(-1, 6):
+        for u in range(-5, 6):
+            a = abs(u)
+            underside = 7 if a <= 2 else 6 if a == 3 else 5 if a == 4 else 1
+            if a < 5:
+                f.set(u, 0, v, BAND if a == 4 else paving())
+                f.fill(u, 1, v, u, underside - 1, v, AIR)
+            f.fill(u, underside, v, u, 8, v, STONE)
+            if a in (3, 4):
+                f.set(u, underside, v, stairs("stone_brick_stairs", "west" if u < 0 else "east", "top"))
+            elif a < 3 and v == 0:
+                f.set(u, underside - 1, v, st("iron_bars"))
+            if v in (-1, 5):
+                if a == 0:
+                    f.set(u, 7, v, GILT)
+                f.set(u, 8, v, CAP if a % 2 == 0 else BAND)
+                f.set(u, 9, v, STONE if a % 2 == 0 else EDGE)
+        for u in (-4, 4):
+            if v in (0, 4):
+                f.set(u, 5, v, LOG_X)
+                f.set(u, 4, v, LANTERN_H)
+                tx, tz = f.w(u, v)
+                MARKS["lights"].append([tx, 4, tz])
+    for u in (-3, 3):
+        f.set(u, 10, 0, LOG_Y)
+        f.set(u, 9, 0, CAP)
+        f.set(u, 11, 0, GILT)
+
+
+def walls():
+    t = WALL
+    for side in DIRS:
+        dx, dz = DV[side]
+        f = Frame(t * dx, t * dz, side)
+        for u in range(-t, t + 1):
+            for v in range(5):
+                for y in range(1, 9):
+                    if v in (0, 4):
+                        material = BRICK if y == 1 else BAND if y == 7 else wall_stone()
+                    else:
+                        material = STONE
+                    f.set(u, y, v, material)
+            for v in (0, 4):
+                f.set(u, 9, v, STONE if not u % 3 else EDGE)
+                if not u % 3:
+                    f.set(u, 10, v, EDGE)
+            if u % 12 == 0:
+                for v in (-1, 5):
+                    f.fill(u, 1, v, u, 6, v, STONE)
+                    f.set(u, 7, v, CAP)
+                    f.set(u, 8, v, LANTERN)
+            elif u % 12 == 6:
+                tapestry(f, u, 6, -1)
+                tapestry(f, u, 6, 5, "south")
+        # One flight per side, wide enough for a player to pass a patrol.
+        for k in range(8):
+            for v in (5, 6):
+                if k:
+                    f.fill(28 + k, 1, v, 28 + k, k, v, STONE)
+                f.set(28 + k, k + 1, v, stairs("stone_brick_stairs", "east"))
+        for u in (35, 36):
+            f.fill(u, 9, 4, u, 10, 4, AIR)
+            f.fill(u, 1, 5, u, 8, 5, STONE)
+        for c in ((-14, 14) if side == "north" else (0,)):
+            x, z = f.w(c, 0)
+            gate(x, z, side)
+    for a in SIDES:
+        for b in SIDES:
+            bastion(a * 62, b * 62, 4, 15)
+    # Continuous two-block-wide walk through the towers *above* the arches.
+    # Markers are clockwise; quarters map to separate wall guard spawns.
+    for side in DIRS:
+        dx, dz = DV[side]
+        f = Frame(t * dx, t * dz, side)
+        for u in range(-62, 63):
+            for v in (2, 3):
+                f.set(u, 8, v, STONE)
+                f.fill(u, 9, v, u, 11, v, AIR)
+            if u % 8 == 0:
+                xx, zz = f.w(u, 2)
+                MARKS["guard_path"].append([xx, 9, zz])
+
+
+# ---------------------------------------------------------------------------- equestrian park
+def race_track():
+    """A true stadium (parallel straights joined by semicircles). A constant width
+    at the bends avoids the pinch and shot-through infield of an anisotropic oval.
+    The outer fence stops at x=99, before the terrain blending starts at x=100.
+    """
+    cx, radius, north, south = 83, 13, -40, 74
+    for x in range(67, 100):
+        for z in range(north - 16, south + 17):
+            off = math.hypot(x - cx, max(0, north - z, z - south)) - radius
+            if abs(off) <= 2.55:
+                material = st("coarse_dirt") if rnd.randrange(4) else st("dirt")
+                setb(x, 0, z, material)
+            elif abs(off) <= 3.55:
+                setb(x, 1, z, st("birch_fence"))
+    # Infield crossings. Clear both sides of the west straight and keep its
+    # bed level. All other arches leave at least five blocks of headroom.
+    for z0 in (0, 46):
+        fill(67, 1, z0 - 2, 73, 1, z0 + 2, AIR)
+        road(66, z0 - 2, 77, z0 + 2, TIMBER)
+    road(75, -7, 78, 48, st("dirt_path"))
+    road(76, -4, 88, 1)
+    road(77, 30, 87, 34, TIMBER)
+    road(74, 44, 79, 48, TIMBER)
+    checkpoints = [
+        (70, 32, "start", "north"),
+        (83, -53, "cp1", "east"),
+        (96, 17, "cp2", "south"),
+        (83, 87, "cp3", "west"),
+    ]
+    for x, z, kind, facing in checkpoints:
+        f = Frame(x, z, facing)
+        MARKS["race_gates"].append({"pos": [x, 1, z], "kind": kind})
+        for u in range(-3, 4):
+            f.set(u, 0, 0, WHITE if u % 2 else BRICK)
+            f.set(u, 0, 1, BRICK if u % 2 else WHITE)
+            f.set(u, 6, 0, LOG_X)
+            f.set(u, 7, 0, slab("hh:blue_awning_slab" if u % 2 == 0 else "hh:gold_awning_slab"))
+        for u in SIDES:
+            f.fill(3 * u, 1, 0, 3 * u, 7, 0, LOG_Y)
+            f.set(3 * u, 1, -1, st("hh:race_gate", facing="north"))
+            f.set(3 * u, 1, 1, st("hh:race_gate", facing="south"))
+            f.set(3 * u, 8, 0, LANTERN)
+        # A chevron after each checkpoint points along the racing direction.
+        for i in range(3):
+            for s in SIDES:
+                f.set(i * s, 0, -5 + i, GOLD if kind == "start" else WHITE)
+    # Stable block: four actual horse berths and a six-wide side opening.
+    fill(79, 0, 38, 90, 0, 51, TIMBER)
+    for x in (79, 83, 87, 90):
+        for z in (38, 51):
+            up(x, z, 1, 6, LOG_Y)
+            setb(x, 1, z, STONE)
+    for z in range(38, 52):
+        setb(90, 1, z, POST)
+        setb(90, 2, z, POST)
+    for x in range(79, 91):
+        for z in (38, 51):
+            if getb(x, 1, z) == AIR:
+                setb(x, 1, z, POST)
+        for v in (-1, 1):
+            for k in range(8):
+                z = (37 + k) if v < 0 else (52 - k)
+                if k:
+                    setb(x, 6 + k, z, TIMBER)
+                    if x in (79, 90):
+                        up(x, z, 7, 6 + k, LOG_Y if k == 7 else PLASTER)
+                        if k in (4, 5):
+                            setb(x, 8, z, st("hh:leaded_window", facing="west" if x == 79 else "east"))
+                setb(x, 7 + k, z, stairs("spruce_stairs", "south" if v < 0 else "north"))
+    for x in (79, 90):
+        fill(x, 6, 38, x, 6, 51, LOG_Z)
+        for z in (40, 49):
+            up(x, z, 1, 6, LOG_Y)
+            lantern(x, 6, z + (1 if z == 40 else -1))
+    for x in (81, 84, 87):
+        setb(x, 1, 39, BALE)
+        setb(x, 1, 50, CRATE)
+    MARKS["stable"] = [81, 1, 45]
+    for x in (79, 89):
+        lamp_standard(x, 33)
+    # Spectators stay in the infield. The planted low backs face away from track.
+    for z in (7, 12, 17, 22, 27):
+        for x in (80, 86):
+            bench(x, z, "west" if x == 80 else "east")
+        if z != 17:
+            planter(83, z, size=5, tree_kind="oak" if z in (12, 22) else None)
+    signpost(79, 3, "west")
+    for z in (5, 24, 53):
+        lamp(76, z, facing="west")
+    # Range faces north. All six aim lines are distinct and cross no fixtures;
+    # the near/medium/far tiers map to the game's 1x/2x/3x distance bands.
+    road(78, -9, 89, -4)
+    for x in range(77, 90):
+        setb(x, 0, -8, LOG_X)
+        up(x, -34, 1, 4, TIMBER)
+        setb(x, 5, -34, slab("spruce_slab"))
+    for x in (76, 90):
+        fill(x, 1, -34, x, 1, -10, POST)
+        for z in (-34, -26, -18, -10):
+            up(x, z, 1, 3, LOG_Y)
+            setb(x, 4, z, LANTERN)
+    targets = []
+    for distance, half_gap in ((9, 4), (15, 2), (22, 1)):
+        for d in SIDES:
+            x, z = 83 + d * half_gap, -8 - distance
+            setb(x, 1, z, BALE)
+            setb(x, 2, z, st("target", power=0))
+            setb(x, 1, z - 1, BALE)
+            setb(x, 2, z - 1, BALE)
+            targets.append([x, 2, z])
+    setb(82, 1, -6, st("lectern", facing="south", has_book=False, powered=False))
+    MARKS["archery"] = {"line": [83, 1, -8], "lectern": [82, 1, -6], "targets": targets}
+    signpost(79, -5, "south")
+    # The home straight gets an orchard. Keep crowns and trunks clear of riders.
+    for z in (57, 65, 73):
+        for x in (79, 86):
+            tree(x, z, kind="cherry" if x == 86 else "oak", trunk=5)
+
+
+# ---------------------------------------------------------------------------- river terraces
+def bridge(cx):
+    """A nine-wide bridge with a true navigable gap beneath the crown."""
+    mid = round(river_z(cx))
+    road(cx - 4, -95, cx + 4, -67)
+    for z in range(mid - 9, mid + 10):
+        distance = abs(z - mid)
+        y = min(3, 10 - distance)
+        ramp = distance >= 7
+        for dx in range(-4, 5):
+            x = cx + dx
+            side = abs(dx) == 4
+            if distance <= 5:
+                up(x, z, 0, y - 1, AIR)
+            elif distance <= 8:
+                up(x, z, -4, y - 1, STONE)
+            if side:
+                if distance in (6, 7):
+                    up(x, z, -4, y + 1, STONE)
+                setb(x, y, z, STONE)
+                setb(x, y + 1, z, st("stone_brick_wall"))
+                if distance in (0, 6):
+                    setb(x, y + 2, z, LANTERN)
+            else:
+                setb(x, y, z, stairs("stone_brick_stairs", "north" if z > mid else "south")
+                     if ramp else BAND if abs(dx) == 3 else paving())
+    for x in (cx - 4, cx + 4):
+        for z in (mid - 9, mid + 9):
+            setb(x, 0, z, STONE)
 
 
 def castle():
-    cx, cz, r, hh = HILL
-    top = hh
-    # the hilltop is the plateau of hill_h; where the river cuts the slope the bank shows bare stone (terrain())
-    # curtain wall 21x21 with corner towers
-    s = 10
-    for x in range(cx - s, cx + s + 1):
-        for z in range(cz - s, cz + s + 1):
-            on = max(abs(x - cx), abs(z - cz))
-            if on in (s, s - 1):
-                for y in range(top + 1, top + 9):
-                    setb(x, y, z, wall_stone())
-                if on == s:
-                    setb(x, top + 9, z, st("stone_bricks") if (x + z) % 2 == 0 else AIR)
-            elif on < s - 1:
-                setb(x, top, z, paving() if (x - cx) % 6 == 0 or (z - cz) % 6 == 0 else GRASS)
-    # the keep
-    k = 6
-    for x in range(cx - k, cx + k + 1):
-        for z in range(cz - k, cz + k + 1):
-            on = max(abs(x - cx), abs(z - cz))
-            for y in range(top + 1, top + 22):
-                setb(x, y, z, wall_stone() if on == k else AIR)
-            setb(x, top + 11, z, st("spruce_planks") if on < k else wall_stone())
-    for y in (top + 4, top + 15):
-        for (a, b) in ((0, -k), (0, k), (-k, 0), (k, 0)):
-            for yy in (y, y + 1):
-                setb(cx + a, yy, cz + b, st("glass_pane", north="false", south="false", east="false", west="false", waterlogged="false"))
-    # keep roof: a pyramid of royal tiles
-    for i in range(0, k + 2):
-        y = top + 22 + i
-        a = k + 1 - i
-        if a < 0:
-            break
-        for x in range(cx - a, cx + a + 1):
-            setb(x, y, cz - a, stairs("hh:royal_tile_stairs", "south")); setb(x, y, cz + a, stairs("hh:royal_tile_stairs", "north"))
-        for z in range(cz - a + 1, cz + a):
-            setb(cx - a, y, z, stairs("hh:royal_tile_stairs", "east")); setb(cx + a, y, z, stairs("hh:royal_tile_stairs", "west"))
-            for x in range(cx - a + 1, cx + a):
-                setb(x, y, z, st("hh:royal_tiles"))
-    setb(cx, top + 22 + k + 2, cz, st("gold_block"))
-    for y in range(top + 22 + k + 3, top + 22 + k + 7):
-        setb(cx, y, cz, st("dark_oak_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
-    MARKS["banners"].append({"pos": [cx, top + 22 + k + 7, cz], "color": "blue", "wall": False})
-    # keep tapestries over the door (west face) and the door itself
-    setb(cx - k, top + 1, cz, AIR); setb(cx - k, top + 2, cz, AIR); setb(cx - k, top + 3, cz, AIR)
-    setb(cx - k - 1, top + 8, cz - 2, st("hh:royal_tapestry", facing="west"))
-    setb(cx - k - 1, top + 8, cz + 2, st("hh:royal_tapestry", facing="west"))
-    # corner towers of the curtain wall (shifted on top of the hill)
-    for (a, b) in ((-s, -s), (s, -s), (-s, s), (s, s)):
-        x, z = cx + a, cz + b
-        if inside(x, 0, z):
-            tower_on(x, z, top)
-    # the gate in the west wall and a road down the hill towards the bridge
-    for z in range(cz - 2, cz + 3):
-        for x in (cx - s, cx - s + 1):
-            for y in range(top + 1, top + 6):
-                setb(x, y, z, AIR)
-            setb(x, top, z, paving())
-    # down the slope and west along the river to the north road (over the bridge to the town's north gate)
-    for x in range(cx - s - 1, AVE, -1):
-        for dz in range(-2, 3):
+    """Twin-court keep on the northern bluff with a processional stair and lit throne room."""
+    cx, cz, base = KEEP
+    for u in range(-11, 12):
+        for v in range(-11, 12):
+            x, z = cx + u, cz + v
+            if max(abs(u), abs(v)) >= 10:
+                up(x, z, 0, base, wall_stone())
+            setb(x, base, z, paving())
+            if max(abs(u), abs(v)) == 9:
+                up(x, z, base + 1, base + 7, STONE)
+                if (x + z) % 2 == 0:
+                    setb(x, base + 8, z, CAP)
+            if abs(u) <= 5 and abs(v) <= 6:
+                edge = abs(u) == 5 or abs(v) == 6
+                if edge:
+                    up(x, z, base + 1, base + 18, wall_stone())
+                    for y in (base + 8, base + 15, base + 18):
+                        setb(x, y, z, BAND)
+                    if abs(u) == 5 and v in (-3, 0, 3) or abs(v) == 6 and u in (-3, 0, 3):
+                        fc = ("west" if u < 0 else "east") if abs(u) == 5 else ("north" if v < 0 else "south")
+                        for y in (4, 11):
+                            up(x, z, base + y, base + y + 2, st("hh:leaded_window", facing=fc))
+                else:
+                    setb(x, base + 9, z, TIMBER)
+                    setb(x, base + 18, z, TIMBER)
+    for u in SIDES:
+        for v in SIDES:
+            bastion(cx + u * 9, cz + v * 9, 3, 10, base, "royal")
+    for dx in (-9, -5):
+        fill(cx + dx, base + 1, cz - 1, cx + dx, base + 4, cz + 1, AIR)
+        for i in SIDES:
+            setb(cx + dx - 1, base + 6, cz + i * 3, st("hh:royal_tapestry", facing="west"))
+    for x in (cx - 2, cx + 2):
+        for z in (cz - 3, cz + 3):
+            lantern(x, base + 9, z, 3)
+    fill(cx - 5, base, cz - 1, cx + 2, base, cz + 1, BLUE)
+    setb(cx + 3, base + 1, cz, GILT)
+    setb(cx + 3, base + 2, cz, st("hh:chair", facing="west"))
+    for dz in (-3, 3):
+        setb(cx + 3, base + 1, cz + dz, GILT)
+        setb(cx + 3, base + 2, cz + dz, LANTERN)
+    up(cx + 4, cz + 4, base + 1, base + 10, st("ladder", facing="west", waterlogged=False))
+    hipped_cap(cx, cz, base + 19, 7, "royal")
+    pennant(cx, base + 28, cz)
+    # West road meets the stepped bluff with no >1-block risers.
+    for x in range(20, cx - 9):
+        h = max(0, min(base, x - 48))
+        for dz in range(-3, 4):
             z = cz + dz
-            y = max(hill_h(x, cz + dz), 0)
-            for yy in range(y + 1, y + 6):
-                setb(x, yy, z, AIR)
-            setb(x, y, z, paving() if abs(dz) == 2 else st("dirt_path"))
-            for yy in range(0, y):
-                setb(x, yy, z, DIRT)
-            SURF[x + HALF, z + HALF] = y
+            up(x, z, 0, h, STONE)
+            up(x, z, h + 1, base + 1, AIR)
+            if abs(dz) <= 2:
+                setb(x, h, z, stairs("stone_brick_stairs", "east") if 48 < x <= 48 + base else paving())
+            elif h > 0:
+                setb(x, h + 1, z, st("stone_brick_wall"))
+                if x in (49, 54, 59):
+                    setb(x, h + 2, z, LANTERN)
+            SURF[x + HALF, z + HALF] = h
+    MARKS["castle"] = [cx - 8, base + 1, cz]
 
 
-def tower_on(cx, cz, base, r=3, height=13):
-    """A round tower standing on a raised base (the castle hill)."""
-    for x in range(cx - r - 1, cx + r + 2):
-        for z in range(cz - r - 1, cz + r + 2):
-            d = math.hypot(x - cx, z - cz)
-            if d <= r + 0.5:
-                for y in range(base + 1, base + height + 1):
-                    setb(x, y, z, wall_stone() if d > r - 0.7 else AIR)
-    for layer in range(7):
-        rr = r + 1.3 - layer * (r + 1.3) / 7
-        y = base + height + 1 + layer
-        for x in range(cx - r - 2, cx + r + 3):
-            for z in range(cz - r - 2, cz + r + 3):
-                d = math.hypot(x - cx, z - cz)
-                if rr - 1.0 < d <= rr:
-                    fc = ("west" if x > cx else "east") if abs(x - cx) >= abs(z - cz) else ("north" if z > cz else "south")
-                    setb(x, y, z, stairs("hh:royal_tile_stairs", fc))
-                elif d <= rr - 1.0:
-                    setb(x, y, z, st("hh:royal_tiles"))
-    setb(cx, base + height + 8, cz, st("gold_block"))
-
-
-def fields():
-    """West of the town: crop strips with water channels, a pasture and a little farmstead."""
-    crops = [st("wheat", age="7"), st("carrots", age="7"), st("potatoes", age="7"), st("beetroots", age="3")]
-    for bi, x0 in enumerate(range(-HALF + MARGIN + 2, -TOWN - 8, 11)):
-        for bj, z0 in enumerate(range(-52, 58, 11)):
-            crop = crops[(bi + bj) % 4]
-            for x in range(x0, x0 + 9):
-                for z in range(z0, z0 + 9):
-                    if is_river(x, z, 2):
-                        continue
-                    if z == z0 + 4:
-                        setb(x, 0, z, st("water", level="0"))
-                    else:
-                        setb(x, 0, z, st("farmland", moisture="7"))
-                        setb(x, 1, z, crop)
-            for x in range(x0 - 1, x0 + 10):
-                for z in (z0 - 1, z0 + 9):
-                    setb(x, 0, z, st("dirt_path"))
-    # pasture south-west with fences
-    px0, pz0, px1, pz1 = -HALF + MARGIN + 2, 66, -TOWN - 10, HALF - MARGIN - 4
-    for x in range(px0, px1 + 1):
-        for z in range(pz0, pz1 + 1):
-            if x in (px0, px1) or z in (pz0, pz1):
-                setb(x, 1, z, st("oak_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
-    setb(px1, 1, (pz0 + pz1) // 2, st("oak_fence_gate", facing="east", in_wall="false", open="false", powered="false"))
-    for i in range(10):
-        MARKS["animals"].append({"type": "sheep" if i % 2 else "cow",
-                                 "pos": [rnd.randint(px0 + 3, px1 - 3), 1, rnd.randint(pz0 + 3, pz1 - 3)]})
-    # a barn and haystacks
-    house(-HALF + MARGIN + 6, 54, "south", w=9, d=7, floors=1, roof="spruce", style=2)
-    for (x, z) in ((-78, 58), (-76, 60), (-80, 61)):
-        setb(x, 1, z, st("hay_block", axis="y")); setb(x, 2, z, st("hay_block", axis="y"))
-
-
-def race_track():
-    """East of the town: an oval horse track with race gates; the archery range in the infield."""
-    cx, cz, a, b = 87, 26, 17, 62
-    for x in range(cx - a - 3, cx + a + 4):
-        for z in range(cz - b - 3, cz + b + 4):
-            if not inside(x, 0, z) or max(abs(x), abs(z)) > HALF - MARGIN:
-                continue
-            e = math.sqrt(((x - cx) / a) ** 2 + ((z - cz) / b) ** 2)
-            w_in, w_out = 1 - 3.5 / a, 1 + 0.4 / a
-            if w_in <= e <= 1.0 + 0.6 / a:
-                setb(x, 0, z, st("coarse_dirt") if rnd.random() < 0.3 else st("dirt_path"))
-                for y in range(1, 4):
-                    setb(x, y, z, AIR)
-            elif 1.0 + 0.6 / a < e <= 1.0 + 1.6 / a or w_in - 1.0 / a <= e < w_in:
-                setb(x, 1, z, st("white_concrete") if False else st("birch_fence", north="false", south="false", east="false", west="false", waterlogged="false"))
-    gates = [(cx - a + 1, cz, "start"), (cx, cz - b + 1, "cp1"), (cx + a - 1, cz, "cp2"), (cx, cz + b - 1, "cp3")]
-    for (x, z, kind) in gates:
-        # a gap in both fences where the gate stands, gate posts on both sides of the track
-        MARKS["race_gates"].append({"pos": [x, 1, z], "kind": kind})
-        if kind in ("start",):
-            for zz in (z - 3, z + 3):
-                setb(x - 1, 1, zz, st("hh:race_gate", facing="east"))
-                setb(x + 1, 1, zz, st("hh:race_gate", facing="east"))
-        else:
-            if kind == "cp2":
-                setb(x, 1, z - 3, st("hh:race_gate", facing="west")); setb(x, 1, z + 3, st("hh:race_gate", facing="west"))
-            else:
-                setb(x - 3, 1, z, st("hh:race_gate", facing="south")); setb(x + 3, 1, z, st("hh:race_gate", facing="south"))
-    # the start: a stable with hitching posts outside the east gate, by the start line
-    house(66, 34, "east", w=7, d=7, floors=1, roof="spruce", style=1)
-    MARKS["stable"] = [64, 1, 30]
-    # archery range in the infield: a shooting line, targets on hay at 15/22/30 blocks
-    lx, lz = cx - 9, cz - 30
-    for z in range(lz - 3, lz + 4):
-        setb(lx, 0, z, st("stripped_spruce_log", axis="z"))
-    setb(lx - 1, 1, lz, st("lectern", facing="east", has_book="false", powered="false"))
-    targets = []
-    for i, dist in enumerate((10, 15, 19)):
-        for dz in (-2, 2):
-            tx, tz = lx + dist, lz + dz + (i - 1) * 1
-            setb(tx, 1, tz, st("hay_block", axis="y"))
-            setb(tx, 2, tz, st("target", power="0"))
-            targets.append([tx, 2, tz])
-    MARKS["archery"] = {"line": [lx, 1, lz], "lectern": [lx - 1, 1, lz], "targets": targets}
-
-
-def approach():
-    """South: the road from the edge of the capital to the main gate, lined with trees and lamp posts."""
-    road(-AVE, TOWN + 3, AVE, HALF - MARGIN)
-    for z in range(TOWN + 8, HALF - MARGIN - 2, 8):
-        for x in (-AVE - 3, AVE + 3):
-            tree(x, z, kind="oak" if (z // 8) % 2 else "birch", r=2.3, trunk=4)
-        lamp(-AVE - 1, z + 4, facing="east"); lamp(AVE + 1, z + 4, facing="west")
-    # the east and west avenues continue out of the gates as dirt roads
-    for x0, x1 in ((TOWN + 3, HALF - MARGIN), (-HALF + MARGIN, -TOWN - 3)):
-        for x in range(x0, x1 + 1):
-            for z in range(-2, 3):
-                setb(x, 0, z, st("dirt_path") if abs(z) < 2 else paving())
-                for y in range(1, 5):
-                    setb(x, y, z, AIR)
-
-
-def outside_trees():
-    for _ in range(170):
-        x, z = rnd.randint(-HALF + MARGIN, HALF - MARGIN - 1), rnd.randint(-HALF + MARGIN, HALF - MARGIN - 1)
-        if max(abs(x), abs(z)) < TOWN + 6 or is_river(x, z, 3):
-            continue
-        y = int(SURF[x + HALF, z + HALF])
-        if getb(x, y, z) != GRASS:
-            continue
-        if any(getb(x + a, y + 1, z + b) != AIR for a in (-2, 0, 2) for b in (-2, 0, 2)):
-            continue
-        if any(getb(x + a, y, z + b) != GRASS for a in (-2, 0, 2) for b in (-2, 0, 2)):
-            continue
-        tree(x, z, y=y + 1, kind=pick(("oak", 6), ("birch", 3), ("spruce", 2), ("dark", 1)), r=rnd.uniform(2.2, 3.2), trunk=rnd.randint(4, 6))
-
-
-def town_lights_and_guards():
-    MARKS["spawn"] = {"pos": [0, 1, TOWN - 8], "yaw": 180.0}
-    for (x, z) in ((-8, 0), (8, 0), (0, -8), (0, 8)):
-        MARKS["npc"].append({"kind": "townsfolk", "pos": [x, 1, z]})
-    for (x, z) in ((-5, TOWN - 5), (5, TOWN - 5), (-5, -TOWN + 5), (5, -TOWN + 5), (TOWN - 5, -5), (TOWN - 5, 5), (-TOWN + 5, -5), (-TOWN + 5, 5)):
-        MARKS["npc"].append({"kind": "gate_guard", "pos": [x, 1, z]})
-    MARKS["signpost"] = [AVE + 3, 1, PLAZA_R + 2]
-    setb(AVE + 3, 1, PLAZA_R + 2, st("hh:signpost", facing="south"))
-
-
-# ------------------------------------------------------------------ write
-def build():
-    terrain()
-    avenues()
-    plaza()
-    town_walls()
-    for s in DIRS:
-        gatehouse(s)
-    for (x, z) in ((-TOWN, -TOWN), (TOWN, -TOWN), (-TOWN, TOWN), (TOWN, TOWN)):
-        round_tower(x, z)
-    arena()
-    market()
-    tavern()
-    hall_of_fame()
-    fill_houses()
-    greenery_in_town()
-    bridge()
+def waterfront():
+    road(-93, -94, 49, -90)
+    road(-18, -96, 19, -86)
+    road(-18, -99, -10, -94)
+    road(10, -99, 18, -94)
+    road(14, -90, 21, -85)
+    for x in (-14, 14):
+        bridge(x)
+    signpost(6, -89, "south")
     castle()
-    fields()
+    # Riverside boatshed with a timber jetty and mooring piles.
+    house(-39, -89, "south", 11, 7, 2, trade="carpenter")
+    fill(-45, 0, -88, -32, 0, -83, TIMBER)
+    fill(-34, 0, -83, -32, 0, -76, TIMBER)
+    for x in (-34, -32):
+        for z in (-82, -76):
+            up(x, z, -4, 1, LOG_Y)
+            setb(x, 2, z, LANTERN)
+    for x, z in ((-40, -84), (-39, -84), (-43, -86)):
+        setb(x, 1, z, CRATE)
+    for x in (-83, -73, -60, -51, -26, 28, 38):
+        tree(x, -96, kind="birch", r=2.1, trunk=4)
+
+
+# ---------------------------------------------------------------------------- farm belt
+def field(x0, z0, x1, z1, crop):
+    """Crop strips around a stone-slabbed irrigation spine, each ≤4 from water."""
+    age = 3 if crop == "beetroots" else 7
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if (x - x0) % 9 == 4:
+                setb(x, 0, z, st("spruce_slab", type="bottom", waterlogged=True))
+            else:
+                setb(x, 0, z, st("farmland", moisture=7))
+                setb(x, 1, z, st(crop, age=age if rnd.random() > 0.18 else age - 1))
+    for x in (x0 - 1, x1 + 1):
+        for z in (z0 - 1, z1 + 1):
+            setb(x, 1, z, st("oak_fence"))
+
+
+def windmill():
+    x, z = -47, 81
+    for y in range(1, 16):
+        r = 4 if y <= 4 else 3 if y <= 10 else 2
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                edge = max(abs(dx), abs(dz)) == r
+                if not edge and y not in (5, 11, 15):
+                    continue
+                mat = STONE if y <= 4 else LOG_Y if abs(dx) == abs(dz) else PLASTER
+                setb(x + dx, y, z + dz, mat if edge else TIMBER)
+    fill(x + 4, 1, z - 1, x + 4, 3, z + 1, AIR)
+    for dx in SIDES:
+        setb(x + dx * 3, 7, z, st("hh:leaded_window", facing="east" if dx > 0 else "west"))
+    hipped_cap(x, z, 16, 4, "slate")
+    up(x - 3, z + 1, 1, 12, LOG_Y)
+    up(x - 2, z + 1, 1, 12, st("ladder", facing="east", waterlogged=False))
+    fill(x, 12, z - 6, x, 12, z - 2, LOG_Z)
+    # Four offset cloth sails in front of the gable.
+    for side in range(4):
+        def blade(u, v, block):
+            for _ in range(side):
+                u, v = -v, u
+            setb(x + u, 12 + v, z - 6, block)
+        for i in range(1, 11):
+            blade(i, 0, LOG_X if side % 2 == 0 else LOG_Y)
+            if i >= 3:
+                blade(i, 1, st("white_wool"))
+                blade(i, 2, st("white_wool") if i < 10 else BLUE)
+    setb(x, 12, z - 7, CAP)
+
+
+def farmland():
+    crops = ("wheat", "carrots", "wheat", "potatoes", "beetroots")
+    for a, x0 in enumerate((-97, -87, -77)):
+        for b, (z0, z1) in enumerate(((-57, -44), (-40, -25), (-21, -6), (6, 18), (22, 35), (39, 55))):
+            field(x0, z0, x0 + 8, z1, crops[(a + b) % len(crops)])
+    road(-99, -3, -66, 3, st("dirt_path"))
+    road(-98, 57, -68, 61, st("dirt_path"))
+    road(-91, 56, -87, 68, st("dirt_path"))
+    signpost(-71, 3, "east")
+    for x, z in ((-71, 20), (-71, -23), (-97, 59), (-83, 59)):
+        lamp(x, z)
+    # Southwest pastures have an actual gate and a separated hayloft.
+    for x in range(-97, -68):
+        for z in (68, 96):
+            setb(x, 1, z, st("oak_fence"))
+    for z in range(68, 97):
+        for x in (-97, -69):
+            setb(x, 1, z, st("oak_fence"))
+    setb(-89, 1, 68, st("oak_fence_gate", facing="north", in_wall=False, open=False, powered=False))
+    setb(-69, 1, 82, st("oak_fence_gate", facing="east", in_wall=False, open=False, powered=False))
+    for i, (x, z) in enumerate(((-92, 74), (-88, 80), (-91, 86), (-86, 87), (-82, 76),
+                                (-74, 82), (-83, 91), (-77, 88))):
+        MARKS["animals"].append({"type": "sheep" if i % 2 else "cow", "pos": [x, 1, z]})
+    house(-79, 72, "south", 9, 7, floors=1, roof="spruce", trade="farm")
+    fill(-95, 1, 93, -91, 1, 94, BALE)
+    fill(-94, 2, 94, -92, 2, 94, BALE)
+    for x in (-73, -93):
+        tree(x, 89, trunk=4, r=2.35)
+    windmill()
+    road(-68, 80, -42, 84, st("dirt_path"))
+    road(-42, 80, -40, 96, st("dirt_path"))
+    for x0 in (-37, -27, -17, 10, 20, 30):
+        field(x0, 71, x0 + 8, 85, "wheat" if x0 % 3 else "potatoes")
+        field(x0, 89, x0 + 8, 96, "wheat")
+    # Orchard and bee garden. Foliage is persistent to avoid the leaf-distance
+    # cascades a forest of generated saplings would produce on first load.
+    for x in (44, 51, 58):
+        for z in (73, 81, 89, 96):
+            tree(x, z, trunk=4, kind="cherry" if (z + x) % 2 else "oak", r=2.5)
+    wagon(-34, 87, "east")
+    road(-4, 66, 4, 103)
+    for a in SIDES:
+        for z in (72, 81, 90, 96):
+            tree(a * 7, z, trunk=5, kind="birch" if z == 81 else "oak", r=2.45)
+            lamp_standard(a * 5, z - 2)
+        for z in range(68, 98):
+            if z % 3 == 0:
+                setb(a * 6, 1, z, st(rnd.choice(FLOWERS)))
+        signpost(a * 4, 69, "south")
+
+
+def landscape():
+    # A deliberately quiet 12-block grading apron. Structured objects and all
+    # fluids stay in the inner 200x200. Wildflowers break up unwalked turf.
+    pasture_posts = {(m['pos'][0], m['pos'][2]) for m in MARKS['animals']}
+    for x in range(-99, 100):
+        for z in range(-99, 100):
+            y = int(SURF[x + HALF, z + HALF])
+            if ((x, z) in pasture_posts or getb(x, y, z) != GRASS or not isair(x, y + 1, z) or
+                    abs(x) < 64 and abs(z) < 64 or 66 <= x <= 99 and -58 <= z <= 91):
+                continue
+            if rnd.random() < 0.10:
+                setb(x, y + 1, z, st(rnd.choice(FLOWERS)) if rnd.randrange(4) == 0 else st("short_grass"))
+    for x, z in ((-95, -86), (-83, -87), (-66, -87), (-56, -86), (-25, -86),
+                 (-95, -66), (-85, -64), (-74, -65), (-28, -67), (2, -68),
+                 (33, -68), (46, -68), (84, -60), (94, -63), (62, 87), (-58, 92)):
+        tree(x, z, r=2.55, trunk=5, kind="oak" if x % 2 else "birch")
+
+
+def build():
+    """Re-run in the same process and get the same state ids, NPCs, and gzip bytes."""
+    rnd.seed(72419)
+    G.fill(0)
+    SURF.fill(0)
+    PALETTE[:] = [AIR]
+    PIDX.clear()
+    PIDX[AIR] = 0
+    MARKS.clear()
+    MARKS.update(npc=[], guard_path=[], plinths=[], race_gates=[], archery={}, banners=[], animals=[], lights=[])
+    terrain()
+    streets()
+    plaza()
+    arrival()
+    districts()
+    arena()
+    hall_of_fame()
+    clock_court()
+    walls()
     race_track()
-    approach()
-    outside_trees()
-    town_lights_and_guards()
+    waterfront()
+    farmland()
+    landscape()
 
 
 def varint(n, out):
@@ -1266,7 +1587,7 @@ def write():
     buf.write(rb)
     for v in SURF.reshape(-1).tolist():   # x-major
         buf.write(struct.pack(">h", v))
-    with gzip.open(os.path.join(OUT, "capital.bin"), "wb", compresslevel=9) as f:
+    with gzip.GzipFile(os.path.join(OUT, "capital.bin"), "wb", compresslevel=9, mtime=0) as f:
         f.write(buf.getvalue())
     with open(os.path.join(OUT, "capital_marks.json"), "w", encoding="utf-8") as f:
         json.dump(MARKS, f, indent=1)
@@ -1276,40 +1597,35 @@ def write():
 
 def preview(path):
     from PIL import Image
-    colours = {}
-
-    def colour(s):
-        if s in colours:
-            return colours[s]
-        n = s.split("[")[0].split(":")[1]
-        table = [("water", (52, 98, 200)), ("royal_tile", (46, 74, 170)), ("slate_tile", (70, 74, 88)), ("leaves", (60, 130, 50)),
-                 ("grass", (96, 160, 70)), ("sand", (220, 205, 150)), ("farmland", (110, 80, 50)), ("wheat", (210, 190, 80)),
-                 ("carrots", (230, 140, 40)), ("potatoes", (180, 170, 80)), ("beetroots", (160, 50, 60)), ("path", (150, 125, 80)),
-                 ("dirt", (130, 95, 60)), ("plaster", (235, 228, 210)), ("awning", (230, 190, 60)), ("blue_concrete", (40, 60, 160)),
-                 ("yellow_concrete", (230, 190, 40)), ("gold", (240, 200, 60)), ("spruce", (110, 80, 50)), ("log", (70, 50, 30)),
-                 ("fence", (120, 90, 60)), ("quartz", (235, 230, 225)), ("smooth_stone", (170, 170, 170)), ("diorite", (200, 200, 200)),
-                 ("lamp", (250, 220, 120)), ("lantern", (250, 220, 120)), ("stone_brick", (150, 150, 150)), ("brick", (150, 70, 50)), ("hay", (200, 170, 40)),
-                 ("stone", (140, 140, 140)), ("andesite", (135, 135, 135)), ("cobble", (120, 120, 120)), ("tuff", (110, 110, 100))]
-        c = (200, 0, 200)
-        for k, v in table:
-            if k in n:
-                c = v
-                break
-        colours[s] = c
-        return c
-    img = Image.new("RGB", (W, W))
-    px = img.load()
-    for ix in range(W):
-        for iz in range(W):
-            col = G[ix, :, iz]
-            nz = np.flatnonzero(col)
-            if len(nz) == 0:
-                continue
-            top = nz[-1]
-            c = colour(PALETTE[col[top]])
-            shade = 0.75 + 0.25 * min(1.0, (top - 12) / 20.0) if top > 12 else 0.8
-            px[ix, iz] = tuple(max(0, min(255, int(v * shade))) for v in c)
-    img = img.resize((W * 4, W * 4), Image.NEAREST)
+    # Shade neighbouring columns so steps, roofs and water have readable depth.
+    # Compare material names only; "waterlogged=false" must never match "water".
+    colours = {
+        "water": "448fc8", "royal_tile": "3155b5", "slate_tile": "525269",
+        "cherry_leaves": "e1afbe", "azalea": "759b49", "leaves": "498143",
+        "grass": "83a95f", "sand": "e5ca8a", "farmland": "72512e", "wheat": "dcbc45",
+        "carrots": "a3ab45", "potatoes": "94b14e", "beetroots": "97624e",
+        "path": "bb975b", "dirt": "a17b50", "plaster": "f2e7cb", "blue_awning": "5377b6",
+        "gold_awning": "f2bf52", "blue": "3158a5", "yellow": "eaba43", "gold": "f7ca55",
+        "white": "f8efda", "spruce": "95663b", "log": "725235", "fence": "82633d",
+        "quartz": "fff3d5", "smooth_stone": "c7bfac", "lamp": "ffe281", "lantern": "ffce62",
+        "campfire": "e49b49", "stone_brick": "aa9f91", "deepslate": "585960", "brick": "a15437",
+        "hay": "d6b549", "stone": "a7a69b", "andesite": "999c9a", "cobble": "868277",
+        "flower": "d8696d", "poppy": "cd4743", "daisy": "e8e5cc", "tulip": "ef9b7d",
+        "glass": "82aeb6", "end_rod": "fff5d5", "target": "e16a56", "gravel": "baaf9d",
+        "dark_oak": "573e30", "table": "8f5e41", "bench": "946846", "crate": "a77a46",
+    }
+    swatches = []
+    for s in PALETTE:
+        name = s.split("[")[0].split(":")[1]
+        colour = next((v for k, v in colours.items() if k in name), "997b58")
+        swatches.append(list(bytes.fromhex(colour)))
+    heights = H - 1 - (G[:, ::-1, :] != 0).argmax(axis=1)
+    tile = np.take_along_axis(G, heights[:, None, :], axis=1)[:, 0, :]
+    dx, dz = np.gradient(heights.astype(float))
+    relief = np.clip(0.96 + 0.06 * dx + 0.1 * dz, 0.68, 1.18)
+    rgb = np.clip(np.array(swatches)[tile] * relief[:, :, None], 0, 255)
+    img = Image.fromarray(rgb.transpose(1, 0, 2).astype("uint8"))
+    img = img.resize((W * 5, W * 5), Image.NEAREST)
     img.save(path)
     print("preview", path)
 

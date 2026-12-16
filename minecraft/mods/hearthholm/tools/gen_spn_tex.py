@@ -258,6 +258,123 @@ def race_flag():
     return im
 
 
+def leaded_window():
+    """Candlelit diamond lights between mortised oak rails, with a central mullion."""
+    im = Image.new("RGBA", (32, 32))
+    px = im.load()
+    amber = ["#793922", "#b15c25", "#df872c", "#f6b741", "#ffdb70", "#fff0a1", "#fff8cb"]
+    # The rhombi are drawn on one sheet, then the frame casts a narrow shadow over their edges.
+    for y in range(32):
+        for x in range(32):
+            u = x if x < 16 else 31 - x
+            v = min(y, 31 - y)
+            if u < 3 or v < 3 or u > 13:
+                k = (0, 4, 2)[v] if v < 3 else (0, 4, 2)[u] if u < 3 else (3, 1)[u - 14]
+                if (x > 15 or y > 28) and k:
+                    k -= 1
+                if (x, y) in ((1, 1), (1, 30), (30, 1), (30, 30)):
+                    px[x, y] = rgb(GOLD[3])
+                else:
+                    px[x, y] = rgb(BEAM[k])
+                continue
+            a, b = (u + y - 2) % 10, (u - y - 4) % 10
+            if not a or not b:
+                # A patinated metal dot at every junction.
+                col = "#ddaa5b" if not a and not b else "#58372c"
+            else:
+                edge = min(u - 3, 13 - u, v - 3)
+                k = 3 + (y > 8) + (y > 14) - (y > 23)
+                k -= (edge == 0) + (y == 3) + (a == 1 or b == 1)
+                k += (a == 9 or b == 9)
+                col = amber[min(6, max(0, k))]
+            px[x, y] = rgb(col)
+    return im
+
+
+def window_box():
+    """Warm oak staves with a brass-banded rim, rivets and blue enamel centre."""
+    im = Image.new("RGBA", (32, 32))
+    px = im.load()
+    oak = ["#321d16", "#4d2d19", "#663d22", "#8a542c", "#a36b36", "#cc8d48"]
+    for y in range(32):
+        for x in range(32):
+            row = y % 8
+            k = [1, 4, 3, 3, 2, 3, 2, 1][row]
+            if (x * 7 + y * 11) % 19 < 3:
+                k += 1
+            if 18 <= y <= 21:
+                k = [5, 3, 3, 0][y - 18]
+            if y in (22, 26, 31):
+                k = 0
+            col = oak[k]
+            if x in (3, 4, 5, 26, 27, 28) and y >= 18:
+                col = GOLD[(0, 2, 1)[(x - 3) % 23]]
+                if x in (4, 27) and y in (19, 24, 29):
+                    col = GOLD[4]
+            if y >= 22 and abs(x - 15) + abs(y - 26) <= 4:
+                col = GOLD[3] if abs(x - 15) + abs(y - 26) in (0, 3) else ROYAL[1]
+            px[x, y] = rgb(col)
+    return im
+
+
+def foliage():
+    """Dappled leaf clusters, tiled so adjacent faces meet without a straight seam."""
+    im = Image.new("RGBA", (32, 32))
+    px = im.load()
+    greens = ["#142d1b", "#23451c", "#376221", "#568526", "#7ca933", "#b3ce56"]
+    rnd = random.Random(211)
+    for y in range(32):
+        for x in range(32):
+            px[x, y] = rgb(greens[rnd.randrange(2)])
+    for _ in range(98):
+        u, v = rnd.randrange(32), rnd.randrange(32)
+        direction, tone = rnd.choice((-1, 1)), rnd.randrange(1, 4)
+        for j, row in enumerate(("  2", " 211", "110", "00")):
+            for i, c in enumerate(row):
+                if c != " ":
+                    px[(u + direction * i) % 32, (v + j) % 32] = rgb(greens[tone + int(c)])
+    return im
+
+
+def blooms():
+    """Golden centres and overlapping petal whorls on a leaf backing; four 16px motifs."""
+    im = foliage()
+    px = im.load()
+    petals = [
+        ["#6b1624", "#9f1928", "#da2535", "#f44847", "#ff9280"],
+        ["#995236", "#d28d53", "#f1c789", "#ffe8bd", "#fffae0"],
+        ["#7b1232", "#b81736", "#e72d45", "#fc5864", "#ffaaa2"],
+        ["#98391c", "#c94d21", "#ef8629", "#ffbc39", "#ffe994"],
+    ]
+    pattern = [
+        "     01110     ",
+        "   013343310   ",
+        "  13422213431  ",
+        " 132134310231  ",
+        " 3213200321230 ",
+        "02213233113120 ",
+        "031230**312210 ",
+        "032121**202130 ",
+        " 1320211121310 ",
+        " 012312223120  ",
+        "  01233312120  ",
+        "   011122210   ",
+        "     00000     ",
+    ]
+    for n, ramp in enumerate(petals):
+        for y, row in enumerate(pattern):
+            for x, c in enumerate(row):
+                if c != " ":
+                    u = (n % 2) * 16 + (15 - x if n == 2 else x)
+                    v = (n // 2) * 16 + y + 1
+                    px[u, v] = rgb(GOLD[4 if y == 6 else 2] if c == "*" else ramp[int(c)])
+    return im
+
+
+save(leaded_window(), "leaded_window")
+save(window_box(), "royal_flower_box")
+save(foliage(), "royal_foliage")
+save(blooms(), "royal_blooms")
 save(tiles(ROYAL, 3), "royal_tiles")
 save(tiles(SLATE, 4), "slate_tiles")
 save(plaster(), "plaster")

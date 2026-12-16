@@ -3,12 +3,14 @@ package io.github.operagtx.hearthholm.world;
 import io.github.operagtx.hearthholm.Hearthholm;
 import io.github.operagtx.hearthholm.blueprint.Blueprint;
 import io.github.operagtx.hearthholm.quest.AshLair;
+import io.github.operagtx.hearthholm.world.capital.CapitalState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -117,6 +119,11 @@ public final class WorldSitePlacer {
         int maxX = Math.max(a.getX(), b.getX());
         int minZ = Math.min(a.getZ(), b.getZ());
         int maxZ = Math.max(a.getZ(), b.getZ());
+
+        // Loading chunks for a build can itself enqueue new forts/villages. Reserve the entire site,
+        // not just the current world spawn (which changes only after successful construction).
+        if (level.dimension() == Level.OVERWORLD && CapitalState.get(level.getServer()).overlaps(minX, minZ, maxX, maxZ))
+            return Integer.MIN_VALUE;
 
         if (!level.hasChunksAt(new BlockPos(minX - 2, level.getMinY(), minZ - 2),
                 new BlockPos(maxX + 2, level.getMaxY() - 1, maxZ + 2))) {

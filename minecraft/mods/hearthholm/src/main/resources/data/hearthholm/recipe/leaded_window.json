@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "P": "#minecraft:planks",
+    "G": "minecraft:glass_pane",
+    "T": "minecraft:torch"
+  },
+  "pattern": [
+    "PGP",
+    "GTG",
+    "PGP"
+  ],
+  "result": {
+    "count": 4,
+    "id": "hearthholm:leaded_window"
+  }
+}

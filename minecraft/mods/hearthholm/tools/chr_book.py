@@ -620,6 +620,11 @@ CHAPTERS = [
    ("The royal tapestry hangs two blocks down the wall behind it. The race gate marks the start and the turns of a horse track.",
     "Королевский гобелен свисает на два блока по стене за ним. Ворота скачек отмечают старт и повороты конной трассы.",
     "Королівський гобелен звисає на два блоки по стіні за ним. Ворота перегонів позначають старт і повороти кінної траси.")),
+  ("royal_windows", ["leaded_window", "royal_flower_box"], None,
+   ("Market windows", "Окна торгового квартала", "Вікна торгового кварталу"),
+   ("Amber panes light both sides of a wall at night. Hang a box of roses on the solid wall below the sill.",
+    "Янтарный витраж освещает и комнату, и улицу. На прочную стену под окном повесьте цветочницу с розами.",
+    "Бурштиновий вітраж освітлює і кімнату, і вулицю. На міцну стіну під вікном повісьте квітницю з трояндами.")),
  ]),
 ]
 

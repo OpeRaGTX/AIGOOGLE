@@ -2,10 +2,11 @@ package io.github.operagtx.hearthholm.world.capital;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import io.github.operagtx.hearthholm.registry.ModBlocks;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import java.io.DataInputStream;
@@ -21,6 +22,7 @@ import java.util.zip.GZIPInputStream;
  * (spawn, arena, NPC posts, banners, plinths, race gates...). Local x,z run -112..111, y = 0 is the ground.
  */
 public final class CapitalData {
+    public static final int WIDTH = 224;
     public final int w, h, d, yBottom, margin;
     public final BlockState[] palette;
     /** palette indices, column by column: index = ((x * d) + z) * h + (y - yBottom). */
@@ -28,10 +30,12 @@ public final class CapitalData {
     /** design surface y per column, x-major. */
     public final short[] surf;
     public final JsonObject marks;
+    /** The unique treasury's local position, resolved directly from its RLE run. */
+    final BlockPos treasury;
 
-    private CapitalData(int w, int h, int d, int yBottom, int margin, BlockState[] palette, short[] voxels, short[] surf, JsonObject marks) {
+    private CapitalData(int w, int h, int d, int yBottom, int margin, BlockState[] palette, short[] voxels, short[] surf, JsonObject marks, BlockPos treasury) {
         this.w = w; this.h = h; this.d = d; this.yBottom = yBottom; this.margin = margin;
-        this.palette = palette; this.voxels = voxels; this.surf = surf; this.marks = marks;
+        this.palette = palette; this.voxels = voxels; this.surf = surf; this.marks = marks; this.treasury = treasury;
     }
 
     public int half() { return w / 2; }
@@ -54,7 +58,11 @@ public final class CapitalData {
     }
 
     public static JsonObject loadMarks() throws IOException {
-        try (InputStream in = open("capital_marks.json")) {
+        return loadMarks(false);
+    }
+
+    static JsonObject loadMarks(boolean legacy) throws IOException {
+        try (InputStream in = open(legacy ? "capital_marks_v1.json" : "capital_marks.json")) {
             return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
         }
     }
@@ -67,6 +75,8 @@ public final class CapitalData {
             if (!"HHCAP1".equals(new String(magic, StandardCharsets.US_ASCII))) throw new IOException("bad capital header");
             int w = in.readInt(), h = in.readInt(), d = in.readInt(), below = in.readInt();
             int n = in.readInt(), margin = in.readInt();
+            if (w != WIDTH || d != WIDTH || h != 72 || below != 12 || n <= 0 || n > Short.MAX_VALUE || margin < 0 || margin > 15)
+                throw new IOException("invalid capital dimensions or palette");
             BlockState[] palette = new BlockState[n];
             for (int i = 0; i < n; i++) {
                 byte[] b = new byte[in.readUnsignedShort()];
@@ -76,22 +86,32 @@ public final class CapitalData {
                 try {
                     state = BlockStateParser.parseForBlock(blocks, s, false).blockState();
                 } catch (Exception e) {
-                    io.github.operagtx.hearthholm.Hearthholm.LOG.warn("capital: unknown state {} ({})", s, e.getMessage());
-                    state = Blocks.AIR.defaultBlockState();
+                    throw new IOException("unknown capital block state " + s, e);
                 }
                 palette[i] = state;
             }
+            if (!palette[0].isAir()) throw new IOException("capital palette must start with air");
             short[] vox = new short[w * h * d];
+            BlockPos treasury = null;
             int runs = in.readInt(), p = 0;
+            if (runs <= 0 || runs > vox.length) throw new IOException("invalid capital run count");
             for (int r = 0; r < runs; r++) {
                 int len = varint(in), idx = varint(in);
+                if (len <= 0 || len > vox.length - p || idx < 0 || idx >= n)
+                    throw new IOException("invalid capital voxel run " + r);
+                if (palette[idx].is(ModBlocks.STATE_TREASURY)) {
+                    if (treasury != null || len != 1) throw new IOException("more than one state treasury in plan");
+                    treasury = new BlockPos(p / h / d - w / 2, p % h - below, p / h % d - d / 2);
+                }
                 java.util.Arrays.fill(vox, p, p + len, (short) idx);
                 p += len;
             }
+            if (treasury == null) throw new IOException("missing state treasury in plan");
             if (p != vox.length) throw new IOException("capital voxels " + p + " != " + vox.length);
             short[] surf = new short[w * d];
             for (int i = 0; i < surf.length; i++) surf[i] = in.readShort();
-            return new CapitalData(w, h, d, -below, margin, palette, vox, surf, marks);
+            if (in.read() != -1) throw new IOException("trailing capital data");
+            return new CapitalData(w, h, d, -below, margin, palette, vox, surf, marks, treasury);
         }
     }
 
@@ -104,6 +124,7 @@ public final class CapitalData {
     private static int varint(DataInputStream in) throws IOException {
         int v = 0, shift = 0, b;
         do {
+            if (shift >= 32) throw new IOException("bad capital varint");
             b = in.readUnsignedByte();
             v |= (b & 0x7F) << shift;
             shift += 7;
