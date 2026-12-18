@@ -1,0 +1,18 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All-Rights-Reserved"
+
+[[mods]]
+modId = "stagecraft_test"
+version = "0.0.0"
+displayName = "Stagecraft GameTests"
+
+[[dependencies.stagecraft_test]]
+modId = "stagecraft"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[mixins]]
+config = "stagecraft_test.mixins.json"

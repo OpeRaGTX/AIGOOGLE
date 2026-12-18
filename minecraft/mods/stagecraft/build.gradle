@@ -1,0 +1,117 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version "${moddev_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+// No toolchain: Gradle runs on JDK 25 (JAVA_HOME), the same JVM compiles and launches the game.
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+// Fabric kept common and client code in two folders; NeoForge uses one source set,
+// client-only classes are only touched from Dist.CLIENT code paths.
+sourceSets.main {
+    java.srcDir 'src/client/java'
+    resources.srcDir 'src/client/resources'
+}
+
+sourceSets {
+    gametest {
+        compileClasspath += sourceSets.main.output
+
+    }
+}
+
+def serverDir = providers.gradleProperty("gateDir").getOrElse("run/server")
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.gametest)
+
+    mods {
+        stagecraft { sourceSet sourceSets.main }
+        stagecraft_test { sourceSet sourceSets.gametest }
+    }
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run')
+            loadedMods = [mods.stagecraft]
+        }
+        // Only the harness is on the dev classpath. Both runs load Stagecraft from mods/.
+        clientGameTest {
+            client()
+            sourceSet = sourceSets.gametest
+            loadedMods = [mods.stagecraft_test]
+            gameDirectory = project.file('build/run/clientGameTest')
+            environment 'HH_CLIENT_TEST', '1'
+            if (System.getenv("SC_DEDICATED")) environment "SC_DEDICATED", "1"
+            programArguments.addAll '--username', 'Tester'
+        }
+        server {
+            server()
+            sourceSet = sourceSets.gametest
+            loadedMods = [mods.stagecraft_test]
+            programArgument '--nogui'
+            gameDirectory = project.file(serverDir)
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+            // Russian texts in logs and test output
+            jvmArguments.addAll('-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-Dfile.encoding=UTF-8')
+        }
+    }
+}
+
+configurations {
+    gametestImplementation.extendsFrom implementation
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs += ['-Xmaxerrs', '3000']
+}
+
+['ClientGameTest':'build/run/clientGameTest', 'Server':serverDir].each { run, dir ->
+    def install = tasks.register("install${run}Jar", Copy) {
+        from tasks.named('jar')
+        into "${dir}/mods"
+    }
+    tasks.named("run${run}") { dependsOn install }
+}
+
+tasks.register('scriptCheck', JavaExec) {
+    dependsOn gametestClasses
+    classpath = sourceSets.gametest.output + sourceSets.gametest.compileClasspath
+    mainClass = 'io.github.operagtx.stagecraft.test.ScriptCheck'
+}
+check.dependsOn scriptCheck
