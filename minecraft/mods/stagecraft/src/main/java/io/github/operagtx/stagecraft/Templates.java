@@ -38,6 +38,7 @@ final class Templates {
                     clips.add(track.stream().map(f -> f.shifted(shift,actor.home)).toList());
                 }
                 actor.director.replace(clips);
+                actor.bookmarks.clear();
                 actor.configure(s);
                 Wand.tell(p,"Шаблон загружен • "+s.name);
             }

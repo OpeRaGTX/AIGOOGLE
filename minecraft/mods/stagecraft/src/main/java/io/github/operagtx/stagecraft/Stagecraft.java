@@ -64,7 +64,7 @@ public final class Stagecraft {
             if (e.getEntity() instanceof ServerPlayer p) Brush.tick(p);
         });
         game.addListener((PlayerInteractEvent.RightClickBlock e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) Wand.chest(p, e.getPos());
+            if (e.getEntity() instanceof ServerPlayer p) Wand.interact(p, e.getPos());
         });
         game.addListener((BreakBlockEvent e) -> {
             if (e.getPlayer() instanceof ServerPlayer p) Wand.broken(p, e.getPos());

@@ -1,6 +1,8 @@
 package io.github.operagtx.stagecraft;
 
 import java.util.*;
+import com.mojang.serialization.Codec;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.*;
@@ -25,6 +27,9 @@ public final class Actor extends PathfinderMob {
     private Vec3 destination;
     private boolean done;
     int revision;
+    private static final Codec<Map<UUID,Integer>> BOOKMARKS =
+        Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.intRange(0,Script.NODES-1));
+    final Map<UUID,Integer> bookmarks = new HashMap<>();
 
     public Actor(EntityType<? extends Actor> type, Level level) {
         super(type, level);
@@ -47,6 +52,7 @@ public final class Actor extends PathfinderMob {
         setItemSlot(EquipmentSlot.OFFHAND, Stagecraft.prop(off));
     }
     void configure(Script s) {
+        if (!Script.JSON.toJson(script.nodes).equals(Script.JSON.toJson(s.nodes))) bookmarks.clear();
         script = s;
         revision++;
         setCustomName(Component.literal(s.name));
@@ -71,7 +77,7 @@ public final class Actor extends PathfinderMob {
         if (player instanceof ServerPlayer p) {
             if (p.getItemInHand(hand).is(Stagecraft.WAND) && Stagecraft.author(p)) {
                 if (!Wand.finish(p)) Protocol.editor(p, this);
-            } else Protocol.talk(p, this, 0);
+            } else Protocol.interact(p, this);
         }
         return InteractionResult.SUCCESS;
     }
@@ -182,6 +188,7 @@ public final class Actor extends PathfinderMob {
         out.putLong("Post", home.asLong());
         out.putInt("Waypoint", cursor);
         out.putBoolean("RouteDone", done);
+        if (!bookmarks.isEmpty()) out.store("DialogueBookmarks",BOOKMARKS,bookmarks);
         director.save(out);
     }
     @Override protected void readAdditionalSaveData(ValueInput in) {
@@ -191,6 +198,8 @@ public final class Actor extends PathfinderMob {
         cursor = Math.clamp(in.getIntOr("Waypoint", 0), 0, Math.max(0, script.route.size()-1));
         done = in.getBooleanOr("RouteDone", false);
         dress(script);
+        bookmarks.clear();
+        in.read("DialogueBookmarks",BOOKMARKS).ifPresent(bookmarks::putAll);
         director.load(in);
     }
     @Override public void onRemoval(RemovalReason reason) {

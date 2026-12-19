@@ -8,13 +8,20 @@ import net.minecraft.server.level.*;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import static net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED;
 import net.minecraft.world.level.storage.*;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.LoggerFactory;
 
 final class Director {
-    record Action(long pos, String block) {} // empty id means animate the lid
+    // Old frames omit powered: an empty id animates a lid, any other id records a break.
+    record Action(long pos, String block, Boolean powered) {
+        boolean matches(BlockState state) {
+            return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(block);
+        }
+    }
     record Frame(double x, double y, double z, float yaw, float pitch, boolean crouch,
                  boolean sprint, boolean swing, String main, String off, Action action) {
         Frame shifted(BlockPos delta,BlockPos home) {
@@ -22,7 +29,7 @@ final class Director {
             if (!(at.distanceToSqr(Vec3.atCenterOf(home))<=256*256) || !Float.isFinite(yaw) || !Float.isFinite(pitch)
                 || main.length()>128 || off.length()>128) throw new IllegalArgumentException("frame");
             Action translated = action==null ? null :
-                new Action(BlockPos.of(action.pos).offset(delta).asLong(),Objects.requireNonNull(action.block));
+                new Action(BlockPos.of(action.pos).offset(delta).asLong(),Objects.requireNonNull(action.block),action.powered);
             return new Frame(at.x,at.y,at.z,yaw,pitch,crouch,sprint,swing,main,off,translated);
         }
         Vec3 pos() { return new Vec3(x,y,z); }
@@ -32,6 +39,10 @@ final class Director {
     private final List<Frame> take = new ArrayList<>();
     private final List<Script.Point> points = new ArrayList<>();
     private UUID user;
+    private Protocol.Continuation continuation;
+    boolean awaiting(UUID player) {
+        return continuation != null && continuation.player().equals(player);
+    }
     private int slot = -1, index, delay;
     private boolean preview, swung, responding;
     private Action action;
@@ -110,9 +121,9 @@ final class Director {
         action = null;
         a.resetMode();
     }
-    void capture(ServerPlayer p, BlockPos pos, String block) {
+    void capture(ServerPlayer p, BlockPos pos, String block, Boolean powered) {
         if (recording() && p.level() == a.level() && p.distanceToSqr(Vec3.atCenterOf(pos)) < 64)
-            action = new Action(pos.asLong(), block);
+            action = new Action(pos.asLong(), block, powered);
     }
     private static String prop(ItemStack stack) {
         return stack.isEmpty() || stack.is(Stagecraft.WAND) || stack.is(Stagecraft.BRUSH) ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
@@ -121,8 +132,15 @@ final class Director {
         if (!take.isEmpty() && take.getLast().pos().distanceToSqr(p.position()) > 4) {
             endTool(false, "скачок позиции больше 2 блоков за тик"); return;
         }
-        if (action != null && !action.block.isEmpty() && !a.level().getBlockState(BlockPos.of(action.pos)).isAir())
-            action = null; // the original break was denied
+        if (action != null && !action.block.isEmpty()) {
+            var state = a.level().getBlockState(BlockPos.of(action.pos));
+            if (action.powered == null) {
+                if (!state.isAir()) action = null; // break denied
+            } else if (!action.matches(state) || !state.hasProperty(POWERED)
+                    || !action.powered.equals(state.getValue(POWERED))) {
+                action = null; // cancelled or suppressed use
+            }
+        }
         take.add(new Frame(p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot(), p.isShiftKeyDown(),
             p.isSprinting(), p.isSwinging() && !swung, prop(p.getMainHandItem()), prop(p.getOffhandItem()), action));
         swung = p.isSwinging();
@@ -133,17 +151,19 @@ final class Director {
         }
     }
 
-    void play(int scene, boolean test) {
-        if (busy()) { report("Запуск отклонён — NPC занят"); return; }
+    boolean play(int scene, boolean test, Protocol.Continuation next) {
+        if (busy()) { report("Запуск отклонён — NPC занят"); return false; }
         String error = a.script.checkScene(scene, lengths());
-        if (error != null) { report("Не удалось запустить • " + error); return; }
+        if (error != null) { report("Не удалось запустить • " + error); return false; }
         a.resetMode();
         restore = a.position();
         restoreYaw = a.getYRot();
         restorePitch = a.getXRot();
         preview = test;
         responding = false;
+        continuation = next;
         start(scene);
+        return true;
     }
     // Signals are one-hop. A recipient cannot bounce the cue back to its sender.
     private void signal(ServerLevel level, String title) {
@@ -152,9 +172,10 @@ final class Director {
             if (other==a || other.director.busy()) continue;
             for (int i=0;i<Script.SLOTS;i++) {
                 if (!other.script.scenes[i].title.equals(title)) continue;
-                other.director.play(i,false);
-                other.director.responding = true;
-                delivered |= other.director.playing();
+                if (other.director.play(i,false,null)) {
+                    other.director.responding = true;
+                    delivered = true;
+                }
                 break;
             }
         }
@@ -168,10 +189,10 @@ final class Director {
     }
     void interrupt(String why) {
         if (user != null) endTool(false, why);
-        if (playing()) finish("Сцена прервана на кадре " + index + " — " + why);
+        if (playing()) finish("Сцена прервана на кадре " + index + " — " + why, false);
         closeLid();
     }
-    private void finish(String reason) {
+    private void finish(String reason, boolean completed) {
         report(reason);
         slot = -1;
         a.setShiftKeyDown(false);
@@ -180,6 +201,10 @@ final class Director {
         a.dress(a.script);
         if (preview) a.snapTo(restore, restoreYaw, restorePitch);
         a.resetMode();
+        if (continuation != null) {
+            continuation.finish(a,completed);
+            continuation = null;
+        }
     }
     private void closeLid() {
         if (chest != null && a.level().hasChunkAt(chest)
@@ -193,7 +218,18 @@ final class Director {
             report("Действие пропущено — блок недоступен"); return;
         }
         var state = level.getBlockState(pos);
-        if (act.block.isEmpty()) {
+        if (act.powered != null) {
+            if (preview) return;
+            Script.Scene scene = a.script.scenes[slot];
+            if (!act.matches(state)) {
+                report("Механизм изменён • " + pos.toShortString());
+            } else if (state.getBlock() instanceof ButtonBlock button) {
+                if (!scene.skipButtons && !state.getValue(POWERED)) button.press(state,level,pos,null);
+            } else if (state.getBlock() instanceof LeverBlock lever) {
+                boolean current = state.getValue(POWERED);
+                if (current != scene.lever.target(current,act.powered)) lever.pull(state,level,pos,null);
+            }
+        } else if (act.block.isEmpty()) {
             if (state.getBlock() instanceof ChestBlock block) {
                 closeLid();
                 chest = pos;
@@ -202,7 +238,7 @@ final class Director {
             } else report("Сундук не найден • " + pos.toShortString());
         } else if (!preview && a.script.scenes[slot].breakBlocks) {
             if (!state.hasBlockEntity() && state.getDestroySpeed(level,pos) >= 0
-                && BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals(act.block))
+                && act.matches(state))
                 level.destroyBlock(pos, false);
             else report("Блок изменён или защищён • " + pos.toShortString());
         }
@@ -224,7 +260,7 @@ final class Director {
         if (index == clip.size()) {
             int next = a.script.scenes[slot].then;
             if (next >= 0) start(next);
-            else finish("Сцена завершена");
+            else finish("Сцена завершена",true);
             return true;
         }
         Frame f = clip.get(index);

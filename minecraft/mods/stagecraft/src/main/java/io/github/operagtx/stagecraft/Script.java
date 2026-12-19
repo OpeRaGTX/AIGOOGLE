@@ -38,7 +38,29 @@ public final class Script {
         public String item = "", key = "", expect = "", write = "", denial = "";
         public boolean shared;
     }
+    public enum Timing {
+        AFTER("После сцены"), CLICK("По ПКМ после сцены"), NOW("Сразу");
+        public final String label;
+        Timing(String label) { this.label = label; }
+        public Timing cycle() { return values()[(ordinal()+1)%values().length]; }
+    }
+    public enum Lever {
+        RECORDED("как в записи"), TOGGLE("переключить"), ON("включить"), OFF("выключить"), SKIP("пропуск");
+        public final String label;
+        Lever(String label) { this.label = label; }
+        public Lever cycle() { return values()[(ordinal()+1)%values().length]; }
+        public boolean target(boolean current, boolean recorded) {
+            return switch (this) {
+                case RECORDED -> recorded;
+                case TOGGLE -> !current;
+                case ON -> true;
+                case OFF -> false;
+                case SKIP -> current;
+            };
+        }
+    }
     public static final class Edge {
+        public Timing timing = Timing.AFTER;
         public Rule rule = new Rule();
         public String button = "", reply = "";
         public int next = -1, scene = -1;
@@ -46,7 +68,8 @@ public final class Script {
     public static final class Scene {
         public String title = "", signal = "";
         public int delay, then = -1;
-        public boolean breakBlocks;
+        public boolean breakBlocks, skipButtons;
+        public Lever lever = Lever.RECORDED;
     }
     public Script() {
         Arrays.setAll(nodes, i -> new Node());
@@ -70,7 +93,7 @@ public final class Script {
         if (mode == Mode.PATROL && route.isEmpty()) return "Сначала отметьте маршрут";
         for (int i = 0; i < SLOTS; i++) {
             Scene s = scenes[i];
-            if (s.delay < 0 || s.delay > 1200 || s.title.length() > 32 || s.signal.length() > 32) return "Проверьте сцену " + (i+1);
+            if (s.lever == null || s.delay < 0 || s.delay > 1200 || s.title.length() > 32 || s.signal.length() > 32) return "Проверьте сцену " + (i+1);
             if (s.then != -1) {
                 String error = checkScene(s.then, lengths);
                 if (error != null) return error;
@@ -80,6 +103,7 @@ public final class Script {
         for (Node n : nodes) {
             if (n.text.length() > 160 || n.answers.length() > 120) return "Слишком длинная реплика";
             for (Edge e : List.of(n.yes, n.no)) {
+                if (e.timing == null) return "Выберите время перехода";
                 if (e.button.length() > 40 || e.reply.length() > 120) return "Слишком длинный ответ";
                 var r = e.rule;
                 if (!r.item.isBlank() && !validItem.test(r.item)) return "Нет предмета " + r.item;

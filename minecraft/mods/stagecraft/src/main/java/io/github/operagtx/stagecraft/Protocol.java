@@ -13,7 +13,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 final class Protocol {
     enum Op { SAVE, TEST, MARK, RECORD, PREVIEW, STOP, ANSWER, BRUSH, EXPORT, IMPORT, DELETE }
     record Editor(Script script, int[] lengths, String[] starts, boolean busy) {}
-    record Talk(String name, String text, boolean input, String first, String second) {}
+    record Talk(String name, String text, boolean input, String first, String second, boolean automatic) {}
     record View(long token, boolean editor, String data) implements CustomPacketPayload {
         static final Type<View> TYPE = new Type<>(Stagecraft.id("view"));
         public Type<View> type() { return TYPE; }
@@ -43,9 +43,38 @@ final class Protocol {
     static void editor(ServerPlayer p, Actor a) {
         show(p, a, -1, new Editor(a.script, a.director.lengths(), a.director.starts(), a.director.busy()));
     }
-    static void talk(ServerPlayer p, Actor a, int index) {
+    static void interact(ServerPlayer p, Actor a) {
+        if (a.director.awaiting(p.getUUID())) {
+            p.sendSystemMessage(Component.literal(a.script.name + " сейчас занят"));
+            return;
+        }
+        Integer saved = a.bookmarks.remove(p.getUUID());
+        talk(p,a,saved == null ? 0 : saved,false);
+    }
+    private static void talk(ServerPlayer p, Actor a, int index, boolean automatic) {
         var n = a.script.nodes[index];
-        show(p, a, index, new Talk(a.script.name, n.text, n.free(), n.yes.button, n.no.button));
+        show(p, a, index, new Talk(a.script.name, n.text, n.free(), n.yes.button, n.no.button, automatic));
+    }
+    // The marker is never sent. A newer conversation or editor replaces it.
+    record Continuation(UUID player, int next, Session marker) {
+        void finish(Actor a, boolean completed) {
+            var p = ((net.minecraft.server.level.ServerLevel)a.level()).getServer().getPlayerList().getPlayer(player);
+            boolean current = p != null && marker != null && sessions.get(p) == marker;
+            if (current) sessions.remove(p);
+            if (!completed) return;
+            a.bookmarks.put(player,next);
+            if (current && p.level() == a.level() && p.isAlive() && !p.isSpectator()
+                    && p.containerMenu == p.inventoryMenu && p.distanceToSqr(a) <= 64*64)
+                talk(p,a,next,true);
+        }
+    }
+    private static Continuation continuation(ServerPlayer p, Actor a, Script.Edge edge) {
+        Session marker = null;
+        if (edge.timing == Script.Timing.AFTER) {
+            marker = new Session(a.getId(),a.getUUID(),a.revision,-2,0);
+            sessions.put(p,marker);
+        }
+        return new Continuation(p.getUUID(),edge.next,marker);
     }
     private static void answer(ServerPlayer p, Actor a, int index, Request r) {
         var n = a.script.nodes[index];
@@ -62,19 +91,31 @@ final class Protocol {
             return;
         }
         if (!edge.reply.isBlank()) p.sendSystemMessage(Component.literal(a.script.name + " › " + edge.reply));
-        if (edge.scene >= 0) a.director.play(edge.scene, false);
-        if (edge.next >= 0) talk(p, a, edge.next);
+        if (edge.scene >= 0) {
+            if (edge.next >= 0 && edge.timing != Script.Timing.NOW) {
+                var next = continuation(p,a,edge);
+                if (!a.director.play(edge.scene,false,next)) next.finish(a,false);
+                return;
+            }
+            if (!a.director.play(edge.scene,false,null)) return;
+        }
+        if (edge.next >= 0) talk(p,a,edge.next,false);
     }
     private static void receive(ServerPlayer p, Request r) {
         if (r.op == Op.BRUSH) { Brush.handle(p,r.selection,r.data); return; }
-        Session s = sessions.remove(p);
-        if (s == null || s.token != r.token || !p.isAlive() || p.isSpectator()
+        Session s = sessions.get(p);
+        if (s == null || s.node == -2 || s.token != r.token) return;
+        sessions.remove(p);
+        if (!p.isAlive() || p.isSpectator()
             || !(p.level().getEntity(s.id) instanceof Actor a) || !a.isAlive() || !s.uuid.equals(a.getUUID())) return;
         if (a.revision != s.revision || p.distanceToSqr(a) > 64*64) {
             Wand.tell(p, "Персонаж изменился или слишком далеко. Откройте окно снова"); return;
         }
         if (s.node >= 0) {
-            if (r.op == Op.ANSWER) answer(p,a,s.node,r);
+            if (r.op == Op.ANSWER) {
+                a.bookmarks.remove(p.getUUID(),s.node);
+                answer(p,a,s.node,r);
+            }
             return;
         }
         if (!Stagecraft.author(p) || !(p.getMainHandItem().is(Stagecraft.WAND) || p.getOffhandItem().is(Stagecraft.WAND))
@@ -98,7 +139,7 @@ final class Protocol {
             case EXPORT -> Templates.use(p,a,r.selection,true);
             case MARK -> a.director.begin(p,-1);
             case RECORD -> a.director.begin(p,r.selection);
-            case PREVIEW -> a.director.play(r.selection,true);
+            case PREVIEW -> a.director.play(r.selection,true,null);
             case TEST -> Wand.tell(p, "Тест • " + next.mode.label +
                 (next.mode == Script.Mode.HOSTILE && p.isCreative() ? " • В креативе атаки нет" : ""));
             default -> Wand.tell(p, "Сохранено • " + next.name);

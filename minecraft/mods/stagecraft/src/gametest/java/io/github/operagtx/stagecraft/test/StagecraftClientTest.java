@@ -12,6 +12,7 @@ import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.phys.*;
@@ -70,14 +71,20 @@ public final class StagecraftClientTest implements ClientGameTest {
         equip(Stagecraft.WAND);
         interact("Studio");
         click("Сцены");
+        ctx.takeScreenshot("mechanisms");
         click("Предпросмотр");
         ctx.waitFor(mc -> clientActor(mc).getZ()>4,120);
-        ctx.waitFor(mc -> clientActor(mc).getZ()<1.2,120);
+        ctx.waitFor(mc -> {
+            require(!powered(mc,LEVER) && !powered(mc,BUTTON), "preview activated redstone");
+            return clientActor(mc).getZ()<1.2;
+        },160);
         server.runOnServer(s -> s.overworld().setBlockAndUpdate(SLAB.above(),Blocks.BRICKS.defaultBlockState()));
         equip(Items.STICK);
         answer("свет");
         ctx.waitFor(mc -> clientActor(mc).getZ()<-1,50);
         ctx.waitTicks(80);
+        require(ctx.computeOnClient(mc -> mc.gui.screen()==null && !powered(mc,LEVER) && !powered(mc,BUTTON)),
+            "interrupted take advanced dialogue or powered a control");
         server.runOnServer(s -> {
             require(actor(s).getZ()<1.3,"wall ignored");
             require(actor(s).getMainHandItem().is(Items.IRON_SWORD),"prop not restored");
@@ -142,6 +149,8 @@ public final class StagecraftClientTest implements ClientGameTest {
         command("fill 2 0 4 2 1 4 minecraft:air");
         command("setblock 2 0 1 minecraft:stone_slab");
         command("setblock 3 0 5 minecraft:chest");
+        command("setblock 1 0 4 minecraft:lever[face=floor]");
+        command("setblock 1 0 5 minecraft:stone_button[face=floor]");
         interact("Studio");
         click("Диалог");
         click("Условия");
@@ -159,10 +168,11 @@ public final class StagecraftClientTest implements ClientGameTest {
         command("gamemode survival");
         command("deop Tester");
         ctx.waitFor(mc -> !net.minecraft.commands.Commands.LEVEL_GAMEMASTERS.check(mc.player.permissions()));
-        replay();
+        replay(true);
         disconnect();
         connect();
-        replay();
+        resume();
+        replay(false);
         disconnect();
         log("DEDICATED CREATE + EDIT + TWO ACTORS + DEOP + RECONNECT");
     }
@@ -243,6 +253,16 @@ public final class StagecraftClientTest implements ClientGameTest {
         ctx.waitTicks(5);
         log("PATROL TWO LAPS");
     }
+    private static final BlockPos LEVER = new BlockPos(-1,0,5);
+    private static final BlockPos BUTTON = new BlockPos(-1,0,6);
+    private static boolean powered(Minecraft mc,BlockPos pos) {
+        return mc.level.getBlockState(pos).getValue(LeverBlock.POWERED);
+    }
+    private static void resetLever(MinecraftServer s) {
+        var level = s.overworld();
+        var state = level.getBlockState(LEVER);
+        if (state.getValue(LeverBlock.POWERED)) ((LeverBlock)state.getBlock()).pull(state,level,LEVER,null);
+    }
     private static final BlockPos CHEST = new BlockPos(1,0,6);
     private static final BlockPos SLAB = new BlockPos(0,0,2);
     private static void log(String text) { System.out.println("SC_TEST " + text); }
@@ -312,6 +332,10 @@ public final class StagecraftClientTest implements ClientGameTest {
                 if ((x+z)%2==0) l.setBlockAndUpdate(new BlockPos(x,4,z),Blocks.CHISELED_STONE_BRICKS.defaultBlockState());
             }
         }
+        l.setBlockAndUpdate(LEVER,Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE,AttachFace.FLOOR));
+        l.setBlockAndUpdate(BUTTON,Blocks.STONE_BUTTON.defaultBlockState().setValue(ButtonBlock.FACE,AttachFace.FLOOR));
+        l.setBlockAndUpdate(LEVER.west(),Blocks.REDSTONE_LAMP.defaultBlockState());
+        l.setBlockAndUpdate(BUTTON.west(),Blocks.REDSTONE_LAMP.defaultBlockState());
         l.setBlockAndUpdate(CHEST,Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING,Direction.WEST));
         ((ChestBlockEntity)l.getBlockEntity(CHEST)).setItem(0,new ItemStack(Items.DIAMOND));
         l.setRespawnData(LevelData.RespawnData.of(l.dimension(),new BlockPos(0,0,-3),0,0));
@@ -343,6 +367,14 @@ public final class StagecraftClientTest implements ClientGameTest {
         ctx.getInput().releaseKey(o -> o.keyUp);
         ctx.getInput().releaseKey(o -> o.keySprint);
         ctx.waitTicks(5);
+        equip(Items.STICK);
+        ctx.getInput().lookAt(LEVER);
+        ctx.waitTicks(3);
+        block(LEVER);
+        ctx.getInput().lookAt(BUTTON);
+        ctx.waitTicks(3);
+        block(BUTTON);
+        require(ctx.computeOnClient(mc -> powered(mc,LEVER) && powered(mc,BUTTON)), "recording controls");
         equip(Items.TRIPWIRE_HOOK);
         ctx.getInput().lookAt(CHEST);
         ctx.waitTicks(4);
@@ -354,12 +386,40 @@ public final class StagecraftClientTest implements ClientGameTest {
         air();
         server.runOnServer(s -> player(s).teleportTo(.5,0,-2.5));
         ctx.waitTicks(8);
+        server.runOnServer(StagecraftClientTest::resetLever);
         ctx.getInput().lookAt(0,4);
+        interact("Studio");
+        click("Сцены");
+        click("Сцена 1 / 4");
+        edit(0,"Проверка");
+        click("Затем • нет");
+        click("Задержка 0 т.");
+        click("Начать запись");
+        ctx.waitTicks(8);
+        air();
         interact("Studio");
         click("Режим");
         click("Патруль");
         click("Диалог");
         click("Сцена • нет");
+        click("Сцена • 1 К сундуку");
+        click("Переход • конец");
+        click("→ 1 Назови пароль.");
+        click("Реплика 1 / 8");
+        edit(0,"Сигнал подан.");
+        edit(2,"Показать ещё раз");
+        click("Сцена • нет");
+        click("Переход • конец");
+        click("→ 1 Назови пароль.");
+        click("→ 2 Сигнал подан.");
+        click("Продолжить • После сцены");
+        click("Ветка 1 • верно");
+        edit(2,"Спасибо");
+        click("Ветка 2 • неверно");
+        click("Реплика 2 / 8");
+        edit(0,"Теперь ты знаешь, как открыть ворота.");
+        edit(2,"Понятно");
+        for(int i=3;i<=8;i++) click("Реплика "+i+" / 8");
         ctx.takeScreenshot("dialogue");
         click("Сохранить");
         ctx.waitForScreen(null);
@@ -368,22 +428,31 @@ public final class StagecraftClientTest implements ClientGameTest {
         ctx.waitTicks(5);
         log("WAND + ROUTE + RECORD + SAVE");
     }
-    private void replay() {
+    private void resume() {
+        interact("Conversation");
+        click("Понятно");
+        ctx.waitForScreen(null);
+        log("BOOKMARK AFTER REJOIN");
+    }
+    private void replay(boolean repeat) {
         answer("ошибка");
         for(int i=0;i<12;i++) {
             ctx.waitTicks(5);
             require(ctx.computeOnClient(mc -> Math.abs(clientActor(mc).getZ()-.5)<1),"wrong password started scene");
         }
         answer(" МАЯК ");
-        boolean slab=false, lid=false, prop=false, sprint=false;
-        for(int i=0;i<120;i++) {
+        boolean slab=false, lid=false, prop=false, sprint=false, pulse=false;
+        for(int i=0;i<160;i++) {
             ctx.waitTick();
             int flags=ctx.computeOnClient(mc -> {
                 Actor a=clientActor(mc);
                 var c=(ChestBlockEntity)mc.level.getBlockEntity(CHEST);
-                return (a.isSprinting()?8:0) | (a.getY()>.35 && a.getZ()>1 ? 1:0) | (a.getMainHandItem().is(Items.TRIPWIRE_HOOK)?2:0)
+                require(mc.gui.screen()==null,"dialogue opened before end of scene chain");
+                return (powered(mc,BUTTON) && mc.level.getBlockState(BUTTON.west()).getValue(RedstoneLampBlock.LIT)?16:0)
+                    | (a.isSprinting()?8:0) | (a.getY()>.35 && a.getZ()>1 ? 1:0) | (a.getMainHandItem().is(Items.TRIPWIRE_HOOK)?2:0)
                     | (c.getOpenNess(1)>.4 && mc.gui.screen()==null ? 4:0);
             });
+            pulse|=(flags&16)>0;
             sprint|=(flags&8)>0;
             slab|=(flags&1)>0;
             prop|=(flags&2)>0;
@@ -393,14 +462,46 @@ public final class StagecraftClientTest implements ClientGameTest {
                     require(ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(Actor.class,
                         mc.player.getBoundingBox().inflate(16)).stream().anyMatch(a -> a.getX()>2.25 && a.getZ()>3)),
                         "template actor did not respond to signal");
+                    require(ctx.computeOnClient(mc -> powered(mc,LEVER.offset(2,0,-1))),"template lever");
                     log("TEMPLATE + SIGNAL");
                 }
                 break;
             }
         }
         require(sprint && slab && prop && lid,"replay: sprint="+sprint+" slab="+slab+" prop="+prop+" lid="+lid);
-        ctx.waitFor(mc -> clientActor(mc).getZ()<1.2,160);
+        require(pulse, "no button pulse at lamp");
+        waitScreen("Conversation");
+        require(ctx.computeOnClient(mc -> !powered(mc,BUTTON)), "button failed to reset");
+        require(ctx.computeOnClient(mc -> powered(mc,LEVER)
+            && mc.level.getBlockState(LEVER.west()).getValue(RedstoneLampBlock.LIT)), "no steady lever signal");
+        if (repeat && server!=null) server.runOnServer(s -> require(actor(s).getMainHandItem().is(Items.IRON_SWORD),
+            "dialogue before end of scene"));
+        // The equipment broadcast can arrive after the dialogue packet.
+        ctx.waitFor(mc -> clientActor(mc).getMainHandItem().is(Items.IRON_SWORD),10);
+        ctx.takeScreenshot("after");
+        click(repeat ? "Показать ещё раз" : "Спасибо");
+        if (repeat) {
+            ctx.waitFor(mc -> clientActor(mc).getZ()<-1,60);
+            ctx.waitFor(mc -> clientActor(mc).getZ()>4,100);
+        }
+        ctx.waitFor(mc -> clientActor(mc).getZ()<1.2,200);
+        require(ctx.computeOnClient(mc -> mc.gui.screen()==null && powered(mc,LEVER)), "repeat flipped lever or opened dialogue");
+        log("BUTTON + LAMPS + LEVER + CHAIN + DIALOGUE");
         log("PASSWORD DENY + ACCEPT + SPRINT + SLAB + HAND + LID + RETURN");
+    }
+    private void legacy(String save) {
+        gateId=null;
+        ctx.runOnClient(mc -> mc.createWorldOpenFlows().openWorld(save,() -> {}));
+        ctx.waitFor(mc -> mc.level!=null && mc.player!=null && mc.gui.screen()==null && clientActor(mc)!=null,1800);
+        ctx.waitTicks(12);
+        answer("свет");
+        ctx.waitFor(mc -> clientActor(mc).getY()>.35 && clientActor(mc).getZ()>1,100);
+        ctx.waitFor(mc -> clientActor(mc).getMainHandItem().is(Items.TRIPWIRE_HOOK)
+            && ((ChestBlockEntity)mc.level.getBlockEntity(CHEST)).getOpenNess(1)>.4,100);
+        ctx.waitFor(mc -> clientActor(mc).getZ()<1.2,160);
+        ctx.runOnClient(Minecraft::disconnectWithSavingScreen);
+        ctx.waitFor(mc -> mc.level==null,1200);
+        log("LEGACY SLAB + HAND + LID + RETURN");
     }
     @Override public void runTest(ClientGameTestContext context) {
         ctx=context;
@@ -421,16 +522,28 @@ public final class StagecraftClientTest implements ClientGameTest {
             commission();
             if (System.getenv("SC_SKIP_AI")==null) behaviors();
             obstructionAndPreview();
-            replay();
+            replay(true);
             server.runOnServer(s -> require(((ChestBlockEntity)s.overworld().getBlockEntity(CHEST))
                 .getItem(0).is(Items.DIAMOND),"missing diamond"));
         }
         ctx.runOnClient(mc -> mc.createWorldOpenFlows().openWorld(save,() -> {}));
         ctx.waitFor(mc -> mc.level!=null && mc.player!=null && mc.gui.screen()==null && clientActor(mc)!=null,1800);
         ctx.waitTicks(10);
-        replay();
+        resume();
+        replay(false);
+        ctx.runOnClient(mc -> {
+            var reopened=mc.getSingleplayerServer();
+            reopened.execute(() -> resetLever(reopened));
+        });
+        ctx.waitFor(mc -> !powered(mc,LEVER),40);
+        ctx.waitTicks(6);
         ctx.runOnClient(Minecraft::disconnectWithSavingScreen);
         ctx.waitFor(mc -> mc.level==null,1200);
         log("SAVE + REOPEN + REPLAY");
+        String old=System.getenv("SC_LEGACY_WORLD");
+        if (old!=null) {
+            ctx.waitTicks(20);
+            legacy(old);
+        }
     }
 }

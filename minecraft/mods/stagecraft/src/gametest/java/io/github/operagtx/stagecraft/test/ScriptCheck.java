@@ -35,7 +35,26 @@ public final class ScriptCheck {
         var old=Script.JSON.toJsonTree(s).getAsJsonObject();
         old.getAsJsonArray("nodes").get(0).getAsJsonObject().getAsJsonObject("yes").remove("rule");
         old.getAsJsonArray("scenes").get(0).getAsJsonObject().remove("signal");
-        check(Script.decode(old.toString()).validate(clips,item)==null,"early 0.1 format");
+        old.getAsJsonArray("nodes").get(0).getAsJsonObject().getAsJsonObject("yes").remove("timing");
+        var oldScene = old.getAsJsonArray("scenes").get(0).getAsJsonObject();
+        oldScene.remove("lever");
+        oldScene.remove("skipButtons");
+        Script legacy = Script.decode(old.toString());
+        check(legacy.validate(clips,item)==null && legacy.nodes[0].yes.timing==Script.Timing.AFTER
+            && legacy.scenes[0].lever==Script.Lever.RECORDED && !legacy.scenes[0].skipButtons,"early 0.1 format");
+        for (boolean current : new boolean[]{true,false}) {
+            for (boolean recorded : new boolean[]{true,false}) {
+                check(Script.Lever.RECORDED.target(current, recorded)==recorded,"recorded state");
+                check(Script.Lever.TOGGLE.target(current, recorded)!=current,"toggle");
+                check(Script.Lever.ON.target(current, recorded),"force on");
+                check(!Script.Lever.OFF.target(current, recorded),"force off");
+                check(Script.Lever.SKIP.target(current, recorded)==current,"ignore");
+            }
+        }
+        start.yes.timing=Script.Timing.CLICK;
+        start.no.timing=Script.Timing.NOW;
+        s.scenes[0].lever=Script.Lever.TOGGLE;
+        s.scenes[0].skipButtons=true;
         start.yes.rule.item="missing";
         check(s.validate(clips,item).contains("предмета"),"missing pass");
         start.yes.rule.item="iron_sword";
@@ -44,6 +63,8 @@ public final class ScriptCheck {
         start.yes.rule.key="gate";
         Script copy = Script.decode(s.encode());
         check(copy.validate(clips,item)==null && copy.route.equals(s.route)
+            && copy.nodes[0].yes.timing==Script.Timing.CLICK && copy.nodes[0].no.timing==Script.Timing.NOW
+            && copy.scenes[0].lever==Script.Lever.TOGGLE && copy.scenes[0].skipButtons
             && copy.nodes[0].yes.scene==0 && copy.nodes[0].no.scene==-1, "round trip");
     }
 }

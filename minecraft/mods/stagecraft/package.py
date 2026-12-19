@@ -23,7 +23,7 @@ with ZipFile(mod,"w",ZIP_DEFLATED) as z:
     z.write(jar,"mods/"+jar.name)
     z.write(root/"README.md","УСТАНОВКА.md")
     z.write(root/"TESTS.md","ПРОВЕРКИ.md")
-    for name in ("0003_studio","0001_brush","0006_chest"):
+    for name in ("0003_studio","0004_dialogue","0005_mechanisms","0006_chest","0007_after"):
         shot=test/"screenshots"/(name+".png")
         if shot.is_file():
             z.write(shot,"screenshots/"+shot.name)

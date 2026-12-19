@@ -180,9 +180,11 @@ final class Studio extends Screen {
         field(8,127,103,"Кнопка",edge.button,40,v -> edge.button=v);
         change(211,1,88,"Условия",() -> rules=true);
         field(117,127,182,"Реакция",edge.reply,120,v -> edge.reply=v);
-        change(8,161,145,edge.next<0?"Переход • конец":"→ "+(edge.next+1)+" "+s.nodes[edge.next].text,
+        change(8,155,145,edge.next<0?"Переход • конец":"→ "+(edge.next+1)+" "+s.nodes[edge.next].text,
             () -> edge.next=(edge.next+2)%(Script.NODES+1)-1);
-        change(157,161,142,"Сцена • "+sceneName(edge.scene),() -> edge.scene=(edge.scene+2)%(Script.SLOTS+1)-1);
+        change(157,155,142,"Сцена • "+sceneName(edge.scene),() -> edge.scene=(edge.scene+2)%(Script.SLOTS+1)-1);
+        if (edge.scene >= 0 && edge.next >= 0)
+            change(8,174,291,"Продолжить • "+edge.timing.label,() -> edge.timing=edge.timing.cycle());
     }
     private void scenes() {
         var sc=s.scenes[scene];
@@ -193,7 +195,9 @@ final class Studio extends Screen {
         button(156,92,143,"Предпросмотр",() -> send(Op.PREVIEW));
         change(8,115,142,"Задержка "+sc.delay+" т.",() -> sc.delay=(sc.delay+10)%210);
         change(156,115,143,"Затем • "+sceneName(sc.then),() -> sc.then=(sc.then+2)%(Script.SLOTS+1)-1);
-        change(8,139,291,sc.breakBlocks?"Ломать блоки при показе":"Без разрушений",() -> sc.breakBlocks=!sc.breakBlocks);
+        change(8,139,130,sc.breakBlocks?"Ломать блоки":"Без разрушений",() -> sc.breakBlocks=!sc.breakBlocks);
+        change(142,139,157,"Рычаг • "+sc.lever.label,() -> sc.lever=sc.lever.cycle());
+        change(98,1,110,sc.skipButtons?"Кнопки • пропуск":"Кнопки • нажать",() -> sc.skipButtons=!sc.skipButtons);
         change(211,1,88,cue?"Готово":"Сигнал",() -> cue=!cue);
         if (cue) field(8,159,291,"Запустить у других NPC сцену с именем",sc.signal,32,v -> sc.signal=v);
         else label(8,166,"Завершить запись — ПКМ жезлом в воздух");
@@ -201,7 +205,7 @@ final class Studio extends Screen {
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float dt) {
         g.fill(x,y,x+308,y+228,0xFC121E28);
         g.fill(x,y,x+308,y+2,0xFFFFCA76);
-        g.text(font,"STAGECRAFT   /   "+s.mode.label,x+8,y+7,0xFFFFCA76);
+        g.text(font,tab==4?"STAGECRAFT":"STAGECRAFT   /   "+s.mode.label,x+8,y+7,0xFFFFCA76);
         g.fill(x+7+tab*60,y+37,x+62+tab*60,y+39,0xFFFFCA76);
         if (tab==0 && catalog && !templates) {
             for (int i=0;i<gallery.length;i++) {
@@ -217,8 +221,8 @@ final class Studio extends Screen {
         for (var c:captions) g.text(font,font.plainSubstrByWidth(c.text,292),x+c.x,y+c.y,0xFFCEE5EB);
         String warning = hint.isEmpty()?s.validate(view.lengths(),Stagecraft::validItem):hint;
         if (view.busy()) warning = "NPC занят • можно прервать дубль";
-        if (warning!=null) g.text(font,font.plainSubstrByWidth(warning,290),x+8,y+191,0xFFFF987A);
-        else g.text(font,"Тест и запись сохраняют настройки",x+8,y+191,0xFF96CABC);
+        if (warning!=null) g.text(font,font.plainSubstrByWidth(warning,290),x+8,y+193,0xFFFF987A);
+        else g.text(font,"Тест и запись сохраняют настройки",x+8,y+193,0xFF96CABC);
         super.extractRenderState(g,mx,my,dt);
     }
     @Override public boolean isPauseScreen() { return false; }

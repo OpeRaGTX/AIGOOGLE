@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.*;
 import net.minecraft.world.phys.Vec3;
 
 /** One server-side tool operation per author. A new take replaces a clip only on finish. */
@@ -35,14 +35,20 @@ final class Wand extends Item {
         a.director.endTool(Stagecraft.author(p) && a.level() == p.level(), "нет прав или смена мира");
         return true;
     }
-    static void chest(ServerPlayer p, BlockPos pos) {
+    static void interact(ServerPlayer p, BlockPos pos) {
         Actor a = active.get(p.getUUID());
-        if (a != null && p.level().getBlockState(pos).getBlock() instanceof ChestBlock)
-            a.director.capture(p, pos, "");
+        if (a == null || !a.director.recording()) return;
+        var state = p.level().getBlockState(pos);
+        var block = state.getBlock();
+        if (block instanceof ChestBlock) a.director.capture(p, pos, "", null);
+        // RightClickBlock precedes use. The recorder verifies the transition after use.
+        else if (block instanceof LeverBlock || block instanceof ButtonBlock && !state.getValue(ButtonBlock.POWERED))
+            a.director.capture(p, pos, BuiltInRegistries.BLOCK.getKey(block).toString(),
+                !state.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED));
     }
     static void broken(ServerPlayer p, BlockPos pos) {
         Actor a = active.get(p.getUUID());
-        if (a != null) a.director.capture(p, pos, BuiltInRegistries.BLOCK.getKey(p.level().getBlockState(pos).getBlock()).toString());
+        if (a != null) a.director.capture(p, pos, BuiltInRegistries.BLOCK.getKey(p.level().getBlockState(pos).getBlock()).toString(), null);
     }
 
     @Override public InteractionResult use(Level level, Player player, InteractionHand hand) {
