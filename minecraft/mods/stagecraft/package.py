@@ -23,6 +23,10 @@ with ZipFile(mod,"w",ZIP_DEFLATED) as z:
     z.write(jar,"mods/"+jar.name)
     z.write(root/"README.md","УСТАНОВКА.md")
     z.write(root/"TESTS.md","ПРОВЕРКИ.md")
+    for name in ("0003_studio","0001_brush","0006_chest"):
+        shot=test/"screenshots"/(name+".png")
+        if shot.is_file():
+            z.write(shot,"screenshots/"+shot.name)
 control = dist / f"stagecraft-gates-{version}.zip"
 with ZipFile(control,"w",ZIP_DEFLATED) as z:
     for file in sorted(world.rglob("*")):

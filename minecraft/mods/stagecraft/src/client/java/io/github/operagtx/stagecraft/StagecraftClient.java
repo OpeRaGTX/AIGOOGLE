@@ -19,7 +19,8 @@ public final class StagecraftClient {
         bus.addListener((EntityRenderersEvent.RegisterRenderers e) ->
             e.registerEntityRenderer(Stagecraft.ACTOR, Renderer::new));
         bus.addListener((RegisterClientPayloadHandlersEvent e) -> e.register(Protocol.View.TYPE,
-            (v, ctx) -> Minecraft.getInstance().gui.setScreen(v.editor()
+            (v, ctx) -> Minecraft.getInstance().gui.setScreen(v.token()==0
+                ? new BrushScreen(Script.JSON.fromJson(v.data(), Brush.Menu.class)) : v.editor()
                 ? new Studio(v.token(), Script.JSON.fromJson(v.data(), Protocol.Editor.class))
                 : new Conversation(v.token(), Script.JSON.fromJson(v.data(), Protocol.Talk.class)))));
     }

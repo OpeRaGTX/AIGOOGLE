@@ -11,7 +11,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 final class Protocol {
-    enum Op { SAVE, TEST, MARK, RECORD, PREVIEW, STOP, ANSWER, DELETE }
+    enum Op { SAVE, TEST, MARK, RECORD, PREVIEW, STOP, ANSWER, BRUSH, EXPORT, IMPORT, DELETE }
     record Editor(Script script, int[] lengths, String[] starts, boolean busy) {}
     record Talk(String name, String text, boolean input, String first, String second) {}
     record View(long token, boolean editor, String data) implements CustomPacketPayload {
@@ -53,11 +53,20 @@ final class Protocol {
         boolean first = n.free() ? n.accepts(r.data) : r.selection == 0;
         var edge = first ? n.yes : n.no;
         if (!n.free() && edge.button.isBlank()) return;
+        if (edge.scene >= 0 && a.director.busy()) {
+            p.sendSystemMessage(Component.literal(a.script.name + " сейчас занят"));
+            return;
+        }
+        if (!StoryState.apply(p, edge.rule)) {
+            if (!edge.rule.denial.isBlank()) p.sendSystemMessage(Component.literal(a.script.name + " › " + edge.rule.denial));
+            return;
+        }
         if (!edge.reply.isBlank()) p.sendSystemMessage(Component.literal(a.script.name + " › " + edge.reply));
         if (edge.scene >= 0) a.director.play(edge.scene, false);
         if (edge.next >= 0) talk(p, a, edge.next);
     }
     private static void receive(ServerPlayer p, Request r) {
+        if (r.op == Op.BRUSH) { Brush.handle(p,r.selection,r.data); return; }
         Session s = sessions.remove(p);
         if (s == null || s.token != r.token || !p.isAlive() || p.isSpectator()
             || !(p.level().getEntity(s.id) instanceof Actor a) || !a.isAlive() || !s.uuid.equals(a.getUUID())) return;
@@ -68,11 +77,12 @@ final class Protocol {
             if (r.op == Op.ANSWER) answer(p,a,s.node,r);
             return;
         }
-        if (!Stagecraft.author(p) || !p.getMainHandItem().is(Stagecraft.WAND)
+        if (!Stagecraft.author(p) || !(p.getMainHandItem().is(Stagecraft.WAND) || p.getOffhandItem().is(Stagecraft.WAND))
             || r.op == Op.ANSWER || r.selection < 0 || r.selection >= Script.SLOTS) return;
         if (r.op == Op.STOP) { a.director.interrupt("остановлено автором"); return; }
         if (a.director.busy()) { Wand.tell(p, "NPC занят. Сначала остановите дубль"); return; }
         if (r.op == Op.DELETE) { a.discard(); return; }
+        if (r.op == Op.IMPORT) { Templates.use(p,a,r.selection,false); return; }
         Script next;
         try {
             next = Script.decode(r.data);
@@ -85,6 +95,7 @@ final class Protocol {
         } catch (RuntimeException ex) { Wand.tell(p, "Повреждены настройки"); return; }
         a.configure(next);
         switch (r.op) {
+            case EXPORT -> Templates.use(p,a,r.selection,true);
             case MARK -> a.director.begin(p,-1);
             case RECORD -> a.director.begin(p,r.selection);
             case PREVIEW -> a.director.play(r.selection,true);

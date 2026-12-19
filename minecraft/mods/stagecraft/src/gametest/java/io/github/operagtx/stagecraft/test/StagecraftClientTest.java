@@ -21,6 +21,50 @@ import static net.minecraft.world.InteractionHand.MAIN_HAND;
 public final class StagecraftClientTest implements ClientGameTest {
     private ClientGameTestContext ctx;
     private TestServerContext server;
+    private void brush() {
+        equip(Stagecraft.BRUSH);
+        var left = new BlockPos(-1,0,-1);
+        var middle = new BlockPos(0,0,-1);
+        var right = new BlockPos(1,0,-1);
+        server.runOnServer(s -> {
+            s.overworld().setBlockAndUpdate(left,Blocks.BRICKS.defaultBlockState());
+            s.overworld().setBlockAndUpdate(middle,Blocks.CHEST.defaultBlockState());
+            s.overworld().setBlockAndUpdate(right,Blocks.BRICKS.defaultBlockState());
+        });
+        ctx.waitTicks(5);
+        block(left); block(right);
+        waitScreen("BrushScreen");
+        click("Материал • minecraft:stone");
+        ctx.takeScreenshot("materials");
+        click("Назад");
+        click("Показать форму");
+        air();
+        waitScreen("BrushScreen");
+        ctx.takeScreenshot("brush");
+        click("Фигуры");
+        click("Сохранить просмотренную форму");
+        click("Подтвердить замену");
+        air();
+        click("Фигуры");
+        click("Загрузить от первого угла");
+        air();
+        waitScreen("BrushScreen");
+        click("Применить");
+        for (int i=0;i<4;i++) {
+            Block expected = i%2==0 ? Blocks.STONE : Blocks.BRICKS;
+            ctx.waitFor(mc -> mc.level.getBlockState(left).is(expected) && mc.level.getBlockState(right).is(expected),50);
+            server.runOnServer(s -> require(s.overworld().getBlockState(middle).is(Blocks.CHEST),"chest overwritten"));
+            if (i<3) {
+                air();
+                waitScreen("BrushScreen");
+                click(i%2==0?"Отменить правку":"Повторить");
+            }
+        }
+        server.runOnServer(s -> {
+            for (var pos : new BlockPos[]{left,middle,right}) s.overworld().setBlockAndUpdate(pos,Blocks.AIR.defaultBlockState());
+        });
+        log("BRUSH + CHEST PROTECTION + UNDO + REDO");
+    }
     private void obstructionAndPreview() {
         server.runOnServer(s -> player(s).setGameMode(GameType.CREATIVE));
         equip(Stagecraft.WAND);
@@ -58,10 +102,21 @@ public final class StagecraftClientTest implements ClientGameTest {
         ctx.waitTicks(6);
     }
     private void disconnect() {
-        ctx.runOnClient(Minecraft::disconnectWithProgressScreen);
+        ctx.runOnClient(mc -> { mc.level.disconnect(net.minecraft.network.chat.Component.literal("Reconnect")); mc.disconnectWithProgressScreen(); });
         ctx.waitFor(mc -> mc.level==null,400);
         ctx.setScreen(net.minecraft.client.gui.screens.TitleScreen::new);
         ctx.waitTicks(15);
+    }
+    private void edit(int i,String text) {
+        ctx.runOnClient(mc -> ((EditBox)mc.gui.screen().renderables.stream().filter(EditBox.class::isInstance)
+            .skip(i).findFirst().orElseThrow()).setValue(text));
+    }
+    private void answerWithoutPass() {
+        command("item replace entity @s weapon.mainhand with minecraft:feather");
+        answer("маяк");
+        ctx.waitTicks(35);
+        require(ctx.computeOnClient(mc -> clientActor(mc).getZ()<1.2),"ignored item condition");
+        log("ITEM GATE");
     }
     private void dedicated() {
         connect();
@@ -69,21 +124,37 @@ public final class StagecraftClientTest implements ClientGameTest {
         command("tp @s 0.5 0 -2.5 0 0");
         command("item replace entity @s weapon.mainhand with stagecraft:wand");
         ctx.waitFor(mc -> mc.player.getMainHandItem().is(Stagecraft.WAND));
+        interact("Studio");
+        click("Шаблоны");
+        click("Сохранить в ячейку");
+        click("Подтвердить замену шаблона");
+        ctx.waitTicks(8);
         block(new BlockPos(2,-1,-1));
         waitScreen("Studio");
-        click("Страж ворот");
-        click("Облик  ›  Нур");
-        ctx.takeScreenshot("catalog");
-        click("Нур");
-        click("Режим");
-        click("Стоит");
-        click("Сохранить");
+        click("Шаблоны");
+        click("Загрузить из ячейки");
+        click("Подтвердить замену NPC");
         ctx.waitTicks(10);
         require(ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(Actor.class,
             mc.player.getBoundingBox().inflate(12)).size()==2),"expected two NPCs");
+        // Rebuild the shifted set. Lantern posts occupy the duplicate track on the original map.
+        command("fill 2 0 -3 2 1 -3 minecraft:air");
+        command("fill 2 0 4 2 1 4 minecraft:air");
+        command("setblock 2 0 1 minecraft:stone_slab");
+        command("setblock 3 0 5 minecraft:chest");
         interact("Studio");
+        click("Диалог");
+        click("Условия");
+        edit(0,"stick");
+        edit(1,"gate");
+        edit(3,"open");
+        edit(4,"Предъявите пропуск");
         click("Сцены");
+        click("Сигнал");
+        edit(1,"К сундуку");
         click("Сохранить");
+        ctx.waitTicks(8);
+        answerWithoutPass();
         command("item replace entity @s weapon.mainhand with minecraft:stick");
         command("gamemode survival");
         command("deop Tester");
@@ -180,8 +251,9 @@ public final class StagecraftClientTest implements ClientGameTest {
     private static Actor actor(MinecraftServer s) {
         return s.overworld().getEntities(Stagecraft.ACTOR,a -> true).getFirst();
     }
+    private static java.util.UUID gateId;
     private static Actor clientActor(Minecraft mc) {
-        for (var entity : mc.level.entitiesForRendering()) if (entity instanceof Actor a && (mc.hasSingleplayerServer() || a.getX()<2.25)) return a;
+        for (var entity : mc.level.entitiesForRendering()) if (entity instanceof Actor a && (gateId==null || gateId.equals(a.getUUID()))) { gateId=a.getUUID(); return a; }
         return null;
     }
     private void waitScreen(String name) {
@@ -316,7 +388,15 @@ public final class StagecraftClientTest implements ClientGameTest {
             slab|=(flags&1)>0;
             prop|=(flags&2)>0;
             if ((flags&4)>0 && !lid) { lid=true; ctx.takeScreenshot("chest"); }
-            if (prop && lid && slab) break;
+            if (prop && lid && slab) {
+                if (System.getenv("SC_DEDICATED")!=null) {
+                    require(ctx.computeOnClient(mc -> mc.level.getEntitiesOfClass(Actor.class,
+                        mc.player.getBoundingBox().inflate(16)).stream().anyMatch(a -> a.getX()>2.25 && a.getZ()>3)),
+                        "template actor did not respond to signal");
+                    log("TEMPLATE + SIGNAL");
+                }
+                break;
+            }
         }
         require(sprint && slab && prop && lid,"replay: sprint="+sprint+" slab="+slab+" prop="+prop+" lid="+lid);
         ctx.waitFor(mc -> clientActor(mc).getZ()<1.2,160);
@@ -337,6 +417,7 @@ public final class StagecraftClientTest implements ClientGameTest {
             ctx.waitTicks(12);
             server.runOnServer(this::fixture);
             ctx.waitTicks(12);
+            brush();
             commission();
             if (System.getenv("SC_SKIP_AI")==null) behaviors();
             obstructionAndPreview();

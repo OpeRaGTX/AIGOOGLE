@@ -21,7 +21,8 @@ final class Studio extends Screen {
     private Actor[] gallery;
     private boolean catalog;
     private int x,y,tab,node,scene,point;
-    private boolean negative, confirm;
+    private boolean negative, confirm, rules, cue, templates;
+    private Op pending;
     private String hint = "";
 
     Studio(long token, Protocol.Editor view) {
@@ -46,7 +47,7 @@ final class Studio extends Screen {
         box.setResponder(v -> { hint = ""; write.accept(v); });
     }
     private void send(Op op) {
-        if (op != Op.STOP && op != Op.DELETE) {
+        if (op != Op.STOP && op != Op.DELETE && op != Op.IMPORT) {
             String error = s.validate(view.lengths(),Stagecraft::validItem);
             if (error != null) { hint = error; return; }
             if (op == Op.PREVIEW && (error = s.checkScene(scene,view.lengths())) != null) { hint = error; return; }
@@ -62,7 +63,7 @@ final class Studio extends Screen {
         hint = "";
         for (int i=0;i<TABS.length;i++) {
             int k=i;
-            change(6+i*60,19,57,TABS[i],() -> { tab=k; confirm=false; catalog=false; });
+            change(6+i*60,19,57,TABS[i],() -> { tab=k; confirm=false; catalog=false; rules=false; cue=false; templates=false; pending=null; });
         }
         switch (tab) {
             case 0 -> actor();
@@ -79,6 +80,16 @@ final class Studio extends Screen {
         button(203,204,96,"Отмена",this::onClose);
     }
     private void actor() {
+        change(211,1,88,templates?"К актёру":"Шаблоны",() -> { templates=!templates; pending=null; });
+        if (templates) {
+            label(8,49,"Актёр, путь, диалог и записи");
+            change(8,66,291,"Ячейка "+(scene+1)+" / 4",() -> {scene=(scene+1)%4;pending=null;});
+            button(8,92,291,pending==Op.EXPORT?"Подтвердить замену шаблона":"Сохранить в ячейку",() -> template(Op.EXPORT));
+            button(8,117,291,pending==Op.IMPORT?"Подтвердить замену NPC":"Загрузить из ячейки",() -> template(Op.IMPORT));
+            label(8,147,"Начало маршрута сместится к новому посту");
+            label(8,162,"Файлы сервера • stagecraft/templates");
+            return;
+        }
         if (catalog) {
             gallery = new Actor[Script.LOOKS.length];
             for (int i=0;i<gallery.length;i++) {
@@ -112,6 +123,10 @@ final class Studio extends Screen {
         button(191,167,108,confirm ? "Точно удалить?" : "Удалить NPC",() -> {
             if (confirm) send(Op.DELETE); else { confirm=true; rebuildWidgets(); }
         });
+    }
+    private void template(Op op) {
+        if (pending==op) send(op);
+        else {pending=op;rebuildWidgets();}
     }
     private void behavior() {
         for (int i=0;i<6;i++) {
@@ -149,9 +164,21 @@ final class Studio extends Screen {
         var edge=negative?n.no:n.yes;
         change(8,43,110,"Реплика "+(node+1)+" / "+Script.NODES,() -> node=(node+1)%Script.NODES);
         change(123,43,176,negative?"Ветка 2 • неверно":"Ветка 1 • верно",() -> negative=!negative);
+        if (rules) {
+            var r=edge.rule;
+            field(8,65,140,"Требуется предмет",r.item,64,v -> r.item=v);
+            field(155,65,144,"Имя флага / квеста",r.key,32,v -> r.key=v);
+            field(8,97,140,"Нужно • изначально 0",r.expect,32,v -> r.expect=v);
+            field(155,97,144,"Присвоить значение",r.write,32,v -> r.write=v);
+            field(8,129,291,"Реплика при отказе",r.denial,120,v -> r.denial=v);
+            change(8,162,142,r.shared?"Для всего мира":"Для игрока",() -> r.shared=!r.shared);
+            change(156,162,143,"К реплике",() -> rules=false);
+            return;
+        }
         field(8,65,291,"Текст реплики",n.text,160,v -> n.text=v);
         field(8,96,291,"Пароли через запятую • пусто = кнопки",n.answers,120,v -> n.answers=v);
         field(8,127,103,"Кнопка",edge.button,40,v -> edge.button=v);
+        change(211,1,88,"Условия",() -> rules=true);
         field(117,127,182,"Реакция",edge.reply,120,v -> edge.reply=v);
         change(8,161,145,edge.next<0?"Переход • конец":"→ "+(edge.next+1)+" "+s.nodes[edge.next].text,
             () -> edge.next=(edge.next+2)%(Script.NODES+1)-1);
@@ -167,20 +194,22 @@ final class Studio extends Screen {
         change(8,115,142,"Задержка "+sc.delay+" т.",() -> sc.delay=(sc.delay+10)%210);
         change(156,115,143,"Затем • "+sceneName(sc.then),() -> sc.then=(sc.then+2)%(Script.SLOTS+1)-1);
         change(8,139,291,sc.breakBlocks?"Ломать блоки при показе":"Без разрушений",() -> sc.breakBlocks=!sc.breakBlocks);
-        label(8,166,"Завершить запись — ПКМ жезлом в воздух");
+        change(211,1,88,cue?"Готово":"Сигнал",() -> cue=!cue);
+        if (cue) field(8,159,291,"Запустить у других NPC сцену с именем",sc.signal,32,v -> sc.signal=v);
+        else label(8,166,"Завершить запись — ПКМ жезлом в воздух");
     }
     @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float dt) {
         g.fill(x,y,x+308,y+228,0xFC121E28);
         g.fill(x,y,x+308,y+2,0xFFFFCA76);
         g.text(font,"STAGECRAFT   /   "+s.mode.label,x+8,y+7,0xFFFFCA76);
         g.fill(x+7+tab*60,y+37,x+62+tab*60,y+39,0xFFFFCA76);
-        if (tab==0 && catalog) {
+        if (tab==0 && catalog && !templates) {
             for (int i=0;i<gallery.length;i++) {
                 int l=x+9+98*(i%3), top=y+42+73*(i/3);
                 g.fill(l,top,l+94,top+51,i==s.look?0xFF3E6265:0xFF223645);
                 InventoryScreen.renderEntityInInventoryFollowsAngle(g,l,top,l+94,top+51,23,.06f,.3f,0,gallery[i]);
             }
-        } else if (tab==0) {
+        } else if (tab==0 && !templates) {
             preview.dress(s);
             g.fill(x+191,y+45,x+299,y+160,0xFF223645);
             InventoryScreen.extractEntityInInventoryFollowsMouse(g,x+191,y+45,x+299,y+160,46,.06f,Math.clamp(mx,x+220,x+270),Math.clamp(my,y+93,y+112),preview);

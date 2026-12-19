@@ -34,12 +34,17 @@ public final class Script {
                 .anyMatch(a -> !a.isEmpty() && a.equalsIgnoreCase(s.strip()));
         }
     }
+    public static final class Rule {
+        public String item = "", key = "", expect = "", write = "", denial = "";
+        public boolean shared;
+    }
     public static final class Edge {
+        public Rule rule = new Rule();
         public String button = "", reply = "";
         public int next = -1, scene = -1;
     }
     public static final class Scene {
-        public String title = "";
+        public String title = "", signal = "";
         public int delay, then = -1;
         public boolean breakBlocks;
     }
@@ -65,7 +70,7 @@ public final class Script {
         if (mode == Mode.PATROL && route.isEmpty()) return "Сначала отметьте маршрут";
         for (int i = 0; i < SLOTS; i++) {
             Scene s = scenes[i];
-            if (s.delay < 0 || s.delay > 1200 || s.title.length() > 32) return "Проверьте сцену " + (i+1);
+            if (s.delay < 0 || s.delay > 1200 || s.title.length() > 32 || s.signal.length() > 32) return "Проверьте сцену " + (i+1);
             if (s.then != -1) {
                 String error = checkScene(s.then, lengths);
                 if (error != null) return error;
@@ -76,6 +81,11 @@ public final class Script {
             if (n.text.length() > 160 || n.answers.length() > 120) return "Слишком длинная реплика";
             for (Edge e : List.of(n.yes, n.no)) {
                 if (e.button.length() > 40 || e.reply.length() > 120) return "Слишком длинный ответ";
+                var r = e.rule;
+                if (!r.item.isBlank() && !validItem.test(r.item)) return "Нет предмета " + r.item;
+                if (r.key.length()>32 || r.expect.length()>32 || r.write.length()>32 || r.denial.length()>120)
+                    return "Слишком длинное условие";
+                if (r.key.isBlank() && (!r.expect.isBlank() || !r.write.isBlank())) return "Укажите имя переменной";
                 if (e.next != -1 && (e.next < 0 || e.next >= NODES || nodes[e.next].text.isBlank()))
                     return "Переход в пустую реплику " + (e.next + 1);
                 if (e.scene != -1) {

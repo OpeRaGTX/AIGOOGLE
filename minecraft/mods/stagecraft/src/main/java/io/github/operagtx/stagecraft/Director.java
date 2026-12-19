@@ -17,6 +17,14 @@ final class Director {
     record Action(long pos, String block) {} // empty id means animate the lid
     record Frame(double x, double y, double z, float yaw, float pitch, boolean crouch,
                  boolean sprint, boolean swing, String main, String off, Action action) {
+        Frame shifted(BlockPos delta,BlockPos home) {
+            Vec3 at=pos().add(delta.getX(),delta.getY(),delta.getZ());
+            if (!(at.distanceToSqr(Vec3.atCenterOf(home))<=256*256) || !Float.isFinite(yaw) || !Float.isFinite(pitch)
+                || main.length()>128 || off.length()>128) throw new IllegalArgumentException("frame");
+            Action translated = action==null ? null :
+                new Action(BlockPos.of(action.pos).offset(delta).asLong(),Objects.requireNonNull(action.block));
+            return new Frame(at.x,at.y,at.z,yaw,pitch,crouch,sprint,swing,main,off,translated);
+        }
         Vec3 pos() { return new Vec3(x,y,z); }
     }
     private final Actor a;
@@ -25,7 +33,7 @@ final class Director {
     private final List<Script.Point> points = new ArrayList<>();
     private UUID user;
     private int slot = -1, index, delay;
-    private boolean preview, swung;
+    private boolean preview, swung, responding;
     private Action action;
     private Vec3 restore;
     private float restoreYaw, restorePitch;
@@ -35,6 +43,11 @@ final class Director {
     Director(Actor a) {
         this.a = a;
         for (int i = 0; i < Script.SLOTS; i++) clips.add(new ArrayList<>());
+    }
+    List<List<Frame>> tracks() { return List.copyOf(clips); }
+    void replace(List<List<Frame>> tracks) {
+        clips.clear();
+        clips.addAll(tracks);
     }
     int[] lengths() { return clips.stream().mapToInt(List::size).toArray(); }
     String[] starts() {
@@ -102,7 +115,7 @@ final class Director {
             action = new Action(pos.asLong(), block);
     }
     private static String prop(ItemStack stack) {
-        return stack.isEmpty() || stack.is(Stagecraft.WAND) ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
+        return stack.isEmpty() || stack.is(Stagecraft.WAND) || stack.is(Stagecraft.BRUSH) ? "" : BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
     }
     private void sample(ServerPlayer p) {
         if (!take.isEmpty() && take.getLast().pos().distanceToSqr(p.position()) > 4) {
@@ -129,7 +142,23 @@ final class Director {
         restoreYaw = a.getYRot();
         restorePitch = a.getXRot();
         preview = test;
+        responding = false;
         start(scene);
+    }
+    // Signals are one-hop. A recipient cannot bounce the cue back to its sender.
+    private void signal(ServerLevel level, String title) {
+        boolean delivered = false;
+        for (Actor other : level.getEntitiesOfClass(Actor.class,a.getBoundingBox().inflate(48))) {
+            if (other==a || other.director.busy()) continue;
+            for (int i=0;i<Script.SLOTS;i++) {
+                if (!other.script.scenes[i].title.equals(title)) continue;
+                other.director.play(i,false);
+                other.director.responding = true;
+                delivered |= other.director.playing();
+                break;
+            }
+        }
+        if (!delivered) report("Нет получателя сигнала «"+title+"»");
     }
     private void start(int scene) {
         slot = scene;
@@ -211,6 +240,8 @@ final class Director {
             if (level.noBlockCollision(a, box.move(0, .5, 0))) dest = dest.add(0, .5, 0);
             else { interrupt("препятствие у " + BlockPos.containing(dest).toShortString()); return true; }
         }
+        String cue = a.script.scenes[slot].signal;
+        if (index==0 && !preview && !responding && !cue.isBlank()) signal(level,cue);
         a.setDeltaMovement(Vec3.ZERO);
         a.setPos(dest);
         a.setYRot(f.yaw);

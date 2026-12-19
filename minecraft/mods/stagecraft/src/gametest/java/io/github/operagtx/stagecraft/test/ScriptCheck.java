@@ -32,6 +32,16 @@ public final class ScriptCheck {
         s.hand="some_command";
         check(s.validate(clips,item).contains("предмета"), "unknown prop");
         s.hand="iron_sword";
+        var old=Script.JSON.toJsonTree(s).getAsJsonObject();
+        old.getAsJsonArray("nodes").get(0).getAsJsonObject().getAsJsonObject("yes").remove("rule");
+        old.getAsJsonArray("scenes").get(0).getAsJsonObject().remove("signal");
+        check(Script.decode(old.toString()).validate(clips,item)==null,"early 0.1 format");
+        start.yes.rule.item="missing";
+        check(s.validate(clips,item).contains("предмета"),"missing pass");
+        start.yes.rule.item="iron_sword";
+        start.yes.rule.write="open";
+        check(s.validate(clips,item).contains("переменной"),"unnamed flag");
+        start.yes.rule.key="gate";
         Script copy = Script.decode(s.encode());
         check(copy.validate(clips,item)==null && copy.route.equals(s.route)
             && copy.nodes[0].yes.scene==0 && copy.nodes[0].no.scene==-1, "round trip");

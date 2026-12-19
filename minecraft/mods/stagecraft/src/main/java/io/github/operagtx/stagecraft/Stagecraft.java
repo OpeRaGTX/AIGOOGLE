@@ -20,7 +20,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @Mod("stagecraft")
 public final class Stagecraft {
     public static EntityType<Actor> ACTOR;
-    public static Item WAND;
+    public static Item WAND, BRUSH;
 
     static Identifier id(String path) { return Identifier.fromNamespaceAndPath("stagecraft", path); }
     static boolean author(ServerPlayer p) {
@@ -47,6 +47,8 @@ public final class Stagecraft {
                 var key = ResourceKey.create(Registries.ITEM, id("wand"));
                 WAND = Registry.register(BuiltInRegistries.ITEM, key,
                     new Wand(new Item.Properties().setId(key).stacksTo(1)));
+                var brushKey=ResourceKey.create(Registries.ITEM,id("brush"));
+                BRUSH=Registry.register(BuiltInRegistries.ITEM,brushKey,new Brush(new Item.Properties().setId(brushKey).stacksTo(1)));
             }
         });
         bus.addListener((EntityAttributeCreationEvent e) -> e.put(ACTOR, Mob.createMobAttributes()
@@ -54,10 +56,13 @@ public final class Stagecraft {
             .add(Attributes.ATTACK_DAMAGE, 3).add(Attributes.STEP_HEIGHT, 1)
             .add(Attributes.FOLLOW_RANGE, 64).build()));
         bus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey().identifier().getPath().equals("tools_and_utilities")) e.accept(WAND);
+            if (e.getTabKey().identifier().getPath().equals("tools_and_utilities")) { e.accept(WAND); e.accept(BRUSH); }
         });
         bus.addListener(Protocol::register);
         var game = NeoForge.EVENT_BUS;
+        game.addListener((net.neoforged.neoforge.event.tick.PlayerTickEvent.Post e) -> {
+            if (e.getEntity() instanceof ServerPlayer p) Brush.tick(p);
+        });
         game.addListener((PlayerInteractEvent.RightClickBlock e) -> {
             if (e.getEntity() instanceof ServerPlayer p) Wand.chest(p, e.getPos());
         });
@@ -65,7 +70,7 @@ public final class Stagecraft {
             if (e.getPlayer() instanceof ServerPlayer p) Wand.broken(p, e.getPos());
         });
         game.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> {
-            if (e.getEntity() instanceof ServerPlayer p) Wand.cancel(p, "игрок вышел");
+            if (e.getEntity() instanceof ServerPlayer p) { Wand.cancel(p, "игрок вышел"); Brush.release(p); }
         });
         game.addListener((net.neoforged.neoforge.event.server.ServerStoppingEvent e) -> Wand.clear());
     }
