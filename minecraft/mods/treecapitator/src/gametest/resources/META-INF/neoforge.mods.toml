@@ -1,0 +1,15 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "All-Rights-Reserved"
+
+[[mods]]
+modId = "treecapitator_test"
+version = "0.0.0"
+displayName = "Treecapitator GameTests"
+
+[[dependencies.treecapitator_test]]
+modId = "treecapitator"
+type = "required"
+versionRange = "[0,)"
+ordering = "AFTER"
+side = "BOTH"

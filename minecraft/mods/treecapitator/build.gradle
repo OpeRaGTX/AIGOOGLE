@@ -1,0 +1,75 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version "${moddev_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+// No toolchain: Gradle runs on JDK 25 (JAVA_HOME), the same JVM compiles and launches the game.
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+sourceSets {
+    gametest { compileClasspath += sourceSets.main.output }
+}
+
+neoForge {
+    version = project.neo_version
+    addModdingDependenciesTo(sourceSets.gametest)
+    mods {
+        treecapitator { sourceSet sourceSets.main }
+        treecapitator_test { sourceSet sourceSets.gametest }
+    }
+    runs {
+        server {
+            server()
+            gameDirectory = project.file('build/testserver')
+            sourceSet = sourceSets.gametest
+            loadedMods = [mods.treecapitator_test]
+            programArgument '--nogui'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+}
+
+configurations {
+    gametestImplementation.extendsFrom implementation
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs += ['-Xmaxerrs', '3000']
+}
+
+tasks.register('installTestJar', Copy) {
+    from tasks.named('jar')
+    into 'build/testserver/mods'
+}
+tasks.named('runServer') { dependsOn 'installTestJar' }
